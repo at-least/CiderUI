@@ -234,6 +234,12 @@ function tokenProperty(prop: string): string {
   return boxLengths.has(prop) ? "width" : prop;
 }
 
+// a toolkit token named outside a tb() call, or a prefix ending in "-" naming every token it starts: the name the asc
+// probe writes into reference/asc/records/tokens.ts (reference/records.ts reads these calls and tb()'s alone)
+export function token<const N extends string>(name: N): N {
+  return name;
+}
+
 // the one want resolved in the page, not when the table loads: a length in em or a color as the engine spells it
 export function tb<T extends AscTokens>(page: T, byProp: Readonly<Record<string, keyof T["tokens"] & string>>): Wanted {
   const props = Object.keys(byProp);

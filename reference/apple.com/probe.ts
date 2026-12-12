@@ -288,6 +288,15 @@ export type Action =
   | { readonly kind: "click"; readonly target?: string; readonly at?: Point };
 
 export function actionOf(probe: Probe, touch: boolean): Action {
+  const given = [
+    probe.hover !== undefined || probe.hoverAt !== undefined ? "hover" : "",
+    probe.tap !== undefined ? "tap" : "",
+    probe.type !== undefined && probe.type.length > 0 ? "type" : "",
+    probe.click !== undefined || probe.clickAt !== undefined ? "click" : "",
+  ].filter((kind) => kind !== "");
+  if (given.length > 1) {
+    throw new Error(`${probe.name}: ${given.join(" and ")} on one probe: give it one action, and each its own probe`);
+  }
   if (probe.hover !== undefined || probe.hoverAt !== undefined) {
     if (touch) {
       throw new Error(`${probe.name}: a hover on a touch spec`);
@@ -636,7 +645,9 @@ async function main(name: string | undefined): Promise<boolean> {
   const { raw, nulls } = await measure(browser, page).finally(() => browser.close());
   const report = lines(name ?? "", page, raw, nulls);
   const probes = readsIn(root).apple.get(ident(name ?? ""));
-  if (probes === undefined) {
+  if (nulls.length > 0) {
+    report.splice(-1, 0, `${name ?? ""}: a probe read null: nothing written`);
+  } else if (probes === undefined) {
     report.splice(-1, 0, `${name ?? ""}: no look table or sweep reads it: nothing written`);
   } else {
     const path = join(recordsDir, `${name ?? ""}.ts`);

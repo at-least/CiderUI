@@ -94,7 +94,7 @@ async function styles(page: Page, select: string, hover: boolean, active: boolea
   return read.styles;
 }
 
-async function center(page: Page, select: string): Promise<{ x: number; y: number }> {
+async function scrollToCenter(page: Page, select: string): Promise<{ x: number; y: number }> {
   return page.evaluate((select) => {
     const el = document.querySelector(select);
     if (el === null) {
@@ -112,7 +112,7 @@ async function center(page: Page, select: string): Promise<{ x: number; y: numbe
 }
 
 async function readTarget(page: Page, select: string): Promise<Read> {
-  const { x, y } = await center(page, select);
+  const { x, y } = await scrollToCenter(page, select);
   await page.mouse.move(1, height - 1);
   await settle(playwrightDriver(page));
   const rest = await styles(page, select, false, false);

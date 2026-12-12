@@ -174,18 +174,15 @@ function saying(action: Action): string {
   return `${action.kind} "${target}" ${point} ${"keys" in action ? action.keys.join(",") : ""}`;
 }
 
-test("a probe's action is the first kind it names; a hover is refused on a touch screen, a tap off it", () => {
+test("a probe's action is the one kind it names; two kinds are refused, a hover on a touch screen, a tap off it", () => {
   const point = at(120, 44);
   const cases: [Probe, boolean, string][] = [
     [{ name: "p" }, false, `none "" - `],
     [{ name: "p", hover: ".a" }, false, `hover ".a" - `],
     [{ name: "p", hover: ".a", hoverAt: point }, false, `hover ".a" [120,44] `],
     [{ name: "p", hoverAt: point }, false, `hover "" [120,44] `],
-    [{ name: "p", hover: ".a", click: ".c" }, false, `hover ".a" - `],
     [{ name: "p", tap: ".b" }, true, `tap ".b" - `],
-    [{ name: "p", tap: ".b", type: ["m", "a"] }, true, `tap ".b" - `],
     [{ name: "p", type: ["m", "a"] }, false, `type "" - m,a`],
-    [{ name: "p", type: ["m"], click: ".c" }, false, `type "" - m`],
     [{ name: "p", click: ".c" }, false, `click ".c" - `],
     [{ name: "p", click: ".c", clickAt: point }, false, `click ".c" [120,44] `],
     [{ name: "p", clickAt: point }, false, `click "" [120,44] `],
@@ -195,6 +192,15 @@ test("a probe's action is the first kind it names; a hover is refused on a touch
   }
   assert.throws(() => actionOf({ name: "p", hover: ".a" }, true), { message: "p: a hover on a touch spec" });
   assert.throws(() => actionOf({ name: "p", tap: ".b" }, false), { message: "p: a tap on a spec that is not touch" });
+  for (const [probe, kinds] of [
+    [{ name: "p", hover: ".a", click: ".c" }, "hover and click"],
+    [{ name: "p", tap: ".b", type: ["m", "a"] }, "tap and type"],
+    [{ name: "p", type: ["m"], click: ".c" }, "type and click"],
+  ] as const) {
+    assert.throws(() => actionOf(probe, false), {
+      message: `p: ${kinds} on one probe: give it one action, and each its own probe`,
+    });
+  }
 });
 
 test("an action is taken at its probe's first width, and only a hover at a later one", () => {

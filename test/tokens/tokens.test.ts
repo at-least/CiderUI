@@ -16,7 +16,7 @@ import { tokens as toolkitRecord } from "../../reference/asc/records/tokens.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { root } from "../harness/parts.ts";
 import type { Wanted, Width } from "../harness/want.ts";
-import { record } from "../harness/want.ts";
+import { record, token } from "../harness/want.ts";
 
 type Side = { readonly wanted: Wanted; readonly width: Width } | { readonly fitted: string; readonly why: string };
 
@@ -171,34 +171,55 @@ const contract: readonly { readonly name: string; readonly light: Side; readonly
 ];
 
 const sources: Readonly<Record<string, keyof typeof toolkitRecord.tokens>> = {
-  "--cui-c-console-brand-fill-hover":
+  "--cui-c-console-brand-fill-hover": token(
     "component-Button-variant-colorRole-brand-effect-hover-variant-filled-backgroundColor",
-  "--cui-c-console-brand-fill-press":
+  ),
+  "--cui-c-console-brand-fill-press": token(
     "component-Button-variant-colorRole-brand-effect-press-variant-filled-backgroundColor",
-  "--cui-c-console-brand-label-hover": "component-Button-variant-colorRole-brand-effect-hover-variant-gray-color",
-  "--cui-c-console-brand-label-press": "component-Button-variant-colorRole-brand-effect-press-variant-plain-color",
-  "--cui-c-console-on-accent-press": "component-Button-variant-colorRole-brand-effect-press-variant-filled-color",
-  "--cui-c-console-gray-fill-hover":
+  ),
+  "--cui-c-console-brand-label-hover": token(
+    "component-Button-variant-colorRole-brand-effect-hover-variant-gray-color",
+  ),
+  "--cui-c-console-brand-label-press": token(
+    "component-Button-variant-colorRole-brand-effect-press-variant-plain-color",
+  ),
+  "--cui-c-console-on-accent-press": token(
+    "component-Button-variant-colorRole-brand-effect-press-variant-filled-color",
+  ),
+  "--cui-c-console-gray-fill-hover": token(
     "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-backgroundColor",
-  "--cui-c-console-gray-fill-press":
+  ),
+  "--cui-c-console-gray-fill-press": token(
     "component-Button-variant-colorRole-neutral-effect-press-variant-gray-backgroundColor",
-  "--cui-c-console-neutral-label-hover": "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-color",
-  "--cui-c-console-error-fill-hover":
+  ),
+  "--cui-c-console-neutral-label-hover": token(
+    "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-color",
+  ),
+  "--cui-c-console-error-fill-hover": token(
     "component-Button-variant-colorRole-error-effect-hover-variant-filled-backgroundColor",
-  "--cui-c-console-error-fill-press":
+  ),
+  "--cui-c-console-error-fill-press": token(
     "component-Button-variant-colorRole-error-effect-press-variant-filled-backgroundColor",
-  "--cui-c-console-error-label-hover": "component-Button-variant-colorRole-error-effect-hover-variant-gray-color",
-  "--cui-c-console-error-label-press": "component-Button-variant-colorRole-error-effect-press-variant-gray-color",
-  "--cui-c-console-card": "color-v2-bgPlaceholder",
-  "--cui-c-console-field-border":
+  ),
+  "--cui-c-console-error-label-hover": token(
+    "component-Button-variant-colorRole-error-effect-hover-variant-gray-color",
+  ),
+  "--cui-c-console-error-label-press": token(
+    "component-Button-variant-colorRole-error-effect-press-variant-gray-color",
+  ),
+  "--cui-c-console-card": token("color-v2-bgPlaceholder"),
+  "--cui-c-console-field-border": token(
     "component-TextInput-variant-colorRole-neutral-focus-off-variant-stroked-border-color",
-  "--cui-c-console-brand-label-on-tint": "component-Link-variant-colorRole-brand-effect-default-variant-inline-color",
-  "--cui-c-console-dialog-stroke": "component-Modal-variant-variant-modal-stroke",
+  ),
+  "--cui-c-console-brand-label-on-tint": token(
+    "component-Link-variant-colorRole-brand-effect-default-variant-inline-color",
+  ),
+  "--cui-c-console-dialog-stroke": token("component-Modal-variant-variant-modal-stroke"),
 };
 
-// literals: reference/records.ts records a token read by a literal ending in "-", and misses a name built at run time
-const rolePrefix = "color-role-";
-const palettePrefix = "color-palette-";
+// token(): reference/records.ts records a token read by a name ending in "-", and misses a name built at run time
+const rolePrefix = token("color-role-");
+const palettePrefix = token("color-palette-");
 
 // a side "" is the toolkit's
 const fittedConsole: readonly {
@@ -498,7 +519,7 @@ function toolkitValue(key: string): string {
   const found = toolkit.get(key);
   assert.ok(
     found !== undefined,
-    `${toolkitRecord.file} holds no ${key}: name it, or a prefix of it ending in "-", in a string literal here and run node reference/asc/probe.ts --run tokens`,
+    `${toolkitRecord.file} holds no ${key}: name it, or a prefix of it ending in "-", in a token() call here and run node reference/asc/probe.ts --run tokens`,
   );
   return found;
 }
@@ -877,8 +898,8 @@ test("the focus ring is apple.com's width, color and offset", () => {
 
 test("the console's shadows are App Store Connect's", () => {
   for (const [name, source] of [
-    ["--cui-console-shadow-sidebar", "component-Sidebar-variant-variant-opaque-boxShadow"],
-    ["--cui-console-shadow-dialog", "component-Modal-variant-variant-modal-boxShadow"],
+    ["--cui-console-shadow-sidebar", token("component-Sidebar-variant-variant-opaque-boxShadow")],
+    ["--cui-console-shadow-dialog", token("component-Modal-variant-variant-modal-boxShadow")],
   ] as const) {
     assert.equal(value(name), toolkitRecord.tokens[source], `${name} is App Store Connect's --tb-${source}`);
   }

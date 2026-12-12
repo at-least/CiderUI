@@ -46,7 +46,7 @@ function readJSON(path: string): unknown {
   }
 }
 
-function ids(): Record<string, string> {
+function readIds(): Record<string, string> {
   const all = readJSON(idsFile);
   const asc = isObject(all) ? all["asc"] : undefined;
   return isObject(asc)
@@ -127,7 +127,7 @@ async function login(): Promise<void> {
 }
 
 async function run(name: string, spec: Spec): Promise<unknown> {
-  const path = fillPath(spec.path, ids(), idsFile);
+  const path = fillPath(spec.path, readIds(), idsFile);
   const context = await chrome(spec.width);
   try {
     await restoreCookies(context);

@@ -1,4 +1,4 @@
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
+import { asc, kit, look, tb, token } from "../../../test/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
@@ -6,8 +6,9 @@ const fitted = "the secondary label fitted to 0.76 (tokens.css, decision 21)";
 const item = '.cui-console-menu > a[href="#projects"]';
 const current = '.cui-console-menu > [aria-current="page"]';
 const derived = "the dark side derived (tokens.css, decision 18)";
-const hoverFill =
-  "component-DisplayList-variant-variant-sidebar-anatomy-Item-variant-effect-hover-focus-off-selected-none-backgroundColor";
+const hoverFill = token(
+  "component-DisplayList-variant-variant-sidebar-anatomy-Item-variant-effect-hover-focus-off-selected-none-backgroundColor",
+);
 
 export const table = look(import.meta.dirname, [
   {

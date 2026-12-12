@@ -1,4 +1,5 @@
-// A probe writes only what a reader reads. A tokens reader's literal ending in "-" reads every token it starts.
+// A probe writes only what a reader reads: the toolkit's tokens a tb() call's values or a token() call names; a
+// token() name ending in "-" reads every token it starts.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { format, resolveConfig } from "prettier";
@@ -12,7 +13,9 @@ export interface Reads {
 const importLine = /import \{([^}]*)\} from "([^"]*)"/g;
 const recordCall = /record\(\s*(\w+),\s*"([^"]+)"/g;
 const ascCall = /asc\(\s*(\w+),\s*"([^"]+)"/g;
-const literal = /"([A-Za-z][\w-]*)"/g;
+const tbCall = /\btb\(\s*\w+,\s*\{([^}]*)\}/g;
+const tbValue = /:\s*"([A-Za-z][\w-]*)"/g;
+const tokenCall = /\btoken\(\s*"([A-Za-z][\w-]*)",?\s*\)/g;
 const from = {
   apple: /\/reference\/apple\.com\/records\/[\w-]+\.ts$/,
   tokens: /\/reference\/asc\/records\/tokens\.ts$/,
@@ -61,10 +64,13 @@ export function readsOf(file: string, text: string): Reads {
     }
     add(reads.asc, page, probe);
   }
-  if (imported.tokens.size > 0) {
-    for (const [, name = ""] of text.matchAll(literal)) {
+  for (const [, values = ""] of text.matchAll(tbCall)) {
+    for (const [, name = ""] of values.matchAll(tbValue)) {
       reads.tokens.add(name);
     }
+  }
+  for (const [, name = ""] of text.matchAll(tokenCall)) {
+    reads.tokens.add(name);
   }
   return reads;
 }

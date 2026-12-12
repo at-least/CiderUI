@@ -67,22 +67,29 @@ asc(
   }
 });
 
-test("a reader of the toolkit's tokens names them in its string literals", () => {
+test("a reader of the toolkit's tokens names them in tb() calls' values and token() calls, and no other literal", () => {
   const reads = readsOf(
     "a.look.ts",
     `import { button } from "../../../reference/asc/records/button.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+const fill = token(
+  "color-v2-bgPlaceholder",
+);
+const note = "color-v2-notAToken";
 look(import.meta.dirname, [
   { target: ".a", want: asc(button, "button", ["color"]) },
-  { target: ".a", want: tb(tokens, { "font-size": "component-Badge-variant-size-md-textStyle-fontSize" }) },
+  { target: ".a", want: tb(tokens, { "font-size": "component-Badge-variant-size-md-textStyle-fontSize", color: fill }) },
 ]);
 `,
   );
   assert.deepEqual(reads.asc, new Map([["button", new Set(["button"])]]));
-  assert.ok(reads.tokens.has("component-Badge-variant-size-md-textStyle-fontSize"));
+  assert.deepEqual(
+    reads.tokens,
+    new Set(["component-Badge-variant-size-md-textStyle-fontSize", "color-v2-bgPlaceholder"]),
+  );
   assert.equal(
     readsOf("b.look.ts", `const a = { "font-size": "x" };`).tokens.size,
     0,
-    "a file that imports no tokens names none",
+    "a literal in no tb() or token() call names none",
   );
 });
