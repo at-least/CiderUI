@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { environment } from "../test/harness/environment.ts";
+import { environment, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { partsPattern } from "../test/harness/tables.ts";
 import { buildTestSite } from "../test/zola/site.ts";
@@ -119,11 +119,11 @@ function writeInContainer(path: string, text: string): string | undefined {
 interface Run {
   readonly caller: "gate" | "pw";
   readonly args: readonly string[];
-  readonly firefox: string;
+  readonly firefox: boolean;
 }
 
 export function runRecord(run: Run, checkout: Checkout, status: number) {
-  return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox === "1", status };
+  return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox, status };
 }
 
 interface Ran {
@@ -136,7 +136,7 @@ export function playwright(run: Run): Ran {
   const runDir = `/tmp/ciderui-run-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
   const checkout = readCheckout("pw");
   const status = playwrightInContainer(run.args, {
-    [environment.firefox]: run.firefox,
+    [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
   });
   const record = runRecord(run, checkout, status);
@@ -176,9 +176,9 @@ export function playwrightArgs(args: readonly string[]): string[] {
 if (import.meta.main) {
   try {
     const args = playwrightArgs(process.argv.slice(2));
+    const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     runDist();
     await buildTestSite();
-    const firefox = process.env[environment.firefox] ?? "";
     process.exit(playwright({ caller: "pw", args, firefox }).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

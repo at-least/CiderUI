@@ -166,7 +166,7 @@ test("a record is a JSON line appended, its file's directory made, kept in this 
 });
 
 test("run.json names who ran the browsers, the gate or npm run pw, with the checkout's commit, tree and state", () => {
-  assert.deepEqual(runRecord({ caller: "gate", args: [], firefox: "" }, checkout, 0), {
+  assert.deepEqual(runRecord({ caller: "gate", args: [], firefox: false }, checkout, 0), {
     caller: "gate",
     args: [],
     head: "c0ffee",
@@ -175,7 +175,7 @@ test("run.json names who ran the browsers, the gate or npm run pw, with the chec
     firefox: false,
     status: 0,
   });
-  const narrow = runRecord({ caller: "pw", args: ["test/look"], firefox: "1" }, { ...checkout, changed: true }, 1);
+  const narrow = runRecord({ caller: "pw", args: ["test/look"], firefox: true }, { ...checkout, changed: true }, 1);
   assert.deepEqual(narrow, {
     caller: "pw",
     args: ["test/look"],

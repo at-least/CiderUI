@@ -1,6 +1,6 @@
 // npm run gate (decision 106)
 import { spawnSync } from "node:child_process";
-import { environment } from "../test/harness/environment.ts";
+import { environment, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { rewrote } from "./dist.ts";
@@ -170,12 +170,13 @@ export async function runGate(gate: Gate): Promise<number> {
 
 if (import.meta.main) {
   try {
+    const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     process.exit(
       await runGate({
         steps,
         browsers: async () => {
           await buildTestSite();
-          return playwright({ caller: "gate", args: [], firefox: process.env[environment.firefox] ?? "" });
+          return playwright({ caller: "gate", args: [], firefox });
         },
         checkout: readCheckout("gate"),
         record: gateRecord,
