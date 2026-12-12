@@ -27,7 +27,8 @@ func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) throws {
 @Test func eachFontIsAWholeWOFF2() {
   for file in Font.servedFiles {
     let bytes = file.response(nil).body
-    #expect(file.path.hasPrefix("/ciderui/fonts/") && file.path.hasSuffix(".woff2"), "\(file.path)")
+    #expect(file.path.hasPrefix("/ciderui/fonts/"), "\(file.path) is not under /ciderui/fonts/")
+    #expect(file.path.hasSuffix(".woff2"), "\(file.path) is not a .woff2")
     let woff2HeaderLength = bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
     #expect(woff2HeaderLength == bytes.count, "\(file.path)")
   }

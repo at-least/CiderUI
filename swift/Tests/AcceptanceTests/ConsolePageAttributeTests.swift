@@ -89,6 +89,14 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(form.render())")
 }
 
+@Test func aConsoleFormWritesThePagesClass() {
+  let form = ConsoleForm(
+    hx: Hx(request: .post("/jobs/12/delete")),
+    confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"), class: ["danger-zone"],
+    children: [])
+  #expect(form.render().hasPrefix(#"<form class="danger-zone" "#), "got: \(form.render())")
+}
+
 @Test func aConsoleSubmitButtonWritesItsValue() {
   let dialog = ConsoleDialog(
     scriptTitledID: "confirm",

@@ -10,16 +10,13 @@ import Testing
   #expect(page.document.check() == [])
 }
 
-@Test func readmesConsoleExampleWritesWhatItSays() {
-  let sidebar = jobsHTML.range(of: ##"href="#main""##)
-  let main = jobsHTML.range(of: #"<main id="main""#)
-  let table = jobsHTML.range(of: "<table")
+@Test func readmesConsoleExampleWritesWhatItSays() throws {
+  let skip = try #require(jobsHTML.range(of: ##"href="#main""##), "no skip link: \(jobsHTML)")
+  let main = try #require(jobsHTML.range(of: #"<main id="main""#), "no main: \(jobsHTML)")
+  let table = try #require(jobsHTML.range(of: "<table"), "no table: \(jobsHTML)")
   #expect(jobsHTML.contains("<title>Jobs - Acme</title>"))
   #expect(jobsHTML.contains(#"<link href="\#(ConsoleStylesheet.path)" rel="stylesheet">"#))
-  if let sidebar, let main, let table {
-    #expect(sidebar.lowerBound < main.lowerBound && main.lowerBound < table.lowerBound)
-  } else {
-    Issue.record("the page writes no skip link, no main or no table: \(jobsHTML)")
-  }
+  #expect(skip.lowerBound < main.lowerBound, "the skip link comes after its main: \(jobsHTML)")
+  #expect(main.lowerBound < table.lowerBound, "the table is outside the main: \(jobsHTML)")
   #expect(jobsPage.document.check() == [])
 }

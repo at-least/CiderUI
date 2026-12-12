@@ -17,13 +17,26 @@ struct Sheet: Sendable, CustomTestStringConvertible {
   let path: String
   let servedFiles: [ServedFile]
 
+  /// The response of the set's one file at `path`; `eachSetServesItsStylesheetAloneAtItsPath` judges the files.
   func response(acceptEncoding: String?) throws -> (headers: [String], body: [UInt8]) {
-    #expect(servedFiles.count == 1)
-    let file = try #require(servedFiles.first)
-    #expect(file.path == path)
+    guard let file = servedFiles.first(where: { $0.path == path }) else {
+      throw NoFileAtPath(sheet: testDescription, path: path)
+    }
     let response = file.response(acceptEncoding)
     return (response.headers.map { "\($0.name): \($0.value)" }, response.body)
   }
+}
+
+struct NoFileAtPath: Error, CustomStringConvertible {
+  let sheet: String
+  let path: String
+  var description: String { "\(sheet) servedFiles hold no file at its path \(path)" }
+}
+
+/// Decision 130.
+@Test(arguments: sheets)
+func eachSetServesItsStylesheetAloneAtItsPath(_ sheet: Sheet) {
+  #expect(sheet.servedFiles.map(\.path) == [sheet.path])
 }
 
 let sheets = [
