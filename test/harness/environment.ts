@@ -3,6 +3,8 @@ export const environment = {
   runDir: "CIDERUI_RUN_DIR",
   pictures: "CIDERUI_PICTURES",
   picturesOut: "CIDERUI_PICTURES_OUT",
+  // the Zola test site's public directory, relative to the checkout, built for the run
+  testSite: "CIDERUI_TEST_SITE",
 } as const;
 
 export function switchOn(name: string, value: string | undefined, when: string): boolean {

@@ -80,6 +80,17 @@ export async function fetchZola(
   }
 }
 
+// builds the site at root into publicDir with the pinned Zola
+export async function zolaBuild(
+  site: string,
+  publicDir: string,
+): Promise<{ readonly ok: boolean; readonly log: string }> {
+  const built = spawnSync(await fetchZola(), ["--root", site, "build", "--output-dir", publicDir], {
+    encoding: "utf8",
+  });
+  return { ok: built.status === 0, log: `${built.stdout}${built.stderr}` };
+}
+
 async function get(url: string): Promise<Uint8Array> {
   const answer = await fetch(url);
   if (!answer.ok) {

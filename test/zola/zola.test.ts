@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { markupProblems, siteClasses } from "./markup.ts";
+import { markupProblems, readSiteClasses } from "./markup.ts";
 import { buildSite, pages } from "./site.ts";
 
 const scratch = scratchDirectory({ after }, "ciderui-zola-test-");
@@ -40,7 +40,7 @@ test("every page of the test site is whole", async () => {
     !(found.get("index.html") ?? "").includes("cz-header"),
     "index.html writes a header when its title is empty",
   );
-  const classes = siteClasses();
+  const classes = readSiteClasses();
   for (const [path, html] of found) {
     const body = html.slice(html.indexOf("<body"));
     const text = body.replaceAll(listing, "").replaceAll(tag, " ");
@@ -145,7 +145,7 @@ test("a site's head block follows the feeds, and an empty description writes no 
     assert.ok(!html.includes(`<meta name="description"`), `${empty} writes a description meta tag, empty`);
   }
   assert.ok(description.test(found.get("index.html") ?? ""), "index.html lost its own description");
-  const classes = siteClasses();
+  const classes = readSiteClasses();
   for (const [path, html] of found) {
     assert.ok(html.includes(atom) && html.includes(rss), `${path} lacks the atom or the rss feed's link`);
     assert.deepEqual(markupProblems(html, classes), [], path);

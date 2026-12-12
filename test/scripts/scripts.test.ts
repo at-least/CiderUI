@@ -16,10 +16,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../harness/parts.ts";
-import { scratchDirectory } from "../harness/scratch.ts";
+import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
 import { busyOn, gateLine, machineLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
-import { removeLeftBehind } from "../../scripts/pictures.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
 test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first five stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {

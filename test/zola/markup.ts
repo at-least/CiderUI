@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { root } from "../harness/parts.ts";
 
 // decision 116
-export function siteClasses(): ReadonlySet<string> {
+export function readSiteClasses(): ReadonlySet<string> {
   const sheets = ["dist/site.css", "zola/static/ciderui-zola.css"].map((path) =>
     readFileSync(join(root, path), "utf8"),
   );

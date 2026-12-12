@@ -141,9 +141,11 @@ interface Run {
   readonly caller: "gate" | "pw";
   readonly args: readonly string[];
   readonly firefox: boolean;
+  // buildTestSite's
+  readonly testSite: string;
 }
 
-export function runRecord(run: Run, checkout: Checkout, status: number) {
+export function runRecord(run: Pick<Run, "caller" | "args" | "firefox">, checkout: Checkout, status: number) {
   return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox, status };
 }
 
@@ -159,6 +161,7 @@ export async function playwright(run: Run, checkout: Checkout, started: Date): P
   const status = await box.playwright(run.args, {
     [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
+    [environment.testSite]: run.testSite,
   });
   const record = runRecord(run, checkout, status);
   const unwritten = box.write(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
@@ -199,8 +202,8 @@ if (import.meta.main) {
     const args = playwrightArgs(process.argv.slice(2));
     const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     runDist();
-    await buildTestSite();
-    process.exit((await playwright({ caller: "pw", args, firefox }, readCheckout("pw"), new Date())).status);
+    const testSite = await buildTestSite();
+    process.exit((await playwright({ caller: "pw", args, firefox, testSite }, readCheckout("pw"), new Date())).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

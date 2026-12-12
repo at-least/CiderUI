@@ -267,8 +267,8 @@ if (import.meta.main) {
       await runGate({
         steps,
         browsers: async (checkout) => {
-          await buildTestSite();
-          return playwright({ caller: "gate", args: [], firefox }, checkout, new Date());
+          const testSite = await buildTestSite();
+          return playwright({ caller: "gate", args: [], firefox, testSite }, checkout, new Date());
         },
         checkout: () => readCheckout("gate"),
         record: gateRecord,

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { readExamples, root } from "../test/harness/parts.ts";
+import { removeLeftBehind } from "../test/harness/scratch.ts";
 import { drawn, keptHolds, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
 import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
@@ -74,26 +75,6 @@ function readDrawnByHash(): string {
     hash.update(`\0${file}\0`).update(readFileSync(join(root, file)));
   }
   return hash.digest("hex").slice(0, 16);
-}
-
-function isRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    // EPERM: the process is there, another user's
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
-}
-
-// the trees a run cut off before its cleanup left, each named for its run's pid: another run's, still going, stay
-export function removeLeftBehind(cache: string): void {
-  for (const entry of existsSync(cache) ? readdirSync(cache) : []) {
-    const pid = Number(entry.split("-")[0]);
-    if (!Number.isInteger(pid) || !isRunning(pid)) {
-      rmSync(join(cache, entry), { recursive: true, force: true });
-    }
-  }
 }
 
 async function takePictures(base: string): Promise<Kept | undefined> {

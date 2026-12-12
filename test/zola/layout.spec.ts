@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { pages, siteOrigin, testSitePublicDir } from "./site.ts";
+import { pages, readSiteOrigin, readTestSitePublicDir } from "./site.ts";
 import { defaultHeight } from "../harness/plan.ts";
 
 const types: Readonly<Record<string, string>> = {
@@ -16,8 +16,8 @@ const types: Readonly<Record<string, string>> = {
 };
 
 async function openSite(browser: Browser, width: number): Promise<Page> {
-  const publicDir = testSitePublicDir();
-  const origin = siteOrigin();
+  const publicDir = readTestSitePublicDir();
+  const origin = readSiteOrigin();
   const context = await browser.newContext({ viewport: { width, height: defaultHeight } });
   await context.route("**/*", async (route) => {
     const [url = ""] = route.request().url().split("?");
@@ -38,7 +38,7 @@ async function openSite(browser: Browser, width: number): Promise<Page> {
   return context.newPage();
 }
 
-const paths = [...pages(testSitePublicDir()).keys()].map((path) => path.replace(/index\.html$/, ""));
+const paths = [...pages(readTestSitePublicDir()).keys()].map((path) => path.replace(/index\.html$/, ""));
 
 for (const width of [320, 390, 834, 1600]) {
   test(`no page scrolls sideways at ${String(width)}px, its content starting where the footer's text does`, async ({
@@ -46,7 +46,7 @@ for (const width of [320, 390, 834, 1600]) {
   }) => {
     const page = await openSite(browser, width);
     for (const path of paths) {
-      await page.goto(siteOrigin() + path);
+      await page.goto(readSiteOrigin() + path);
       const got = await page.evaluate(() => {
         const left = (el: Element | null): number | null => (el ? Math.round(el.getBoundingClientRect().left) : null);
         const read = (sheet: CSSStyleSheet): boolean => {
@@ -88,7 +88,7 @@ test("the theme draws its header, its measure and the room over its list as its 
     ["news/", ".cz-pages-heading + .cui-list", "margin-top", "12px"],
   ] as const) {
     if (path !== shown) {
-      await page.goto(siteOrigin() + path);
+      await page.goto(readSiteOrigin() + path);
       shown = path;
     }
     const got = await page
