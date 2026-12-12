@@ -122,7 +122,7 @@ private func sidebar(
   .render()
   #expect(
     got.hasPrefix(
-      #"<div class="cui-console-field"><label for="course" class="cui-console-field-label">Course</label><span class="cui-console-select"><select disabled required id="course" class="cui-console-field-input" aria-describedby="course-error" aria-invalid="true"></select><svg"#
+      #"<div class="cui-console-field"><label for="course" class="cui-console-field-label">Course</label><span class="cui-console-select"><select disabled name="course" required id="course" class="cui-console-field-input" aria-describedby="course-error" aria-invalid="true"></select><svg"#
     ), "got: \(got)")
   #expect(got.contains(#"class="cui-console-select-chevron""#), "got: \(got)")
   #expect(
@@ -130,7 +130,7 @@ private func sidebar(
       #"</span><p id="course-error" class="cui-console-field-error">Pick one.</p></div>"#),
     "got: \(got)")
   let note = ConsoleField(label: "Note", id: "note", control: .textarea(), disabled: true).render()
-  #expect(note.contains(#"<textarea disabled id="note""#), "got: \(note)")
+  #expect(note.contains(#"<textarea disabled name="note" id="note""#), "got: \(note)")
 }
 
 @Test func aConsoleFieldOfAnEmptyNameTraps() async {

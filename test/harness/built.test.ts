@@ -114,12 +114,13 @@ function setEntry(output: string): { readonly lines: string[]; readonly inline: 
   return { lines, inline: /^@source inline\("([^"]*)"\);$/.exec(lines[1] ?? "")?.[1]?.split(" ") ?? [] };
 }
 
-test("a set's sheet is built from Tailwind's base, every class of the type and of its parts' @utility rules, and its parts' examples", () => {
+test("a set's sheet is built from Tailwind's base, every class of its type and of its parts' @utility rules, and its parts' examples", () => {
   const console = setEntry("dist/console.css");
   assert.equal(console.lines[0], `@import "tailwindcss" source(none);`);
-  for (const name of ["cui-headline", "cui-console-h1", "cui-console-h1-plus-emph"]) {
+  for (const name of ["cui-console-h1", "cui-console-h1-plus-emph"]) {
     assert.ok(console.inline.includes(name), `dist/console.css builds no ${name}`);
   }
+  assert.ok(!console.inline.includes("cui-headline"), "dist/console.css builds the site set's type");
   assert.ok(
     console.lines.includes(`@source ${JSON.stringify(join(root, "components/console/console-page/examples"))};`),
     "dist/console.css reads no example of console-page",
@@ -136,6 +137,10 @@ test("a set's sheet is built from Tailwind's base, every class of the type and o
   );
   const site = setEntry("dist/site.css");
   assert.ok(site.inline.includes("cui-headline"), "dist/site.css builds no type class");
+  assert.ok(
+    site.lines.includes(`@import ${JSON.stringify(join(root, "type.css"))};`),
+    "dist/site.css imports no type.css",
+  );
   assert.ok(!site.inline.includes("cui-console-h1"), "dist/site.css builds another set's class");
 });
 

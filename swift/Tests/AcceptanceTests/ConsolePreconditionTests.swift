@@ -213,7 +213,8 @@ private func writeButtonWhoseHxAlsoAsks() {
 private let askingFormLine = #line + 3
 private func writeFormHxThatAlsoAsks() {
   let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
-  _ = ask.hx(Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"))
+  _ = ConsoleForm(
+    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask, children: [])
 }
 
 @Test func aConfirmingButtonWhoseHxAlsoAsksTrapsOnTheButtonsLine() async {
@@ -228,7 +229,7 @@ private func writeFormHxThatAlsoAsks() {
     ), "stderr: \(stderr)")
 }
 
-@Test func aFormsConfirmWhoseHxAlsoAsksTrapsOnTheHxLine() async {
+@Test func aConsoleFormWhoseHxAlsoAsksTrapsOnTheFormsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     writeFormHxThatAlsoAsks()
   }
@@ -479,4 +480,32 @@ private func writeFormHxThatAlsoAsks() {
     stderr.contains(
       "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
     ), "stderr: \(stderr)")
+}
+
+@Test func aConsoleFormOfAKitClassTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleForm(
+      hx: Hx(request: .post("/jobs/12/delete")),
+      confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"),
+      class: [ConsoleTypeStyle.body.class, "cui-console-card"], children: [])
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"ConsoleForm class "cui-console-card": the class is the kit's, written by its parts"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aConsoleSectionOfAnEmptyTitleTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleSection(title: "", children: [])
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleSection title: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }

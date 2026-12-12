@@ -22,10 +22,6 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
     want: #"<dl class="cui-dl"><div><dt></dt><dd>v</dd></div></dl>"#),
   DataCase(testDescription: "an accordion of no items", node: Accordion(items: []), want: ""),
   DataCase(
-    testDescription: "an accordion item of no title",
-    node: Accordion(items: [Accordion.Item(title: "", children: [])]),
-    want: #"<summary class="cui-accordion-title"><svg"#),
-  DataCase(
     testDescription: "an option group of no options", node: storage(value: nil, options: []),
     want: ""),
   DataCase(

@@ -4,22 +4,24 @@ import TypedHTML
 
 @testable import CiderConsole
 
+private func sidebar(wordmark: Words) -> ConsoleSidebar {
+  ConsoleSidebar(
+    wordmark: wordmark, home: "/",
+    section: ConsoleSidebar.Section(
+      item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs", icon: Lucide.clock())),
+    ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+    closeAriaLabel: "Close", current: "/jobs")
+}
+
 private func content(title: Words, wordmark: Words) -> ConsoleContent {
-  ConsoleContent(
-    sidebar: ConsoleSidebar(
-      wordmark: wordmark, home: "/",
-      section: ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs", icon: Lucide.clock())),
-      ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
-      closeAriaLabel: "Close", current: "/jobs"),
-    title: title)
+  ConsoleContent(sidebar: sidebar(wordmark: wordmark), title: title)
 }
 
 @Test func aConsolePageOfEveryKindOfReferencePassesThePageCheck() {
   let page = ConsolePage(
     lang: "en", scheme: .light,
     content: ConsoleContent(
-      sidebar: content(title: "Jobs", wordmark: "Acme").sidebar, title: "Jobs",
+      sidebar: sidebar(wordmark: "Acme"), title: "Jobs",
       children: [
         ConsoleSection(
           title: "All",

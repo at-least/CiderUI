@@ -90,17 +90,17 @@ func ciderLintPassesACleanSource(source: String) {
 }
 
 private func kitStrings(ofModule module: String) throws -> [(
-  text: String, function: String, caseName: String?, constant: String?
+  text: String, owner: String, caseName: String?, constant: String?
 )] {
   let tokens = lex(
     try String(
       contentsOf: root.appendingPathComponent("swift/Sources/\(module)/Kit.swift"), encoding: .utf8)
   )
-  var function = ""
-  var found: [(text: String, function: String, caseName: String?, constant: String?)] = []
+  var owner = ""
+  var found: [(text: String, owner: String, caseName: String?, constant: String?)] = []
   for (index, token) in tokens.enumerated() {
-    if token.text == "func", index + 1 < tokens.count {
-      function = tokens[index + 1].text
+    if token.text == "enum", index + 1 < tokens.count {
+      owner = tokens[index + 1].text
     }
     guard token.kind == .string, token.text.hasPrefix("cui-") else { continue }
     let isCase =
@@ -109,7 +109,7 @@ private func kitStrings(ofModule module: String) throws -> [(
     let isConstant = index >= 5 && tokens[index - 5].text == "let" && tokens[index - 1].text == "="
     found.append(
       (
-        token.text, function, isCase ? tokens[index - 2].text : nil,
+        token.text, owner, isCase ? tokens[index - 2].text : nil,
         isConstant ? tokens[index - 4].text : nil
       ))
   }
@@ -171,15 +171,15 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
 
 @Test func ciderLintNamesEachStyleCase() throws {
   let enums = [
-    "CiderSite typeClass": "TypeStyle", "CiderSite schemeClass": "Scheme",
-    "CiderConsole typeClass": "ConsoleTypeStyle", "CiderConsole schemeClass": "Scheme",
+    "CiderSite TypeStyle": "TypeStyle", "CiderSite Scheme": "Scheme",
+    "CiderConsole ConsoleTypeStyle": "ConsoleTypeStyle", "CiderConsole ConsoleScheme": "Scheme",
   ]
   var cases: [String: String] = [:]
   for module in ["CiderSite", "CiderConsole"] {
     for string in try kitStrings(ofModule: module) {
       guard let caseName = string.caseName else { continue }
       let name = try #require(
-        enums["\(module) \(string.function)"], "\(module): \(string.function)")
+        enums["\(module) \(string.owner)"], "\(module): \(string.owner)")
       cases[string.text] = "\(name).\(caseName).class"
     }
   }

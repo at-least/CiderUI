@@ -106,6 +106,8 @@ let jobsHTML = jobsPage.document.render()
 
 The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.servedFiles`, as above.
 
+A button or a form that asks before it sends its request takes a `ConsoleConfirm`, the question and the words of the page's confirm dialog: `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)`, or `ConsoleForm(hx:confirm:id:class:children:)` around the form's fields. Both write the question for htmx and the dialog's words for the page's script together, so neither can be left out.
+
 ### Your own utilities
 
 A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `utilities.css`, and the sources your classes are written in:

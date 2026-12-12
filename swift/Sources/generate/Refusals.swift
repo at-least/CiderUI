@@ -230,6 +230,10 @@ let refusals = [
         ".link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)",
       "ConsoleButton.hx":
         "the request the button asks before, hx: Hx(request: .post(\"/path\")), on which confirm: writes its question as hx-confirm",
+      "ConsoleForm.confirm":
+        "ConsoleConfirm(question:action:), the question and the words of the page's confirm dialog; a form that does not ask is TypedHTML's Form",
+      "ConsoleForm.hx":
+        "the request the form asks before, hx: Hx(request: .post(\"/path\")), on which confirm: writes its question as hx-confirm",
       "ConsoleBanner.color": ".info, .success, .warning or .error",
       "ConsoleStatus.color": ".info, .success, .warning or .error",
       "ConsoleEmptyState.size": ".small or .large",

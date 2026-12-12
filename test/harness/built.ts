@@ -17,8 +17,9 @@ function utilities(sheet: string): string[] {
 // decision 34
 function setEntry(set: string): string {
   const own = parts().filter((part) => part.set === set);
-  const sheets = own.map((part) => `${part.dir}/${part.name}.css`);
-  const classes = ["type.css", ...sheets].flatMap(utilities).join(" ");
+  // the site set's type is apple.com's; the console's is console-page.css's
+  const sheets = [...(set === "site" ? ["type.css"] : []), ...own.map((part) => `${part.dir}/${part.name}.css`)];
+  const classes = sheets.flatMap(utilities).join(" ");
   return [
     `@import "tailwindcss" source(none);`,
     `@source inline(${JSON.stringify(classes)});`,

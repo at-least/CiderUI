@@ -31,6 +31,14 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
     ("let x = Div(class: [\"cui-dl\", \"wide\"])", "1: a cui- string outside Kit.swift"),
     ("let id: ID = \"cui-globalnav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
     ("let s = #\"<p class=\"cui-x\">\"#", "1: a cui- string outside Kit.swift"),
+    (
+      "precondition(ok, \"no\", file: f, line: l)",
+      "1: precondition( prints nothing in a release build"
+    ),
+    ("preconditionFailure(\"no\")", "1: preconditionFailure( prints nothing in a release build"),
+    ("assert(ok)", "1: assert( prints nothing in a release build"),
+    ("assertionFailure(\"no\")", "1: assertionFailure( prints nothing in a release build"),
+    ("Swift.precondition(ok)", "1: precondition( prints nothing in a release build"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -44,6 +52,9 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "/// writes `cui-btn` itself\nlet x = 0",
     "// cui-dl\nlet x = \"dl\"",
     "let x = Kit.btn",
+    "if !ok { fatalError(message, file: fileID, line: line) }",
+    "// precondition(ok)\nlet assertion = 1",
+    "let x = rules.precondition(ok)",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])

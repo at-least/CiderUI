@@ -1000,6 +1000,45 @@ extension ConsoleField {
   }
 }
 
+extension ConsoleForm {
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    hx: Hx,
+    confirm: ConsoleConfirm,
+    id: String?,
+    class: [Class] = [],
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ConsoleForm requires hx: the request the form asks before, hx: Hx(request: .post(\"/path\")), on which confirm: writes its question as hx-confirm")
+  public init(
+    confirm: ConsoleConfirm,
+    id: ID? = nil,
+    class: [Class] = [],
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ConsoleForm requires confirm: ConsoleConfirm(question:action:), the question and the words of the page's confirm dialog; a form that does not ask is TypedHTML's Form")
+  public init(
+    hx: Hx,
+    id: ID? = nil,
+    class: [Class] = [],
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
 extension ConsoleLink {
   @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
@@ -1212,6 +1251,19 @@ extension ConsolePage {
     scheme: ConsoleScheme? = nil,
     content: [any Flow],
     overlays: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleSection {
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    title: String,
+    detail: String? = nil,
+    children: [any Flow],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {

@@ -15,19 +15,21 @@ import TypedHTML
   #expect(ConsoleTypeStyle.allCases.map(\.class.name) == want)
 }
 
-@Test func eachConsoleKitClassIsOneCiderUIsStylesheetsDefine() throws {
-  let components = URL(fileURLWithPath: repositoryRoot + "/components/console")
-  var css = try repositoryFile("base.css")
-  for part in try FileManager.default.contentsOfDirectory(atPath: components.path) {
-    css +=
-      (try? String(
-        contentsOf: components.appendingPathComponent("\(part)/\(part).css"), encoding: .utf8))
-      ?? ""
-  }
-  let missing = (Kit.classes + ConsoleScheme.allCases.map(\.class)).map(\.name).filter { name in
-    css.range(of: "\\.\(name)(?![a-z0-9-])", options: .regularExpression) == nil
-  }
-  #expect(missing == [])
+/// Decision 133: the sheet a console page links draws what the console writes, and no other class of the kit's.
+@Test func theConsoleSheetsClassesAreTheClassesTheConsoleWrites() throws {
+  let css = try repositoryFile("dist/console.css")
+  let drawn = Set(css.matches(of: /\.(cui-[a-z0-9-]+)/).map { String($0.output.1) })
+  let written = Set(
+    (Kit.classes + ConsoleTypeStyle.allCases.map(\.class) + ConsoleScheme.allCases.map(\.class))
+      .map(\.name))
+  #expect(
+    drawn.subtracting(written).sorted() == [],
+    "dist/console.css draws classes no console part writes: take each out of the console sheet's sources (base.css, theme.css, components/console/, console.css), or put it in the site set's (site.css, type.css)"
+  )
+  #expect(
+    written.subtracting(drawn).sorted() == [],
+    "CiderConsole writes classes dist/console.css does not draw: write each one's rule in its part's components/console/<name>/<name>.css, then npm run dist, or stop writing it"
+  )
 }
 
 /// Decision 101.

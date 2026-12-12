@@ -8,3 +8,31 @@
   --cui-set-divider: var(--cui-c-divider);
   --cui-set-link: var(--cui-c-link);
 }
+
+@layer base {
+  /* a color inherited from outside the block was resolved in the outside's
+     scheme */
+  .cui-dark {
+    color: var(--cui-c-text);
+    background-color: var(--cui-c-bg);
+    color-scheme: dark;
+  }
+
+  /* a control that grows to 44px itself is not listed: a target round a
+     control closer than 44px to the next covers the next one's */
+  @media (pointer: coarse) {
+    :where(.cui-btn, .cui-footer-copyright a) {
+      position: relative;
+    }
+
+    :where(.cui-btn, .cui-footer-copyright a)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

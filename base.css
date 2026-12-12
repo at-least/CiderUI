@@ -1,5 +1,5 @@
 @layer base {
-  /* not in tokens.css: an unlayered :root would beat `cui-dark` on <html>.
+  /* not in tokens.css: an unlayered :root would beat `cui-light` on <html>.
      :where(): the console's own overrides it, a `cui-dark` or `cui-light` wins */
   :where(:root) {
     color-scheme: light;
@@ -32,42 +32,17 @@
   }
 
   /* a color inherited from outside the block was resolved in the outside's
-     scheme */
-  .cui-dark,
+     scheme; `cui-dark` is the site set's (site.css), as the console follows
+     the system's */
   .cui-light {
     color: var(--cui-c-text);
     background-color: var(--cui-c-bg);
-  }
-
-  .cui-dark {
-    color-scheme: dark;
-  }
-
-  .cui-light {
     color-scheme: light;
   }
 
   :focus-visible {
     outline: var(--cui-focus-ring);
     outline-offset: var(--cui-focus-ring-offset);
-  }
-
-  /* a control that grows to 44px itself is not listed: a target round a
-     control closer than 44px to the next covers the next one's */
-  @media (pointer: coarse) {
-    :where(.cui-btn, .cui-footer-copyright a, .cui-console-link) {
-      position: relative;
-    }
-
-    :where(.cui-btn, .cui-footer-copyright a, .cui-console-link)::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, 44px);
-      height: max(100%, 44px);
-      transform: translate(-50%, -50%);
-    }
   }
 }
 

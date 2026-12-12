@@ -424,7 +424,7 @@ let consoleExamples: [Example] = [
         label: "Level", id: "level",
         control: .select(options: [
           Option(text: "Any Level"), Option(text: "Fatal"), Option(text: "Error"),
-        ]), name: "level")
+        ]))
     ]
   },
   Example(console: "header", id: "page") {

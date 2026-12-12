@@ -48,9 +48,6 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     node: P(children: [ConsoleTableCell(label: " ", href: "/jobs/12")]),
     want: #"<p><a href="/jobs/12" class="cui-console-table-link">—</a></p>"#),
   ConsoleDataCase(
-    testDescription: "a section of no title", node: ConsoleSection(title: "", children: []),
-    want: #"<h2 class="cui-console-h4-emph"></h2>"#),
-  ConsoleDataCase(
     testDescription: "an empty message, for a script to fill",
     node: ConsoleMessage(content: .line([])),
     want: #"<p class="cui-console-message" role="status"></p>"#),

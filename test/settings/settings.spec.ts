@@ -113,11 +113,11 @@ test("the console follows the system's appearance, the site set stays light, and
       want: lightGround,
     },
     {
-      what: "the console with cui-dark, the system light: dark",
+      what: "the console with the site set's cui-dark, the system light: light, as the console follows the system",
       set: "console",
       rootClass: "cui-dark",
       systemDark: false,
-      want: darkGround,
+      want: lightGround,
     },
     { what: "the site set, the system dark: light", set: "site", rootClass: "", systemDark: true, want: lightGround },
     {

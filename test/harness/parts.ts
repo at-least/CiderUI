@@ -71,11 +71,12 @@ export const surfaces: Readonly<Record<Set, readonly Surface[]>> = {
   ],
   console: [
     { name: "page", open: `<div class="cui-console-page">`, close: `</div>` },
-    { name: "dark", open: `<div class="cui-console-page cui-dark">`, close: `</div>` },
+    // the system's dark, which the console follows: its color-scheme, as no engine but Chromium emulates one per element
+    { name: "dark", open: `<div class="cui-console-page" style="color-scheme: dark">`, close: `</div>` },
     { name: "card", open: `<div class="cui-console-page"><div class="cui-console-card">`, close: `</div></div>` },
     {
       name: "card dark",
-      open: `<div class="cui-console-page cui-dark"><div class="cui-console-card">`,
+      open: `<div class="cui-console-page" style="color-scheme: dark"><div class="cui-console-card">`,
       close: `</div></div>`,
     },
   ],

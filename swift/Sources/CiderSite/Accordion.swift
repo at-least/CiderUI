@@ -21,10 +21,13 @@ public struct Accordion: FlowPart {
   }
 
   public struct Item: Sendable {
-    let title: String
+    let title: Words
     let children: [any Flow]
 
-    public init(title: String, children: [any Flow]) {
+    public init(
+      title: Words, children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line
+    ) {
+      CallSite(fileID: fileID, line: line).check(title, named: "Accordion.Item title")
       self.title = title
       self.children = children
     }

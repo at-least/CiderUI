@@ -28,6 +28,7 @@ public struct PillButton: PhrasingPart {
     let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + `class`
     switch action {
     case .link(let href):
+      site.requireURL(href, named: "PillButton action's URL")
       content = [
         A(
           href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,

@@ -32,7 +32,10 @@ type SweepSheet = "type" | "kit" | "own" | "breakpoints" | "padding";
 export function readSweepEntries(): Record<SweepSheet, string> {
   return {
     // the type's classes, a variant of a rung and a utility over one (test/type/)
-    type: kitEntry(["index.css"], [...readTypeClasses(), "lg:cui-headline-elevated", "text-[20px]"].join(" ")),
+    type: kitEntry(
+      ["index.css", "type.css"],
+      [...readTypeClasses(), "lg:cui-headline-elevated", "text-[20px]"].join(" "),
+    ),
     // the base, the site set's slots, the dark variant and the breakpoints (test/page/)
     kit: kitEntry(
       ["index.css", "site.css"],

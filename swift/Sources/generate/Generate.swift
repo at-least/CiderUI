@@ -21,7 +21,7 @@ enum Generate {
     }
     outputs.append(
       (
-        fontsPath, fontsSource(faces: try readFonts(root: repositoryRoot)),
+        fontsPath, try fontsSource(faces: try readFonts(root: repositoryRoot)),
         "wrote \(fontsPath) from fonts/"
       ))
     for autocomplete in autocompletes {
@@ -41,11 +41,20 @@ enum Generate {
     }
     // Every file is made before any is written, so a refusal leaves the tree as it was.
     for output in outputs {
-      try output.text.write(
-        toFile: repositoryRoot + "/" + output.path, atomically: true, encoding: .utf8)
-      print(output.said)
+      if try writeIfChanged(output.text, toFile: repositoryRoot + "/" + output.path) {
+        print(output.said)
+      } else {
+        print("unchanged \(output.path)")
+      }
     }
   }
+}
+
+/// A file of the same text is left as it is, so the build does not compile its module again.
+func writeIfChanged(_ text: String, toFile path: String) throws -> Bool {
+  if let old = try? String(contentsOfFile: path, encoding: .utf8), old == text { return false }
+  try text.write(toFile: path, atomically: true, encoding: .utf8)
+  return true
 }
 
 let lucidePath = "swift/Sources/CiderIcons/Lucide.generated.swift"

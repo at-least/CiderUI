@@ -43,8 +43,8 @@ trap in each element a part builds of them, not counted:
 
 | call | rule | sites |
 |---|---|---|
-| `requireURL` | an empty URL | 6 |
-| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:`, decision 111; none on the chart's plot and bars, decision 117) | 15 |
+| `requireURL` | an empty URL | 7 |
+| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:`, decision 111; none on the chart's plot and bars, decision 117) | 16 |
 | `requireDistinct` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
 | `require` | a pattern on a number input, in `ConsoleField`'s (decision 110); a custom command without `--`, in `ConsoleButton`'s (decision 122); an empty title, in `ConsoleDialog`'s (decision 126) | 3 |
@@ -176,7 +176,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 
 | # | Go | Swift | Where |
 |---|---|---|---|
-| 1 | a `cui-` class the page's set lacks, with the nearest named (`TestCheckMarkupRefusesAClassTheKitLacks`), written by a part | a part writes only its set's `Kit` constants, each held to the stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`, `eachConsoleKitClassIsOneCiderUIsStylesheetsDefine`), and each class an example writes is one of its set's (`eachKitClassAnExampleWritesIsOneOfItsSets`) | ported |
+| 1 | a `cui-` class the page's set lacks, with the nearest named (`TestCheckMarkupRefusesAClassTheKitLacks`), written by a part | a part writes only its set's `Kit` constants, each held to the stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`, `theConsoleSheetsClassesAreTheClassesTheConsoleWrites`), and each class an example writes is one of its set's (`eachKitClassAnExampleWritesIsOneOfItsSets`) | ported |
 | 2 | the same, on a site's own element (`Div(class: ["cui-btn"])`) | CiderLint refuses the `cui-` string in a site's sources at build, naming the part or the style to use (`siteFindings`; swift/scripts/plugin.sh's fixture); a kit class given to a part traps (the site set's row 35, the console set's row 66) | ported |
 | 3 | a class of the other set, written by a part | `eachKitClassAnExampleWritesIsOneOfItsSets` reads each set's classes from its parts' stylesheets | ported |
 | 4 | the same, by a site: a site part in a console page | `ConsoleContent(children:)` takes any `Flow`, a `PillButton` too, and no site made the mistake: crashcart's history and ciderui's from 2026-12-04 (searched 2026-12-11) put no site part in a console page | dropped |

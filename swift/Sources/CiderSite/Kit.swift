@@ -58,37 +58,6 @@ enum Kit {
   static func globalNavPostForm(number place: Int) -> ID {
     "cui-globalnav-post-\(place)"
   }
-
-  static func typeClass(_ style: TypeStyle) -> Class {
-    switch style {
-    case .headlineElevated: "cui-headline-elevated"
-    case .headline: "cui-headline"
-    case .headlineReduced: "cui-headline-reduced"
-    case .eyebrowElevated: "cui-eyebrow-elevated"
-    case .eyebrow: "cui-eyebrow"
-    case .eyebrowReduced: "cui-eyebrow-reduced"
-    case .callout: "cui-callout"
-    case .label: "cui-label"
-    case .quote: "cui-quote"
-    case .quoteReduced: "cui-quote-reduced"
-    case .manifesto: "cui-manifesto"
-    case .introElevated: "cui-intro-elevated"
-    case .intro: "cui-intro"
-    case .tout: "cui-tout"
-    case .body: "cui-body"
-    case .bodyTight: "cui-body-tight"
-    case .bodyReduced: "cui-body-reduced"
-    case .bodyReducedTight: "cui-body-reduced-tight"
-    case .caption: "cui-caption"
-    }
-  }
-
-  static func schemeClass(_ scheme: Scheme) -> Class {
-    switch scheme {
-    case .dark: "cui-dark"
-    case .light: "cui-light"
-    }
-  }
 }
 
 extension CallSite {
@@ -120,7 +89,27 @@ public enum TypeStyle: CaseIterable, Sendable {
   case caption
 
   public var `class`: Class {
-    Kit.typeClass(self)
+    switch self {
+    case .headlineElevated: "cui-headline-elevated"
+    case .headline: "cui-headline"
+    case .headlineReduced: "cui-headline-reduced"
+    case .eyebrowElevated: "cui-eyebrow-elevated"
+    case .eyebrow: "cui-eyebrow"
+    case .eyebrowReduced: "cui-eyebrow-reduced"
+    case .callout: "cui-callout"
+    case .label: "cui-label"
+    case .quote: "cui-quote"
+    case .quoteReduced: "cui-quote-reduced"
+    case .manifesto: "cui-manifesto"
+    case .introElevated: "cui-intro-elevated"
+    case .intro: "cui-intro"
+    case .tout: "cui-tout"
+    case .body: "cui-body"
+    case .bodyTight: "cui-body-tight"
+    case .bodyReduced: "cui-body-reduced"
+    case .bodyReducedTight: "cui-body-reduced-tight"
+    case .caption: "cui-caption"
+    }
   }
 }
 
@@ -130,6 +119,9 @@ public enum Scheme: CaseIterable, Sendable {
   case light
 
   public var `class`: Class {
-    Kit.schemeClass(self)
+    switch self {
+    case .dark: "cui-dark"
+    case .light: "cui-light"
+    }
   }
 }

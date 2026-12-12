@@ -4,7 +4,6 @@ import TypedHTML
 
 public struct ConsoleContent: FlowPart {
   public let content: [any Flow]
-  let sidebar: ConsoleSidebar?
   let pageTitle: Words
 
   /// - Parameter title: The page's `<h1>` and its `<title>`, which with a `sidebar:` of another `wordmark:` is
@@ -39,7 +38,6 @@ public struct ConsoleContent: FlowPart {
         id: MainLandmark.id, class: [Kit.contentMain], tabindex: -1, children: main + children,
         fileID: fileID, line: line))
     content = [Div(class: [Kit.content], children: outside, fileID: fileID, line: line)]
-    self.sidebar = sidebar
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {
         title

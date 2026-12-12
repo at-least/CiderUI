@@ -2,6 +2,18 @@
 
 import TypedHTML
 
+extension Accordion.Item {
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    title: String,
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
 extension DescriptionList {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(

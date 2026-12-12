@@ -349,9 +349,12 @@ test("an example is framed as its set's page holds it, and shown on a surface in
     surfaces.console.map((surface) => [surface.name, on(surface, console)]),
     [
       ["page", '<div class="cui-console-page"><a>x</a></div>'],
-      ["dark", '<div class="cui-console-page cui-dark"><a>x</a></div>'],
+      ["dark", '<div class="cui-console-page" style="color-scheme: dark"><a>x</a></div>'],
       ["card", '<div class="cui-console-page"><div class="cui-console-card"><a>x</a></div></div>'],
-      ["card dark", '<div class="cui-console-page cui-dark"><div class="cui-console-card"><a>x</a></div></div>'],
+      [
+        "card dark",
+        '<div class="cui-console-page" style="color-scheme: dark"><div class="cui-console-card"><a>x</a></div></div>',
+      ],
     ],
   );
   assert.deepEqual(
@@ -389,13 +392,17 @@ test("a sweep's document is its markup on its sheet, its fonts served, a font's 
   }
 });
 
-test("an example is written in the page's language, a dark one inside a cui-dark section", () => {
-  const document = html("p{}", { example: "<p>x</p>", dark: true, lang: "zh-Hant" });
+test("an example is written in the page's language, a dark site one inside a cui-dark section, a dark console one under the system's dark", () => {
+  const document = html("p{}", { example: "<p>x</p>", dark: true, lang: "zh-Hant" }, "site");
   assert.match(document, /^<!doctype html><html lang="zh-Hant">.*<style>p\{\}<\/style>/);
   assert.match(document, /<body><section class="cui-dark"><p>x<\/p><\/section><\/body><\/html>$/);
   assert.match(
-    html("p{}", { example: "<p>x</p>", dark: false, lang: "en" }),
-    /<html lang="en">.*<body><p>x<\/p><\/body>/s,
+    html("p{}", { example: "<p>x</p>", dark: true, lang: "en" }, "console"),
+    /^<!doctype html><html lang="en" style="color-scheme: dark">.*<body><p>x<\/p><\/body>/s,
+  );
+  assert.match(
+    html("p{}", { example: "<p>x</p>", dark: false, lang: "en" }, "console"),
+    /<html lang="en"><head>.*<body><p>x<\/p><\/body>/s,
   );
 });
 

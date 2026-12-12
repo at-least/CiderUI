@@ -80,13 +80,12 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     iconOnly.render()
       == #"<button type="button" id="delete-12" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
     "got: \(iconOnly.render())")
-  let formAsk = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
-  let form = Form(
-    hx: formAsk.hx(Hx(request: .post("/jobs/12/delete"))), dataset: formAsk.dataset,
+  let form = ConsoleForm(
+    hx: Hx(request: .post("/jobs/12/delete")), confirm: ask, id: "delete-12",
     children: [ConsoleButton(label: "Delete", action: .submit())])
   #expect(
-    form.render().hasPrefix(
-      #"<form hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete">"#),
+    form.render()
+      == #"<form id="delete-12" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"><button type="submit" class="cui-console-btn">Delete</button></form>"#,
     "got: \(form.render())")
 }
 
@@ -116,11 +115,13 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     label: "Note", id: "note", control: .textarea(text: "Hi", rows: 2), required: true)
   #expect(
     email.render().contains(
-      #"<input autocomplete="email" type="email" id="email" class="cui-console-field-input">"#),
+      #"<input autocomplete="email" name="email" type="email" id="email" class="cui-console-field-input">"#
+    ),
     "got: \(email.render())")
   #expect(
     note.render().contains(
-      #"<textarea required rows="2" id="note" class="cui-console-field-input">Hi</textarea>"#),
+      #"<textarea name="note" required rows="2" id="note" class="cui-console-field-input">Hi</textarea>"#
+    ),
     "got: \(note.render())")
 }
 
@@ -186,11 +187,12 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let unbounded = ConsoleField(label: "Any", id: "a", control: .input(type: .number))
   let suffix = ConsoleField(
     label: "Suffix", id: "suffix", control: .input(pattern: "[A-Za-z0-9]{1,40}"))
-  #expect(count.render().contains(#"<input max="1000" min="1" type="number" value="100""#))
-  #expect(floor.render().contains(#"<input min="1" type="number""#))
-  #expect(ceiling.render().contains(#"<input max="9" type="number""#))
-  #expect(unbounded.render().contains(#"<input type="number" id="a""#))
-  #expect(suffix.render().contains(#"<input pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
+  #expect(count.render().contains(#"<input max="1000" min="1" name="n" type="number" value="100""#))
+  #expect(floor.render().contains(#"<input min="1" name="v" type="number""#))
+  #expect(ceiling.render().contains(#"<input max="9" name="l" type="number""#))
+  #expect(unbounded.render().contains(#"<input name="a" type="number" id="a""#))
+  #expect(
+    suffix.render().contains(#"<input name="suffix" pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
 }
 
 @Test func aConsoleFieldWritesAutofocusOnEachControl() {
@@ -221,4 +223,17 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     blocks.render()
       == #"<div id="phone_result" class="cui-console-message" role="status" hx-preserve="true"></div>"#
   )
+}
+
+/// Decision 86.
+@Test func aConsoleFieldOfNoNameIsNamedItsID() {
+  let field = ConsoleField(label: "Invoice", id: "invoice", control: .input())
+  #expect(
+    field.render().contains(
+      #"<input name="invoice" id="invoice" class="cui-console-field-input">"#),
+    "got: \(field.render())")
+  let named = ConsoleField(
+    label: "Plan", id: "plan", control: .select(options: []),
+    name: "tier")
+  #expect(named.render().contains(#"<select name="tier" id="plan""#), "got: \(named.render())")
 }

@@ -98,37 +98,6 @@ package enum Kit {
   static func isKits(_ name: Class) -> Bool {
     name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.map(\.class).contains(name)
   }
-
-  static func typeClass(_ style: ConsoleTypeStyle) -> Class {
-    switch style {
-    case .h1Plus: "cui-console-h1-plus"
-    case .h1PlusEmph: "cui-console-h1-plus-emph"
-    case .h1: "cui-console-h1"
-    case .h1Emph: "cui-console-h1-emph"
-    case .h2: "cui-console-h2"
-    case .h3: "cui-console-h3"
-    case .h3Emph: "cui-console-h3-emph"
-    case .h4: "cui-console-h4"
-    case .h4Emph: "cui-console-h4-emph"
-    case .h5: "cui-console-h5"
-    case .h5Emph: "cui-console-h5-emph"
-    case .h6: "cui-console-h6"
-    case .h6Emph: "cui-console-h6-emph"
-    case .body: "cui-console-body"
-    case .bodyEmph: "cui-console-body-emph"
-    case .small: "cui-console-small"
-    case .smallEmph: "cui-console-small-emph"
-    case .xs: "cui-console-xs"
-    case .xsEmph: "cui-console-xs-emph"
-    case .mono: "cui-console-mono"
-    }
-  }
-
-  static func schemeClass(_ scheme: ConsoleScheme) -> Class {
-    switch scheme {
-    case .light: "cui-light"
-    }
-  }
 }
 
 extension CallSite {
@@ -161,7 +130,28 @@ public enum ConsoleTypeStyle: CaseIterable, Sendable {
   case mono
 
   public var `class`: Class {
-    Kit.typeClass(self)
+    switch self {
+    case .h1Plus: "cui-console-h1-plus"
+    case .h1PlusEmph: "cui-console-h1-plus-emph"
+    case .h1: "cui-console-h1"
+    case .h1Emph: "cui-console-h1-emph"
+    case .h2: "cui-console-h2"
+    case .h3: "cui-console-h3"
+    case .h3Emph: "cui-console-h3-emph"
+    case .h4: "cui-console-h4"
+    case .h4Emph: "cui-console-h4-emph"
+    case .h5: "cui-console-h5"
+    case .h5Emph: "cui-console-h5-emph"
+    case .h6: "cui-console-h6"
+    case .h6Emph: "cui-console-h6-emph"
+    case .body: "cui-console-body"
+    case .bodyEmph: "cui-console-body-emph"
+    case .small: "cui-console-small"
+    case .smallEmph: "cui-console-small-emph"
+    case .xs: "cui-console-xs"
+    case .xsEmph: "cui-console-xs-emph"
+    case .mono: "cui-console-mono"
+    }
   }
 }
 
@@ -170,6 +160,8 @@ public enum ConsoleScheme: CaseIterable, Sendable {
   case light
 
   var `class`: Class {
-    Kit.schemeClass(self)
+    switch self {
+    case .light: "cui-light"
+    }
   }
 }

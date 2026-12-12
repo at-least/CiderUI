@@ -166,7 +166,7 @@ async function readCase(
   }
   const driver = safariDriver(browser, target);
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
-  await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body)));
+  await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
   try {
     await driver.resize(selection.first, testCase.height);
   } catch (error) {

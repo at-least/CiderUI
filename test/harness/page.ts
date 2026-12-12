@@ -62,7 +62,7 @@ export interface Settings {
 const asSet: Settings = { systemDark: false, moreContrast: false };
 
 export async function open(browser: Browser, set: Sheet, body: Body, options: PageOptions): Promise<Page> {
-  return openDocument(browser, html(readSheet(set, fontsOrigin), body), options);
+  return openDocument(browser, html(readSheet(set, fontsOrigin), body, set), options);
 }
 
 export async function openDocument(

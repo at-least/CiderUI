@@ -5,10 +5,11 @@ public struct ConsoleSection: FlowPart {
   public let content: [any Flow]
 
   public init(
-    title: String, detail: String? = nil, children: [any Flow], fileID: StaticString = #fileID,
+    title: Words, detail: String? = nil, children: [any Flow], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(title, named: "ConsoleSection title")
     let heading = H2(
       class: [ConsoleTypeStyle.h4Emph.class], children: [title], fileID: fileID, line: line)
     content = [

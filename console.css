@@ -10,3 +10,22 @@
   --cui-set-divider: var(--cui-c-console-neutral-border-tertiary);
   --cui-set-link: var(--cui-c-console-brand-label-primary);
 }
+
+@layer base {
+  /* a control that grows to 44px itself is not listed */
+  @media (pointer: coarse) {
+    :where(.cui-console-link) {
+      position: relative;
+    }
+
+    :where(.cui-console-link)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

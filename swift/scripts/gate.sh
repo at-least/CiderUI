@@ -43,6 +43,8 @@ echo "swift gate: $(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{
 timed test
 swift/scripts/compile-fail.sh
 timed compile-fail
+swift/scripts/release-trap.sh
+timed release-trap
 swift/scripts/plugin.sh
 timed plugin
 swift/scripts/linux.sh | tee "$snapshot/linux.out"

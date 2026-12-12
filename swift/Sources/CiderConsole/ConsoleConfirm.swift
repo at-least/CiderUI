@@ -1,12 +1,11 @@
 import CiderKit
 import TypedHTML
 
-/// Decision 125. An element that asks other than `ConsoleButton(hx:confirm:)` (a `Form`) takes both
-/// `hx: confirm.hx(Hx(request: …))` and `dataset: confirm.dataset`: the page's dialog reads the dataset.
+/// Decision 125: `ConsoleButton(hx:confirm:)` and `ConsoleForm(hx:confirm:children:)` take it.
 public struct ConsoleConfirm: Sendable {
   let question: Words
-
-  public let dataset: [DataAttribute]
+  /// The `data-confirm-*` the page's dialog reads.
+  let attributes: [DataAttribute]
 
   public init(
     question: Words, action: Words, detail: Words? = nil, destructive: Bool = false,
@@ -16,18 +15,18 @@ public struct ConsoleConfirm: Sendable {
     site.check(question, named: "ConsoleConfirm question")
     site.check(action, named: "ConsoleConfirm action")
     site.check(detail, named: "ConsoleConfirm detail")
-    var dataset = [DataAttribute(name: Self.action, value: action, fileID: fileID, line: line)]
+    var attributes = [DataAttribute(name: Self.action, value: action, fileID: fileID, line: line)]
     if let detail {
-      dataset.append(DataAttribute(name: Self.detail, value: detail, fileID: fileID, line: line))
+      attributes.append(DataAttribute(name: Self.detail, value: detail, fileID: fileID, line: line))
     }
     if destructive {
-      dataset.append(DataAttribute(name: Self.color, value: "error", fileID: fileID, line: line))
+      attributes.append(DataAttribute(name: Self.color, value: "error", fileID: fileID, line: line))
     }
     self.question = question
-    self.dataset = dataset
+    self.attributes = attributes
   }
 
-  public func hx(_ hx: Hx, fileID: StaticString = #fileID, line: UInt = #line) -> Hx {
+  func asking(_ hx: Hx, fileID: StaticString, line: UInt) -> Hx {
     hx.confirming(question, fileID: fileID, line: line)
   }
 

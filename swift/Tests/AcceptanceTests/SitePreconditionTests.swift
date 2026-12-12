@@ -243,3 +243,27 @@ import TypedHTML
       "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;"),
     "stderr: \(stderr)")
 }
+
+@Test func anAccordionItemOfAnEmptyTitleTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Accordion.Item(title: " ", children: [])
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"Accordion.Item title: Words " " are empty or whitespace"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aPillLinkOfAnEmptyURLTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = PillButton(label: "Buy", action: .link(""))
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("PillButton action's URL is empty: give the URL it links to"),
+    "stderr: \(stderr)")
+}

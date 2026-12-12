@@ -52,6 +52,9 @@ let package = Package(
       name: "generate", dependencies: ["Repository"], path: "swift/Sources/generate",
       swiftSettings: gated),
     .executableTarget(
+      name: "release-trap", dependencies: ["CiderSite"], path: "swift/Sources/release-trap",
+      swiftSettings: gated, plugins: lint),
+    .executableTarget(
       name: "examples",
       dependencies: [
         "CiderSite", "CiderConsole", "CiderIcons", "CiderKit", "Repository", typedHTML,

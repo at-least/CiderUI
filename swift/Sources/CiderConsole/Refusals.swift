@@ -223,7 +223,25 @@ extension ConsoleConfirm {
   @available(
     *, unavailable,
     message:
-      "a ConsoleConfirm holds its question: ConsoleConfirm(question: \"Delete job 12?\", action: …), which ConsoleButton(hx:confirm:), or confirm.hx(_:) on a form's Hx, writes as hx-confirm: leave confirm: out of the Hx"
+      "a form that asks is ConsoleForm(hx:confirm:children:), which writes the question as hx-confirm and the dialog's data-confirm-* together"
+  )
+  public func hx(_ hx: Hx, fileID: StaticString = #fileID, line: UInt = #line) -> Hx {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a form that asks is ConsoleForm(hx:confirm:children:), which writes the question as hx-confirm and the dialog's data-confirm-* together"
+  )
+  public var dataset: [DataAttribute] {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a ConsoleConfirm holds its question: ConsoleConfirm(question: \"Delete job 12?\", action: …), which ConsoleButton(hx:confirm:) and ConsoleForm(hx:confirm:children:) write as hx-confirm: leave confirm: out of the Hx"
   )
   public init(
     action: Words, detail: Words? = nil, destructive: Bool = false,

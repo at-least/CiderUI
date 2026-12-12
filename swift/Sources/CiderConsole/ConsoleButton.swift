@@ -27,7 +27,7 @@ public struct ConsoleButton: PhrasingPart {
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: confirm.hx(hx, fileID: fileID, line: line), confirm: confirm,
+      hx: confirm.asking(hx, fileID: fileID, line: line), confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
@@ -53,7 +53,7 @@ public struct ConsoleButton: PhrasingPart {
     content = Self.content(
       label: nil, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: confirm.hx(hx, fileID: fileID, line: line), confirm: confirm,
+      hx: confirm.asking(hx, fileID: fileID, line: line), confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
@@ -89,7 +89,7 @@ public struct ConsoleButton: PhrasingPart {
       dataset.append(
         DataAttribute(name: OwnData.size, value: size.value, fileID: fileID, line: line))
     }
-    dataset += (confirm?.dataset ?? []) + scriptData.map(\.attribute)
+    dataset += (confirm?.attributes ?? []) + scriptData.map(\.attribute)
     let classes = [Kit.btn] + `class`
     switch action {
     case .link(let href):

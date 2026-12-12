@@ -1,6 +1,6 @@
 @layer base {
-  /* the system's appearance, as the HIG asks; `cui-light` or `cui-dark` on <html>
-     sets it. In base, after base.css's: a part's layer would beat those classes. */
+  /* the system's appearance, as the HIG asks; `cui-light` on <html> holds a
+     page light. In base, after base.css's: a part's layer would beat that class. */
   :where(:root) {
     color-scheme: light dark;
   }

@@ -9,8 +9,11 @@ package struct CallSite: Sendable {
     self.line = line
   }
 
+  /// Decision 131: `fatalError`, as an optimized build's `precondition` prints no message.
   package func require(_ condition: Bool, _ message: @autoclosure () -> String) {
-    precondition(condition, message(), file: fileID, line: line)
+    if !condition {
+      fatalError(message(), file: fileID, line: line)
+    }
   }
 
   package func requireURL(_ url: URLValue, named parameter: String) {

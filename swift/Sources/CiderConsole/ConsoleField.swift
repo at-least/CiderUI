@@ -16,6 +16,8 @@ public struct ConsoleField: FlowPart {
     site.check(id, named: "ConsoleField id")
     site.check(name, named: "ConsoleField name")
     site.requirePageClasses(`class`, named: "ConsoleField class")
+    // decision 86: the id spells the name, as TextField's
+    let name = name ?? FormName(id)
     let error = error.map { (words: $0, id: id.extended(by: "-error", fileID: fileID, line: line)) }
     let aria = error.map {
       ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)
@@ -59,7 +61,7 @@ public struct ConsoleField: FlowPart {
 
   private static func input(
     type: InputKind?, value: String?, placeholder: String?, autocomplete: Autocomplete?,
-    pattern: String?, disabled: Bool, name: FormName?, required: Bool, autofocus: Bool, id: ID,
+    pattern: String?, disabled: Bool, name: FormName, required: Bool, autofocus: Bool, id: ID,
     class: [Class], aria: ARIA?, hx: Hx?, site: CallSite
   ) -> Input {
     site.require(
