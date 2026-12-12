@@ -181,13 +181,60 @@ extension ConsoleTableBody {
 @Test func aConfirmOfEmptyWordsTrapsNamingItsParameter() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsoleConfirm(action: "Delete", detail: " ")
+    _ = ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: " ")
   }
   let stderr = standardError(of: result)
   #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(#"ConsoleConfirm detail: Words " " are empty or whitespace"#),
     "stderr: \(stderr)")
+}
+
+@Test func aConfirmOfAnEmptyQuestionTrapsOnItsLine() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleConfirm(question: "", action: "Delete")
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleConfirm question: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
+}
+
+private let askingButtonLine = #line + 3
+private func writeButtonWhoseHxAlsoAsks() {
+  let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
+  _ = ConsoleButton(
+    label: "Delete", action: .button(),
+    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask)
+}
+
+private let askingFormLine = #line + 3
+private func writeFormHxThatAlsoAsks() {
+  let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
+  _ = ask.hx(Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"))
+}
+
+@Test func aConfirmingButtonWhoseHxAlsoAsksTrapsOnTheButtonsLine() async {
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    writeButtonWhoseHxAlsoAsks()
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(askingButtonLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"Hx confirming("Delete job 12?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+    ), "stderr: \(stderr)")
+}
+
+@Test func aFormsConfirmWhoseHxAlsoAsksTrapsOnTheHxLine() async {
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    writeFormHxThatAlsoAsks()
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(askingFormLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("this Hx already asks \"Sure?\""), "stderr: \(stderr)")
 }
 
 @Test func aButtonsScriptDataOfItsSizeTraps() async {

@@ -255,6 +255,20 @@ func eachValueMadeFromALiteralHasAStringTwinNamingItsType(type: String, message:
   #expect(!source.contains("requires"))
 }
 
+@Test func aRequiredParameterAnotherInitTakesTheCallWithoutHasNoTwin() throws {
+  let source = try twins(
+    of: """
+      public struct Part: FlowPart {
+        public init(hx: Hx? = nil) {
+        }
+        public init(hx: Hx, confirm: Confirm) {
+        }
+      }
+      """, phrases: ["Part.hx": "the request"])
+  #expect(source.contains("Part requires hx: the request"))
+  #expect(!source.contains("requires confirm"))
+}
+
 @Test func aRequiredParameterWithNoPhraseStopsTheGenerator() {
   let rules = Refusals(
     module: "Kit", imports: ["TypedHTML"], requiredPhrases: [:],

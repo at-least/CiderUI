@@ -2,4 +2,4 @@
 import CiderConsole
 
 let detail = "The job's runs are deleted too."
-let ask = ConsoleConfirm(action: "Delete", detail: detail)
+let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: detail)

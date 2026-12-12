@@ -224,10 +224,10 @@ extension ConsoleConfirm {
   @available(
     *, unavailable,
     message:
-      "the question is htmx's hx-confirm, on the asking element's hx: Hx(confirm:), which asks through the browser's confirm() where the page's script is not loaded; ConsoleConfirm holds what the page's dialog reads beside it"
+      "a ConsoleConfirm holds its question: ConsoleConfirm(question: \"Delete job 12?\", action: …), which ConsoleButton(hx:confirm:), or confirm.hx(_:) on a form's Hx, writes as hx-confirm: leave confirm: out of the Hx"
   )
   public init(
-    question: String, action: Words, detail: Words? = nil, destructive: Bool = false,
+    action: Words, detail: Words? = nil, destructive: Bool = false,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     fatalError("unavailable")
@@ -239,7 +239,8 @@ extension ConsoleConfirm {
       "a go-ahead that destroys is destructive: true, written data-confirm-color=\"error\", the one color the dialog's button takes"
   )
   public init(
-    action: Words, detail: Words? = nil, color: ConsoleColor, fileID: StaticString = #fileID,
+    question: Words, action: Words, detail: Words? = nil, color: ConsoleColor,
+    fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     fatalError("unavailable")

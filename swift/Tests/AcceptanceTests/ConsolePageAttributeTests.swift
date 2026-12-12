@@ -62,21 +62,29 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   )
 }
 
-/// Decision 125: an element that asks through the page's confirm dialog carries htmx's question and the dialog's
-/// data, the button's after its own and before the page's script data, a form's as its dataset.
+/// Decision 125: an element that asks through the page's confirm dialog carries the confirm's question as htmx's
+/// hx-confirm and the dialog's data, the button's after its own and before the page's script data, a form's through
+/// the confirm's hx(_:) and dataset.
 @Test func aConfirmingButtonAndFormCarryTheQuestionAndTheDialogsData() {
-  let ask = ConsoleConfirm(action: "Delete", detail: "Its runs go too.", destructive: true)
+  let ask = ConsoleConfirm(
+    question: "Delete job 12?", action: "Delete", detail: "Its runs go too.", destructive: true)
   let button = ConsoleButton(
     label: "Delete", action: .button(), destructive: true,
-    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Delete job 12?"), confirm: ask,
+    hx: Hx(request: .post("/jobs/12/delete")), confirm: ask,
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
     button.render()
       == #"<button type="button" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-color="error" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error" data-row="12">Delete</button>"#,
     "got: \(button.render())")
+  let iconOnly = ConsoleButton(
+    action: .button(), id: "delete-12", hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)
+  #expect(
+    iconOnly.render()
+      == #"<button type="button" id="delete-12" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
+    "got: \(iconOnly.render())")
+  let formAsk = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
   let form = Form(
-    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Delete job 12?"),
-    dataset: ConsoleConfirm(action: "Delete").dataset,
+    hx: formAsk.hx(Hx(request: .post("/jobs/12/delete"))), dataset: formAsk.dataset,
     children: [ConsoleButton(label: "Delete", action: .submit())])
   #expect(
     form.render().hasPrefix(

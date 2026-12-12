@@ -27,7 +27,8 @@ struct Refusals: Sendable {
     var blocks: [String] = []
     for partInit in inits {
       let twins = try twins(
-        of: partInit, types: types, phrasesUsed: &phrasesUsed,
+        of: partInit, siblings: inits.filter { $0.type == partInit.type }, types: types,
+        phrasesUsed: &phrasesUsed,
         substitutionsUsed: &substitutionsUsed)
       guard !twins.isEmpty else { continue }
       blocks.append("extension \(partInit.type) {\n" + twins.joined(separator: "\n") + "}\n")
@@ -56,7 +57,7 @@ struct Refusals: Sendable {
   }
 
   private func twins(
-    of partInit: PartInit, types: Set<String>, phrasesUsed: inout Set<String>,
+    of partInit: PartInit, siblings: [PartInit], types: Set<String>, phrasesUsed: inout Set<String>,
     substitutionsUsed: inout Set<Int>
   ) throws -> [String] {
     let parameters = partInit.parameters
@@ -97,6 +98,12 @@ struct Refusals: Sendable {
     }
     // A required parameter left out whose value the compiler's error does not say how to write.
     for (place, parameter) in parameters.enumerated() where !parameter.isPlain {
+      var replaced = parameters
+      replaced.remove(at: place)
+      // Another init takes the call without it (`ConsoleButton`'s `confirm:`, whose init without it is the plain one).
+      if siblings.contains(where: { $0.parameters.map(\.label) == replaced.map(\.label) }) {
+        continue
+      }
       let key = "\(partInit.type).\(parameter.label)"
       guard let phrase = requiredPhrases[key] else {
         throw SpecError(
@@ -105,8 +112,6 @@ struct Refusals: Sendable {
         )
       }
       phrasesUsed.insert(key)
-      var replaced = parameters
-      replaced.remove(at: place)
       twin("\(partInit.type) requires \(parameter.label): \(phrase)", parameters: replaced)
     }
     for (index, substitution) in substitutions.enumerated() where substitution.type == partInit.type
@@ -232,6 +237,8 @@ let refusals = [
     requiredPhrases: [
       "ConsoleButton.action":
         ".link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)",
+      "ConsoleButton.hx":
+        "the request the button asks before, hx: Hx(request: .post(\"/path\")), on which confirm: writes its question as hx-confirm",
       "ConsoleBanner.color": ".info, .success, .warning or .error",
       "ConsoleStatus.color": ".info, .success, .warning or .error",
       "ConsoleEmptyState.size": ".small or .large",

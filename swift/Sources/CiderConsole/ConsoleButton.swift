@@ -7,12 +7,28 @@ public struct ConsoleButton: PhrasingPart {
   public init(
     label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
-    aria: ARIA? = nil, hx: Hx? = nil, confirm: ConsoleConfirm? = nil,
-    scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
+    aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID, line: UInt = #line
   ) {
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: confirm,
+      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: nil,
+      scriptData: scriptData,
+      site: CallSite(fileID: fileID, line: line))
+  }
+
+  /// A button that asks before its request: `hx` with the confirm's question as its `hx-confirm`, and the confirm's
+  /// data after the button's own (decision 125).
+  public init(
+    label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
+    size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
+    aria: ARIA? = nil, hx: Hx, confirm: ConsoleConfirm, scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    content = Self.content(
+      label: label, action: action, icon: icon, variant: variant, size: size,
+      destructive: destructive, id: id, class: `class`, aria: aria,
+      hx: confirm.hx(hx, fileID: fileID, line: line), confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
@@ -20,12 +36,26 @@ public struct ConsoleButton: PhrasingPart {
   public init(
     action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx? = nil,
-    confirm: ConsoleConfirm? = nil, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
+    scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    content = Self.content(
+      label: nil, action: action, icon: icon, variant: variant, size: size,
+      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: nil,
+      scriptData: scriptData,
+      site: CallSite(fileID: fileID, line: line))
+  }
+
+  /// The button of no words that asks before its request, as the one with a label.
+  public init(
+    action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
+    destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx,
+    confirm: ConsoleConfirm, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     content = Self.content(
       label: nil, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: confirm,
+      destructive: destructive, id: id, class: `class`, aria: aria,
+      hx: confirm.hx(hx, fileID: fileID, line: line), confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
