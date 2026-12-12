@@ -29,7 +29,7 @@ npm run gate: every part, in headless Chromium and WebKit, against reference/'s 
 
 ## Use it
 
-The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/at-least/ciderui.git", from: "0.3.0")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/btn/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `swift/Sources/examples`. A target that builds pages takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` too, and its build fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead.
+The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/newlix/CiderUI.git", from: "0.3.0")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/btn/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `swift/Sources/examples`. A target that builds pages takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` too, and its build fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead.
 
 ```swift
 import CiderIcons
@@ -74,7 +74,7 @@ A set's stylesheet ships the utilities its examples write and no other: any othe
 The theme in `zola/` draws a [Zola](https://www.getzola.org) site (0.23.6 or later) in the same look: the global nav, the footer, its pages as a list, the markdown in apple.com's article type. It needs nothing but Zola. Add ciderui as a submodule and name the theme:
 
 ```sh
-git submodule add https://github.com/at-least/ciderui themes/ciderui
+git submodule add https://github.com/newlix/CiderUI themes/ciderui
 ```
 
 ```toml
