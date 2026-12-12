@@ -160,7 +160,7 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
         (probes[probe] ??= {})[width] = await readTarget(page, select);
       }
     }
-    return { browser: `chromium ${browser.version()} on linux`, probes };
+    return { browser: `chromium ${browser.version()} on ${process.platform}`, probes };
   } finally {
     await browser.close();
   }
