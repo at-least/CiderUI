@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
+import { environment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
-import { buildSite, pages } from "./site.ts";
+import { buildSite, buildTestSite, pages, readTestSitePublicDir } from "./site.ts";
 
 const scratch = scratchDirectory({ after }, "ciderui-zola-test-");
 
@@ -441,4 +442,38 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
     "a download of other bytes is refused",
   );
   assert.deepEqual(readdirSync(cache), [], "a refused download left its work directory");
+});
+
+test("the test site a run reads is built in a directory of the run's own, under the tree the image mounts", async (context) => {
+  const publicDir = await buildTestSite();
+  const own = join("node_modules", ".cache", "ciderui-zola-site", String(process.pid));
+  context.after(() => {
+    rmSync(join(root, own), { recursive: true, force: true });
+  });
+  assert.ok(publicDir.startsWith(`${own}/`), `${publicDir} is not under ${own}`);
+  assert.ok(existsSync(join(root, publicDir, "index.html")), `${publicDir} holds no index.html`);
+});
+
+test("a run handed no test site is refused naming npm run pw, and one handed it reads it under the checkout", (context) => {
+  const was = process.env[environment.testSite];
+  context.after(() => {
+    if (was === undefined) {
+      Reflect.deleteProperty(process.env, environment.testSite);
+    } else {
+      process.env[environment.testSite] = was;
+    }
+  });
+  for (const unset of [undefined, ""]) {
+    if (unset === undefined) {
+      Reflect.deleteProperty(process.env, environment.testSite);
+    } else {
+      process.env[environment.testSite] = unset;
+    }
+    assert.throws(
+      readTestSitePublicDir,
+      /^Error: CIDERUI_TEST_SITE is not set: npm run pw builds the Zola test site and sets it$/,
+    );
+  }
+  process.env[environment.testSite] = "site/public";
+  assert.equal(readTestSitePublicDir(), join(root, "site/public"));
 });
