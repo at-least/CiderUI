@@ -2,16 +2,26 @@ import Foundation
 import Repository
 import TypedHTML
 
+/// `swift run examples` writes every example into components/; `swift run examples <directory>` writes them under
+/// the directory instead, at the same paths, so a check can compare them with the tree's and leave it as it is.
 @main
 enum WriteExamples {
   static func main() throws {
-    // Every example is made before any is written, so a throw leaves components/ as it was.
+    let arguments = CommandLine.arguments.dropFirst()
+    guard arguments.count <= 1 else {
+      FileHandle.standardError.write(Data("usage: swift run examples [<directory>]\n".utf8))
+      exit(2)
+    }
+    let directory = arguments.first ?? repositoryRoot
+    // Every example is made before any is written, so a throw leaves the directory as it was.
     let markups = try everyExample.map { (path: $0.path, text: try $0.markup()) }
     for markup in markups {
-      try markup.text.write(
-        toFile: repositoryRoot + "/" + markup.path, atomically: true, encoding: .utf8)
+      let file = URL(fileURLWithPath: directory).appending(path: markup.path)
+      try FileManager.default.createDirectory(
+        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try markup.text.write(to: file, atomically: true, encoding: .utf8)
     }
-    print("wrote \(everyExample.count) examples under components/")
+    print("wrote \(everyExample.count) examples under \(directory)/components/")
   }
 }
 

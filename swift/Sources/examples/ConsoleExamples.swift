@@ -3,10 +3,6 @@ import CiderIcons
 import CiderKit
 @_spi(Raw) import TypedHTML
 
-private func p(_ words: String) -> P {
-  P(children: [words])
-}
-
 private func button(
   _ label: Words, variant: ConsoleButton.Variant? = nil, size: ConsoleButton.Size? = nil,
   destructive: Bool = false, disabled: Bool = false
@@ -18,10 +14,6 @@ private func button(
 
 private func row(_ children: [any Flow]) -> Div {
   Div(class: ["flex", "flex-wrap", "items-center", "gap-3"], children: children)
-}
-
-private func textLink(_ href: URLValue, words: String) -> ConsoleLink {
-  ConsoleLink(href: href, children: [words])
 }
 
 private func sidebar(
@@ -139,36 +131,33 @@ let consoleExamples: [Example] = [
       ConsoleBanner(
         color: .warning, title: "Symbols are missing",
         body: [
-          "Upload a dSYM in ", textLink("#settings", words: "Settings"),
+          "Upload a dSYM in ", ConsoleLink(href: "#settings", children: ["Settings"]),
           " to see function names in this crash.",
         ],
         actions: [ConsoleButton(label: "Upload dSYM", action: .link("#upload"), size: .small)])
     ]
   },
   Example(console: "banner", id: "colors") {
-    [
+    let banners:
+      [(color: ConsoleColor, before: String, href: URLValue, link: String, after: String)] =
+        [
+          (
+            .info, "A new version of the SDK is out. Read the ", "#release-notes", "release notes",
+            "."
+          ),
+          (.success, "The alert channel works. See the ", "#delivery-log", "delivery log", "."),
+          (.error, "The upload failed. ", "#retry", "Try again", " or check your connection."),
+        ]
+    return [
       Div(
         class: ["grid", "gap-3"],
-        children: [
+        children: banners.map { banner in
           ConsoleBanner(
-            color: .info,
+            color: banner.color,
             body: [
-              "A new version of the SDK is out. Read the ",
-              textLink("#release-notes", words: "release notes"), ".",
-            ]),
-          ConsoleBanner(
-            color: .success,
-            body: [
-              "The alert channel works. See the ", textLink("#delivery-log", words: "delivery log"),
-              ".",
-            ]),
-          ConsoleBanner(
-            color: .error,
-            body: [
-              "The upload failed. ", textLink("#retry", words: "Try again"),
-              " or check your connection.",
-            ]),
-        ])
+              banner.before, ConsoleLink(href: banner.href, children: [banner.link]), banner.after,
+            ])
+        })
     ]
   },
   Example(console: "btn", id: "variants") {
@@ -347,8 +336,10 @@ let consoleExamples: [Example] = [
             title: "Findings",
             children: [
               ConsoleSection(
-                title: "Needs You", children: [p("A section’s first block."), p("Its second.")]),
-              ConsoleSection(title: "Closed", children: [p("The next section’s block.")]),
+                title: "Needs You",
+                children: [P(children: ["A section’s first block."]), P(children: ["Its second."])]),
+              ConsoleSection(
+                title: "Closed", children: [P(children: ["The next section’s block."])]),
             ])
         ])
     ]
@@ -358,7 +349,7 @@ let consoleExamples: [Example] = [
       ConsoleButton(label: "Ignore…", action: .command(.showModal, for: "ignore")),
       ConsoleDialog(
         id: "ignore", title: "Ignore 3 issues?",
-        children: [p("Ignored issues come back when the condition you choose is met.")],
+        children: [P(children: ["Ignored issues come back when the condition you choose is met."])],
         action: ConsoleButton(label: "Cancel", action: .submit()),
         otherActions: [ConsoleButton(label: "Ignore", action: .submit(), variant: .filled)]),
     ]
@@ -369,8 +360,10 @@ let consoleExamples: [Example] = [
         class: [Kit.page, "grid", "gap-3"],
         children: [
           ConsoleDisclosure(
-            title: "12 system frames", children: [p("libsystem_kernel.dylib __pthread_kill + 8")]),
-          ConsoleDisclosure(title: "Source", children: [p("let total = items.reduce(0, +)")]),
+            title: "12 system frames",
+            children: [P(children: ["libsystem_kernel.dylib __pthread_kill + 8"])]),
+          ConsoleDisclosure(
+            title: "Source", children: [P(children: ["let total = items.reduce(0, +)"])]),
         ])
     ]
   },
@@ -436,7 +429,7 @@ let consoleExamples: [Example] = [
             of: ConsoleContent(
               title: "Issues", detail: "New and regressed issues in this project."),
             prefix: contentBefore, suffix: contentAfter),
-          p("The page’s content."),
+          P(children: ["The page’s content."]),
         ])
     ]
   },
@@ -449,7 +442,7 @@ let consoleExamples: [Example] = [
             of: ConsoleSection(
               title: "Alerts", detail: "Who hears about a new issue, and how.", children: []),
             prefix: #"<section class="cui-console-section">"#, suffix: "</section>"),
-          p("The section’s content."),
+          P(children: ["The section’s content."]),
         ])
     ]
   },
@@ -466,7 +459,11 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "link", id: "link") {
-    [Div(class: [Kit.page], children: [P(children: [textLink("#all", words: "See All")])])]
+    [
+      Div(
+        class: [Kit.page],
+        children: [P(children: [ConsoleLink(href: "#all", children: ["See All"])])])
+    ]
   },
   Example(console: "list", id: "list") {
     [
@@ -542,7 +539,7 @@ let consoleExamples: [Example] = [
         class: [Kit.page, "grid", "gap-2", "p-6"],
         children: [
           H2(class: [ConsoleTypeStyle.h4Emph.class], children: ["Acquisition"]),
-          p("First-time downloads fell 44% over the last 90 days."),
+          P(children: ["First-time downloads fell 44% over the last 90 days."]),
         ])
     ]
   },
@@ -601,7 +598,9 @@ let consoleExamples: [Example] = [
     [
       Div(
         class: [Kit.page],
-        children: [ConsoleProse(children: [P(children: [textLink("#", words: "Open")])])])
+        children: [
+          ConsoleProse(children: [P(children: [ConsoleLink(href: "#", children: ["Open"])])])
+        ])
     ]
   },
   Example(console: "prose", id: "prose") {
@@ -636,7 +635,7 @@ let consoleExamples: [Example] = [
         children: [
           ConsoleSection(
             title: "Alerts", detail: "Who hears about a new issue, and how.",
-            children: [p("A section’s first block."), p("Its second.")])
+            children: [P(children: ["A section’s first block."]), P(children: ["Its second."])])
         ])
     ]
   },
@@ -732,7 +731,7 @@ let consoleExamples: [Example] = [
           ConsoleTableColumn(label: "Actions") { _ in
             ConsoleButton(label: "Edit…", action: .button(), variant: .plain)
           },
-          ConsoleTableColumn(label: "Docs") { _ in textLink("#docs", words: "Docs") },
+          ConsoleTableColumn(label: "Docs") { _ in ConsoleLink(href: "#docs", children: ["Docs"]) },
         ],
         rows: [0])
     ]

@@ -18,19 +18,19 @@ swift/scripts/swift-format.sh lint || {
 timed format
 swift build --build-tests
 timed build
-# The examples are what the parts write (decision 78): written again, none may change. Here alone: linux.sh's tests
-# run on a copy of the checkout, where a rewritten file reaches no one.
+# The examples are what the parts write (decision 78): written again under a directory of the gate's own, none
+# differs from the tree's, which is left as it is.
 snapshot=$(mktemp -d)
 trap 'rm -rf "$snapshot"' EXIT
 copy_examples() {
   mkdir -p "$snapshot/$1"
   find components -path '*/examples/*.html' -print0 | tar -cf - --null -T - | tar -C "$snapshot/$1" -xf -
 }
-copy_examples before
-swift run --skip-build examples >/dev/null
-copy_examples after
-if ! (cd "$snapshot" && git diff --no-index --exit-code before after); then
-  echo "swift gate: the examples above are not what the parts write; swift run examples, run here, wrote them: look at the change and keep it with the part's, or fix the part" >&2
+copy_examples tree
+copy_examples written
+swift run --skip-build examples "$snapshot/written" >/dev/null
+if ! (cd "$snapshot" && git diff --no-index --exit-code tree written); then
+  echo "swift gate: the examples above are not what the parts write: swift run examples writes them; look at the change and keep it with the part's, or fix the part" >&2
   exit 1
 fi
 timed examples
