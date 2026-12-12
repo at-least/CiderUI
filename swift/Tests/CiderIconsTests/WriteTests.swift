@@ -14,7 +14,8 @@ import Testing
     [.modificationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: path)
   #expect(try !writeIfChanged("let a = 1\n", toFile: path))
   let kept = try FileManager.default.attributesOfItem(atPath: path)[.modificationDate] as? Date
-  #expect(written != nil && kept == Date(timeIntervalSince1970: 0))
+  #expect(written != nil, "the first write left no modification date")
+  #expect(kept == Date(timeIntervalSince1970: 0), "the unchanged text was written again")
   #expect(try writeIfChanged("let a = 2\n", toFile: path))
   #expect(try String(contentsOfFile: path, encoding: .utf8) == "let a = 2\n")
 }
