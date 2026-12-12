@@ -424,13 +424,13 @@ func partInits(in file: SourceFile, types declared: inout Set<String>) throws ->
         PartInit(
           type: types.map(\.name).joined(separator: "."),
           parameters: try topLevelParts(ofParenthesized: rest).map(parameter), line: place + 1,
-          text: try declaration(in: lines, at: place, of: file.path)))
+          text: try declaration(in: lines, at: place, path: file.path)))
     }
   }
   return inits
 }
 
-func declaration(in lines: [Substring], at place: Int, of path: String) throws -> String {
+func declaration(in lines: [Substring], at place: Int, path: String) throws -> String {
   let indent = lines[place].prefix { $0 == " " }
   guard let end = lines[place...].firstIndex(where: { $0 == indent + "}" }) else {
     throw SpecError(

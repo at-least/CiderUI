@@ -8,7 +8,7 @@ import Testing
 @Test func theFontsAreWhatTheGeneratorWritesNow() throws {
   let got = try repositoryFile(fontsPath)
   // a Bool, so a failure prints the fix and not both sources
-  let isFresh = try got == fontsSource(readFonts(root: repositoryRoot))
+  let isFresh = try got == fontsSource(faces: readFonts(root: repositoryRoot))
   #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
 }
 

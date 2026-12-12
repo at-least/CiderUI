@@ -21,7 +21,7 @@ enum Generate {
     }
     outputs.append(
       (
-        fontsPath, fontsSource(try readFonts(root: repositoryRoot)),
+        fontsPath, fontsSource(faces: try readFonts(root: repositoryRoot)),
         "wrote \(fontsPath) from fonts/"
       ))
     for autocomplete in autocompletes {

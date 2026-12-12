@@ -17,7 +17,7 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
   for call in partInit.text.matches(of: #/Self\.(\w+)\(/#) {
     let opener = "static func \(call.output.1)("
     if let place = lines.firstIndex(where: { $0.contains(opener) }) {
-      text += "\n" + (try declaration(in: lines, at: place, of: file.path))
+      text += "\n" + (try declaration(in: lines, at: place, path: file.path))
     }
   }
   return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
