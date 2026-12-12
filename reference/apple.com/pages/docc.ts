@@ -152,7 +152,7 @@ function doccProbes(): Probe[] {
 export function docc(): Page {
   return {
     url: "https://developer.apple.com/documentation/xcode/examining-the-fields-in-a-crash-report",
-    wait: 4000,
+    waitMs: 4000,
     probes: doccProbes(),
   };
 }

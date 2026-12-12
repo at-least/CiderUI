@@ -5,7 +5,7 @@ export function appstoreRatings(): Page {
   const row = ".numbers__star-graph__row";
   return {
     url: "https://apps.apple.com/us/app/pages/id361309726",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       {
         name: "graph",

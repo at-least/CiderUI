@@ -9,7 +9,7 @@ export function tapHome(): Page {
 
   return {
     url: home().url,
-    wait: 2500,
+    waitMs: 2500,
     touch: true,
     widths: [390],
     probes: [

@@ -1,33 +1,9 @@
-// node reference/apple.com/probe.ts <page>: pages.ts's spec of that name read at each of its widths, each probe's
-// computed styles, and the records a look table or a sweep reads written from it (records/<page>.ts, apple.ts), run by
-// hand, as a run changes the record. Run in the image scripts/pw.ts names, so the record names its Chromium, the
-// checkout mounted writable:
+// node reference/apple.com/probe.ts <page>: writes records/<page>.ts. Run in the image scripts/pw.ts names, so the
+// record names its Chromium:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/apple.com/probe.ts <page>
 //
-// The pages read in Google Chrome (browser chrome: the four tv-player pages, which Playwright's Chromium cannot play)
-// run in reference/chrome.Dockerfile's image, that image with Chrome beside its Chromium, by the commands its header
-// names.
-//
-// A probe that matches nothing at a width is printed NULL and fails the run (the record is written without it there).
-// A page no reader reads is read, and nothing is written. What reading it cannot show:
-//   - browser chrome: Google Chrome plays what needs Widevine (chrome.Dockerfile's image).
-//   - select's " >>> " steps into a shadow root: tv.apple.com's controls keep their parts behind theirs. inject: for a
-//     class the page defines but may not use.
-//   - states are forced through the DevTools protocol, transitions off, animations left running: ended, a filled
-//     animation's value read as its base's, the state's own as it seemed, and it ran again once the still style went
-//     (ribbon:ribbon.link). A frame's element is found in the page's own session, so only a frame in the page's
-//     process can have its states forced; another fails the run.
-//   - set's value sets an input's value with no event: the page's script hears nothing.
-//   - click leaves the page so for later probes and widths, so a spec puts such probes last or in a spec of their own.
-//     The pointer then leaves for the window's bottom corner, or pointer inside what opened, where leaving it closes it.
-//   - tap is on a touch spec alone, through the DevTools protocol's touch events, which Chromium's gesture recognizer
-//     makes a tap of; a page scrolled after it keeps what it hovered.
-//   - hover moves in twelve steps, as a hand does: apple.com's script opens a flyout on its own mouseover, 120ms on.
-//   - image never records the picture, the page's asset: what it draws (viewBox, shapes, paint); any other value than
-//     a base64 data: SVG fails the run.
-//   - touch: the DevTools protocol's emulation before a reload makes (hover: none) match; the run fails if
-//     (hover: hover) still matches.
+// A page with browser: "chrome" runs in reference/chrome.Dockerfile's image, by the commands its header names.
 import { chromium } from "@playwright/test";
 import type { Browser, CDPSession, Frame, Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../test/harness/page.ts";
@@ -39,9 +15,6 @@ import { defaultWidths, given } from "./spec.ts";
 import type { Page, Point, Probe } from "./spec.ts";
 import { join } from "node:path";
 
-// puts the probe on the page: its scroll, its blur, its set; the element tagged to be read (and the one its state is
-// forced on), injected first where it is markup; the element's head as the record names it, or null where it matched
-// nothing
 const place = `async (probe) => {
   const y = probe.scroll ?? 0;
   if (window.scrollY !== y) {
@@ -120,8 +93,7 @@ const watchAnimations = `(within) => {
   window.cuiWatch = setInterval(look, 4);
 }`;
 
-// the first element s finds in root or a shadow root in it, or null: the page functions below each hold a copy, as a
-// function sent to the page carries no other
+// each page function below holds its own copy: a function sent to the page carries no closure
 const walk = `(root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null`;
 
 const read = `(probe) => {
@@ -164,7 +136,6 @@ const read = `(probe) => {
   return out;
 }`;
 
-// the page functions a probe is handed to, for a test of the keys they read
 export const pageFunctions = { place, read } as const;
 
 const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`;
@@ -186,17 +157,15 @@ const stillInShadow = `() => {
   root.append(still);
 }`;
 
-// the state's last change must land while transitions are still off, or it starts one that a later probe reads in
-// flight: flush, then remove
+// flushed before the still style goes, or the state's last change starts a transition a later probe reads in flight
 const unstill = `() => {
   const walk = ${walk};
   void document.body.offsetHeight;
   for (let still; (still = walk(document, '[data-cui-still]'));) still.remove();
 }`;
 
-// an in-page function's value as the page's own JSON.stringify writes it, so an object keeps its keys' order. Sent as
-// an expression that calls it: Playwright evaluates a string as an expression, so a function's text would be its value,
-// never called; and no eval in the page, which a page's policy may forbid
+// stringified in the page so an object keeps its keys' order; sent as a call expression, as Playwright evaluates a
+// function's text as its value, never calling it, and a page's policy may forbid eval
 async function call(frame: Frame, fn: string, arg: unknown): Promise<unknown> {
   const text: unknown = await frame.evaluate(
     `(async () => { const v = await (${fn})(${JSON.stringify(arg ?? null)}); return v === undefined ? undefined : JSON.stringify(v); })()`,
@@ -222,7 +191,6 @@ interface DomNode {
   readonly contentDocument?: DomNode;
 }
 
-// a DevTools node as DOM.getDocument gives it, its children, shadow roots and a frame's document kept
 export function domNode(value: unknown): DomNode {
   if (!isObject(value)) {
     throw new Error("DOM.getDocument gave no node");
@@ -265,7 +233,6 @@ export function find(
   return undefined;
 }
 
-// the element tagged for its state, in the page's whole tree: a frame's document is reached through its iframe
 async function stateNode(session: Session, frame: Frame): Promise<number | undefined> {
   const { devTools } = session;
   if (frame === session.window.mainFrame()) {
@@ -350,13 +317,11 @@ export function actionOf(probe: Probe, touch: boolean): Action {
   return { kind: "none" };
 }
 
-// what a tap, typing or a click opens stays so as the window narrows, so each is taken at the probe's first width
-// alone; what the pointer opens a resize may close, so a hover is taken at every width
+// what a tap, typing or a click opens stays open as the window narrows; what a hover opens a resize may close
 export function actionAt(action: Action, first: boolean): Action {
   return first || action.kind === "hover" ? action : { kind: "none" };
 }
 
-// the keyframes rules a read names that the page's stylesheets lack, held as null
 export function keyframeNulls(entry: Readonly<Record<string, unknown>>): string[] {
   const keyframes = entry["keyframes"];
   return isObject(keyframes)
@@ -366,8 +331,6 @@ export function keyframeNulls(entry: Readonly<Record<string, unknown>>): string[
     : [];
 }
 
-// a probe that read nothing where the page was asked for it, or a keyframes rule it names that the page's stylesheets
-// lack
 interface Null {
   readonly width: number;
   readonly probe: Probe;
@@ -375,7 +338,6 @@ interface Null {
 }
 
 class Reading {
-  // the probes whose action was taken: a tap, typing or a click is taken at the first width alone, a hover at each
   private readonly taken = new Set<string>();
   private readonly frames = new Set<Frame>();
   readonly nulls: Null[] = [];
@@ -394,7 +356,7 @@ class Reading {
 
   async atWidth(width: number): Promise<Record<string, unknown>> {
     await this.session.window.setViewportSize({ width, height: 900 });
-    await this.settle(this.page.settle ?? 800);
+    await this.settle(this.page.settleMs ?? 800);
     const got: Record<string, unknown> = {};
     for (const probe of this.page.probes) {
       if (probe.widths !== undefined && !probe.widths.includes(width)) {
@@ -437,8 +399,7 @@ class Reading {
     const mouse = this.session.window.mouse;
     switch (action.kind) {
       case "hover": {
-        // a probe's scroll before the pointer moves, so what it hovers is in the window (the read's own scroll then
-        // finds it there)
+        // scrolled first, so what it hovers is in the window
         if (probe.scroll !== undefined && probe.scroll !== 0) {
           await call(frame, "(y) => window.scrollTo(0, y)", probe.scroll);
           await this.settle(900);
@@ -456,8 +417,9 @@ class Reading {
           }
           to = [box.x + box.width / 2, box.y + box.height / 2];
         }
+        // in steps, as a hand moves: apple.com's script opens a flyout on its own mouseover, 120ms on
         await mouse.move(to[0], to[1], { steps: 12 });
-        await this.session.window.waitForTimeout(probe.hovered ?? 1500);
+        await this.session.window.waitForTimeout(probe.hoveredMs ?? 1500);
         if (probe.pointer !== undefined) {
           const [x, y] = probe.pointer(width);
           await mouse.move(x, y, { steps: 6 });
@@ -475,6 +437,7 @@ class Reading {
         if (box === null || box.width === 0 || box.height === 0) {
           throw new Error(`${probe.name}: ${action.target} has no box to tap`);
         }
+        // Chromium's gesture recognizer makes a tap of these; a page scrolled after it keeps what it hovered
         const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
         await this.session.devTools.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
         await this.session.devTools.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -486,28 +449,27 @@ class Reading {
           await this.session.window.keyboard.press(key);
           await this.session.window.waitForTimeout(150);
         }
-        await this.session.window.waitForTimeout(probe.typed ?? 2500);
+        await this.session.window.waitForTimeout(probe.typedMs ?? 2500);
         return;
       case "click": {
-        // a point: the window clicked there (what a layer over the element would take a click on it for)
+        // a point: for a layer over the element that takes its click
         if (action.at !== undefined) {
           const [x, y] = action.at(width);
           await mouse.click(x, y);
         } else {
           await frame.click(action.target ?? "");
         }
-        // the pointer off what it clicked, which it would leave hovered, to the window's bottom corner; or, once what
-        // the click opened has opened, to pointer, a point inside it, which the pointer leaving would close (moved at
-        // once, it lands beyond what is still growing)
+        // the pointer off what it would leave hovered; or, once what opened has grown (moved at once, it lands beyond
+        // it), to pointer inside it, which the pointer leaving would close
         if (probe.pointer !== undefined) {
           await this.settle(900);
         }
         const [x, y] = probe.pointer?.(width) ?? [0, 899];
         await mouse.move(x, y);
-        if (probe.afterClick === undefined) {
+        if (probe.afterClickMs === undefined) {
           await this.settle(900);
         } else {
-          await this.session.window.waitForTimeout(probe.afterClick);
+          await this.session.window.waitForTimeout(probe.afterClickMs);
         }
         return;
       }
@@ -539,6 +501,8 @@ class Reading {
     if (nodeId === undefined || nodeId === 0) {
       throw new Error(`${probe.name}: the DevTools session does not see the tagged element`);
     }
+    // transitions off, animations left running: ended, a filled one read at its base's value and ran again once the
+    // still style went (ribbon:ribbon.link)
     const tag = await frame.addStyleTag({ content: still });
     await tag.evaluate((e) => {
       if (e instanceof Element) {
@@ -548,7 +512,6 @@ class Reading {
     await call(frame, stillInShadow, null);
     const states: Record<string, unknown> = {};
     for (const state of probe.states ?? []) {
-      // a state may be several at once: "focus+focus-visible"
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
       const under = await call(frame, read, given(probe));
       if (!isObject(under)) {
@@ -562,7 +525,7 @@ class Reading {
   }
 }
 
-// without the page's words, so a record says where a value was read, not what the page says
+// without the page's words: a record says where a value was read, not what the page says
 export function strip(head: string): string {
   return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
 }
@@ -591,8 +554,6 @@ async function prepare(window: Window, page: Page): Promise<Session> {
   return { window, devTools, touch };
 }
 
-// the page's widths, its own or the default ones; a page's or a probe's empty list refused, as a probe's would read at
-// every width and a page's at none
 export function widthsOf(page: Page): readonly number[] {
   const empty = [page, ...page.probes].find((one) => one.widths?.length === 0);
   if (empty !== undefined) {
@@ -603,13 +564,10 @@ export function widthsOf(page: Page): readonly number[] {
   return page.widths ?? defaultWidths;
 }
 
-// the browser a page is read in: Playwright's Chromium, or Google Chrome where the page names it
 function launchFor(page: Page): Promise<Browser> {
   return chromium.launch(page.browser === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
 }
 
-// the page read in a window of browser (launchFor's), closed after: its reading as the page's functions handed it
-// back, and the probes that matched nothing
 export async function measure(
   browser: Browser,
   page: Page,
@@ -623,8 +581,8 @@ export async function measure(
     const final = new URL(window.url());
     const date = new Date().toISOString();
     const reading = new Reading(page, session);
-    if (page.wait !== undefined && page.wait > 0) {
-      await window.waitForTimeout(page.wait);
+    if (page.waitMs !== undefined && page.waitMs > 0) {
+      await window.waitForTimeout(page.waitMs);
     }
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
@@ -647,8 +605,6 @@ export async function measure(
   }
 }
 
-// the run's report: a line for each probe that read nothing where it was asked for (a keyframes rule the page lacks,
-// its own line), then the summary
 export function lines(
   name: string,
   page: Page,

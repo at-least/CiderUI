@@ -1,17 +1,11 @@
-// node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>: App Store Connect's pages read in
-// a Chrome the owner signed in to (no headless browser can sign in), run by hand, as a run changes the record. Its
-// pages hold the account's data, so the Chrome profile, its cookies and ids.json (the account's app and team, which a
-// spec's path names <app> and <team>) stay outside the repository, in ~/Library/Application Support/ciderui-signed-in.
+// node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>: read in a Chrome the owner signed
+// in to, as no headless browser can sign in. The pages hold the account's data, so the profile, its cookies and
+// ids.json stay outside the repository.
 //
 //	--login              a Chrome window to sign in in; its cookies are kept until it is quit
 //	--run <spec>         the spec's page read (pages.ts) and its record written
 //	<spec>               the script that reads the spec's page, to paste into its console by hand
 //	--save <spec> <file> the record written from what that script handed back (a tokens spec downloads its file)
-//
-// What the page hands back is written only once it passes (asc.ts's verify: its digests, its path and window, every
-// probe matched, nothing of the account), and only as the records a look table or a sweep reads (reference/records.ts):
-// records/<spec>.ts the probes they read, records/tokens.ts the tokens they name. A run of a spec no reader reads
-// writes nothing and says so; a probe a reader names that the page did not hand back fails the run.
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -31,8 +25,7 @@ const cookiesFile = join(profile, "cookies.json");
 const idsFile = join(profile, "ids.json");
 // a desktop's window, where the sign-in page fits
 const loginWidth = 1920;
-// ms waited after a page's text appears
-const textSettles = 3000;
+const textSettlesMs = 3000;
 
 function specOf(name: string | undefined): Spec {
   const spec = name === undefined ? undefined : specs[name];
@@ -61,7 +54,6 @@ function ids(): Record<string, string> {
     : {};
 }
 
-// a window of the signed-in profile's Chrome; the caller closes it
 function chrome(width: number): Promise<BrowserContext> {
   return chromium.launchPersistentContext(profile, {
     channel: "chrome",
@@ -80,8 +72,7 @@ async function restoreCookies(context: BrowserContext): Promise<void> {
   }
 }
 
-// a cookie as cookies.json holds it, field by field: a partitionKey a string or none (Chrome hands back an
-// unpartitioned cookie's as null, which addCookies refuses)
+// Chrome hands back an unpartitioned cookie's partitionKey as null, which addCookies refuses
 export function cookieOf(entry: unknown): Cookie {
   const field = (key: string): unknown => (isObject(entry) ? entry[key] : undefined);
   const name = field("name");
@@ -135,7 +126,6 @@ async function login(): Promise<void> {
   clearInterval(keep);
 }
 
-// what the page's reader handed back: the result with its sha256 beside it, as a record's file holds it
 async function run(name: string, spec: Spec): Promise<unknown> {
   const path = fillPath(spec.path, ids(), idsFile);
   const context = await chrome(spec.width);
@@ -145,10 +135,8 @@ async function run(name: string, spec: Spec): Promise<unknown> {
     await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
     // App Store Connect renders its body by script about 2 s after load
     await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
-    await page.waitForTimeout(textSettles);
-    // a part the page fetches after its text (the analytics page's crash list) is waited for, up to a minute: every
-    // probe's element on the page, but one a shadow root holds or one read hidden. One still missing then fails the
-    // run's check, naming it
+    await page.waitForTimeout(textSettlesMs);
+    // a part the page fetches after its text (the analytics page's crash list); one still missing fails the check
     if ("probes" in spec) {
       const shown = spec.probes.filter((probe) => probe.shadow === undefined && probe.unseen !== true);
       await page
@@ -166,7 +154,6 @@ async function run(name: string, spec: Spec): Promise<unknown> {
           }
         });
     }
-    // nothing is written from a page the sign-in sent elsewhere
     const wrong = wrongPage(name, spec, path, page.url());
     if (wrong !== undefined) {
       throw new Error(wrong);
@@ -184,7 +171,6 @@ async function run(name: string, spec: Spec): Promise<unknown> {
   }
 }
 
-// a save's lines printed; whether it passed
 function report({ pass, lines }: { readonly pass: boolean; readonly lines: readonly string[] }): boolean {
   for (const line of lines) {
     console.log(line);
@@ -200,8 +186,6 @@ type Command =
   | { readonly kind: "save"; readonly name: string; readonly file: string }
   | { readonly kind: "script"; readonly name: string };
 
-// the command the arguments name, or undefined where they name none (the usage is printed); an argument past the
-// last refused
 export function commandOf(args: readonly string[]): Command | undefined {
   const [verb, name, file, ...rest] = args;
   if (rest.length > 0) {

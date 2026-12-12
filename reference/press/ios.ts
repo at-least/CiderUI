@@ -1,16 +1,8 @@
-// node reference/press/ios.ts [--write]: apple.com's pill buttons pressed by a finger in Safari on the iOS simulator's
-// iPhone, run by hand on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs: the
-// checkout's own device, booted and light, WebdriverIO driving safaridriver with safari:useSimulator, the Mac's screen
-// lock held. It asks whether apple.com draws a pressed look under a held finger, which Safari on iOS draws (`:active`)
-// only on a page that listens for touches. Each target, on its page loaded anew three times (a link's href pointed at
-// a fragment of the page, so the finger's lift follows it nowhere), is read at rest, with a finger held down on its
-// middle and after the finger lifts: its colors, whether it matches :active and :hover, and whether it is what the page
-// finds at that point; and each page, whether its window, document or body carries an ontouchstart, -end or -move
-// handler (an attribute or a property: a listener added by addEventListener is not visible to the page, so the press's
-// :active is that evidence). Two pages of its own first, the instrument's control: a button whose :active is red, on a
-// page with ontouchstart="" on its body and on one with none. It prints the readings as JSON and, with --write, writes
-// reference/press/ios-records.ts (then npx prettier --write reference/press), which the iPhone's run cites for a
-// finger's press (test/safari/safari.ts).
+// node reference/press/ios.ts [--write]: whether apple.com draws a pressed look under a held finger in Safari on the
+// iOS simulator's iPhone, run on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs.
+// Safari on iOS draws :active only on a page that listens for touches, and a listener added by addEventListener is not
+// visible to the page, so the press's :active is that evidence; the control pages check the instrument. --write writes
+// reference/press/ios-records.ts (then npx prettier --write reference/press).
 import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
@@ -29,26 +21,22 @@ interface Target {
 interface Spec {
   readonly name: string;
   readonly url: string;
-  // markup put into the page before it is read, as reference/press/probe.ts injects the store's buttons
   readonly inject?: { readonly into: string; readonly html: string };
   readonly targets: readonly Target[];
 }
 
-// ms the finger is held before the read: past a tap's, short of a long press's callout
-const held = 300;
+// past a tap's, short of a long press's callout
+const heldMs = 300;
 
-// each target pressed so many times, each on its page loaded anew: a reading once is no finding
+// a reading once is no finding
 const tries = 3;
 
 const props = ["color", "background-color", "border-top-color", "border-top-width"] as const;
 
-// the control's pages: one button, red while :active, on a page with ontouchstart on its body or with none
 function control(listens: boolean): string {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>button{font:17px system-ui;padding:12px 24px;border:1px solid transparent;border-radius:980px;background:rgb(0,113,227);color:#fff}button:active{background:rgb(255,0,0)}</style></head><body${listens ? ' ontouchstart=""' : ""}><p style="height:200px"></p><button class="press">Buy</button></body></html>`;
 }
 
-// the home page's hero pills and its dark tile's (reference/apple.com/pages/home.ts, and reference/press/probe.ts's
-// home); the store's, its classes injected as reference/press/probe.ts injects them
 const specs = (port: number): readonly Spec[] => [
   {
     name: "control-listening",
@@ -91,13 +79,11 @@ export interface State {
   readonly styles: Styles;
   readonly active: boolean;
   readonly hover: boolean;
-  // the page's address where the target was not found: the page left
   readonly gone?: string;
 }
 
 export interface Reading {
   readonly html: string;
-  // whether the target is what the page finds at its middle, where the finger goes down
   readonly hit: boolean;
   readonly rest: State;
   readonly held: State;
@@ -106,13 +92,10 @@ export interface Reading {
 
 export interface PageReading {
   readonly url: string;
-  // the handlers the page's own script set where a page can see them: window, document and body, as attribute or
-  // property
   readonly handlers: readonly string[];
   readonly probes: Readonly<Record<string, readonly (Reading | null)[]>>;
 }
 
-// WebDriver hands back the page's JSON untyped: each reading is taken apart field by field
 function evaluate(browser: Browser, source: string): Promise<unknown> {
   return browser.executeScript(`return (${source})`, []);
 }
@@ -232,7 +215,7 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
     y: numberOf(place["y"], "y"),
   };
   await touch(browser, [at, { type: "pointerDown", button: 0 }]);
-  await browser.pause(held);
+  await browser.pause(heldMs);
   const down = await stateOf(browser, target.select);
   await touch(browser, [{ type: "pointerUp", button: 0 }]);
   // the input state cleared, so the next press starts with no finger down

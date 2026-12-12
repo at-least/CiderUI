@@ -8,7 +8,7 @@ export function signin(): Page {
     '<div class="form-checkbox"><input type="checkbox" id="cui-checked" class="form-checkbox-input" checked><label for="cui-checked" class="form-label"><span class="form-checkbox-indicator" aria-hidden="true"></span>Remember me</label></div>';
   return {
     url: "https://secure.store.apple.com/shop/account/home",
-    wait: 5000,
+    waitMs: 5000,
     probes: [
       { name: "title", frame: frame, select: ".si-container-title", props: typeProps },
       {

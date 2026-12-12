@@ -1,11 +1,10 @@
-/// Decision 127: a stylesheet's gzip, written by the generator itself, so its bytes are the same on every machine and
-/// with every toolchain: one deflate block of fixed Huffman codes over LZ77 matches found greedily with a one-step
-/// look-ahead, in a gzip member of no name, time 0 and operating system unknown (RFC 1951, RFC 1952).
+/// Decision 127: written here, not by zlib, so its bytes are the same on every machine and toolchain (RFC 1951,
+/// RFC 1952).
 func gzip(_ text: String) -> [UInt8] {
   let input = Array(text.utf8)
   var bits = BitWriter()
-  bits.write(1, count: 1)  // BFINAL
-  bits.write(1, count: 2)  // BTYPE 01, fixed Huffman codes
+  bits.write(lastBlock, count: 1)
+  bits.write(fixedHuffmanCodes, count: 2)
   for token in lz77(input) {
     switch token {
     case .literal(let byte): bits.writeLiteral(Int(byte))
@@ -23,11 +22,12 @@ private enum Token {
   case match(length: Int, distance: Int)
 }
 
+private let lastBlock = 1
+private let fixedHuffmanCodes = 1
 private let window = 32_768
 private let minimumMatch = 3
 private let maximumMatch = 258
-/// How many earlier places of one three-byte hash are tried: 4,096, zlib's level 9's, wrote the two stylesheets one
-/// byte shorter (2026-12-12).
+/// zlib level 9's 4,096 wrote the two stylesheets one byte shorter (measured 2026-12-12).
 private let chainLimit = 256
 
 private func lz77(_ input: [UInt8]) -> [Token] {
@@ -88,7 +88,6 @@ private struct BitWriter {
   private var pending: UInt32 = 0
   private var pendingCount = 0
 
-  /// The low `count` bits of `value`, least significant first, as deflate packs its extra bits.
   mutating func write(_ value: Int, count: Int) {
     pending |= UInt32(value) << UInt32(pendingCount)
     pendingCount += count
@@ -99,7 +98,7 @@ private struct BitWriter {
     }
   }
 
-  /// A Huffman code, most significant bit first.
+  /// RFC 1951 3.1.1: a Huffman code goes most significant bit first.
   mutating func writeCode(_ code: Int, count: Int) {
     var reversed = 0
     for bit in 0..<count { reversed = reversed << 1 | (code >> bit & 1) }

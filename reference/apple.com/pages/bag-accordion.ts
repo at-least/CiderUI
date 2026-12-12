@@ -1,11 +1,10 @@
 import type { Page } from "../spec.ts";
 import { typeProps, boxProps, motionProps } from "../spec.ts";
 
-// Opened by a click at the first width, which leaves it open at the later ones: a spec of its own.
 export function bagAccordion(): Page {
   return {
     url: "https://www.apple.com/shop/bag",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       { name: "accordion.title", select: ".rc-accordion-item > h2 .rc-accordion-title", props: typeProps },
       {

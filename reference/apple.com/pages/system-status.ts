@@ -19,7 +19,7 @@ export function systemStatus(): Page {
   const narrow = [900, 390];
   return {
     url: "https://developer.apple.com/system-status/",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "page", select: "body", props: pageProps },
       { name: "title", select: "h1.section-headline", props: [...typeProps, "margin-bottom"], box: true },

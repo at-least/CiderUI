@@ -9,7 +9,7 @@ export function ricmodalDark(): Page {
   return {
     url: "https://www.apple.com/macbook-pro/",
     widths: [1600, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "modal",

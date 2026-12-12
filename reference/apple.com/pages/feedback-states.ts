@@ -7,7 +7,7 @@ export function feedbackStates(): Page {
   return {
     url: "https://www.apple.com/feedback/iphone/",
     widths: [1600, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "focused",

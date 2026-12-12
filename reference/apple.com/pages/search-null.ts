@@ -4,7 +4,7 @@ import { typeProps, boxProps, flexProps } from "../spec.ts";
 export function searchNull(): Page {
   return {
     url: "https://www.apple.com/us/search/xqzvwqk?src=globalnav",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "null", select: ".rf-serp-nullsearch", props: [...boxProps, "width"], box: true },
       {

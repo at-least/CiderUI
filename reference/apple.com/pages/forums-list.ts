@@ -9,7 +9,7 @@ export function forumsList(): Page {
   const clamp = ["display", "-webkit-line-clamp", "-webkit-box-orient", "overflow", "text-overflow", "white-space"];
   return {
     url: "https://developer.apple.com/forums/latest",
-    wait: 3000,
+    waitMs: 3000,
     widths: [1600, 1200, 900, 735, 734, 390],
     probes: [
       { name: "page", select: "body", props: pageProps },

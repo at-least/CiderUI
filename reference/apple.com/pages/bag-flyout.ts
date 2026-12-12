@@ -1,11 +1,10 @@
 import type { Page } from "../spec.ts";
 import { at, typeProps, motionProps, blurProps, linkProps, focusProps } from "../spec.ts";
 
-// The flyout's markup is its script's, fetched (/shop/bag/flyout), an empty bag's. The pointer leaving the
-// flyout closes it, so from 834px it moves into the flyout's room left of its content, 200px down, which
-// hovers nothing and which the flyout holds before its markup has come (0.9s after the click: 174px tall at
-// 0.3s); to 833px into the sheet below its links. The page is read with its locale banner above the nav (70px
-// from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
+// The markup is fetched by its script (/shop/bag/flyout), an empty bag's. The pointer leaving the flyout closes it, so
+// from 834px it moves into the flyout's room left of its content, 200px down, which the flyout holds before its markup
+// has come (0.9s after the click: 174px tall at 0.3s); to 833px into the sheet below its links. Read with the locale
+// banner above the nav (70px from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
 export function bagFlyout(): Page {
   const fly = "#globalnav-submenu-bag";
   const linked = fly + " .ac-gn-bagview-nav-link-orders";
@@ -28,7 +27,7 @@ export function bagFlyout(): Page {
   return {
     url: "https://www.apple.com/",
     widths: [1600, 1200, 900, 834, 833, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "nav",
@@ -219,7 +218,7 @@ export function bagFlyout(): Page {
         box: true,
         position: true,
       },
-      // the forced states last, as the search's spec does
+      // the forced states last, as in search.ts
       {
         name: "bag.subheader-link",
         select: fly + " .ac-gn-bagview-subheader a",
@@ -277,7 +276,7 @@ export function bagFlyout(): Page {
       {
         name: "left",
         hoverAt: at(400, 800),
-        hovered: 1500,
+        hoveredMs: 1500,
         animations: motions,
         select: fly,
         props: ["height", "visibility"],

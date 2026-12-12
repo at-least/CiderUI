@@ -1,14 +1,11 @@
 import CiderKit
 import TypedHTML
 
-/// A bar chart of counts, laid out by the kit: the page gives each bar's words and value, in the order they stand. The
-/// scale and the axis are hidden from assistive technology, so `ariaLabel` says what the chart shows ("Events: 96,
+/// The scale and the axis are hidden from assistive technology, so `ariaLabel` says what the chart shows ("Events: 96,
 /// peak 24 in one day").
 public struct ConsoleChart: FlowPart {
   public let content: [any Flow]
 
-  /// `peakLabel` writes the scale's words at the plot's top from the tallest bar's value; the scale's middle line is
-  /// half that value. Without it, or where no bar is above zero, the chart writes no scale.
   public init(
     ariaLabel: Words, peakLabel: ((Int) -> Words)? = nil, empty: String? = nil, axis: Axis,
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
@@ -67,34 +64,34 @@ public struct ConsoleChart: FlowPart {
     ]
   }
 
-  /// Half the peak in digits, `.5` where the peak is odd: the middle gridline's value.
   static func half(of peak: Int) -> Words {
     peak.isMultiple(of: 2) ? "\(peak / 2)" : "\(peak / 2).5"
   }
 
-  /// The plot in the svg's units, stretched to the plot's box: each bar a slot of 86, or of the width shared where more
-  /// than six fill it, the bar 80 of the 86 and centered in it; the tallest bar 136 high, 4 under the top gridline. A
-  /// value below zero is drawn as zero.
   struct Layout {
     static let width = 600.0
     static let height = 140.0
+    static let widestSlot = 86.0
+    static let barInSlot = 80.0
+    static let gapAboveTallest = 4.0
     let slot: Double
     let peak: Int
 
     init(count: Int, peak: Int) {
-      slot = min(86, Self.width / Double(max(count, 1)))
+      slot = min(Self.widestSlot, Self.width / Double(max(count, 1)))
       self.peak = peak
     }
 
-    var barWidth: Double { (slot * 40 / 43).rounded() }
+    var barWidth: Double { (slot * Self.barInSlot / Self.widestSlot).rounded() }
 
     func x(of place: Int) -> Double {
-      (Double(place) * slot + slot * 3 / 86).rounded()
+      (Double(place) * slot + slot * ((Self.widestSlot - Self.barInSlot) / 2) / Self.widestSlot)
+        .rounded()
     }
 
     func height(of value: Int) -> Double {
       guard peak > 0, value > 0 else { return 0 }
-      return (Double(value) / Double(peak) * (Self.height - 4)).rounded()
+      return (Double(value) / Double(peak) * (Self.height - Self.gapAboveTallest)).rounded()
     }
   }
 
@@ -130,7 +127,6 @@ public struct ConsoleChart: FlowPart {
     let value: Int
     let site: CallSite
 
-    /// `title` is the bar's words when the pointer rests on it ("Oct 22: 8"); `value` its count.
     public init(title: Words, value: Int, fileID: StaticString = #fileID, line: UInt = #line) {
       site = CallSite(fileID: fileID, line: line)
       site.check(title, named: "ConsoleChart.Bar title")

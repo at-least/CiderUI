@@ -20,7 +20,7 @@ export function support(): Page {
   ];
   return {
     url: "https://support.apple.com/en-us/100100",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "page", select: "body", props: pageProps },
       { name: "title", select: "h1.gb-header", props: [...typeProps, "margin-bottom"] },

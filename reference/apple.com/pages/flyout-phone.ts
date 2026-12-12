@@ -23,7 +23,7 @@ export function flyoutPhone(): Page {
   return {
     url: "https://www.apple.com/",
     widths: [390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "menu",
@@ -35,7 +35,7 @@ export function flyoutPhone(): Page {
       {
         name: "row.chevron",
         hover: row,
-        hovered: 900,
+        hoveredMs: 900,
         animations: "#globalnav .globalnav-item-mac",
         select: row + " .globalnav-link-chevron",
         props: ["display", "width", "height", ...space, "color", ...shown, ...animationProps, ...motionProps],

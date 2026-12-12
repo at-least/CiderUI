@@ -13,7 +13,7 @@ export function tradein(): Page {
 
   return {
     url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "choose.size",

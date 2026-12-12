@@ -1,15 +1,10 @@
-// What reference/apple.com's probe reads on a page: its url and widths, and its probes, each an element (selected, or
-// injected with markup of apple.com's classes), what of its computed style is read, and what is done to the page
-// before (a hover, a tap, keys typed, a click, a value set, a scroll) and forced on it after (a state).
-
-// a point in the window, at a window's width
 export type Point = (width: number) => readonly [number, number];
 
 export function at(x: number, y: number): Point {
   return () => [x, y];
 }
 
-// a change to the page put on before a probe is read, as the page's script would: the page hears no event of it
+// put on with no event: the page's script hears nothing
 export type SetStep =
   | { readonly kind: "attr"; readonly selector: string; readonly name: string; readonly value: string }
   | { readonly kind: "noAttr"; readonly selector: string; readonly name: string }
@@ -35,67 +30,57 @@ export interface Probe {
   readonly name: string;
   // " >>> " steps into a shadow root
   readonly select?: string;
-  // markup appended to into (or body) before select runs, inside it
+  // for a class the page defines but may not use
   readonly inject?: string;
   readonly into?: string;
-  // where a state is forced, if not on the element read
   readonly stateOn?: string;
-  // the frame whose URL holds this, where the element is
   readonly frame?: string;
   readonly pseudo?: string;
   readonly props?: readonly string[];
   readonly vars?: readonly string[];
-  // a property whose value is a base64 SVG: its picture's viewBox, shapes and paint
+  // a base64 SVG's viewBox, shapes and paint, never the picture: apple.com's asset
   readonly image?: readonly string[];
   readonly keyframes?: boolean;
-  // [section, attribute, row]: each section's attribute and its count of rows
-  readonly sections?: readonly [string, string, string];
+  readonly sections?: readonly [section: string, attribute: string, row: string];
   readonly matches?: readonly string[];
   readonly box?: boolean;
   readonly position?: boolean;
-  // pseudo-classes forced one at a time; "focus+focus-visible" forces both
+  // "focus+focus-visible" forces both
   readonly states?: readonly string[];
   readonly scroll?: number;
   readonly blur?: boolean;
   readonly set?: readonly SetStep[];
   readonly hover?: string;
   readonly hoverAt?: Point;
-  // ms waited after a hover; 1500 where unnamed
-  readonly hovered?: number;
+  readonly hoveredMs?: number;
   readonly pointer?: Point;
   readonly tap?: string;
   readonly type?: readonly string[];
-  // ms waited after typing; 2500 where unnamed
-  readonly typed?: number;
+  readonly typedMs?: number;
+  // what it opens stays so for later probes and widths: such probes go last, or in a spec of their own
   readonly click?: string;
   readonly clickAt?: Point;
-  // ms waited after a click; where unnamed, the page settles instead
-  readonly afterClick?: number;
-  // the element within which the first width's animations are watched
+  readonly afterClickMs?: number;
   readonly animations?: string;
-  // the widths read at, where not all the page's
   readonly widths?: readonly number[];
 }
 
 export interface Page {
   readonly url: string;
-  // chromium where unnamed; chrome plays what needs Widevine (reference/chrome.Dockerfile's image)
+  // chrome plays what needs Widevine, which Playwright's Chromium cannot
   readonly browser?: "chromium" | "chrome";
   readonly colorScheme?: "dark" | "light";
   readonly touch?: boolean;
-  // one width inside each of apple.com's bands where unnamed
   readonly widths?: readonly number[];
-  // ms waited once the page loads
-  readonly wait?: number;
-  // ms waited after each resize; 800 where unnamed
-  readonly settle?: number;
+  readonly waitMs?: number;
+  // after each resize
+  readonly settleMs?: number;
   readonly probes: readonly Probe[];
 }
 
+// one inside each of apple.com's width bands
 export const defaultWidths: readonly number[] = [1600, 1200, 900, 390];
 
-// what the page's place and read functions are handed of a probe: its data, not its points or waits, each field
-// left out where it is unset
 export function given(probe: Probe): Record<string, unknown> {
   const fields = [
     "name",
@@ -132,8 +117,7 @@ export function given(probe: Probe): Record<string, unknown> {
   return out;
 }
 
-// A probe that clicks is named with the ones after it: they read what the click opened. The page read on a touch
-// screen, its probes those named, each state of theirs one of states.
+// a probe that clicks is named with the ones after it, which read what the click opened
 export function touched(page: Page, names: readonly string[], states: readonly string[]): Page {
   if (states.length === 0) {
     throw new Error(`touched(${page.url}): empty states`);
@@ -152,7 +136,6 @@ export function touched(page: Page, names: readonly string[], states: readonly s
   return { ...page, touch: true, probes };
 }
 
-// the probes named, in the probes' order, not the names'
 export function pick(probes: readonly Probe[], ...names: string[]): Probe[] {
   const out = probes.filter((probe) => names.includes(probe.name));
   const missing = names.filter((name) => !out.some((probe) => probe.name === name));
@@ -162,7 +145,6 @@ export function pick(probes: readonly Probe[], ...names: string[]): Probe[] {
   return out;
 }
 
-// the property lists the specs read
 export const typeProps: readonly string[] = [
   "font-family",
   "font-size",

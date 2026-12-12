@@ -10,7 +10,7 @@ export function tapBag(): Page {
 
   return {
     url: bagAccordion().url,
-    wait: bagAccordion().wait ?? 0,
+    waitMs: bagAccordion().waitMs ?? 0,
     touch: true,
     widths: [390],
     probes: [

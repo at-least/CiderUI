@@ -8,7 +8,7 @@ export function bagFlyoutDark(): Page {
   return {
     url: "https://www.apple.com/iphone-18-pro/",
     widths: [1600, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "nav",

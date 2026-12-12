@@ -25,7 +25,7 @@ export const feedbackSpace: readonly string[] = [
 export function feedback(): Page {
   return {
     url: "https://www.apple.com/feedback/iphone/",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       { name: "textarea.box", select: feedbackBoxes, props: ["position", "height", "margin-bottom"], box: true },
       {

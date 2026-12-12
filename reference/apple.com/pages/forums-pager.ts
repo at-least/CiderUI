@@ -8,7 +8,7 @@ export function forumsPager(): Page {
   const button = [...typeProps, ...boxProps, "height", "display", "cursor", "text-decoration-line"];
   return {
     url: "https://developer.apple.com/forums/latest?page=3",
-    wait: 3000,
+    waitMs: 3000,
     widths: [1200, 390],
     probes: [
       { name: "nav", select: nav, props: boxProps, box: true },

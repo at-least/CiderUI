@@ -4,7 +4,6 @@ import Testing
 
 @testable import examples
 
-/// The markup rules the kit's own markup can break (decision 101), held over what the examples write.
 struct StartTag {
   let name: String
   let attributes: [(name: String, value: String)]
@@ -14,7 +13,6 @@ struct StartTag {
   }
 }
 
-/// The start tags of TypedHTML's markup, a `>` inside a quoted value kept in it.
 func startTags(in markup: String) -> [StartTag] {
   var tags: [StartTag] = []
   var rest = Substring(markup)
@@ -66,7 +64,6 @@ struct NoKitClass: Error, CustomStringConvertible {
   var description: String { "no stylesheet under \(folder) names a cui- class: was it moved?" }
 }
 
-/// The classes the stylesheets name (`.cui-x`, `@utility cui-x`) under `folder`, its comments left out.
 private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
   var names: Set<String> = []
   var entries = [URL(fileURLWithPath: repositoryRoot + "/" + folder)]
@@ -90,8 +87,7 @@ private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
   return names
 }
 
-/// The fewest one-character edits that turn `a` into `b`.
-private func distance(_ a: String, _ b: String) -> Int {
+private func editDistance(_ a: String, _ b: String) -> Int {
   let a = Array(a)
   let b = Array(b)
   var row = Array(0...b.count)
@@ -105,8 +101,6 @@ private func distance(_ a: String, _ b: String) -> Int {
   return row[b.count]
 }
 
-/// A class the page's set does not have was refused by name: one of no stylesheet, or one of the other set's parts.
-/// A set's classes are those its parts' stylesheets name and those only the root's name.
 @Test(arguments: [("site", "console"), ("console", "site")])
 func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throws {
   let classes = try classesNamed(in: "components/\(set)", depth: 1)
@@ -117,7 +111,8 @@ func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throw
   for (path, tags) in try markup(of: set) {
     for tag in tags {
       for name in tag.classes where name.hasPrefix("cui-") && !classes.contains(name) {
-        let nearest = classes.min { (distance(name, $0), $0) < (distance(name, $1), $1) } ?? ""
+        let nearest =
+          classes.min { (editDistance(name, $0), $0) < (editDistance(name, $1), $1) } ?? ""
         refused.append("\(path): <\(tag.name) class=\"\(name)\">, nearest \(nearest)")
       }
     }
@@ -128,7 +123,6 @@ func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throw
   )
 }
 
-/// A utility of a theme color's slot (`text-(--cui-c-red)`) was refused for the set's name of the color.
 @Test(arguments: ["site", "console"])
 func noExampleWritesAThemeSlotsUtility(set: String) throws {
   var slots: [String] = []
@@ -145,8 +139,7 @@ func noExampleWritesAThemeSlotsUtility(set: String) throws {
   )
 }
 
-/// A `data-*` value on an element of the kit's classes that no rule of one of those classes selects was refused; an
-/// attribute no rule of the set names is the page's own (a button's `ScriptData`).
+/// An attribute no rule of the set names is the page's own (a button's `ScriptData`), and not read.
 @Test(arguments: ["site", "console"])
 func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
   let css = try repositoryFile("dist/\(set).css")
@@ -210,8 +203,7 @@ func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
   )
 }
 
-/// A class is one set's or, named by the root's stylesheets alone, both sets': the set an example's class is held to
-/// is read off these folders.
+/// `eachKitClassAnExampleWritesIsOneOfItsSets` reads a class's set off its folder.
 @Test func noClassIsNamedByBothSetsParts() throws {
   let both = try classesNamed(in: "components/site", depth: 1)
     .intersection(classesNamed(in: "components/console", depth: 1))

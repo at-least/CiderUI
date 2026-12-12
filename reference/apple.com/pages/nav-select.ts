@@ -12,7 +12,7 @@ export function navSelect(): Page {
   return {
     url: "https://www.apple.com/",
     widths: [1600, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       { name: "nav", select: "#globalnav", props: userSelect },
       { name: "list", select: "#globalnav .globalnav-list", props: userSelect },
@@ -35,7 +35,7 @@ export function navSelect(): Page {
       {
         name: "search.typed",
         type: ["m", "a"],
-        typed: 1500,
+        typedMs: 1500,
         select: field,
         props: userSelect,
         matches: [":placeholder-shown"],

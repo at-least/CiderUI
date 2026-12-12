@@ -1,8 +1,7 @@
 import type { Page } from "../spec.ts";
 import { motionProps, blurProps } from "../spec.ts";
 
-// Opened by a click at the first width; it stays open as the window narrows. It steps at the marketing pages'
-// widths, 1069 and 735px. Read only.
+// It steps at the marketing pages' widths, 1069 and 735px. Read only.
 export function ricmodal(): Page {
   const modal = "#trade-in-modal";
   const space = [
@@ -19,7 +18,7 @@ export function ricmodal(): Page {
   return {
     url: "https://www.apple.com/iphone/",
     widths: [1600, 1200, 1069, 1068, 900, 735, 734, 640, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "modal",
@@ -159,8 +158,7 @@ export function ricmodal(): Page {
         box: true,
         position: true,
       },
-      // hovered, pressed and focused last: the still style that holds a state
-      // cancels the page's animations, and taking it off starts them again
+      // hovered, pressed and focused last: taking the still style off restarts the page's animations
       {
         name: "close.icon-states",
         select: modal + " .ric-modal-close-icon",

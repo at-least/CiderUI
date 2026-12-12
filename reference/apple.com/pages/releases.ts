@@ -5,7 +5,7 @@ export function releases(): Page {
   const entry = ".article-list-wrapper article.article";
   return {
     url: "https://developer.apple.com/news/releases/",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "page", select: "body", props: pageProps },
       {

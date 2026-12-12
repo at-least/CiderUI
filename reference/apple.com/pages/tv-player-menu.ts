@@ -9,14 +9,14 @@ export function tvPlayerMenu(): Page {
   return {
     url: tvPlayerURL,
     browser: "chrome",
-    wait: 2000,
+    waitMs: 2000,
     widths: [1600],
     probes: [
       ...tvPlayerOpen(),
       {
         name: "paused",
         click: "button.playback-play__pause",
-        afterClick: 1500,
+        afterClickMs: 1500,
         pointer: at(800, 200),
         select: "button.playback-play__play",
         props: ["opacity"],
@@ -24,7 +24,7 @@ export function tvPlayerMenu(): Page {
       {
         name: "menu",
         click: 'button[aria-label="Subtitles"]',
-        afterClick: 1000,
+        afterClickMs: 1000,
         pointer: at(800, 200),
         select: menu,
         props: [...boxProps, ...blurProps, "overflow-x", "overflow-y", "width", "z-index"],

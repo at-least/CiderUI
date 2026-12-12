@@ -14,9 +14,9 @@ export function ribbon(): Page {
   ];
   return {
     url: "https://www.apple.com/airpods/",
-    wait: 1000,
+    waitMs: 1000,
     // its colors turn 1.6s after it shows, in 0.8s, and a new width runs it again
-    settle: 3500,
+    settleMs: 3500,
     probes: [
       { name: "ribbon", select: ".ribbon", props: ["overflow", "height"], box: true },
       { name: "ribbon.drop", select: ".ribbon-drop-wrapper", props: animationProps, keyframes: true },

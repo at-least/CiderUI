@@ -7,7 +7,7 @@ export function tvPlayerPlaylist(): Page {
   return {
     url: tvPlayerURL,
     browser: "chrome",
-    wait: 2000,
+    waitMs: 2000,
     widths: [1600, 1200],
     probes: [
       ...tvPlayerOpen(),
@@ -21,7 +21,7 @@ export function tvPlayerPlaylist(): Page {
       {
         name: "paused",
         click: "button.playback-play__pause",
-        afterClick: 1500,
+        afterClickMs: 1500,
         pointer: at(800, 200),
         select: "button.playback-play__play",
         props: ["opacity"],
@@ -29,7 +29,7 @@ export function tvPlayerPlaylist(): Page {
       {
         name: "tab.chosen",
         click: "#playlist-tab-trigger",
-        afterClick: 1500,
+        afterClickMs: 1500,
         pointer: at(800, 200),
         select: "#playlist-tab-trigger",
         props: [...typeProps, ...boxProps, "height", "cursor", "aria-selected"],

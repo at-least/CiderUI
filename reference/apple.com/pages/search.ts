@@ -1,11 +1,9 @@
 import type { Page } from "../spec.ts";
 import { at, typeProps, motionProps, blurProps, focusProps, animationProps } from "../spec.ts";
 
-// Opened by a click at the first width of each of the nav's layouts: it stays open as the window narrows
-// within one, and closes where the nav changes, at 833px. The pointer leaving it for the curtain closes it,
-// so once open the pointer moves into it below its links (200, 430; 200, 850 on the sheet), where it hovers
-// none. The page is read with its locale banner above the nav (#ac-localeswitcher, for a reader outside the
-// U.s.: 70px from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
+// Clicked open at the first width of each nav layout: it closes where the nav changes, at 833px, and when the
+// pointer leaves it. Read with the locale banner (#ac-localeswitcher) above the nav, 70px from 834px and 135px to
+// 833px, so a box's top is the nav's top plus its own.
 export function search(): Page {
   const space = [
     "padding-top",
@@ -26,7 +24,7 @@ export function search(): Page {
   return {
     url: "https://www.apple.com/",
     widths: [1600, 1200, 900, 834, 833, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "nav",
@@ -251,10 +249,8 @@ export function search(): Page {
         box: true,
         position: true,
       },
-      // the forced states last: the still style that holds them cancels the
-      // page's animations, and taking it off starts them again, from the rows'
-      // first frame (4px up and transparent), which a probe read after them
-      // reads (the link's own rest is read before its states)
+      // the forced states last: taking the still style off restarts the page's animations from the rows' first
+      // frame (4px up and transparent), which a probe read after them would read
       {
         name: "results.link",
         select: fly + " .globalnav-searchresults-list-link",

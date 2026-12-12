@@ -7,7 +7,7 @@ export function supportProse(): Page {
   const flow = ["margin-top", "margin-bottom"];
   return {
     url: "https://support.apple.com/en-us/102631",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "p", select: "p.gb-paragraph + p.gb-paragraph", props: [...typeProps, ...flow] },
       { name: "h2", select: "h2.gb-header", props: [...typeProps, ...flow] },

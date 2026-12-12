@@ -1,8 +1,7 @@
 import type { Page } from "../spec.ts";
 import { boxProps, motionProps, blurProps, focusProps } from "../spec.ts";
 
-// Opened by a click at the first width; it stays open as the window narrows, so its probes are a spec of
-// their own. The store steps it at 736/737px, where its own media queries are, not at 735.
+// The store steps it at 736/737px, where its own media queries are, not at 735.
 export function overlay(): Page {
   const space = [
     "padding-top",
@@ -18,7 +17,7 @@ export function overlay(): Page {
   return {
     url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
     widths: [1600, 1200, 900, 816, 737, 736, 735, 734, 640, 390],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "overlay",

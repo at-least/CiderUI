@@ -1,10 +1,9 @@
 import type { Page } from "../spec.ts";
 import { typeProps, boxProps, motionProps, blurProps, focusProps, flexProps } from "../spec.ts";
 
-// The pointer reaches a link in steps (`hover`): apple.com's script opens its flyout 120ms on. It then moves
-// into the flyout's room at the window's right edge, where it hovers nothing. To 833px the links are the
-// menu's (flyout-phone). The page is read with its locale banner above the nav (70px), so a box's top is the
-// nav's top plus its own.
+// The pointer then moves into the flyout's room at the window's right edge, where it hovers nothing. To 833px
+// the links are the menu's (flyout-phone). Read with the locale banner above the nav (70px), so a box's top is
+// the nav's top plus its own.
 export function flyout(): Page {
   const fly = "#globalnav-submenu-link-mac";
   const elevated = fly + " .globalnav-submenu-group-elevated";
@@ -29,7 +28,7 @@ export function flyout(): Page {
   return {
     url: "https://www.apple.com/",
     widths: [1600, 1200, 900, 834],
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "nav",
@@ -277,7 +276,7 @@ export function flyout(): Page {
       {
         name: "close",
         hoverAt: (w: number): [number, number] => [w / 2, 890],
-        hovered: 1200,
+        hoveredMs: 1200,
         animations: motions,
         select: "#globalnav-submenu-link-ipad",
         props: ["height", "visibility", "background-color"],

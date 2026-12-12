@@ -1,6 +1,3 @@
-// The probe read against a page of its own, in the image's Chromium, as it reads apple.com: a selected element, one
-// in a shadow root, an injected one, a state forced, a box with its place, an action taken at the first width alone,
-// and a probe that matches nothing.
 import { expect, test } from "@playwright/test";
 import { lines, measure } from "./probe.ts";
 import type { Page } from "./spec.ts";
@@ -24,12 +21,19 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   const page: Page = {
     url: `data:text/html,${encodeURIComponent(html)}`,
     widths: [900, 390],
-    settle: 0,
+    settleMs: 0,
     probes: [
       { name: "a", select: ".a", props: ["color"], box: true, position: true, states: ["hover"] },
       { name: "shadow", select: "#host >>> span", props: ["color"] },
       { name: "made", inject: '<p class="made">x</p>', props: ["color"] },
-      { name: "clicked", click: "#b", afterClick: 0, select: "#b", props: ["display"], matches: ["[data-clicks='1']"] },
+      {
+        name: "clicked",
+        click: "#b",
+        afterClickMs: 0,
+        select: "#b",
+        props: ["display"],
+        matches: ["[data-clicks='1']"],
+      },
       { name: "gone", select: ".nothing", props: ["color"], widths: [390] },
     ],
   };
@@ -47,7 +51,6 @@ test("the probe reads a page's probes at each width, forces a state, and names w
       },
       shadow: { styles: { color: "rgb(10, 11, 12)" } },
       made: { styles: { color: "rgb(7, 8, 9)" } },
-      // a click is taken at the probe's first width alone: once here, never again at 390px
       clicked: { matches: { "[data-clicks='1']": true } },
     },
     "390": { clicked: { matches: { "[data-clicks='1']": true } }, gone: null },

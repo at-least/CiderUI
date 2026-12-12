@@ -5,7 +5,7 @@ import type { Page } from "../spec.ts";
 export function tapFlyout(): Page {
   return {
     url: "https://www.apple.com/",
-    wait: 2500,
+    waitMs: 2500,
     touch: true,
     widths: [1024],
     probes: [

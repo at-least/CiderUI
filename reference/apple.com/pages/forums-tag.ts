@@ -5,7 +5,7 @@ import { typeProps, boxProps, linkProps, flexProps } from "../spec.ts";
 export function forumsTag(): Page {
   return {
     url: "https://developer.apple.com/forums/tags/swiftui",
-    wait: 3000,
+    waitMs: 3000,
     widths: [1600, 1200, 900, 735, 734, 390],
     probes: [
       { name: "header", select: "section.tag-overview", props: [...boxProps, "width"], box: true },

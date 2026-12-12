@@ -16,7 +16,7 @@ export function systemStatusKinds(): Page {
   }));
   return {
     url: "https://developer.apple.com/system-status/",
-    wait: 3000,
+    waitMs: 3000,
     widths: [1600, 390],
     probes: [
       ...kinds,

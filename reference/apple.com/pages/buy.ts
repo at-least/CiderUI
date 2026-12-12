@@ -8,7 +8,7 @@ export function buy(): Page {
     '<li class="colornav-item"><input type="radio" class="colornav-value rc-dimension-colornav-input rf-bfe-product-dimension-colornav-input" id="cui-swatch" name="cui-swatch" checked><label for="cui-swatch" class="colornav-link rc-dimension-colornav-link rf-bfe-product-dimension-colornav-label"><img alt="" class="colornav-swatch" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span class="colornav-label">Burgundy</span></label></li>';
   return {
     url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       { name: "page.body", select: "body", props: pageProps },
       { name: "title", select: "h1", props: typeProps },

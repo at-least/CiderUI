@@ -9,7 +9,7 @@ export function tvPlayerPlaying(): Page {
   return {
     url: tvPlayerURL,
     browser: "chrome",
-    wait: 2000,
+    waitMs: 2000,
     widths: [1600],
     probes: [
       ...tvPlayerOpen(),
@@ -26,7 +26,7 @@ export function tvPlayerPlaying(): Page {
         box: true,
       },
       { name: "play.hidden", select: "button.playback-play__play", props: shown },
-      { name: "hidden", select: ".scrim__gradient", props: shown, box: true, hoverAt: at(1599, 200), hovered: 6000 },
+      { name: "hidden", select: ".scrim__gradient", props: shown, box: true, hoverAt: at(1599, 200), hoveredMs: 6000 },
       {
         name: "hidden.scrim",
         select: ".video-player-scrim",

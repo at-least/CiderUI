@@ -71,7 +71,7 @@ function doccLinesProbes(): Probe[] {
 export function doccLines(): Page {
   return {
     url: "https://developer.apple.com/tutorials/swiftui/creating-and-combining-views",
-    wait: 6000,
+    waitMs: 6000,
     probes: doccLinesProbes(),
   };
 }

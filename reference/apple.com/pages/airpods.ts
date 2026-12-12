@@ -4,7 +4,7 @@ import { typeProps } from "../spec.ts";
 export function airpods(): Page {
   return {
     url: "https://www.apple.com/airpods-pro/",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       {
         name: "stat.content",

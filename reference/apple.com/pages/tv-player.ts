@@ -9,7 +9,7 @@ export function tvPlayerOpen(): Probe[] {
     {
       name: "dialog",
       click: "a.lockup",
-      afterClick: 6000,
+      afterClickMs: 6000,
       select: "dialog.playback-view",
       props: ["background-color", "color", "padding-top", "padding-left"],
       box: true,
@@ -17,7 +17,7 @@ export function tvPlayerOpen(): Probe[] {
     {
       name: "scrim",
       clickAt: at(700, 400),
-      afterClick: 1000,
+      afterClickMs: 1000,
       select: ".video-player-scrim",
       props: [
         ...flexProps,
@@ -73,14 +73,14 @@ export function tvPlayer(): Page {
   return {
     url: tvPlayerURL,
     browser: "chrome",
-    wait: 2000,
+    waitMs: 2000,
     widths: [1600, 1200],
     probes: [
       ...tvPlayerOpen(),
       {
         name: "play",
         click: "button.playback-play__pause",
-        afterClick: 1500,
+        afterClickMs: 1500,
         pointer: at(800, 200),
         select: "button.playback-play__play",
         props: control,

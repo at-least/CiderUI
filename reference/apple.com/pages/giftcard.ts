@@ -1,10 +1,9 @@
 import type { Page } from "../spec.ts";
 import { typeProps, boxProps, motionProps, focusProps } from "../spec.ts";
 
-// The store's form parts a bag is not needed to reach: its checkout's are not (a headless browser's Add to
-// Bag is refused). Read only: nothing typed, nothing sent. Email is clicked on its label: the delivery's
-// label covers its radio, which takes no click (the design's and the amount's radios still lie over their
-// labels).
+// The form parts reached without a bag: a headless browser's Add to Bag is refused. Read only: nothing typed,
+// nothing sent. Email is clicked on its label, which covers its radio (the design's and the amount's radios lie
+// over their labels).
 export function giftcard(): Page {
   const fields = ".rf-giftcard-delivery-section-fields";
   const name = fields + " .form-textbox:first-child";
@@ -26,7 +25,7 @@ export function giftcard(): Page {
 
   return {
     url: "https://www.apple.com/shop/buy-giftcard/giftcard",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       // the first width alone, as the fields below: the choices after them enable them
       {

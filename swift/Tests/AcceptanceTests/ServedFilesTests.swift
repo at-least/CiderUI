@@ -5,8 +5,6 @@ import CiderSite
 import Foundation
 import Testing
 
-// What a site serves: each stylesheet at its path, and beside it under fonts/ each face the stylesheet names.
-
 private func fontURLs(in text: String) -> [String] {
   text.components(separatedBy: "url(").dropFirst().map { $0.prefix { $0 != ")" } }
     .filter { $0.hasPrefix("fonts/") }.map(String.init)
@@ -40,13 +38,11 @@ func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) throws {
   for font in Font.all {
     #expect(font.path.hasPrefix("/ciderui/fonts/") && font.path.hasSuffix(".woff2"), "\(font.path)")
     #expect(Array(font.bytes.prefix(4)) == Array("wOF2".utf8), "\(font.path)")
-    // a WOFF2 header's bytes 8 to 11 are the file's length, big-endian
-    let length = font.bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
-    #expect(length == font.bytes.count, "\(font.path)")
+    let woff2HeaderLength = font.bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
+    #expect(woff2HeaderLength == font.bytes.count, "\(font.path)")
   }
 }
 
-/// The repository's fonts/, which the stylesheets' faces are drawn from.
 private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .appending(path: "../../../fonts").standardized
 

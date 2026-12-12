@@ -4,7 +4,7 @@ import { typeProps, boxProps, linkProps, flexProps } from "../spec.ts";
 export function searchSerp(): Page {
   return {
     url: "https://www.apple.com/us/search/airpods?src=globalnav",
-    wait: 3000,
+    waitMs: 3000,
     probes: [
       { name: "search", select: ".rf-serp-search", props: boxProps, box: true },
       { name: "box", select: ".rf-serp-searchbox-wrapper", props: [...boxProps, "width"], box: true },

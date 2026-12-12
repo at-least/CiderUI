@@ -5,7 +5,7 @@ export function bag(): Page {
   const states = ["hover", "active", "focus-visible"];
   return {
     url: "https://www.apple.com/shop/bag",
-    wait: 2500,
+    waitMs: 2500,
     probes: [
       { name: "page.body", select: "body", props: pageProps },
       { name: "header", select: ".rs-bag-header", props: [...typeProps, "margin-bottom"] },
