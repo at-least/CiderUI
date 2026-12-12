@@ -1,9 +1,62 @@
-public struct Font: Sendable {
-  public let path: String
-  public let bytes: [UInt8]
-  public static let contentType = "font/woff2"
-  /// A day, not for good: a face's path carries no hash.
-  public static let cacheControl = "public, max-age=86400"
+/// Decision 130: a site's route sends each of `servedFiles`, the faces the sets' stylesheets name.
+public enum Font: Sendable {
+  /// `response` gives every header to send, in order, and the body; a face is sent as it is whatever the request's
+  /// Accept-Encoding, as WOFF2 is compressed already.
+  public static let servedFiles:
+    [(
+      path: String,
+      response:
+        @Sendable (_ acceptEncoding: String?) -> (
+          headers: [(name: String, value: String)], body: [UInt8]
+        )
+    )] = faces.map { face in
+      let response = (
+        headers: [
+          (name: "Content-Type", value: "font/woff2"),
+          // A day, not for good: a face's path carries no hash.
+          (name: "Cache-Control", value: "public, max-age=86400"),
+        ], body: face.bytes
+      )
+      return (face.path, { _ in response })
+    }
+
+  @available(
+    *, unavailable,
+    message:
+      "the faces are Font.servedFiles, each a path and its response: a route sends file.response(acceptEncoding).headers and .body at file.path"
+  )
+  public static var all: [Font] { fatalError("unavailable") }
+
+  @available(
+    *, unavailable, message: "a face is a file of Font.servedFiles: its route is file.path"
+  )
+  public var path: String { fatalError("unavailable") }
+
+  @available(
+    *, unavailable,
+    message:
+      "a face is a file of Font.servedFiles: its bytes are file.response(acceptEncoding).body"
+  )
+  public var bytes: [UInt8] { fatalError("unavailable") }
+
+  @available(
+    *, unavailable,
+    message:
+      "a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in Font.servedFiles"
+  )
+  public static var contentType: String { fatalError("unavailable") }
+
+  @available(
+    *, unavailable,
+    message:
+      "a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in Font.servedFiles"
+  )
+  public static var cacheControl: String { fatalError("unavailable") }
+}
+
+struct Face: Sendable {
+  let path: String
+  let bytes: [UInt8]
 
   /// A face's bytes are base64 in the source: a `[UInt8]` literal of hundreds of thousands of elements is too slow to
   /// type-check.

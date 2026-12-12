@@ -6,7 +6,7 @@ import TypedHTML
 private func writeSidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
   _ = ConsoleSidebar(
     wordmark: "Acme", home: home,
-    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close",
     fileID: fileID, line: line)
 }
@@ -75,7 +75,7 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleSidebar(
       wordmark: "", home: "/",
-      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
       ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
   let stderr = standardError(of: result)
@@ -253,7 +253,7 @@ private func writeFormHxThatAlsoAsks() {
 @Test func aBackOfNoHrefTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsoleContent.Back(href: "", label: "Jobs")
+    _ = ConsoleContent.Back(label: "Jobs", href: "")
   }
   let stderr = standardError(of: result)
   #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
@@ -311,9 +311,9 @@ private func writeFormHxThatAlsoAsks() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleSidebar(
       wordmark: "Acme", home: "/",
-      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
       otherSections: [
-        ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "All Jobs"))
+        ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "All Jobs", href: "/jobs"))
       ], ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
   let stderr = standardError(of: result)
@@ -326,7 +326,7 @@ private func writeFormHxThatAlsoAsks() {
 @Test func aSidebarItemOfNoHrefTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsoleSidebar.Item(href: "", label: "Jobs", icon: Lucide.bell())
+    _ = ConsoleSidebar.Item(label: "Jobs", href: "", icon: Lucide.bell())
   }
   let stderr = standardError(of: result)
   #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")

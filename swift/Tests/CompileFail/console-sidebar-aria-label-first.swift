@@ -4,4 +4,4 @@ import CiderConsole
 let sidebar = ConsoleSidebar(
   ariaLabel: "Console", home: "/", wordmark: "Acme", skipLabel: "Skip to Content",
   openAriaLabel: "Menu", closeAriaLabel: "Close",
-  section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")))
+  section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")))

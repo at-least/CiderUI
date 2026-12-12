@@ -89,7 +89,7 @@ public struct ConsoleSidebar: FlowPart {
     let site: CallSite
 
     public init(
-      href: URLValue, label: Words, icon: SVG? = nil, fileID: StaticString = #fileID,
+      label: Words, href: URLValue, icon: SVG? = nil, fileID: StaticString = #fileID,
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)

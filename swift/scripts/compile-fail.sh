@@ -11,7 +11,7 @@ if [ -n "$only" ] && [ ! -f "swift/Tests/CompileFail/$only.swift" ]; then
   echo "compile-fail: no fixture swift/Tests/CompileFail/$only.swift: name a file of swift/Tests/CompileFail without .swift" >&2
   exit 2
 fi
-for product in CiderSite CiderIcons CiderConsole; do
+for product in CiderSite CiderIcons CiderConsole CiderFonts; do
   if ! out=$(swift build --product $product 2>&1); then
     echo "$out" >&2
     echo "compile-fail: swift build --product $product failed: the kit does not build, its errors are above" >&2

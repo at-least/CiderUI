@@ -16,12 +16,12 @@ import Testing
   ("YWJj", [0x61, 0x62, 0x63]), ("YQ==", [0x61]), ("YWI=", [0x61, 0x62]), ("+/8=", [0xfb, 0xff]),
 ])
 func aFacesBase64IsDecodedToItsBytes(base64: String, bytes: [UInt8]) {
-  #expect(Font.decoded(base64) == bytes)
+  #expect(Face.decoded(base64) == bytes)
 }
 
-@Test(arguments: Font.all.map(\.path))
+@Test(arguments: Font.faces.map(\.path))
 func eachFaceDecodesToItsFileInFonts(path: String) throws {
-  let font = try #require(Font.all.first { $0.path == path })
+  let font = try #require(Font.faces.first { $0.path == path })
   let name = URL(fileURLWithPath: font.path).lastPathComponent
   let file = try Data(contentsOf: URL(fileURLWithPath: repositoryRoot + "/fonts/" + name))
   // a Bool, so a failure names the face and not both files' bytes
@@ -37,6 +37,6 @@ func eachFaceDecodesToItsFileInFonts(path: String) throws {
       named.insert("/ciderui/fonts/" + match.output.1)
     }
   }
-  #expect(Set(Font.all.map(\.path)) == named)
-  #expect(Font.all.count == named.count, "a font is listed twice")
+  #expect(Set(Font.faces.map(\.path)) == named)
+  #expect(Font.faces.count == named.count, "a font is listed twice")
 }

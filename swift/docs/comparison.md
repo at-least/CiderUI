@@ -237,14 +237,14 @@ and the rest) are the tool's, not rules.
 | `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:scriptData:children:)` and `.ScriptData`, `ConsoleLink(href:download:id:class:children:)`, `ConsoleProse(children:)` |
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
-| `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(href:label:)` |
+| `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(label:href:)` |
 | `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` and `ConsoleDialog(scriptTitledID:…)` for a title the page's script writes |
 | `ConsoleDisclosure`, `ConsoleDl`, `ConsoleEmpty` | `ConsoleDisclosure(title:children:)`, `ConsoleDescriptionList(items:)` and `.Item`, `ConsoleEmptyState(size:title:detail:)` and `.Size` |
 | `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:autofocus:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |
 | `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:isError:id:class:)` and `ConsoleMessage(content:isError:preservedID:class:)` for `hx-preserve`, `.Content` |
 | `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:)` |
-| `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(wordmark:home:section:otherSections:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:footer:current:)`, `.Section(title:item:otherItems:)`, `.Item(href:label:icon:)` |
-| `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `.tbody`, `ConsoleTableColumn<Row>(label:isFigure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |
+| `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(wordmark:home:section:otherSections:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:footer:current:)`, `.Section(title:item:otherItems:)`, `.Item(label:href:icon:)` |
+| `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `.tbody`, `ConsoleTableColumn<Row>(label:isFigure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(label:href:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |
 | `ConsoleType…` | `ConsoleTypeStyle` |

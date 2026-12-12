@@ -732,20 +732,20 @@ extension ConsoleContent {
 }
 
 extension ConsoleContent.Back {
-  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    href: String,
-    label: Words,
+    label: String,
+    href: URLValue,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
-    href: URLValue,
-    label: String,
+    label: Words,
+    href: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1390,7 +1390,7 @@ extension ConsoleSidebar.Section {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ConsoleSidebar.Section requires item: the first ConsoleSidebar.Item(href:label:), otherItems: the rest")
+  @available(*, unavailable, message: "ConsoleSidebar.Section requires item: the first ConsoleSidebar.Item(label:href:), otherItems: the rest")
   public init(
     title: String? = nil,
     otherItems: [ConsoleSidebar.Item] = []
@@ -1400,10 +1400,10 @@ extension ConsoleSidebar.Section {
 }
 
 extension ConsoleSidebar.Item {
-  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    href: String,
-    label: Words,
+    label: String,
+    href: URLValue,
     icon: SVG? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1411,10 +1411,10 @@ extension ConsoleSidebar.Item {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
-    href: URLValue,
-    label: String,
+    label: Words,
+    href: String,
     icon: SVG? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1424,8 +1424,8 @@ extension ConsoleSidebar.Item {
 
   @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
   public init(
-    href: URLValue,
     label: Words,
+    href: URLValue,
     icon: any Phrasing,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1531,8 +1531,8 @@ extension ConsoleTableBody {
 extension ConsoleTableCell {
   @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
-    href: String?,
     label: String,
+    href: String?,
     detail: String? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line

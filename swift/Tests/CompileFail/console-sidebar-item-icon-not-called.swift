@@ -2,4 +2,4 @@
 import CiderConsole
 import CiderIcons
 
-let item = ConsoleSidebar.Item(href: "/alerts", label: "Alerts", icon: Lucide.bell)
+let item = ConsoleSidebar.Item(label: "Alerts", href: "/alerts", icon: Lucide.bell)

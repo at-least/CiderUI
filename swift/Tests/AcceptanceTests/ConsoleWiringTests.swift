@@ -26,7 +26,7 @@ private func sidebar(
 
 @Test func aConsoleContentWritesItsBackLinkAndDetail() {
   let got = ConsoleContent(
-    back: ConsoleContent.Back(href: "/jobs", label: "Jobs"), title: "Job 1", detail: "Ran today."
+    back: ConsoleContent.Back(label: "Jobs", href: "/jobs"), title: "Job 1", detail: "Ran today."
   )
   .render()
   #expect(
@@ -39,7 +39,7 @@ private func sidebar(
 
 @Test func aSidebarWiresItsPopoverSkipLinkAndButtons() {
   let side = sidebar([
-    ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs"))
+    ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs"))
   ])
   let got = ConsoleContent(sidebar: side, title: "Jobs").render()
   #expect(
@@ -63,10 +63,10 @@ private func sidebar(
 @Test func aSidebarMarksTheCurrentItemAndTitlesOrRulesItsSections() {
   let got = sidebar(
     [
-      ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
-      ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/logs", label: "Logs")),
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Logs", href: "/logs")),
       ConsoleSidebar.Section(
-        title: "Admin", item: ConsoleSidebar.Item(href: "/users", label: "Users")),
+        title: "Admin", item: ConsoleSidebar.Item(label: "Users", href: "/users")),
     ], current: "/logs"
   )
   .render()
@@ -171,7 +171,7 @@ private func sidebar(
 @Test func aTableWritesItsHeadersScopeFiguresLabelsAndEmptyCells() {
   let table = ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") {
-      ConsoleTableCell(href: URLValue("/jobs/\($0)"), label: "#\($0)")
+      ConsoleTableCell(label: "#\($0)", href: URLValue("/jobs/\($0)"))
     },
     otherColumns: [ConsoleTableColumn<Int>(label: "Count", isFigure: true) { _ in nil }],
     rows: [1]

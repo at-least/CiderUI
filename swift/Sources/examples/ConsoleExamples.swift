@@ -90,14 +90,14 @@ private func crashCartSidebar() -> ConsoleSidebar {
     ],
     section: ConsoleSidebar.Section(
       item: ConsoleSidebar.Item(
-        href: "#projects", label: "All Projects", icon: Lucide.layoutGrid()),
-      otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug())]),
+        label: "All Projects", href: "#projects", icon: Lucide.layoutGrid()),
+      otherItems: [ConsoleSidebar.Item(label: "All Issues", href: "#issues", icon: Lucide.bug())]),
     otherSections: [
       ConsoleSidebar.Section(
-        title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
-        otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
+        title: "Projects", item: ConsoleSidebar.Item(label: "Shop", href: "#shop"),
+        otherItems: [ConsoleSidebar.Item(label: "Demo Shop", href: "#demo")]),
       ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell())),
+        item: ConsoleSidebar.Item(label: "Alerts", href: "#alerts", icon: Lucide.bell())),
     ])
 }
 
@@ -242,7 +242,7 @@ let consoleExamples: [Example] = [
         children: [
           ConsoleTable(
             column: ConsoleTableColumn(label: "Version") { (version: Version) in
-              ConsoleTableCell(href: version.href, label: version.name)
+              ConsoleTableCell(label: version.name, href: version.href)
             },
             otherColumns: [ConsoleTableColumn(label: "Crashes", isFigure: true) { $0.crashes }],
             rows: [
@@ -331,8 +331,8 @@ let consoleExamples: [Example] = [
             sidebar: sidebar(
               current: "#projects", footer: [],
               section: ConsoleSidebar.Section(
-                item: ConsoleSidebar.Item(href: "#projects", label: "All Projects"),
-                otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues")])),
+                item: ConsoleSidebar.Item(label: "All Projects", href: "#projects"),
+                otherItems: [ConsoleSidebar.Item(label: "All Issues", href: "#issues")])),
             title: "All Projects",
             detail: "Every project you can see, the ones that need you first.")
         ])
@@ -460,7 +460,7 @@ let consoleExamples: [Example] = [
         children: [
           try header(
             of: ConsoleContent(
-              back: ConsoleContent.Back(href: "#needs-you", label: "Needs You"),
+              back: ConsoleContent.Back(label: "Needs You", href: "#needs-you"),
               title: "Checkout times out"), prefix: contentBefore, suffix: contentAfter)
         ])
     ]
@@ -518,7 +518,7 @@ let consoleExamples: [Example] = [
                   wordmark: "CrashCart", home: "#home",
                   section: ConsoleSidebar.Section(
                     item: ConsoleSidebar.Item(
-                      href: "#a", label: "App Store Product Page Optimization")),
+                      label: "App Store Product Page Optimization", href: "#a")),
                   ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
                   closeAriaLabel: "Close"),
                 tag: "div", holding: "cui-console-sidebar-body", inside: true)
@@ -726,7 +726,7 @@ let consoleExamples: [Example] = [
     [
       ConsoleTable(
         column: ConsoleTableColumn(label: "Project") { (_: Int) in
-          ConsoleTableCell(href: "#shop", label: "Shop App")
+          ConsoleTableCell(label: "Shop App", href: "#shop")
         },
         otherColumns: [
           ConsoleTableColumn(label: "Actions") { _ in
@@ -743,7 +743,7 @@ let consoleExamples: [Example] = [
     [
       ConsoleTable(
         column: ConsoleTableColumn(label: "Version") { (release: Release) in
-          ConsoleTableCell(href: release.href, label: release.version, detail: release.platform)
+          ConsoleTableCell(label: release.version, href: release.href, detail: release.platform)
         },
         otherColumns: [
           ConsoleTableColumn(label: "Released") { $0.released },
@@ -768,7 +768,7 @@ let consoleExamples: [Example] = [
         },
         otherColumns: [
           ConsoleTableColumn(label: "Issue") {
-            ConsoleTableCell(href: $0.href, label: $0.name, detail: $0.place)
+            ConsoleTableCell(label: $0.name, href: $0.href, detail: $0.place)
           },
           ConsoleTableColumn(label: "Events", isFigure: true) { $0.events },
           ConsoleTableColumn(label: "Last Seen", isFigure: true) { $0.lastSeen },
@@ -852,7 +852,7 @@ let jobs = [
 
 func jobsTable() -> ConsoleTable<Job> {
   ConsoleTable(
-    column: ConsoleTableColumn(label: "Job") { ConsoleTableCell(href: $0.href, label: $0.name) },
+    column: ConsoleTableColumn(label: "Job") { ConsoleTableCell(label: $0.name, href: $0.href) },
     otherColumns: [
       ConsoleTableColumn(label: "Schedule") { $0.schedule },
       ConsoleTableColumn(label: "Runs", isFigure: true) { $0.runs },

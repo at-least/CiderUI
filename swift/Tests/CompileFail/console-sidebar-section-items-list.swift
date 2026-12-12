@@ -2,4 +2,4 @@
 import CiderConsole
 
 let section = ConsoleSidebar.Section(
-  title: "Projects", items: [ConsoleSidebar.Item(href: "/a", label: "A")])
+  title: "Projects", items: [ConsoleSidebar.Item(label: "A", href: "/a")])

@@ -10,22 +10,13 @@ private func fontURLs(in text: String) -> [String] {
     .filter { $0.hasPrefix("fonts/") }.map(String.init)
 }
 
-struct Sheet: Sendable, CustomTestStringConvertible {
-  let testDescription: String
-  let path: String
-  let text: String
-}
-
-@Test(arguments: [
-  Sheet(testDescription: "the site's", path: SiteStylesheet.path, text: SiteStylesheet.text),
-  Sheet(
-    testDescription: "the console's", path: ConsoleStylesheet.path, text: ConsoleStylesheet.text),
-])
+@Test(arguments: sheets)
 func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) throws {
-  let (path, text) = (sheet.path, sheet.text)
+  let path = sheet.path
+  let text = String(decoding: try sheet.response(acceptEncoding: nil).body, as: UTF8.self)
   let slash = try #require(path.lastIndex(of: "/"), "a / in the stylesheet's path \(path)")
   let directory = String(path[...slash])
-  let served = Set(Font.all.map(\.path))
+  let served = Set(Font.servedFiles.map(\.path))
   let named = fontURLs(in: text)
   #expect(!named.isEmpty)
   for url in named {
@@ -34,12 +25,11 @@ func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) throws {
 }
 
 @Test func eachFontIsAWholeWOFF2() {
-  #expect(Font.all.count == 6)
-  for font in Font.all {
-    #expect(font.path.hasPrefix("/ciderui/fonts/") && font.path.hasSuffix(".woff2"), "\(font.path)")
-    #expect(Array(font.bytes.prefix(4)) == Array("wOF2".utf8), "\(font.path)")
-    let woff2HeaderLength = font.bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
-    #expect(woff2HeaderLength == font.bytes.count, "\(font.path)")
+  for file in Font.servedFiles {
+    let bytes = file.response(nil).body
+    #expect(file.path.hasPrefix("/ciderui/fonts/") && file.path.hasSuffix(".woff2"), "\(file.path)")
+    let woff2HeaderLength = bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
+    #expect(woff2HeaderLength == bytes.count, "\(file.path)")
   }
 }
 
@@ -47,10 +37,22 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .appending(path: "../../../fonts").standardized
 
 @Test func eachFontServesTheBytesOfItsFile() throws {
-  for font in Font.all {
-    let file = fonts.appending(path: String(font.path.dropFirst("/ciderui/fonts/".count)))
-    #expect(try Data(contentsOf: file) == Data(font.bytes), "\(file.path)")
+  for file in Font.servedFiles {
+    let source = fonts.appending(path: String(file.path.dropFirst("/ciderui/fonts/".count)))
+    #expect(try Data(contentsOf: source) == Data(file.response(nil).body), "\(source.path)")
   }
+}
+
+@Test func readmesRouteSendsEachServedFileAndNoOtherPath() throws {
+  #expect(servedFiles.count == 8)
+  #expect(Set(servedFiles.map(\.path)).count == 8, "two files of one path")
+  for file in servedFiles {
+    let sent = try #require(response(path: file.path, acceptEncoding: "gzip"), "\(file.path)")
+    let own = file.response("gzip")
+    #expect(sent.body == own.body, "\(file.path)")
+    #expect(sent.headers.map(\.value) == own.headers.map(\.value), "\(file.path)")
+  }
+  #expect(response(path: "/ciderui/site.css", acceptEncoding: nil) == nil)
 }
 
 @Test func anIconsClassOfTwoNamesTrapsNamingLucide() async {

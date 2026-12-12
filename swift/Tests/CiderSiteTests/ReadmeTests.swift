@@ -9,7 +9,9 @@ import Testing
   let blocks = readme.components(separatedBy: "```swift\n").dropFirst().map {
     $0.components(separatedBy: "```").first
   }
-  let examples = try ["ReadmeExample.swift", "ReadmeConsoleExample.swift"].map {
+  let examples = try [
+    "ReadmeExample.swift", "ReadmeServedFilesExample.swift", "ReadmeConsoleExample.swift",
+  ].map {
     try repositoryFile("swift/Tests/AcceptanceTests/\($0)")
   }
   #expect(

@@ -6,7 +6,7 @@ let jobsPage = ConsolePage(
   content: ConsoleContent(
     sidebar: ConsoleSidebar(
       wordmark: "Acme", home: "/",
-      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
       ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
       closeAriaLabel: "Close"),
     title: "Jobs",

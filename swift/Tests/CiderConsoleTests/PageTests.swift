@@ -9,7 +9,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     sidebar: ConsoleSidebar(
       wordmark: wordmark, home: "/",
       section: ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs", icon: Lucide.clock())),
+        item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs", icon: Lucide.clock())),
       ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
       closeAriaLabel: "Close", current: "/jobs"),
     title: title)
@@ -26,7 +26,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
           children: [
             ConsoleTable(
               column: ConsoleTableColumn(label: "Job") {
-                ConsoleTableCell(href: "/jobs/7", label: $0)
+                ConsoleTableCell(label: $0, href: "/jobs/7")
               },
               rows: ["backup"]),
             ConsoleButton(label: "Delete…", action: .command(.showModal, for: "delete")),

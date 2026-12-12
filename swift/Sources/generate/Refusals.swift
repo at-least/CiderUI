@@ -239,7 +239,7 @@ let refusals = [
       "ConsoleSidebar.section":
         "the first ConsoleSidebar.Section(title:item:), otherSections: the rest",
       "ConsoleSidebar.Section.item":
-        "the first ConsoleSidebar.Item(href:label:), otherItems: the rest",
+        "the first ConsoleSidebar.Item(label:href:), otherItems: the rest",
       "ConsoleTabs.tab": "the first ConsoleTabs.Tab(label:href:), otherTabs: the rest",
       "ConsoleTable.column":
         "the first ConsoleTableColumn(label:) { (row: Row) in ... }, otherColumns: the rest",

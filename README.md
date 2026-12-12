@@ -17,7 +17,7 @@ tokens.css · theme.css · base.css · type.css · components/<set>/<part>/
         │  npm run dist builds each set
         ▼
 dist/site.css, dist/console.css — generated into the Swift package
-        │  Page, ConsolePage link them; the site serves SiteStylesheet, ConsoleStylesheet, Font.all;
+        │  Page, ConsolePage link them; the site serves each set's and Font's servedFiles;
         │  CiderSite, CiderConsole write the markup, CiderIcons the icons
         ▼
 a site: its pages in Swift (swift/), or a Zola site on zola/, no JavaScript of ciderui's
@@ -58,7 +58,27 @@ let page = Page(
 let html = page.document.render()
 ```
 
-The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, with its `contentType` as `Content-Type`, its `cacheControl` as `Cache-Control` (a year, immutable) and its `vary` as the Vary header, and to a client whose `Accept-Encoding` takes gzip its `gzipped` bytes in place of the text, with its `contentEncoding` as `Content-Encoding`; and each of `CiderFonts`'s `Font.all`, the faces the stylesheets name, its `bytes` at its `path` with `Font.contentType` and `Font.cacheControl` (a day: its name carries no hash).
+The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`.
+
+### Serving the stylesheets and fonts
+
+The page links its set's stylesheet itself, at `SiteStylesheet.path` (or `ConsoleStylesheet.path`), which changes with the stylesheet. The site serves the files: each set's `servedFiles`, and `CiderFonts`'s `Font.servedFiles`, the faces the stylesheets name. A served file is the `path` to route and a `response` function. The function takes the request's `Accept-Encoding` header, or `nil` when the request has none, and gives everything to send: the headers, in order, and the body. A route sends them as they are.
+
+```swift
+import CiderConsole
+import CiderFonts
+import CiderSite
+
+let servedFiles = SiteStylesheet.servedFiles + ConsoleStylesheet.servedFiles + Font.servedFiles
+
+func response(path: String, acceptEncoding: String?) -> (
+  headers: [(name: String, value: String)], body: [UInt8]
+)? {
+  servedFiles.first { $0.path == path }?.response(acceptEncoding)
+}
+```
+
+Call `response(path:acceptEncoding:)` from your server's handler, or register one route per file in a loop over `servedFiles`; leave out the set your site does not use. A stylesheet's response is gzip when the request accepts it and plain otherwise, cached for a year because its path carries a hash, and it always says `Vary: Accept-Encoding`. A font's response is cached for a day, because its path carries no hash.
 
 ### A console page
 
@@ -73,7 +93,7 @@ let jobsPage = ConsolePage(
   content: ConsoleContent(
     sidebar: ConsoleSidebar(
       wordmark: "Acme", home: "/",
-      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
       ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
       closeAriaLabel: "Close"),
     title: "Jobs",
@@ -84,7 +104,7 @@ let jobsPage = ConsolePage(
 let jobsHTML = jobsPage.document.render()
 ```
 
-The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.text` at that path, with the same headers as the site set's stylesheet above.
+The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.servedFiles`, as above.
 
 ### Your own utilities
 

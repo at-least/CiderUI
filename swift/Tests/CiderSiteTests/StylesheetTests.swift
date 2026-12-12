@@ -19,8 +19,8 @@ private let siteSheet = Stylesheet(set: "site", module: "CiderSite", type: "Site
 @Test(arguments: [("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##")])
 func aStylesheetsDelimiterOutgrowsEveryHashRunInIt(css: String, hashes: String) {
   let source = siteSheet.source(css: css)
-  #expect(source.contains("text = \(hashes)\"\"\"\n"))
-  #expect(source.hasSuffix("\n\"\"\"\(hashes)\n}\n"))
+  #expect(source.contains("plain = Array(\n    \(hashes)\"\"\"\n"))
+  #expect(source.hasSuffix("\n\"\"\"\(hashes).utf8)\n}\n"))
 }
 
 @Test func aStylesheetsPathCarriesItsTextsHash() {

@@ -41,11 +41,11 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     want: "<p></p>"),
   ConsoleDataCase(
     testDescription: "a table cell link of no label, the table's mark for none its words",
-    node: P(children: [ConsoleTableCell(href: "/jobs/12", label: "")]),
+    node: P(children: [ConsoleTableCell(label: "", href: "/jobs/12")]),
     want: #"<p><a href="/jobs/12" class="cui-console-table-link">—</a></p>"#),
   ConsoleDataCase(
     testDescription: "a table cell link of a blank label, its href the words",
-    node: P(children: [ConsoleTableCell(href: "/jobs/12", label: " ")]),
+    node: P(children: [ConsoleTableCell(label: " ", href: "/jobs/12")]),
     want: #"<p><a href="/jobs/12" class="cui-console-table-link">—</a></p>"#),
   ConsoleDataCase(
     testDescription: "a section of no title", node: ConsoleSection(title: "", children: []),
@@ -83,7 +83,7 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
   .render()
   let sidebar = ConsoleSidebar(
     wordmark: "Acme", home: "/",
-    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
     closeAriaLabel: "Close", current: "/jobs/1"
   )

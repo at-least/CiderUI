@@ -104,7 +104,7 @@ public struct ConsoleTableCell: PhrasingPart {
   public let content: [any Phrasing]
 
   public init(
-    href: URLValue? = nil, label: String, detail: String? = nil, fileID: StaticString = #fileID,
+    label: String, href: URLValue? = nil, detail: String? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)

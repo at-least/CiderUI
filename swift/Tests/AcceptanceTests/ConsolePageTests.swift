@@ -8,7 +8,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     sidebar: ConsoleSidebar(
       wordmark: wordmark, home: "/",
       section: ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs", icon: Lucide.clock())),
+        item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs", icon: Lucide.clock())),
       ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
       closeAriaLabel: "Close", current: "/jobs"),
     title: title)
@@ -37,7 +37,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
 
 @Test func aRefusalInsideAConsolePartNamesTheSitesLine() {
   let line = #line + 1
-  let back = ConsoleContent.Back(href: "#nowhere", label: "Jobs")
+  let back = ConsoleContent.Back(label: "Jobs", href: "#nowhere")
   let content = ConsoleContent(back: back, title: "Job")
   let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [content]))
   #expect(
