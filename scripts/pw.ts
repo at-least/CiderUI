@@ -1,6 +1,6 @@
 // npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout, so a run
 // after the first starts in a second; the container and git are run from this file alone
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -89,13 +89,24 @@ function ensureContainer(): void {
   }
 }
 
-export function playwrightInContainer(args: readonly string[], env: Readonly<Record<string, string>>): number {
+// not spawnSync: the gate's step beside the browsers is timed by the event loop this would hold
+export async function playwrightInContainer(
+  args: readonly string[],
+  env: Readonly<Record<string, string>>,
+): Promise<number> {
   ensureContainer();
   const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
-  const result = spawnSync("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
+  const child = spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
     stdio: "inherit",
   });
-  return result.status ?? 1;
+  return new Promise((resolve) => {
+    child.on("error", () => {
+      resolve(1);
+    });
+    child.on("close", (status) => {
+      resolve(status ?? 1);
+    });
+  });
 }
 
 export function copyFromContainer(path: string, to: string): string | undefined {
@@ -132,10 +143,10 @@ interface Ran {
 }
 
 // run.json beside the run's output, so a trace there is read without rerunning
-export function playwright(run: Run): Ran {
+export async function playwright(run: Run): Promise<Ran> {
   const runDir = `/tmp/ciderui-run-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
   const checkout = readCheckout("pw");
-  const status = playwrightInContainer(run.args, {
+  const status = await playwrightInContainer(run.args, {
     [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
   });
@@ -179,7 +190,7 @@ if (import.meta.main) {
     const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     runDist();
     await buildTestSite();
-    process.exit(playwright({ caller: "pw", args, firefox }).status);
+    process.exit((await playwright({ caller: "pw", args, firefox })).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

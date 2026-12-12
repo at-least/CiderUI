@@ -84,7 +84,7 @@ function readDrawnByHash(): string {
   return hash.digest("hex").slice(0, 16);
 }
 
-function takePictures(base: string): Kept | undefined {
+async function takePictures(base: string): Promise<Kept | undefined> {
   const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
@@ -104,7 +104,7 @@ function takePictures(base: string): Kept | undefined {
       untar(archive, join(trees, side));
     }
     const examples = { base: everyExample(join(trees, "base")).length, head: everyExample(join(trees, "head")).length };
-    const status = playwrightInContainer(["test/pictures/pictures.spec.ts", "--project=chromium"], {
+    const status = await playwrightInContainer(["test/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
       [environment.runDir]: `${inContainer}/run`,
@@ -147,7 +147,7 @@ function changedFromHead(): string[] {
   ].flatMap((paths) => paths.split("\0").filter((path) => path !== ""));
 }
 
-function main(base: string): number {
+async function main(base: string): Promise<number> {
   const refused = uncommitted(changedFromHead());
   if (refused !== "") {
     console.error(`pictures: ${refused}`);
@@ -162,7 +162,7 @@ function main(base: string): number {
   const kept = isKept(before) && keptHolds(before, existsSync(before.out)) ? before : undefined;
   let result = kept;
   if (result === undefined) {
-    result = takePictures(base);
+    result = await takePictures(base);
     if (result === undefined) {
       return 1;
     }
@@ -185,7 +185,7 @@ function main(base: string): number {
 
 if (import.meta.main) {
   try {
-    process.exit(main(process.argv[2] ?? "origin/main"));
+    process.exit(await main(process.argv[2] ?? "origin/main"));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

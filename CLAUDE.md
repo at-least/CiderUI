@@ -8,7 +8,7 @@ is written for agents.
 
 - `npm run gate` — the gate (decisions 102, 106): tsc, eslint, prettier, `dist/` (`npm run dist`,
   Tailwind; it fails where a committed generated file was stale), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
-  `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in
+  `npm audit` (it needs the network), then `swift/scripts/gate.sh` beside every look table and sweep in
   Playwright's image, Chromium and WebKit. Run once before a commit. `npm ci` first in a new
   checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
   a part's look table `npm run pw -- --part=<name> --project=chromium` (repeatable; a name of no

@@ -1,5 +1,8 @@
 // npm run gate (decision 106)
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { environment, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
@@ -12,60 +15,79 @@ interface Step {
   readonly name: string;
   readonly command: readonly [string, ...string[]];
   readonly mend: string;
-  // a failure leaves a tree the later steps and the browsers would misread: the run ends there
-  readonly stops: boolean;
-  readonly passes?: (stdout: string) => boolean;
+  // stops: before the browsers, a failure ending the run there, as it leaves a tree the later steps and the browsers
+  // would misread; before: before the browsers, the run going on past a failure; beside: at once with the browsers,
+  // as it writes nothing they read
+  readonly runs: "stops" | "before" | "beside";
+  readonly passes?: (output: string) => boolean;
   // the line of a passing step's output printed after its seconds: its own steps' seconds
-  readonly times?: (stdout: string) => string | undefined;
+  readonly times?: (output: string) => string | undefined;
 }
 
 export const steps: readonly Step[] = [
-  { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names", stops: true },
-  { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names", stops: true },
-  { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write .", stops: true },
+  { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names", runs: "stops" },
+  { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names", runs: "stops" },
+  { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write .", runs: "stops" },
   {
     name: "dist",
     command: ["node", "scripts/dist.ts"],
     mend: "the files it names above were stale and are rewritten now: keep them with the change (npm run generate writes every generated file), or mend the error above",
-    stops: true,
-    passes: (stdout) => !stdout.includes(rewrote),
+    runs: "stops",
+    passes: (output) => !output.includes(rewrote),
   },
   {
     name: "unit",
     command: ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
     mend: "fix what the failing test names",
-    stops: true,
+    runs: "stops",
   },
   {
     name: "audit",
     command: ["npm", "audit"],
     mend: "an advisory in a package the lockfile pins: a fixed version (package.json's overrides, tried with what needs it) or the reason it stays",
-    stops: false,
+    runs: "before",
   },
   {
     name: "swift",
     command: ["swift/scripts/gate.sh"],
     mend: "the Swift kit's gate: its output is above",
-    stops: false,
-    times: (stdout) => /^GATE PASS in [\d.]+s: (.*)$/m.exec(stdout)?.[1],
+    runs: "beside",
+    times: (output) => /^GATE PASS in [\d.]+s: (.*)$/m.exec(output)?.[1],
   },
 ];
 
-function run(step: Step): { readonly passed: boolean; readonly seconds: number } {
+interface Ran {
+  readonly passed: boolean;
+  readonly seconds: number;
+}
+
+// the output to a file of the run's own, not a pipe: a step beside the browsers would stall on a full pipe while
+// Playwright's output is written
+async function run(step: Step, scratch: string): Promise<Ran> {
   const started = Date.now();
   const [command, ...args] = step.command;
-  // a Swift build's log runs past spawnSync's 1 MiB
-  const result = spawnSync(command, args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const path = join(scratch, `${step.name}.out`);
+  const out = openSync(path, "w");
+  const ended = await new Promise<{ readonly status: number | null; readonly error?: Error }>((resolve) => {
+    const child = spawn(command, args, { cwd: root, stdio: ["ignore", out, out] });
+    child.on("error", (error) => {
+      resolve({ status: null, error });
+    });
+    child.on("close", (status) => {
+      resolve({ status });
+    });
+  });
+  closeSync(out);
   const seconds = secondsSince(started);
-  const passed = result.status === 0 && (step.passes?.(result.stdout) ?? true);
+  const output = readFileSync(path, "utf8");
+  const passed = ended.status === 0 && (step.passes?.(output) ?? true);
   if (passed) {
-    const times = step.times?.(result.stdout);
+    const times = step.times?.(output);
     console.log(`gate: ${step.name} ${seconds.toFixed(1)}s${times === undefined ? "" : ` (${times})`}`);
-  } else if (result.error !== undefined) {
-    console.error(`gate: ${step.name}: ${command} did not run: ${result.error.message}`);
+  } else if (ended.error !== undefined) {
+    console.error(`gate: ${step.name}: ${command} did not run: ${ended.error.message}`);
   } else {
-    process.stdout.write(result.stdout);
-    process.stderr.write(result.stderr);
+    process.stdout.write(output);
     console.error(`gate: ${step.name} failed in ${seconds.toFixed(1)}s: ${step.mend}`);
   }
   return { passed, seconds };
@@ -131,30 +153,44 @@ export async function runGate(gate: Gate): Promise<number> {
   const failed: string[] = [];
   let pwOutput: string | undefined;
   let stopped = false;
-  for (const step of gate.steps) {
-    const { passed, seconds } = run(step);
-    times.push([step.name, seconds]);
-    if (!passed) {
-      failed.push(step.name);
-      if (step.stops) {
-        stopped = true;
-        break;
+  const scratch = mkdtempSync(join(tmpdir(), "ciderui-gate-"));
+  try {
+    for (const step of gate.steps.filter((one) => one.runs !== "beside")) {
+      const { passed, seconds } = await run(step, scratch);
+      times.push([step.name, seconds]);
+      if (!passed) {
+        failed.push(step.name);
+        if (step.runs === "stops") {
+          stopped = true;
+          break;
+        }
       }
     }
-  }
-  if (!stopped) {
-    const browsers = Date.now();
-    try {
-      const ran = await gate.browsers();
-      pwOutput = ran.output;
-      if (ran.status !== 0) {
+    if (!stopped) {
+      const beside = gate.steps
+        .filter((one) => one.runs === "beside")
+        .map(async (step) => ({ step, ...(await run(step, scratch)) }));
+      const browsers = Date.now();
+      try {
+        const ran = await gate.browsers();
+        pwOutput = ran.output;
+        if (ran.status !== 0) {
+          failed.push("pw");
+        }
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
         failed.push("pw");
       }
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error));
-      failed.push("pw");
+      times.push(["pw", secondsSince(browsers)]);
+      for (const { step, passed, seconds } of await Promise.all(beside)) {
+        times.push([step.name, seconds]);
+        if (!passed) {
+          failed.push(step.name);
+        }
+      }
     }
-    times.push(["pw", secondsSince(browsers)]);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
   const after = gate.checkout();
   if (after.tree !== checkout.tree) {

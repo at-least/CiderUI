@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, constants, existsSync, globSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -10,17 +11,17 @@ import { gateLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
-test("the gate runs tsc, eslint, prettier, dist, the unit tests, the audit and the Swift kit's gate, in that order, a failure of the first five stopping it (decision 106)", () => {
+test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first five stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {
   assert.deepEqual(
-    steps.map((step) => [step.name, step.command.join(" "), step.stops]),
+    steps.map((step) => [step.name, step.command.join(" "), step.runs]),
     [
-      ["tsc", "npx tsc -p .", true],
-      ["eslint", "npx eslint --max-warnings=0 .", true],
-      ["prettier", "npx prettier --check .", true],
-      ["dist", "node scripts/dist.ts", true],
-      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts", true],
-      ["audit", "npm audit", false],
-      ["swift", "swift/scripts/gate.sh", false],
+      ["tsc", "npx tsc -p .", "stops"],
+      ["eslint", "npx eslint --max-warnings=0 .", "stops"],
+      ["prettier", "npx prettier --check .", "stops"],
+      ["dist", "node scripts/dist.ts", "stops"],
+      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts", "stops"],
+      ["audit", "npm audit", "before"],
+      ["swift", "swift/scripts/gate.sh", "beside"],
     ],
   );
 });
@@ -96,11 +97,11 @@ test("a tree is covered by a passed gate run of it, committed yet or not, a line
   assert.equal(passedOn([], "a"), false);
 });
 
-const step = (name: string, command: string, stops = true) => ({
+const step = (name: string, command: string, runs: "stops" | "before" | "beside" = "stops", ...args: string[]) => ({
   name,
-  command: [command] as const,
+  command: [command, ...args] as const,
   mend: "mend it",
-  stops,
+  runs,
 });
 
 function linesOf(record: string): unknown[] {
@@ -124,7 +125,7 @@ test("every gate run appends one line: passed, failed at the step that stops it,
   const stopped = [step("one", "true"), step("two", "false"), step("three", "true")];
   assert.equal(await runGate({ steps: stopped, browsers: browsers(0), checkout: () => checkout, record }), 1);
   assert.deepEqual(ran, ["pw"], "the browsers ran after a failed step that stops the run");
-  const went = [step("one", "false", false), step("two", "true"), step("three", "false", false)];
+  const went = [step("one", "false", "before"), step("two", "true"), step("three", "false", "before")];
   assert.equal(await runGate({ steps: went, browsers: browsers(1), checkout: () => checkout, record }), 1);
   assert.equal(await runGate({ steps: went, browsers: browsers(0), checkout: () => checkout, record }), 1);
   assert.deepEqual(ran, ["pw", "pw", "pw"], "the browsers did not run after failed steps that stop nothing");
@@ -155,6 +156,50 @@ test("every gate run appends one line: passed, failed at the step that stops it,
     ],
   );
 });
+
+// a step run before or after the browsers hangs on the pipe: the timeout ends it, deciding no pass, and the hook frees
+// the pipe's two ends so that the run exits
+test(
+  "a step beside the browsers runs at once with them, its failure the run's, and not at all after a step that stops the run",
+  { timeout: 60_000 },
+  async (context) => {
+    // before the scratch directory's removal, which runs its hooks in the order they were added
+    context.after(() => {
+      spawnSync("pkill", ["-f", `^cat ${pipe}$`]);
+      closeSync(openSync(pipe, constants.O_RDONLY | constants.O_NONBLOCK));
+    });
+    const dir = scratchDirectory(context, "ciderui-gate-");
+    const record = join(dir, "gate.jsonl");
+    // the browsers' write to the pipe waits for the step beside them to read it: run after them, the run would hang
+    const pipe = join(dir, "pipe");
+    assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
+    const browsers = async () => {
+      await writeFile(pipe, "from the browsers\n");
+      return { status: 0, output: "box:/tmp/run" };
+    };
+    const reads = step("side", "cat", "beside", pipe);
+    assert.equal(await runGate({ steps: [step("one", "true"), reads], browsers, checkout: () => checkout, record }), 0);
+    const fails = step("side", "false", "beside");
+    const passing = () => Promise.resolve({ status: 0, output: "box:/tmp/run" });
+    assert.equal(await runGate({ steps: [fails], browsers: passing, checkout: () => checkout, record }), 1);
+    assert.equal(
+      await runGate({ steps: [step("one", "false"), fails], browsers: passing, checkout: () => checkout, record }),
+      1,
+    );
+    assert.deepEqual(
+      linesOf(record).map((line) => [
+        typeof line === "object" && line !== null && "status" in line && line.status,
+        typeof line === "object" && line !== null && "failed" in line && line.failed,
+        typeof line === "object" && line !== null && "steps" in line && Object.keys(line.steps ?? {}).join(" "),
+      ]),
+      [
+        ["passed", false, "one pw side"],
+        ["failed", ["side"], "pw side"],
+        ["failed", ["one"], "one"],
+      ],
+    );
+  },
+);
 
 test("a gate run during which the working tree changed records no pass, naming both trees and the mend", async (context) => {
   const record = join(scratchDirectory(context, "ciderui-gate-"), "gate.jsonl");
