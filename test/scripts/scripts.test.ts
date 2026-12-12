@@ -398,16 +398,20 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
   );
 });
 
-test("a pictures run removes the trees of a run no longer going and keeps a running one's", (context) => {
+test("a pictures run removes the trees of a run no longer going and keeps a running one's, another user's too", (context) => {
   const cache = scratchDirectory(context, "ciderui-pictures-cache-");
-  // a pid above every system's limit is no process's
+  // a pid above every system's limit is no process's; pid 1 is the system's, which a signal to it is refused
   for (const entry of [
     `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
+    "1-2026-12-13T00-00-00-000Z",
     "99999999-2026-12-12T00-00-00-000Z",
     "loose",
   ]) {
     mkdirSync(join(cache, entry));
   }
   removeLeftBehind(cache);
-  assert.deepEqual(readdirSync(cache), [`${String(process.pid)}-2026-12-13T00-00-00-000Z`]);
+  assert.deepEqual(readdirSync(cache).sort(), [
+    "1-2026-12-13T00-00-00-000Z",
+    `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
+  ]);
 });

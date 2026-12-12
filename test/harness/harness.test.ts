@@ -223,7 +223,7 @@ test("a table refuses two cases of one name, an example not committed, and a dir
   );
   assert.throws(
     () => look(btn, [{ name: "a", example: "gone", checks: [check] }]),
-    /no example components\/site\/btn\/examples\/gone\.html: name one the part has \(.*\bdefault\b.*\), or write it \(a set's part: its fixture in swift\/Sources\/examples, then swift run examples\)$/,
+    /no example components\/site\/btn\/examples\/gone\.html: name one the part has \((?:[\w-]+, )*default(?:, [\w-]+)*\), or write it \(a set's part: its fixture in swift\/Sources\/examples, then swift run examples\)$/,
   );
   for (const dir of [
     join(root, "test"),

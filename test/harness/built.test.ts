@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
-import { readBuilds, readBuiltHash, readSources, stale } from "./built.ts";
+import { readBuilds, readBuiltHash, readSources, refuseStale, stale } from "./built.ts";
 import { readParts, root } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
 import type { Manifest } from "./built.ts";
@@ -147,4 +147,8 @@ test("a set's sheet is built from Tailwind's base, every class of its type and o
 test("a sheet just built reads as its hash, and one not written is refused", () => {
   assert.equal(readBuiltHash("dist/site.css"), sha256(readFileSync(join(root, "dist", "site.css"), "utf8")));
   assert.throws(() => readBuiltHash("dist/none.css"), /^Error: dist: dist\/none\.css was not written$/);
+});
+
+test("the sheets npm run dist built from this tree are not refused as stale", () => {
+  assert.doesNotThrow(refuseStale, "the gate's dist step runs before the unit tests: run npm run dist");
 });
