@@ -60,12 +60,18 @@ function docker(args: readonly string[]): { status: number; stdout: string } {
   return { status: result.status ?? 1, stdout: result.stdout.trim() };
 }
 
+// the container's state, empty where there is none: docker's "no such object" is the answer, not an error to print
+function inspect(format: string): string {
+  const result = spawnSync("docker", ["inspect", "--format", format, container], { encoding: "utf8" });
+  return result.status === 0 ? result.stdout.trim() : "";
+}
+
 function ensureContainer(): void {
-  const running = docker(["inspect", "--format", "{{.State.Running}} {{.Config.Image}}", container]);
-  if (running.status === 0 && running.stdout === `true ${image}`) {
+  const running = inspect("{{.State.Running}} {{.Config.Image}}");
+  if (running === `true ${image}`) {
     return;
   }
-  if (running.status === 0) {
+  if (running !== "") {
     docker(["rm", "-f", container]);
   }
   const started = docker([
@@ -84,7 +90,7 @@ function ensureContainer(): void {
     "infinity",
   ]);
   // another run of this checkout may have started it first
-  if (started.status !== 0 && docker(["inspect", "--format", "{{.State.Running}}", container]).stdout !== "true") {
+  if (started.status !== 0 && inspect("{{.State.Running}}") !== "true") {
     throw new Error(`pw: docker run ${image} failed: is Docker (OrbStack) running?`);
   }
 }
