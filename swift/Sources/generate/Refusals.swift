@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 
 /// Decision 107. Read from the parts' sources, so a twin cannot drift from its init. A twin is unavailable, so the
 /// compiler ranks it below the part's own init and takes it only for a call that makes its mistake.
@@ -348,17 +349,19 @@ func sourcesPath(of module: String) -> String {
 }
 
 /// Not `Refusals.swift`: its unavailable inits are no part's.
-func readPartFiles(of module: String, root: String) throws -> [SourceFile] {
+func readPartFiles(of module: String) throws -> [SourceFile] {
   let folder = sourcesPath(of: module)
-  return try FileManager.default.contentsOfDirectory(atPath: root + "/" + folder)
-    .filter {
-      $0.hasSuffix(".swift") && !$0.hasSuffix(".generated.swift") && $0 != "Refusals.swift"
-    }.sorted()
-    .map { name in
-      let path = folder + "/" + name
-      return SourceFile(
-        path: path, text: try String(contentsOfFile: root + "/" + path, encoding: .utf8))
-    }
+  return try FileManager.default.contentsOfDirectory(
+    atPath: repositoryRoot.appending(path: folder).path
+  )
+  .filter {
+    $0.hasSuffix(".swift") && !$0.hasSuffix(".generated.swift") && $0 != "Refusals.swift"
+  }.sorted()
+  .map { name in
+    let path = folder + "/" + name
+    return SourceFile(
+      path: path, text: try repositoryFile(path))
+  }
 }
 
 struct PartInit {

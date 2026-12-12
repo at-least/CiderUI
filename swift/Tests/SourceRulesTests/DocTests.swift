@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import SourceRules
 import Testing
 
@@ -6,25 +7,29 @@ private func read(_ url: URL) throws -> String {
   try String(contentsOf: url, encoding: .utf8)
 }
 
-private func swiftNames() throws -> SwiftNames {
+private func readSwiftNames() throws -> SwiftNames {
   let folders = [
-    root.appendingPathComponent("swift/Sources"), root.appendingPathComponent("swift/Tests"),
-    root.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
+    repositoryRoot.appendingPathComponent("swift/Sources"),
+    repositoryRoot.appendingPathComponent("swift/Tests"),
+    repositoryRoot.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
   ]
   // the compile-fail snippets hold names that do not compile, so a removed one would stay found
   let sources = try folders.flatMap {
     try files(under: $0, suffix: ".swift").filter { !$0.path.contains("/CompileFail/") }.map(read)
   }
-  return try SwiftNames(sources: sources + [read(root.appendingPathComponent("Package.swift"))])
+  return try SwiftNames(
+    sources: sources + [read(repositoryRoot.appendingPathComponent("Package.swift"))])
 }
 
 /// Decisions 100 and 106.
-private func otherNames() throws -> OtherNames {
-  let typeScript = try files(under: root, suffix: ".ts").map {
+private func readOtherNames() throws -> OtherNames {
+  let typeScript = try files(under: repositoryRoot, suffix: ".ts").map {
     try read($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
   }
-  let stylesheets = try files(under: root, suffix: ".css").filter { !$0.path.contains("/dist/") }
-    .map { try read($0).replacing(#/\/\*(?s:.*?)\*\//#, with: "") }
+  let stylesheets = try files(under: repositoryRoot, suffix: ".css").filter {
+    !$0.path.contains("/dist/")
+  }
+  .map { try read($0).replacing(#/\/\*(?s:.*?)\*\//#, with: "") }
   return OtherNames(
     typeScriptWords: Set(
       typeScript.flatMap { $0.matches(of: #/[A-Za-z_$][A-Za-z0-9_$]*/#).map { String($0.output) } }),
@@ -41,31 +46,34 @@ private func otherNames() throws -> OtherNames {
           String($0.output)
         }
       }),
-    rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: root.path)),
+    rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: repositoryRoot.path)),
     go: Set(
-      try read(root.appendingPathComponent("swift/docs/go-last-names.txt")).split(separator: "\n")
-        .map(String.init)))
+      try read(repositoryRoot.appendingPathComponent("swift/docs/go-last-names.txt")).split(
+        separator: "\n"
+      )
+      .map(String.init)))
 }
 
-let documents =
-  ["DESIGN.md", "README.md", "CLAUDE.md", "swift/docs/comparison.md"]
-  + files(under: root.appendingPathComponent(".claude/rules"), suffix: ".md").map {
-    String($0.path.dropFirst(root.path.count + 1))
-  }
+func documents() throws -> [String] {
+  try ["DESIGN.md", "README.md", "CLAUDE.md", "swift/docs/comparison.md"]
+    + files(under: repositoryRoot.appendingPathComponent(".claude/rules"), suffix: ".md").map {
+      String($0.path.dropFirst(repositoryRoot.path.count + 1))
+    }
+}
 
-@Test(arguments: documents)
+@Test(arguments: try documents())
 func everyNameADocumentCitesExists(document: String) throws {
-  let other = try otherNames()
+  let other = try readOtherNames()
   #expect(
     other.go.count > 100,
     "swift/docs/go-last-names.txt holds \(other.go.count) names: run swift/scripts/go-last-names.sh"
   )
-  let script = try read(root.appendingPathComponent("swift/scripts/go-last-names.sh"))
+  let script = try read(repositoryRoot.appendingPathComponent("swift/scripts/go-last-names.sh"))
   #expect(
     script.contains(document.hasPrefix(".claude/rules/") ? ".claude/rules/*.md" : document),
     "swift/scripts/go-last-names.sh does not read \(document): add it to its list of documents")
-  let text = try read(root.appendingPathComponent(document))
-  let stale = try staleNames(in: text, swift: swiftNames(), other: other)
+  let text = try read(repositoryRoot.appendingPathComponent(document))
+  let stale = try staleNames(in: text, swift: readSwiftNames(), other: other)
   #expect(
     stale.map(\.description) == [],
     """
@@ -185,8 +193,8 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
 }
 
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
-  let sources = files(
-    under: root.appendingPathComponent("swift/Sources/CiderConsole"), suffix: ".swift")
+  let sources = try files(
+    under: repositoryRoot.appendingPathComponent("swift/Sources/CiderConsole"), suffix: ".swift")
   let names = try sources.flatMap { try publicTypes(in: read($0)) }
   #expect(names.count > 20, "read \(names)")
   #expect(names.filter { !$0.hasPrefix("Console") } == [])
@@ -204,11 +212,18 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   #expect(publicTypes(in: source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
 }
 
-private func checkRows(in comparison: String, under heading: String) -> [(
+struct MissingHeading: Error, CustomStringConvertible {
+  let heading: String
+  var description: String {
+    "swift/docs/comparison.md has no line \"\(heading)\": the test reads its rows there"
+  }
+}
+
+private func checkRows(in comparison: String, under heading: String) throws -> [(
   count: Int, place: String
 )] {
   let lines = comparison.split(separator: "\n").map(String.init)
-  guard let start = lines.firstIndex(of: heading) else { return [] }
+  guard let start = lines.firstIndex(of: heading) else { throw MissingHeading(heading: heading) }
   var rows: [(Int, String)] = []
   for line in lines[(start + 1)...] {
     if line.hasPrefix("## ") { break }
@@ -230,9 +245,11 @@ private func kind(of place: String) -> (kind: String, rule: String?) {
   return (kind, Int(rule) == nil ? String(rule) : nil)
 }
 
-private func table(in comparison: String, after caption: String) -> [String: [Int]] {
+private func table(in comparison: String, after caption: String) throws -> [String: [Int]] {
   let lines = comparison.split(separator: "\n").map(String.init)
-  guard let start = lines.firstIndex(where: { $0.hasPrefix(caption) }) else { return [:] }
+  guard let start = lines.firstIndex(where: { $0.hasPrefix(caption) }) else {
+    throw MissingHeading(heading: caption)
+  }
   var rows: [String: [Int]] = [:]
   for line in lines[(start + 1)...].drop(while: { !$0.hasPrefix("|") }) {
     guard line.hasPrefix("|") else { break }
@@ -244,29 +261,31 @@ private func table(in comparison: String, after caption: String) -> [String: [In
 }
 
 @Test func theComparisonsCountsAreItsRows() throws {
-  let comparison = try read(root.appendingPathComponent("swift/docs/comparison.md"))
+  let comparison = try read(repositoryRoot.appendingPathComponent("swift/docs/comparison.md"))
   let kinds = ["compile", "by construction", "runtime", "check()", "gone"]
   var both = Array(repeating: 0, count: kinds.count + 1)
   var rules: [String: Int] = [:]
   for (set, heading) in [
     ("site", "## The site set's checks"), ("console", "## The console set's checks"),
   ] {
-    let rows = checkRows(in: comparison, under: heading)
+    let rows = try checkRows(in: comparison, under: heading)
     var counts = kinds.map { wanted in
       rows.filter { kind(of: $0.place).kind == wanted }.map(\.count).reduce(0, +)
     }
     counts.append(rows.map(\.count).reduce(0, +))
     #expect(counts.last == counts.dropLast().reduce(0, +), "a \(set) row of no kind: \(rows)")
     #expect(
-      table(in: comparison, after: "## Counts")[set] == counts, "\(set): the rows give \(counts)")
+      try table(in: comparison, after: "## Counts")[set] == counts,
+      "\(set): the rows give \(counts)")
     both = zip(both, counts).map(+)
     for row in rows {
       if let rule = kind(of: row.place).rule { rules[rule, default: 0] += row.count }
     }
   }
-  #expect(table(in: comparison, after: "## Counts")["both"] == both, "both: the rows give \(both)")
   #expect(
-    table(in: comparison, after: "The runtime rows by rule").mapValues { $0[0] } == rules,
+    try table(in: comparison, after: "## Counts")["both"] == both, "both: the rows give \(both)")
+  #expect(
+    try table(in: comparison, after: "The runtime rows by rule").mapValues { $0[0] } == rules,
     "the rows' rules give \(rules)")
 }
 
@@ -301,12 +320,12 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
 }
 
 @Test func theComparisonsTrapSitesAreTheLibrarysCalls() throws {
-  let comparison = try read(root.appendingPathComponent("swift/docs/comparison.md"))
+  let comparison = try read(repositoryRoot.appendingPathComponent("swift/docs/comparison.md"))
   let sources = try ["swift/Sources/CiderSite", "swift/Sources/CiderConsole"].flatMap {
-    try files(under: root.appendingPathComponent($0), suffix: ".swift")
+    try files(under: repositoryRoot.appendingPathComponent($0), suffix: ".swift")
       .filter { $0.lastPathComponent != "Kit.swift" }.map(read)
   }
-  let written = table(in: comparison, after: "Trap sites").reduce(into: [String: Int]()) {
+  let written = try table(in: comparison, after: "Trap sites").reduce(into: [String: Int]()) {
     let call = $1.key.trimmingCharacters(in: CharacterSet(charactersIn: "`"))
     $0[call] = $1.value[0]
   }
@@ -332,12 +351,13 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
 }
 
 @Test func theMarkupRulesCountsAreItsRows() throws {
-  let comparison = try read(root.appendingPathComponent("swift/docs/comparison.md"))
-  let places = checkRows(in: comparison, under: "## The markup checks' rules").map(\.place)
+  let comparison = try read(repositoryRoot.appendingPathComponent("swift/docs/comparison.md"))
+  let places = try checkRows(in: comparison, under: "## The markup checks' rules").map(\.place)
   let buckets = ["impossible", "ported", "dropped"]
   #expect(places.allSatisfy(buckets.contains), "a row of no bucket: \(places)")
   let counts = buckets.map { bucket in places.filter { $0 == bucket }.count } + [places.count]
   #expect(
-    table(in: comparison, after: "| | impossible | ported | dropped | total |")["rules"] == counts,
+    try table(in: comparison, after: "| | impossible | ported | dropped | total |")["rules"]
+      == counts,
     "the rows give \(counts)")
 }

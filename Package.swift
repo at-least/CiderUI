@@ -82,7 +82,9 @@ let package = Package(
       path: "swift/Tests/AcceptanceTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
-      dependencies: ["CiderLintRules", .product(name: "SourceRules", package: "TypedHTML")],
+      dependencies: [
+        "CiderLintRules", "Repository", .product(name: "SourceRules", package: "TypedHTML"),
+      ],
       path: "swift/Tests/SourceRulesTests", swiftSettings: gated),
   ]
 )

@@ -66,7 +66,7 @@ struct NoKitClass: Error, CustomStringConvertible {
 
 private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
   var names: Set<String> = []
-  var entries = [URL(fileURLWithPath: repositoryRoot + "/" + folder)]
+  var entries = [repositoryRoot.appending(path: folder)]
   for _ in 0...depth {
     entries = try entries.flatMap { url -> [URL] in
       var isFolder: ObjCBool = false

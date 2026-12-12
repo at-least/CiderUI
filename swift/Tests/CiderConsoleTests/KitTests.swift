@@ -36,7 +36,7 @@ import TypedHTML
 @Test func onlyConsoleContentWritesAnH1() throws {
   var writers: [String] = []
   for module in ["CiderConsole", "CiderKit"] {
-    let folder = URL(fileURLWithPath: repositoryRoot + "/swift/Sources/\(module)")
+    let folder = repositoryRoot.appending(path: "swift/Sources/\(module)")
     for file in try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() {
       let source = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
       if source.contains(/\bH1\s*[(.]/) { writers.append("\(module)/\(file)") }

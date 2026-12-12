@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 
 let fontsPath = "swift/Sources/CiderFonts/Font.generated.swift"
 
@@ -7,12 +8,12 @@ struct FontFace {
   let bytes: Data
 }
 
-func readFonts(root: String) throws -> [FontFace] {
-  try FileManager.default.contentsOfDirectory(atPath: root + "/fonts")
+func readFonts() throws -> [FontFace] {
+  let fonts = repositoryRoot.appending(path: "fonts")
+  return try FileManager.default.contentsOfDirectory(atPath: fonts.path)
     .filter { $0.hasSuffix(".woff2") }.sorted()
     .map { name in
-      FontFace(
-        name: name, bytes: try Data(contentsOf: URL(fileURLWithPath: root + "/fonts/" + name)))
+      FontFace(name: name, bytes: try Data(contentsOf: fonts.appending(path: name)))
     }
 }
 

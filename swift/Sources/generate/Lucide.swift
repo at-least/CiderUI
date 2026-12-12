@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 
 struct LucideSpec {
   let version: String
@@ -94,8 +95,8 @@ let lucideElements: [String: (type: String, attributes: [(String, LucideValue)])
   "polygon": ("Polygon", [("points", .string)]),
 ]
 
-func readLucide(root: String) throws -> LucideSpec {
-  let package = root + "/node_modules/lucide-static/"
+func readLucide() throws -> LucideSpec {
+  let package = repositoryRoot.path + "/node_modules/lucide-static/"
   guard FileManager.default.fileExists(atPath: package + "icon-nodes.json") else {
     throw SpecError(description: "node_modules/lucide-static is not installed: run npm ci")
   }

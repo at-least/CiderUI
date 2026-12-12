@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import SourceRules
 import Testing
 
@@ -74,11 +75,11 @@ func uses(of names: Set<String>, in source: String) -> [String] {
   }
 }
 
-private func packageNames() throws -> Set<String> {
+private func readPackageNames() throws -> Set<String> {
   var names: Set<String> = []
   for module in ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"] {
-    for file in files(
-      under: root.appendingPathComponent("swift/Sources/\(module)"), suffix: ".swift")
+    for file in try files(
+      under: repositoryRoot.appendingPathComponent("swift/Sources/\(module)"), suffix: ".swift")
     {
       names.formUnion(packageDeclarations(in: try String(contentsOf: file, encoding: .utf8)))
     }
@@ -89,14 +90,14 @@ private func packageNames() throws -> Set<String> {
 /// Decision 121.
 @Test func anAcceptanceTestTakesAndImportsOnlyWhatASiteDoes() throws {
   let manifest = try String(
-    contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8)
+    contentsOf: repositoryRoot.appendingPathComponent("Package.swift"), encoding: .utf8)
   let dependencies = acceptanceDependencies(manifest: manifest)
   #expect(
     dependencies == siteDependencies,
     "Package.swift's AcceptanceTests takes \(dependencies.map { "\($0)" } ?? "no dependencies: list"): give it exactly \(siteDependencies), and move a test that needs more to its unit's test target (decision 121)"
   )
-  let folder = root.appendingPathComponent("swift/Tests/AcceptanceTests")
-  let sources = files(under: folder, suffix: ".swift")
+  let folder = repositoryRoot.appendingPathComponent("swift/Tests/AcceptanceTests")
+  let sources = try files(under: folder, suffix: ".swift")
   #expect(!sources.isEmpty, "no Swift file in swift/Tests/AcceptanceTests")
   var refused: [String] = []
   for file in sources {
@@ -105,7 +106,7 @@ private func packageNames() throws -> Set<String> {
       "swift/Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
     }
   }
-  let packageOnly = try packageNames()
+  let packageOnly = try readPackageNames()
   #expect(packageOnly.contains("Kit"), "read no package declaration: \(packageOnly)")
   var named: [String] = []
   for file in sources {

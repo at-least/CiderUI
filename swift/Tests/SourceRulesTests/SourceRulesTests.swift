@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import SourceRules
 import Testing
 
@@ -6,7 +7,7 @@ let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "Ci
 
 @Test(arguments: libraryModules)
 func theLibraryBreaksNoSourceRule(module: String) throws {
-  let sources = root.appendingPathComponent("swift/Sources/\(module)")
+  let sources = repositoryRoot.appendingPathComponent("swift/Sources/\(module)")
   let files = try FileManager.default.contentsOfDirectory(atPath: sources.path).filter {
     $0.hasSuffix(".swift")
   }

@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import SourceRules
 import Testing
 
@@ -94,7 +95,8 @@ private func kitStrings(ofModule module: String) throws -> [(
 )] {
   let tokens = lex(
     try String(
-      contentsOf: root.appendingPathComponent("swift/Sources/\(module)/Kit.swift"), encoding: .utf8)
+      contentsOf: repositoryRoot.appendingPathComponent("swift/Sources/\(module)/Kit.swift"),
+      encoding: .utf8)
   )
   var owner = ""
   var found: [(text: String, owner: String, caseName: String?, constant: String?)] = []
@@ -117,7 +119,7 @@ private func kitStrings(ofModule module: String) throws -> [(
 }
 
 private func publicTypes(ofModule module: String) throws -> Set<String> {
-  let folder = root.appendingPathComponent("swift/Sources/\(module)")
+  let folder = repositoryRoot.appendingPathComponent("swift/Sources/\(module)")
   return try Set(
     FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }
       .flatMap {
@@ -129,7 +131,7 @@ private func publicTypes(ofModule module: String) throws -> Set<String> {
 private func writers(ofModule module: String, publicTypes: Set<String>) throws -> [String: Set<
   String
 >] {
-  let folder = root.appendingPathComponent("swift/Sources/\(module)")
+  let folder = repositoryRoot.appendingPathComponent("swift/Sources/\(module)")
   var writers: [String: Set<String>] = [:]
   for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
     let part = String(file.dropLast(".swift".count))

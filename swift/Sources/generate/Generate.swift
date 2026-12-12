@@ -4,7 +4,7 @@ import Repository
 @main
 enum Generate {
   static func main() throws {
-    let lucide = try readLucide(root: repositoryRoot)
+    let lucide = try readLucide()
     var outputs: [(path: String, text: String, said: String)] = [
       (
         lucidePath, lucide.source,
@@ -21,7 +21,7 @@ enum Generate {
     }
     outputs.append(
       (
-        fontsPath, try fontsSource(faces: try readFonts(root: repositoryRoot)),
+        fontsPath, try fontsSource(faces: try readFonts()),
         "wrote \(fontsPath) from fonts/"
       ))
     for autocomplete in autocompletes {
@@ -35,13 +35,13 @@ enum Generate {
       outputs.append(
         (
           refusal.generatedPath,
-          try refusal.source(files: readPartFiles(of: refusal.module, root: repositoryRoot)),
+          try refusal.source(files: readPartFiles(of: refusal.module)),
           "wrote \(refusal.generatedPath) from \(refusal.sourcesPath)"
         ))
     }
     // Every file is made before any is written, so a refusal leaves the tree as it was.
     for output in outputs {
-      if try writeIfChanged(output.text, toFile: repositoryRoot + "/" + output.path) {
+      if try writeIfChanged(output.text, toFile: repositoryRoot.appending(path: output.path).path) {
         print(output.said)
       } else {
         print("unchanged \(output.path)")

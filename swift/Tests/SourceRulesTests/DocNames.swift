@@ -1,16 +1,23 @@
 import Foundation
+import Repository
 import SourceRules
 
-let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-  .deletingLastPathComponent().deletingLastPathComponent()
+struct MissingFolder: Error, CustomStringConvertible {
+  let folder: URL
+  var description: String { "no folder \(folder.path): the test reads its files" }
+}
 
-func files(under folder: URL, suffix: String) -> [URL] {
+func files(under folder: URL, suffix: String) throws -> [URL] {
   let skipped: Set<String> = [".build", "node_modules", ".git", ".claude"]
   var found: [URL] = []
-  let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
-  while let url = walk?.nextObject() as? URL {
+  var isFolder: ObjCBool = false
+  guard FileManager.default.fileExists(atPath: folder.path, isDirectory: &isFolder),
+    isFolder.boolValue,
+    let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
+  else { throw MissingFolder(folder: folder) }
+  while let url = walk.nextObject() as? URL {
     if skipped.contains(url.lastPathComponent) {
-      walk?.skipDescendants()
+      walk.skipDescendants()
     } else if url.lastPathComponent.hasSuffix(suffix) {
       found.append(url)
     }

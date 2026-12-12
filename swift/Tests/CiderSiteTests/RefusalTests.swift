@@ -10,7 +10,7 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   let got = try repositoryFile(refusal.generatedPath)
   // a Bool, so a failure prints the fix and not both files
   let isFresh =
-    try got == refusal.source(files: readPartFiles(of: refusal.module, root: repositoryRoot))
+    try got == refusal.source(files: readPartFiles(of: refusal.module))
   #expect(
     isFresh,
     "\(refusal.generatedPath) is stale: run swift run generate (in a new checkout after npm ci and npm run dist)"

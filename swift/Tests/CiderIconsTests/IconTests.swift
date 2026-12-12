@@ -5,7 +5,7 @@ import Testing
 @testable import generate
 
 @Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
-  let want = try readLucide(root: repositoryRoot).source
+  let want = try readLucide().source
   let got = try repositoryFile(lucidePath)
   // a Bool, so a failure prints the fix and not both files
   let isFresh = got == want
@@ -16,12 +16,12 @@ import Testing
   let lock = try JSONSerialization.jsonObject(with: Data(repositoryFile("package-lock.json").utf8))
   let packages = try #require((lock as? [String: Any])?["packages"] as? [String: Any])
   let pinned = try #require(packages["node_modules/lucide-static"] as? [String: Any])
-  #expect(try readLucide(root: repositoryRoot).version == pinned["version"] as? String)
+  #expect(try readLucide().version == pinned["version"] as? String)
 }
 
 /// Decision 88.
 @Test func everyIconIsEmittedIntoItsCaller() throws {
-  let lucide = try readLucide(root: repositoryRoot)
+  let lucide = try readLucide()
   let functions = lucide.source.components(separatedBy: "public static func ").count - 1
   let emitted =
     lucide.source.components(separatedBy: "@_alwaysEmitIntoClient\n  public static func ").count - 1

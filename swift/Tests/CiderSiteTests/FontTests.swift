@@ -8,7 +8,7 @@ import Testing
 @Test func theFontsAreWhatTheGeneratorWritesNow() throws {
   let got = try repositoryFile(fontsPath)
   // a Bool, so a failure prints the fix and not both sources
-  let isFresh = try got == fontsSource(faces: readFonts(root: repositoryRoot))
+  let isFresh = try got == fontsSource(faces: readFonts())
   #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
 }
 
@@ -23,7 +23,7 @@ func aFacesBase64IsDecodedToItsBytes(base64: String, bytes: [UInt8]) {
 func eachFaceDecodesToItsFileInFonts(path: String) throws {
   let font = try #require(Font.faces.first { $0.path == path })
   let name = URL(fileURLWithPath: font.path).lastPathComponent
-  let file = try Data(contentsOf: URL(fileURLWithPath: repositoryRoot + "/fonts/" + name))
+  let file = try Data(contentsOf: repositoryRoot.appending(path: "fonts/" + name))
   // a Bool, so a failure names the face and not both files' bytes
   let isFile = font.bytes == [UInt8](file)
   #expect(isFile, "\(font.path) is not its file in fonts/ as the library decodes it")

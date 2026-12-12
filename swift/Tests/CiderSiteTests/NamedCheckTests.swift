@@ -37,7 +37,7 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
 @Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
 func eachValueAPageGivesAPartIsCheckedUnderItsParametersName(module: String) throws {
   var misses: [String] = []
-  for file in try readPartFiles(of: module, root: repositoryRoot) {
+  for file in try readPartFiles(of: module) {
     var types: Set<String> = []
     for partInit in try partInits(in: file, types: &types) {
       for miss in try uncheckedParameters(of: partInit, in: file) {
