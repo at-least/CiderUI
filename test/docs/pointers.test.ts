@@ -84,7 +84,7 @@ function staleCites(text: string, counts: DesignCounts): string[] {
   for (const line of text.split("\n")) {
     const saysWithdrawn = line.toLowerCase().includes("withdrawn");
     for (const [whole, typedHTML, kind = "", numbers = ""] of line.matchAll(designCite)) {
-      // swift-typed-html's DESIGN.md, not this one, cited in one form so that none is read as this one's
+      // TypedHTML's DESIGN.md, not this one, cited in one form so that none is read as this one's
       if (typedHTML === "TypedHTML's ") {
         stale.push(`${whole} (write "TypedHTML decision")`);
       }

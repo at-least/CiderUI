@@ -5,8 +5,8 @@ let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 // TypedHTML decision 40 backstop, on the targets no product holds (a package used by URL refuses unsafe flags).
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
-let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "swift-typed-html")
-let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]
+let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "TypedHTML")
+let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]
 
 let package = Package(
   name: "ciderui",
@@ -21,7 +21,7 @@ let package = Package(
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/newlix/swift-typed-html.git", from: "0.5.0")
+    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.6.0")
   ],
   targets: [
     .target(
@@ -40,7 +40,7 @@ let package = Package(
       name: "CiderFonts", path: "swift/Sources/CiderFonts", swiftSettings: library, plugins: lint),
     .target(
       name: "CiderLintRules",
-      dependencies: [.product(name: "SourceRules", package: "swift-typed-html")],
+      dependencies: [.product(name: "SourceRules", package: "TypedHTML")],
       path: "swift/Sources/CiderLintRules", swiftSettings: strict),
     .executableTarget(
       name: "ciderui-lint", dependencies: ["CiderLintRules"], path: "swift/Sources/ciderui-lint",
@@ -82,7 +82,7 @@ let package = Package(
       path: "swift/Tests/AcceptanceTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
-      dependencies: ["CiderLintRules", .product(name: "SourceRules", package: "swift-typed-html")],
+      dependencies: ["CiderLintRules", .product(name: "SourceRules", package: "TypedHTML")],
       path: "swift/Tests/SourceRulesTests", swiftSettings: gated),
   ]
 )

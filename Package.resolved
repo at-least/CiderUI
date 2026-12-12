@@ -1,13 +1,13 @@
 {
-  "originHash" : "8b20af84c7024510040ba5e3650d2ded7b99b13cb7afe0c5d75cd1088946a195",
+  "originHash" : "9913e02ed8ae34cef52b804b8f23f8b05a3c1b10e248e50d81b8ac0daf665243",
   "pins" : [
     {
-      "identity" : "swift-typed-html",
+      "identity" : "typedhtml",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/newlix/swift-typed-html.git",
+      "location" : "https://github.com/newlix/TypedHTML.git",
       "state" : {
-        "revision" : "03dd82f785ae182a52393b98806b7a3cb4082069",
-        "version" : "0.5.0"
+        "revision" : "180fb8d295b74347ae864e2f3fcee8aa94681168",
+        "version" : "0.6.0"
       }
     }
   ],

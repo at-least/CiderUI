@@ -10,7 +10,7 @@ private func swiftNames() throws -> SwiftNames {
   let folders = [
     root.appendingPathComponent("swift/Sources"), root.appendingPathComponent("swift/Tests"),
     // TypedHTML at the version Package.resolved pins, where SwiftPM checks it out
-    root.appendingPathComponent(".build/checkouts/swift-typed-html/Sources"),
+    root.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
   ]
   // the compile-fail snippets hold names that do not compile, so a removed one would stay found
   let sources = try folders.flatMap {
