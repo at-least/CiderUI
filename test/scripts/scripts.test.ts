@@ -33,6 +33,16 @@ test("the gate's dist step fails where the build rewrote a committed file, namin
   assert.match(dist.mend, /npm run generate/);
 });
 
+test("the gate prints the Swift kit's own steps' seconds from its GATE PASS line, and nothing where the line is not there", () => {
+  const swift = steps.find((step) => step.name === "swift");
+  assert.ok(swift?.times !== undefined, "scripts/gate.ts's swift step has no times: its own steps go unprinted");
+  assert.equal(
+    swift.times("linux: steps x86_64 9.0s\nGATE PASS in 60.0s: format 1.0s, build 2.0s (x86_64 9.0s)\n"),
+    "format 1.0s, build 2.0s (x86_64 9.0s)",
+  );
+  assert.equal(swift.times("swift gate: 400 tests passed on the host\n"), undefined);
+});
+
 test("a path of the checkout is the container's under its mount, and the container is the checkout's own", () => {
   assert.equal(containerPathOf(join(root, "test", "look")), "/src/ciderui/test/look");
   assert.match(container, /^ciderui-pw-[0-9a-f]{12}$/);

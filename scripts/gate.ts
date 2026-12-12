@@ -15,6 +15,8 @@ interface Step {
   // a failure leaves a tree the later steps and the browsers would misread: the run ends there
   readonly stops: boolean;
   readonly passes?: (stdout: string) => boolean;
+  // the line of a passing step's output printed after its seconds: its own steps' seconds
+  readonly times?: (stdout: string) => string | undefined;
 }
 
 export const steps: readonly Step[] = [
@@ -45,6 +47,7 @@ export const steps: readonly Step[] = [
     command: ["swift/scripts/gate.sh"],
     mend: "the Swift kit's gate: its output is above",
     stops: false,
+    times: (stdout) => /^GATE PASS in [\d.]+s: (.*)$/m.exec(stdout)?.[1],
   },
 ];
 
@@ -56,7 +59,8 @@ function run(step: Step): { readonly passed: boolean; readonly seconds: number }
   const seconds = secondsSince(started);
   const passed = result.status === 0 && (step.passes?.(result.stdout) ?? true);
   if (passed) {
-    console.log(`gate: ${step.name} ${seconds.toFixed(1)}s`);
+    const times = step.times?.(result.stdout);
+    console.log(`gate: ${step.name} ${seconds.toFixed(1)}s${times === undefined ? "" : ` (${times})`}`);
   } else if (result.error !== undefined) {
     console.error(`gate: ${step.name}: ${command} did not run: ${result.error.message}`);
   } else {

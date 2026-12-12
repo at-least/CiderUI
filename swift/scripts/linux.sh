@@ -6,6 +6,14 @@ toolchain=~/Library/Developer/Toolchains/swift-$swift_version-RELEASE.xctoolchai
 sdk=swift-$swift_version-RELEASE_static-linux-0.1.0
 image=swift:$swift_version
 swift=$toolchain/usr/bin/swift
+mark=$EPOCHREALTIME
+times=()
+# each step's seconds, the last line's, which gate.sh prints on its own
+timed() {
+  local now=$EPOCHREALTIME
+  times+=("$1 $(awk -v a="$mark" -v b="$now" 'BEGIN { printf "%.1fs", b - a }')")
+  mark=$now
+}
 [ -x "$swift" ] || {
   echo "linux: missing the swift.org toolchain $swift_version at $toolchain: install it from https://www.swift.org/install/macos/" >&2
   exit 1
@@ -20,6 +28,7 @@ for arch in x86_64 aarch64; do
     "$swift" build --swift-sdk $arch-swift-linux-musl --scratch-path .build/static-linux --product $product --quiet
   done
   echo "linux: CiderSite, CiderConsole, CiderIcons and CiderFonts build for $arch-swift-linux-musl"
+  timed "$arch"
 done
 [ -f node_modules/lucide-static/icon-nodes.json ] || {
   echo "linux: node_modules/lucide-static is not installed, which the tests read: run npm ci" >&2
@@ -51,3 +60,5 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
 grep -E '^plugin: ' <<<"$out" | sed 's/^/linux: /'
+timed container
+echo "linux: steps $(IFS=,; sed 's/,/, /g' <<<"${times[*]}")"
