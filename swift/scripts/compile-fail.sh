@@ -28,8 +28,8 @@ check() {
   if got=$(xcrun swiftc -swift-version 6 -warnings-as-errors -typecheck -I "$modules" "$snippet" 2>&1); then
     echo "$snippet: compiled, want error: $want"
   elif ! grep -m 1 'error: ' <<<"$got" | grep -qF -- "$want"; then
-    echo "$snippet: want first error: $want; got:"
-    grep -m 1 'error: ' <<<"$got"
+    # one line, one write: the checks run side by side and their lines are sorted
+    echo "$snippet: want first error: $want; got: $(grep -m 1 'error: ' <<<"$got")"
   fi
 }
 export -f check
@@ -43,7 +43,7 @@ if [ -n "$only" ]; then
   echo "compile-fail: $only held"
   exit 0
 fi
-failures=$(ls swift/Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {})
+failures=$(ls swift/Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {} | sort)
 table=swift/docs/compile-errors.md
 # the first table's rows: | mistake | code | before | now | named |
 rows=$(sed -n '/^| Mistake | Code | Before | Now | Named |$/,/^$/p' "$table" | tail -n +3)

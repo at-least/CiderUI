@@ -39,7 +39,12 @@ out=$(swift test --skip-build 2>&1) || {
   echo "swift gate: swift test failed on the host: the failures are above" >&2
   exit 1
 }
-echo "swift gate: $(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}') tests passed on the host"
+tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print s}' <<<"$out")
+[ -n "$tests" ] || {
+  echo "swift gate: swift test passed and printed no line \"✔ Test run with <n> tests\": the count's form changed; read swift test's output and match its new form here" >&2
+  exit 1
+}
+echo "swift gate: $tests tests passed on the host"
 timed test
 swift/scripts/compile-fail.sh
 timed compile-fail

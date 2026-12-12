@@ -57,7 +57,11 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
   esac
   exit 1
 }
-tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
+tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print s}' <<<"$out")
+[ -n "$tests" ] || {
+  echo "linux: swift test passed in $image and printed no line \"✔ Test run with <n> tests\": the count's form changed; read swift test's output and match its new form here" >&2
+  exit 1
+}
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
 grep -E '^plugin: ' <<<"$out" | sed 's/^/linux: /'
 timed container
