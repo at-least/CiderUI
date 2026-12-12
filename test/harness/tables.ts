@@ -1,15 +1,15 @@
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parts, root, themeParts } from "./parts.ts";
+import { readParts, root, readThemeParts } from "./parts.ts";
 import { PlannedLook } from "./plan.ts";
 import type { PlannedCase } from "./plan.ts";
 
 export type Parts = "every part" | readonly [string, ...string[]];
 
-export function lookFiles(names: Parts): string[] {
+export function readLookFiles(names: Parts): string[] {
   const all = [
-    ...parts().map((part) => ({ name: part.name, dir: part.dir })),
-    ...themeParts().map((name) => ({ name, dir: `test/zola/${name}` })),
+    ...readParts().map((part) => ({ name: part.name, dir: part.dir })),
+    ...readThemeParts().map((name) => ({ name, dir: `test/zola/${name}` })),
   ];
   if (names === "every part") {
     return all.map((part) => join(root, part.dir, `${part.name}.look.ts`));
@@ -26,7 +26,7 @@ export function lookFiles(names: Parts): string[] {
 // Playwright's -g reads "<project> <file> <describe> <title>": the file before the name and the space after it keep
 // out a part whose name ends or starts with this one's (btn's and console-btn's)
 export function partsPattern(names: readonly [string, ...string[]]): string {
-  lookFiles(names);
+  readLookFiles(names);
   return `look\\.spec\\.ts (${names.join("|")}) `;
 }
 
@@ -43,7 +43,7 @@ export async function tableOf(file: string): Promise<PlannedLook> {
 
 export async function tables(names: Parts): Promise<PlannedLook[]> {
   const found: PlannedLook[] = [];
-  for (const file of lookFiles(names)) {
+  for (const file of readLookFiles(names)) {
     found.push(await tableOf(file));
   }
   return found;

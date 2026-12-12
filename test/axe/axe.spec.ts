@@ -2,7 +2,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { everyExample } from "../harness/parts.ts";
+import { readExamples } from "../harness/parts.ts";
 
 const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 
@@ -62,7 +62,7 @@ test("axe finds a button with no name", async ({ browser, browserName }) => {
   expect((await found(browser, `<button type="button"></button>`)).join(" | ")).toMatch(/^button-name button: /);
 });
 
-for (const example of everyExample()) {
+for (const example of readExamples()) {
   test(`${example.part}/${example.id}: its buttons and links have names and its ARIA values are valid`, async ({
     browser,
     browserName,

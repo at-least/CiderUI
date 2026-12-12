@@ -5,7 +5,7 @@ import { home } from "../../reference/apple.com/records/home.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { everyExample, framed } from "../harness/parts.ts";
+import { readExamples, framed } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
@@ -14,7 +14,7 @@ import { focusVerdict, idleExceptions, noRing, outline, ringInside } from "./ver
 import type { Stop, Unread } from "./walk.ts";
 import { neverFocused, openEverything, walk } from "./walk.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 
@@ -91,7 +91,7 @@ interface Read {
 }
 
 async function readExample(browser: Browser, example: Example): Promise<Read> {
-  const page = await openDocument(browser, sweepDocument(shipped(example.set), framed(example)), {
+  const page = await openDocument(browser, sweepDocument(readShipped(example.set), framed(example)), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -152,7 +152,7 @@ async function readExample(browser: Browser, example: Example): Promise<Read> {
   return { off, used, texts, stops: done.size, unread, reachedUnnamed: [...reachedUnnamed] };
 }
 
-const examples = everyExample();
+const examples = readExamples();
 
 // the control: a sweep that reads no text and no stop passes every example having held nothing
 test("the rules read a button's text and its stop", async ({ browser, browserName }) => {

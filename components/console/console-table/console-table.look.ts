@@ -270,7 +270,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: "tbody tr:first-child",
-        chromium: "the labels' column as wide as the widest label, which WebKit shapes in Inter a fraction wider",
+        chromiumAlone: "the labels' column as wide as the widest label, which WebKit shapes in Inter a fraction wider",
         want: kit(
           "to 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
           { "grid-template-columns": { 640: "87.625px 537.375px", 390: "87.625px 287.375px" } },
@@ -426,7 +426,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: "tbody button",
-        chromium: "a button as wide as its words, a text's box, which WebKit draws in Inter a fraction wider",
+        chromiumAlone: "a button as wide as its words, a text's box, which WebKit draws in Inter a fraction wider",
         want: kit("a stacked row's control as wide as its words, as on a desktop: not the value column's width", {
           "box-width": "35.421875px",
         }),

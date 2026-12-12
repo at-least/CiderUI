@@ -37,14 +37,20 @@ function mark({ selector, focusedAt }: Marking): Stop[] {
   return [...document.body.querySelectorAll(selector)].map(stop);
 }
 
-// the stop that has focus: its index, -1 for the page's body or nothing, -2 for an element no stop is
-function focusedStop(): { index: number; visible: boolean } {
+// what has focus: nothing (or the page's body), an element no stop is, or a stop
+type Focused =
+  | { readonly on: "nothing" }
+  | { readonly on: "unmarked"; readonly visible: boolean }
+  | { readonly on: "stop"; readonly index: number; readonly visible: boolean };
+
+function focusedStop(): Focused {
   const active = document.activeElement;
   if (active === null || active === document.body) {
-    return { index: -1, visible: false };
+    return { on: "nothing" };
   }
   const index = active.getAttribute("data-cui-stop");
-  return { index: index === null ? -2 : Number(index), visible: active.matches(":focus-visible") };
+  const visible = active.matches(":focus-visible");
+  return index === null ? { on: "unmarked", visible } : { on: "stop", index: Number(index), visible };
 }
 
 function whyNoFocus(index: number): string {
@@ -107,8 +113,10 @@ export async function walk(
   const visit = async (index: number, how: string): Promise<void> => {
     const now = await driver.evaluate(focusedStop, undefined);
     const stop = stops[index];
-    if (now.index !== index || stop === undefined) {
-      throw new Error(`${how} focused stop ${String(now.index)}, want ${String(index)}`);
+    if (now.on !== "stop" || now.index !== index || stop === undefined) {
+      throw new Error(
+        `${how} focused ${now.on === "stop" ? `stop ${String(now.index)}` : now.on}, want stop ${String(index)}`,
+      );
     }
     if (!now.visible) {
       throw new Error(`${stop.name}, focused by ${how}, does not match :focus-visible`);
@@ -123,13 +131,13 @@ export async function walk(
     await driver.key("Tab");
     await driver.evaluate(dropTabMark, undefined);
     const now = await driver.evaluate(focusedStop, undefined);
-    if (now.index === -1 || done.has(now.index)) {
+    if (now.on === "nothing" || (now.on === "stop" && done.has(now.index))) {
       break;
     }
-    if (now.index === -2) {
+    if (now.on === "unmarked") {
       stops.push(...(await driver.evaluate(mark, { selector: keyboardReachable, focusedAt: stops.length })));
     }
-    await visit(now.index === -2 ? stops.length - 1 : now.index, "Tab");
+    await visit(now.on === "stop" ? now.index : stops.length - 1, "Tab");
   }
   const unread: Unread[] = [];
   for (const stop of stops.filter((one) => !done.has(one.index) && wanted(one))) {

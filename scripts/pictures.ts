@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
-import { everyExample, root } from "../test/harness/parts.ts";
+import { readExamples, root } from "../test/harness/parts.ts";
 import { drawn, keptHolds, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
 import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
@@ -103,7 +103,7 @@ async function takePictures(base: string): Promise<Kept | undefined> {
       git(["archive", "--output", archive, rev, ...drawn], "pictures");
       untar(archive, join(trees, side));
     }
-    const examples = { base: everyExample(join(trees, "base")).length, head: everyExample(join(trees, "head")).length };
+    const examples = { base: readExamples(join(trees, "base")).length, head: readExamples(join(trees, "head")).length };
     const status = await playwrightInContainer(["test/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,

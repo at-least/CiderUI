@@ -59,7 +59,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: row,
-        chromium: rowWidth,
+        chromiumAlone: rowWidth,
         want: kit(
           "from 735px the row's text, then its aside as wide as it needs (forums-list:row, its stats a fixed 274px of four columns)",
           {

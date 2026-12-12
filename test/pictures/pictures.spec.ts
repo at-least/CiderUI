@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { test } from "@playwright/test";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { everyExample, framed } from "../harness/parts.ts";
+import { readExamples, framed } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import type { Side } from "./verdict.ts";
 import { pictureName } from "./verdict.ts";
@@ -107,7 +107,7 @@ async function compared(page: Page, before: Buffer, after: Buffer): Promise<{ di
 
 if (sidesDir !== "" && out !== "") {
   const examplesOf = (side: Side): Map<string, Example> =>
-    new Map(everyExample(join(sidesDir, side)).map((one) => [`${one.part}/${one.id}`, one]));
+    new Map(readExamples(join(sidesDir, side)).map((one) => [`${one.part}/${one.id}`, one]));
   const bySide = { base: examplesOf("base"), head: examplesOf("head") };
   const keys = [...new Set([...bySide.base.keys(), ...bySide.head.keys()])].toSorted();
 

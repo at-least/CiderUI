@@ -2,14 +2,14 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { everyExample, on, surfaces } from "../harness/parts.ts";
+import { readExamples, on, surfaces } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { style } from "../harness/sweep.ts";
 import type { OutlineRead, Painted } from "./verdict.ts";
 import { contrast, focusContrast, outline, outlineVerdict, shortOnADarkCardsBanner } from "./verdict.ts";
 import { neverFocused, walk } from "./walk.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 
@@ -90,7 +90,7 @@ async function readOutlines(
 }
 
 async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: OutlineRead[]; unread: string[] }> {
-  const page = await openDocument(browser, sweepDocument(shipped("console"), ""), {
+  const page = await openDocument(browser, sweepDocument(readShipped("console"), ""), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -119,7 +119,7 @@ async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: 
   return { reads, unread };
 }
 
-const consoleExamples = everyExample().filter((example) => example.set === "console");
+const consoleExamples = readExamples().filter((example) => example.set === "console");
 
 for (const example of consoleExamples) {
   test(`${example.part}/${example.id}: each control's focus outline stands 3:1 off its ground`, async ({

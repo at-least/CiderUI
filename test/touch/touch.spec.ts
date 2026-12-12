@@ -1,7 +1,7 @@
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { open } from "../harness/page.ts";
-import { everyExample } from "../harness/parts.ts";
+import { readExamples } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { fails, verdictOf } from "./verdict.ts";
 import { defaultHeight } from "../harness/plan.ts";
@@ -121,7 +121,7 @@ async function controlsOf(browser: Browser, example: Example): Promise<{ line: s
   });
 }
 
-const examples = everyExample();
+const examples = readExamples();
 
 // the control: a sweep that reads no control passes every example having held nothing
 test("the sweep reads a button's target", async ({ browser, browserName }) => {

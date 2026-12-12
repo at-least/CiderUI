@@ -64,11 +64,11 @@ function checkSkip(check: Check, width: Width, target: Target): string | undefin
   if (target === "ios" && width !== phoneWidth) {
     return `the iPhone's window is ${String(phoneWidth)}px wide: a touch case's other widths are read in Playwright alone`;
   }
-  if (check.chromium !== undefined && target !== "chromium") {
-    return check.chromium;
+  if (check.chromiumAlone !== undefined && target !== "chromium") {
+    return check.chromiumAlone;
   }
-  if (check.safari !== undefined && safari(target)) {
-    return check.safari;
+  if (check.notInSafari !== undefined && safari(target)) {
+    return check.notInSafari;
   }
   if (target === "ios" && check.state === "hover") {
     return "a hover: a finger hovers nothing";

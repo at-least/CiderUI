@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { builds, manifestPath, readBuiltHash, readSources } from "../test/harness/built.ts";
+import { readBuilds, manifestPath, readBuiltHash, readSources } from "../test/harness/built.ts";
 import { root, sets } from "../test/harness/parts.ts";
 import { sweepDir } from "../test/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";
@@ -40,7 +40,7 @@ export function runDist(): string[] {
   mkdirSync(sweepDir, { recursive: true });
   const work = mkdtempSync(join(cache, "ciderui-dist-"));
   try {
-    const built = builds().map((build, i) => {
+    const built = readBuilds().map((build, i) => {
       // hashed before Tailwind reads them, so a file changed during the build is stale after it
       const sources = readSources(build);
       let input = join(work, `${String(i)}.entry.css`);

@@ -374,9 +374,9 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
   const record = join(scratch(context), "safari.jsonl");
   const run = { record, target: "mac", checkout: { head: "c0ffee", tree: "7ee", changed: false } } as const;
   const tally = (failed: number) => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
-  assert.equal(await recordTarget(run, () => Promise.resolve(tally(0))), true);
-  assert.equal(await recordTarget(run, () => Promise.resolve(tally(1))), false);
-  assert.equal(await recordTarget(run, () => Promise.resolve(undefined)), false);
+  assert.equal(await recordTarget(run, () => Promise.resolve({ tally: tally(0) })), true);
+  assert.equal(await recordTarget(run, () => Promise.resolve({ tally: tally(1) })), false);
+  assert.equal(await recordTarget(run, () => Promise.resolve({ refused: lockedScreen })), false);
   const timeout = new Error("safaridriver did not answer in 120s");
   await assert.rejects(
     recordTarget({ ...run, target: "ios" }, () => Promise.reject(timeout)),
@@ -409,7 +409,7 @@ test("a target whose record cannot be written is refused naming the file, the er
     /^Error: safaridriver did not answer in 120s\nthe run's record was not written to .*file\/safari\.jsonl: /,
   );
   await assert.rejects(
-    recordTarget(run, () => Promise.resolve(undefined)),
+    recordTarget(run, () => Promise.resolve({ refused: lockedScreen })),
     /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
   );
 });

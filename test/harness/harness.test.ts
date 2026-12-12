@@ -5,11 +5,11 @@ import { basename, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
-import { fontsOrigin, html, readSheet, shipped, sweepDocument } from "./document.ts";
+import { fontsOrigin, html, readSheet, readShipped, sweepDocument } from "./document.ts";
 import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
 import { chromiumArgs, engineProjects } from "./page.ts";
-import { everyExample, framed, ignoredDirs, on, parts, root, surfaces, themeParts } from "./parts.ts";
+import { readExamples, framed, ignoredDirs, on, readParts, root, surfaces, readThemeParts } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { look } from "./plan.ts";
 import type { PlannedCase } from "./plan.ts";
@@ -20,7 +20,7 @@ import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
 import { runDirOf, switchOn } from "./environment.ts";
-import { caseTitle, lookFiles, partsPattern, tableOf, tables } from "./tables.ts";
+import { caseTitle, readLookFiles, partsPattern, tableOf, tables } from "./tables.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
 import { asc, kit, record, tb } from "./want.ts";
 
@@ -300,7 +300,7 @@ test("apple.com's probe of the pages only Chrome plays runs on that image, Chrom
 });
 
 test("a part's proof is its look table, and no part keeps a golden record", () => {
-  for (const part of parts()) {
+  for (const part of readParts()) {
     assert.ok(existsSync(join(root, part.dir, `${part.name}.look.ts`)), `${part.dir} has no ${part.name}.look.ts`);
     const stale = readdirSync(join(root, part.dir)).filter((file) => file.startsWith("golden"));
     assert.deepEqual(stale, [], `${part.dir} keeps ${stale.join(", ")}: decision 102 deleted them`);
@@ -327,12 +327,12 @@ test("the parts are each set's directories, by name across both sets, and their 
   example("components/site/d", "x.html");
   example("components/console/c", "y.html");
   writeFileSync(join(tree, "components", "site", "README.md"), "a file beside the parts");
-  assert.deepEqual(parts(tree), [
+  assert.deepEqual(readParts(tree), [
     { set: "site", name: "b", dir: "components/site/b" },
     { set: "console", name: "c", dir: "components/console/c" },
     { set: "site", name: "d", dir: "components/site/d" },
   ]);
-  assert.deepEqual(everyExample(tree), [
+  assert.deepEqual(readExamples(tree), [
     { set: "site", part: "b", id: "a", markup: "<p>a.html</p>" },
     { set: "site", part: "b", id: "z", markup: "<p>z.html</p>" },
     { set: "console", part: "c", id: "y", markup: "<p>y.html</p>" },
@@ -375,7 +375,7 @@ test("a page's sheet is each file it links as it ships, its fonts served from th
     [moved("dist/site.css"), moved("zola/static/ciderui-zola.css")].join("\n"),
   );
   assert.match(readSheet("site", "http://fonts.test/"), /url\(http:\/\/fonts\.test\/inter-/);
-  assert.equal(shipped("site"), readFileSync(join(root, "dist", "site.css"), "utf8"));
+  assert.equal(readShipped("site"), readFileSync(join(root, "dist", "site.css"), "utf8"));
 });
 
 test("a sweep's document is its markup on its sheet, its fonts served, a font's url of another form refused", () => {
@@ -859,13 +859,13 @@ test("a text-align of start is its side on a left-to-right page", () => {
 });
 
 test("a run reads the parts named, every part with none, and refuses a name of no part", () => {
-  assert.deepEqual(lookFiles(["console-table"]), [
+  assert.deepEqual(readLookFiles(["console-table"]), [
     join(root, "components", "console", "console-table", "console-table.look.ts"),
   ]);
-  assert.equal(lookFiles("every part").length, parts().length + themeParts().length);
-  assert.deepEqual(lookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
-  assert.throws(() => lookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
-  assert.throws(() => lookFiles(["btn", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
+  assert.equal(readLookFiles("every part").length, readParts().length + readThemeParts().length);
+  assert.deepEqual(readLookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
+  assert.throws(() => readLookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
+  assert.throws(() => readLookFiles(["btn", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
 });
 
 test("a table is its look file's export, the value look() plans, read with no browser", async (context) => {

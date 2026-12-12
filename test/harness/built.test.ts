@@ -4,15 +4,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
-import { builds, readBuiltHash, readSources, stale } from "./built.ts";
-import { parts, root } from "./parts.ts";
+import { readBuilds, readBuiltHash, readSources, stale } from "./built.ts";
+import { readParts, root } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
 import type { Manifest } from "./built.ts";
 
 const mend = "run npm run dist";
 
 test("a sheet's sources are what Tailwind reads for it: its imports and theirs, and its @source directories' files", () => {
-  const byOutput = new Map(builds().map((build) => [build.output, Object.keys(readSources(build))]));
+  const byOutput = new Map(readBuilds().map((build) => [build.output, Object.keys(readSources(build))]));
   const site = byOutput.get("dist/site.css") ?? [];
   for (const file of ["entry", "index.css", "tokens.css", "base.css", "components/site/btn/btn.css"]) {
     assert.ok(site.includes(file), `dist/site.css reads ${file}`);
@@ -106,7 +106,7 @@ test("an @import of a path neither from / nor from . is refused, naming the stat
 });
 
 function setEntry(output: string): { readonly lines: string[]; readonly inline: string[] } {
-  const build = builds().find((one) => one.output === output);
+  const build = readBuilds().find((one) => one.output === output);
   if (build === undefined || !("text" in build.entry)) {
     throw new Error(`${output} is not built from a written entry`);
   }
@@ -125,7 +125,7 @@ test("a set's sheet is built from Tailwind's base, every class of its type and o
     console.lines.includes(`@source ${JSON.stringify(join(root, "components/console/console-page/examples"))};`),
     "dist/console.css reads no example of console-page",
   );
-  const sheets = parts()
+  const sheets = readParts()
     .filter((part) => part.set === "console")
     .map((part) => `${part.dir}/${part.name}.css`);
   assert.deepEqual(

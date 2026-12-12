@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { parts, root, sets } from "./parts.ts";
+import { readParts, root, sets } from "./parts.ts";
 import { readSweepEntries, sweepDir } from "./sheets.ts";
 
 export interface Build {
@@ -16,7 +16,7 @@ function utilities(sheet: string): string[] {
 
 // decision 34
 function setEntry(set: string): string {
-  const own = parts().filter((part) => part.set === set);
+  const own = readParts().filter((part) => part.set === set);
   // the site set's type is apple.com's; the console's is console-page.css's
   const sheets = [...(set === "site" ? ["type.css"] : []), ...own.map((part) => `${part.dir}/${part.name}.css`)];
   const classes = sheets.flatMap(utilities).join(" ");
@@ -31,7 +31,7 @@ function setEntry(set: string): string {
   ].join("\n");
 }
 
-export function builds(): Build[] {
+export function readBuilds(): Build[] {
   return [
     ...sets.map((set) => ({ output: `dist/${set}.css`, entry: { text: setEntry(set) } })),
     { output: "zola/static/ciderui-zola.css", entry: { file: "zola/css/ciderui-zola.css" } },
@@ -107,7 +107,10 @@ export function readBuiltHash(output: string): string {
 
 function readTreeManifest(): Manifest {
   return Object.fromEntries(
-    builds().map((build) => [build.output, { sheet: readSheetHash(build.output) ?? "", sources: readSources(build) }]),
+    readBuilds().map((build) => [
+      build.output,
+      { sheet: readSheetHash(build.output) ?? "", sources: readSources(build) },
+    ]),
   );
 }
 

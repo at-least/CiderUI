@@ -17,7 +17,7 @@ interface Part {
 }
 
 // the order a set's stylesheet imports them in, which equal-specificity rules are drawn in
-export function parts(from: string = root): Part[] {
+export function readParts(from: string = root): Part[] {
   return sets
     .flatMap((set) =>
       readdirSync(join(from, "components", set), { withFileTypes: true })
@@ -28,7 +28,7 @@ export function parts(from: string = root): Part[] {
 }
 
 // decision 116
-export function themeParts(): string[] {
+export function readThemeParts(): string[] {
   return readdirSync(join(root, "test", "zola"), { withFileTypes: true })
     .filter(
       (entry) => entry.isDirectory() && existsSync(join(root, "test", "zola", entry.name, `${entry.name}.look.ts`)),
@@ -44,8 +44,8 @@ export interface Example {
   readonly markup: string;
 }
 
-export function everyExample(from: string = root): Example[] {
-  return parts(from).flatMap((part) =>
+export function readExamples(from: string = root): Example[] {
+  return readParts(from).flatMap((part) =>
     readdirSync(join(from, part.dir, "examples"))
       .filter((file) => file.endsWith(".html"))
       .toSorted()

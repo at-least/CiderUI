@@ -11,7 +11,7 @@ import { sweepSheet } from "../harness/sheets.ts";
 import { one, style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
 <section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
@@ -269,7 +269,7 @@ async function sitePage(
 ): Promise<Page> {
   const page = await openDocument(
     browser,
-    sweepDocument(shipped(set), body),
+    sweepDocument(readShipped(set), body),
     { ...desktop, reducedMotion: true },
     settings,
   );

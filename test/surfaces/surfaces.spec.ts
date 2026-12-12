@@ -4,22 +4,22 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { everyExample, on, surfaces } from "../harness/parts.ts";
+import { readExamples, on, surfaces } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "the rules layout answers: one engine reads every example once";
 
 // axe puts 1:1 contrast in incomplete rather than violations
 const rules = ["color-contrast", "link-in-text-block"];
 
-for (const example of everyExample()) {
+for (const example of readExamples()) {
   test(`${example.part}/${example.id}: its text stands its contrast and its links stand out on each surface of its set`, async ({
     browser,
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    const page = await openDocument(browser, sweepDocument(shipped(example.set), ""), {
+    const page = await openDocument(browser, sweepDocument(readShipped(example.set), ""), {
       width: 1200,
       height: defaultHeight,
       touch: false,

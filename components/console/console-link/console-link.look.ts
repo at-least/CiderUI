@@ -34,7 +34,7 @@ export const table = look(import.meta.dirname, [
       {
         target: link,
         pseudo: "::after",
-        chromium: textWidth,
+        chromiumAlone: textWidth,
         want: kit("the 44px target centered on the link, wider than it", {
           top: "10px",
           left: "25.875px",
@@ -52,7 +52,7 @@ export const table = look(import.meta.dirname, [
       {
         target: link,
         pseudo: "::after",
-        chromium: textWidth,
+        chromiumAlone: textWidth,
         want: kit("a touch screen's target 44px wide at least, the HIG's 44pt, here the link's own width", {
           width: "51.75px",
         }),

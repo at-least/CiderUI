@@ -35,7 +35,7 @@ function shown(selection: Selection): string[] {
 }
 
 test("Chromium reads every case at every width, every check of it", () => {
-  const checks: Case["checks"] = [plain, { target: "td", chromium: "a text's box", want }];
+  const checks: Case["checks"] = [plain, { target: "td", chromiumAlone: "a text's box", want }];
   for (const testCase of [
     planned({ widths: [1200, 390] }, checks),
     planned({ widths: [1200, 390], forcedColors: true }, checks),
@@ -51,8 +51,8 @@ test("WebKit and Firefox skip a forced-colors case, and read a check of Chromium
     ]);
     const checks: Case["checks"] = [
       plain,
-      { target: "td", chromium: "a text's box", want },
-      { target: "dl", safari: "SF", want },
+      { target: "td", chromiumAlone: "a text's box", want },
+      { target: "dl", notInSafari: "SF", want },
     ];
     assert.deepEqual(shown(select(planned({ widths: [1200, 390] }, checks), engine)), [
       "first 1200",
@@ -69,8 +69,8 @@ test("Safari on the Mac reads a case of a mouse at every width, its press held, 
     { target: "td", state: "press", want },
     { target: "th", state: "hover", want },
     { target: "a", state: "focus", want },
-    { target: "dl", chromium: "a text's box", want },
-    { target: "dd", safari: "SF", want },
+    { target: "dl", chromiumAlone: "a text's box", want },
+    { target: "dd", notInSafari: "SF", want },
   ];
   assert.deepEqual(shown(select(planned({ widths: [1200, 390], height: 1400 }, checks), "mac")), [
     "first 1200",
@@ -104,7 +104,7 @@ test("the iPhone reads a touch case at its 390px alone, each check at another wi
     { target: "td", state: "press", want },
     { target: "th", state: "hover", want },
     { target: "a", state: "focus", want },
-    { target: "dl", chromium: "a text's box", want },
+    { target: "dl", chromiumAlone: "a text's box", want },
   ];
   const selection = select(planned({ widths: [1200, 390], touch: true }, checks), "ios");
   const other = "the iPhone's window is 390px wide: a touch case's other widths are read in Playwright alone";
@@ -136,7 +136,7 @@ test("the iPhone reads no case of a mouse, none not at its width and none of a w
 });
 
 test("a case none of whose checks a target reads is not read there", () => {
-  const checks: Case["checks"] = [{ target: "td", chromium: "a text's box", want }];
+  const checks: Case["checks"] = [{ target: "td", chromiumAlone: "a text's box", want }];
   for (const target of ["webkit", "firefox", "mac"] as const) {
     assert.deepEqual(shown(select(planned({ widths: [1200] }, checks), target)), [
       "skip: a case none of whose checks is read here",

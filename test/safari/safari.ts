@@ -13,6 +13,7 @@ import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
 import { ready, runCase } from "../harness/run.ts";
 import { select } from "../harness/select.ts";
 import type { Selection, Target as SelectTarget } from "../harness/select.ts";
+import type { HeldScreen } from "../../scripts/safari.ts";
 
 export type Target = Extract<SelectTarget, "mac" | "ios">;
 
@@ -207,8 +208,8 @@ export interface Session {
   readonly device?: string;
 }
 
-// the caller holds the screen's lock (scripts/safari.ts's onScreen): safaridriver drives the one Safari
-export async function openSafari(session: Session): Promise<Browser> {
+// _held is onScreen's, and only proves the call is inside it: safaridriver drives the one Safari
+export async function openSafari(_held: HeldScreen, session: Session): Promise<Browser> {
   // safaridriver's own capabilities, which WebdriverIO's types do not name
   const iPhone = {
     browserName: "safari",
@@ -222,13 +223,13 @@ export async function openSafari(session: Session): Promise<Browser> {
   });
 }
 
-export async function runSafari(session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
+export async function runSafari(held: HeldScreen, session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
   const chosen = looks.flatMap((look) =>
     look.cases.map((testCase) => ({ look, testCase, selection: select(testCase, session.target) })),
   );
   const pages = await serve();
-  const browser = await openSafari(session);
+  const browser = await openSafari(held, session);
   try {
     for (const { look, testCase, selection } of chosen) {
       try {

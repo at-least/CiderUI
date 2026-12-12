@@ -29,7 +29,7 @@ export function sweepDocument(css: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${served(css, "a sweep's sheet", fontsOrigin)}</style></head><body>${body}</body></html>`;
 }
 
-export function shipped(set: Set): string {
+export function readShipped(set: Set): string {
   return readFileSync(join(root, "dist", `${set}.css`), "utf8");
 }
 

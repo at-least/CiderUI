@@ -151,7 +151,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: post,
-        chromium: "its words' width, which WebKit shapes in Inter a fraction wider",
+        chromiumAlone: "its words' width, which WebKit shapes in Inter a fraction wider",
         want: kit(asLink, { "box-width": "205.640625px" }),
       },
     ],

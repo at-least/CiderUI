@@ -3,7 +3,7 @@ import { openDocument } from "../harness/page.ts";
 import { sweepSheet } from "../harness/sheets.ts";
 import { one } from "../harness/sweep.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const desktop = { width: 1200, height: defaultHeight, touch: false, forcedColors: false, reducedMotion: false };
 
@@ -13,7 +13,7 @@ test("a site's sheet ships every class of the type and every part, and its own s
   const page = await openDocument(
     browser,
     sweepDocument(
-      shipped("site"),
+      readShipped("site"),
       `<h1 id="headline" class="cui-headline">a</h1><a id="plain" class="cui-btn">a</a><a id="own" class="cui-btn px-8">a</a><a id="fixed" class="cui-btn md:px-8">a</a>`,
     ),
     desktop,
@@ -32,7 +32,7 @@ test("a console sheet ships its parts and their own type", async ({ browser }) =
   const page = await openDocument(
     browser,
     sweepDocument(
-      shipped("console"),
+      readShipped("console"),
       `<h2 id="h" class="cui-console-h2">a</h2><a id="btn" class="cui-console-btn">a</a>`,
     ),
     desktop,

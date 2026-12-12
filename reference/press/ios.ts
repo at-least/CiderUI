@@ -3,10 +3,17 @@
 // Safari on iOS draws :active only on a page that listens for touches, and a listener added by addEventListener is not
 // visible to the page, so the press's :active is that evidence; the control pages check the instrument. --write writes
 // reference/press/ios-records.ts.
-import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { bootDevice, lockedScreen, macScreen, macScreenLocked, onScreen, stopSignals } from "../../scripts/safari.ts";
+import {
+  deviceRuntime,
+  prepareDevice,
+  lockedScreen,
+  macScreen,
+  macScreenLocked,
+  onScreen,
+  stopSignals,
+} from "../../scripts/safari.ts";
 import { openSafari } from "../../test/safari/safari.ts";
 import type { Browser } from "../../test/safari/safari.ts";
 import { root } from "../../test/harness/parts.ts";
@@ -271,16 +278,13 @@ async function main(write: boolean): Promise<void> {
     throw new Error("ios: the control's server has no port");
   }
   const screen = macScreen(`node reference/press/ios.ts in ${root}, pid ${String(process.pid)}`, "as it is");
-  const result = await onScreen(screen, stopSignals, async () => {
+  const result = await onScreen(screen, stopSignals, async (held) => {
     if (macScreenLocked()) {
       return undefined;
     }
-    const udid = bootDevice(root);
-    // Safari's user agent names a frozen iOS version: the simulator's own runtime is asked
-    const runtime = execFileSync("xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"], {
-      encoding: "utf8",
-    }).trim();
-    const browser = await openSafari({ target: "ios", device: udid });
+    const udid = prepareDevice(root);
+    const runtime = deviceRuntime(udid);
+    const browser = await openSafari(held, { target: "ios", device: udid });
     try {
       const pages: Record<string, PageReading> = {};
       for (const spec of specs(address.port)) {

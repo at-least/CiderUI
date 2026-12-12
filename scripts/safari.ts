@@ -122,7 +122,8 @@ export function chooseDevice(
   return { create: newest.identifier };
 }
 
-export function bootDevice(checkout: string): string {
+// creates the checkout's device where it has none, boots it, sets it light and lets Safari be driven
+export function prepareDevice(checkout: string): string {
   const name = deviceName(checkout);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
   const chosen = chooseDevice(parseSimctl(listed), name);
@@ -219,12 +220,24 @@ interface Screen {
   readonly owner: string;
 }
 
+// the iOS version the simulator's device runs: Safari's user agent names a frozen one
+export function deviceRuntime(udid: string): string {
+  return run("xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"]).trim();
+}
+
 export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
+
+// handed to onScreen's work alone (its symbol is this module's): what drives Safari takes it, so only a caller
+// holding the screen's lock reaches it
+const heldScreen: unique symbol = Symbol("held screen");
+export interface HeldScreen {
+  readonly [heldScreen]: true;
+}
 
 export async function onScreen<T>(
   screen: Screen,
   exitOn: readonly NodeJS.Signals[],
-  work: () => Promise<T>,
+  work: (held: HeldScreen) => Promise<T>,
 ): Promise<T> {
   const release = await holdLock(screen.lock, (line) => {
     console.error(line);
@@ -243,7 +256,7 @@ export async function onScreen<T>(
     if (screen.held === "light") {
       giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
     }
-    return await work();
+    return await work({ [heldScreen]: true });
   } finally {
     giveBack();
     for (const signal of exitOn) {
@@ -296,7 +309,10 @@ export function parseArguments(args: readonly string[]): Arguments {
   return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
 
-type Outcome = { readonly tally: Tally } | { readonly refused: string } | { readonly error: string };
+// what a target's work returns: its tally, or the reason it read nothing
+type Ran = { readonly tally: Tally } | { readonly refused: string };
+
+type Outcome = Ran | { readonly error: string };
 
 interface TargetRun {
   readonly started: string;
@@ -330,15 +346,13 @@ interface Recorded {
   readonly checkout: Checkout;
 }
 
-// no tally is the locked screen's refusal; the target's own result is said before its line is appended, so a record
-// not written hides neither
-export async function recordTarget(run: Recorded, work: () => Promise<Tally | undefined>): Promise<boolean> {
+// the target's own result is said before its line is appended, so a record not written hides neither
+export async function recordTarget(run: Recorded, work: () => Promise<Ran>): Promise<boolean> {
   const started = new Date();
   let outcome: Outcome;
   let thrown: unknown;
   try {
-    const tally = await work();
-    outcome = tally === undefined ? { refused: lockedScreen } : { tally };
+    outcome = await work();
   } catch (error) {
     thrown = error;
     outcome = { error: error instanceof Error ? error.message : String(error) };
@@ -377,10 +391,16 @@ async function runTarget(target: Target, looks: readonly PlannedLook[], checkout
     target === "mac" ? "light" : "as it is",
   );
   return recordTarget({ record: safariRecord, target, checkout }, () =>
-    onScreen(screen, stopSignals, async () =>
+    onScreen(screen, stopSignals, async (held) =>
       macScreenLocked()
-        ? undefined
-        : runSafari(target === "mac" ? { target } : { target, device: bootDevice(root) }, looks),
+        ? { refused: lockedScreen }
+        : {
+            tally: await runSafari(
+              held,
+              target === "mac" ? { target } : { target, device: prepareDevice(root) },
+              looks,
+            ),
+          },
     ),
   );
 }

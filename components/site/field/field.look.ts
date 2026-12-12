@@ -320,7 +320,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: prefix,
-        chromium: "its text's width, which WebKit shapes in Inter a fraction wider",
+        chromiumAlone: "its text's width, which WebKit shapes in Inter a fraction wider",
         want: kit("its text's width and 16px either side, as apple.com's (43.34px in SF: giftcard:prefix.currency)", {
           "box-width": "43.890625px",
         }),

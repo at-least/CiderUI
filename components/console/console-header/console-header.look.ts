@@ -31,7 +31,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: `${header}-detail`,
-        chromium: "a measure in ch, the width of Inter's 0, which WebKit draws a fraction wider",
+        chromiumAlone: "a measure in ch, the width of Inter's 0, which WebKit draws a fraction wider",
         want: kit("a readable measure (the shape crashcart and totality wrote with utilities)", {
           "max-width": { 1200: "533.076px", 390: "654.062px" },
         }),
@@ -78,7 +78,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: ".cui-console-link-back",
-        chromium: "as wide as its words, which WebKit shapes in Inter a fraction wider",
+        chromiumAlone: "as wide as its words, which WebKit shapes in Inter a fraction wider",
         want: kit("as wide as its words", { "box-width": { 1200: "81.75px", 390: "99.390625px" } }),
       },
       {

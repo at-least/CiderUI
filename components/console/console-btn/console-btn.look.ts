@@ -235,7 +235,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: ".cui-console-btn",
-        chromium: "as wide as its label, which WebKit shapes in Inter a fraction wider",
+        chromiumAlone: "as wide as its label, which WebKit shapes in Inter a fraction wider",
         want: kit("as wide as its label", { "box-width": "118.21875px" }),
       },
     ],

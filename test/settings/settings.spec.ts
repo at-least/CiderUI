@@ -5,7 +5,7 @@ import { sets } from "../harness/parts.ts";
 import type { Set } from "../harness/parts.ts";
 import { one } from "../harness/sweep.ts";
 import { chromiumAlone, colorOf, desktop, examples, setPage, show } from "./settings.ts";
-import { shipped, sweepDocument } from "../harness/document.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 
 // Increase Contrast
 const contrast: Readonly<Record<Set, readonly { strong: string; names: readonly string[] }[]>> = {
@@ -128,7 +128,7 @@ test("the console follows the system's appearance, the site set stays light, and
       want: darkGround,
     },
   ] as const) {
-    const page = await openDocument(browser, sweepDocument(shipped(set), "<i></i>"), desktop, {
+    const page = await openDocument(browser, sweepDocument(readShipped(set), "<i></i>"), desktop, {
       systemDark,
       moreContrast: false,
     });
