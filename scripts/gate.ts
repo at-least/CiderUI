@@ -119,12 +119,14 @@ export function passedOn(lines: readonly string[], tree: string): boolean {
 interface Gate {
   readonly steps: readonly Step[];
   readonly browsers: () => Promise<{ readonly status: number; readonly output: string }>;
-  readonly checkout: Checkout;
+  // read at the start and again at the end: a pass is recorded only for a tree every step read
+  readonly checkout: () => Checkout;
   readonly record: string;
 }
 
 export async function runGate(gate: Gate): Promise<number> {
   const started = new Date();
+  const checkout = gate.checkout();
   const times: [string, number][] = [];
   const failed: string[] = [];
   let pwOutput: string | undefined;
@@ -154,10 +156,17 @@ export async function runGate(gate: Gate): Promise<number> {
     }
     times.push(["pw", secondsSince(browsers)]);
   }
+  const after = gate.checkout();
+  if (after.tree !== checkout.tree) {
+    console.error(
+      `gate: the working tree changed during the run, ${checkout.tree} at its start and ${after.tree} at its end, so the steps read both: run the gate again once nothing writes to the checkout`,
+    );
+    failed.push("tree");
+  }
   const seconds = secondsSince(started.getTime());
   const line = gateLine({
     started: started.toISOString(),
-    checkout: gate.checkout,
+    checkout,
     steps: times,
     failed,
     seconds,
@@ -168,7 +177,7 @@ export async function runGate(gate: Gate): Promise<number> {
     `gate: ${line.status}${failed.length === 0 ? "" : ` at ${failed.join(", ")}`} in ${seconds.toFixed(0)}s (${each})`,
   );
   appendRecord(gate.record, line);
-  console.log(`gate: recorded as the last line of ${gate.record}, the working tree's id ${gate.checkout.tree}`);
+  console.log(`gate: recorded as the last line of ${gate.record}, the working tree's id ${checkout.tree}`);
   return failed.length === 0 ? 0 : 1;
 }
 
@@ -182,7 +191,7 @@ if (import.meta.main) {
           await buildTestSite();
           return playwright({ caller: "gate", args: [], firefox });
         },
-        checkout: readCheckout("gate"),
+        checkout: () => readCheckout("gate"),
         record: gateRecord,
       }),
     );

@@ -117,17 +117,20 @@ test("every gate run appends one line: passed, failed at the step that stops it,
     ran.push("pw");
     return Promise.resolve({ status, output: "box:/tmp/run" });
   };
-  assert.equal(await runGate({ steps: [step("one", "true")], browsers: browsers(0), checkout, record }), 0);
+  assert.equal(
+    await runGate({ steps: [step("one", "true")], browsers: browsers(0), checkout: () => checkout, record }),
+    0,
+  );
   const stopped = [step("one", "true"), step("two", "false"), step("three", "true")];
-  assert.equal(await runGate({ steps: stopped, browsers: browsers(0), checkout, record }), 1);
+  assert.equal(await runGate({ steps: stopped, browsers: browsers(0), checkout: () => checkout, record }), 1);
   assert.deepEqual(ran, ["pw"], "the browsers ran after a failed step that stops the run");
   const went = [step("one", "false", false), step("two", "true"), step("three", "false", false)];
-  assert.equal(await runGate({ steps: went, browsers: browsers(1), checkout, record }), 1);
-  assert.equal(await runGate({ steps: went, browsers: browsers(0), checkout, record }), 1);
+  assert.equal(await runGate({ steps: went, browsers: browsers(1), checkout: () => checkout, record }), 1);
+  assert.equal(await runGate({ steps: went, browsers: browsers(0), checkout: () => checkout, record }), 1);
   assert.deepEqual(ran, ["pw", "pw", "pw"], "the browsers did not run after failed steps that stop nothing");
-  assert.equal(await runGate({ steps: [], browsers: browsers(1), checkout, record }), 1);
+  assert.equal(await runGate({ steps: [], browsers: browsers(1), checkout: () => checkout, record }), 1);
   const thrown = () => Promise.reject(new Error("docker run failed"));
-  assert.equal(await runGate({ steps: [], browsers: thrown, checkout, record }), 1);
+  assert.equal(await runGate({ steps: [], browsers: thrown, checkout: () => checkout, record }), 1);
   const lines = linesOf(record);
   assert.deepEqual(
     lines.map((line) => {
@@ -153,13 +156,34 @@ test("every gate run appends one line: passed, failed at the step that stops it,
   );
 });
 
+test("a gate run during which the working tree changed records no pass, naming both trees and the mend", async (context) => {
+  const record = join(scratchDirectory(context, "ciderui-gate-"), "gate.jsonl");
+  const trees = ["7ee", "8ee"];
+  const read = () => ({ ...checkout, tree: trees.shift() ?? "9ee" });
+  const browsers = () => Promise.resolve({ status: 0, output: "box:/tmp/run" });
+  const errors: string[] = [];
+  context.mock.method(console, "error", (line: string) => errors.push(line));
+  assert.equal(await runGate({ steps: [step("one", "true")], browsers, checkout: read, record }), 1);
+  assert.deepEqual(
+    linesOf(record).map((line) => [
+      typeof line === "object" && line !== null && "status" in line && line.status,
+      typeof line === "object" && line !== null && "failed" in line && line.failed,
+      typeof line === "object" && line !== null && "tree" in line && line.tree,
+    ]),
+    [["failed", ["tree"], "7ee"]],
+  );
+  assert.deepEqual(errors, [
+    "gate: the working tree changed during the run, 7ee at its start and 8ee at its end, so the steps read both: run the gate again once nothing writes to the checkout",
+  ]);
+});
+
 test("a gate run whose record cannot be written is refused naming the file and the mend", async (context) => {
   const dir = scratchDirectory(context, "ciderui-gate-");
   writeFileSync(join(dir, "file"), "");
   const record = join(dir, "file", "gate.jsonl");
   const browsers = () => Promise.resolve({ status: 0, output: "box:/tmp/run" });
   await assert.rejects(
-    runGate({ steps: [], browsers, checkout, record }),
+    runGate({ steps: [], browsers, checkout: () => checkout, record }),
     (error: Error) =>
       error.message.startsWith(`the run's record was not written to ${record}: `) &&
       error.message.endsWith(`: make ${join(dir, "file")} a directory this user writes, then run again`),
