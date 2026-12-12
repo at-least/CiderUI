@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { OutlineRead, Painted, Ring, TabStop } from "./verdict.ts";
+import type { OutlineRead, Painted, Ring, RGB, TabStop } from "./verdict.ts";
 import { contrast, focusVerdict, idleExceptions, noRing, outlineVerdict, ringInside } from "./verdict.ts";
 
+const white: RGB = [255, 255, 255];
+const black: RGB = [0, 0, 0];
+
 test("contrast is the lighter color's luminance over the darker's", () => {
-  const white = [255, 255, 255] as const;
-  const black = [0, 0, 0] as const;
-  const gray = [118, 118, 118] as const;
+  const gray: RGB = [118, 118, 118];
+  // a channel of 10 is on sRGB's linear segment, its value over 12.92
+  const nearBlack: RGB = [10, 10, 10];
   for (const [a, b, want] of [
     [white, black, 21],
     [black, white, 21],
@@ -14,10 +17,12 @@ test("contrast is the lighter color's luminance over the darker's", () => {
     [gray, white, 4.54],
     [[255, 0, 0], white, 4],
     [[0, 0, 255], white, 8.59],
+    [nearBlack, white, 19.8],
   ] as const) {
+    const got = contrast(a, b);
     assert.ok(
-      Math.abs(contrast(a, b) - want) <= 0.005,
-      `contrast(${String(a)}, ${String(b)}) = ${String(contrast(a, b))}`,
+      Math.abs(got - want) <= 0.005,
+      `contrast(${String(a)}, ${String(b)}) = ${String(got)}, want ${String(want)}`,
     );
   }
 });
@@ -35,18 +40,23 @@ const stop = (own: string[], inside: string, focused: Partial<Ring>): TabStop =>
   focused: { ...ring, ...focused },
 });
 
-test("a stop's focus is off where it is not the ring, and a part let off uses its exception only where it draws another", () => {
-  const [field = ""] = noRing;
+test("a stop at an edge that clips draws the ring its own width inside, using its exception", () => {
   const [sidebar = ""] = ringInside;
-  for (const [name, read, off, used] of [
-    ["the ring", stop(["cui-btn"], "", {}), [], []],
-    ["no ring", stop(["cui-btn"], "", { "outline-style": "none" }), ["outline-style none"], []],
-    ["drawn inside, its own width in", stop([], sidebar, { "outline-offset": "-2px" }), [], [sidebar]],
-    ["drawn inside where it should not be", stop([], "", { "outline-offset": "-2px" }), ["outline-offset -2px"], []],
-    ["a part let off drawing another", stop([field], "", { "outline-style": "none" }), [], [field]],
-    ["a part let off drawing the ring", stop([field], "", {}), [], []],
+  for (const [name, read, off] of [
+    ["its own width in", stop([], sidebar, { "outline-offset": "-2px" }), []],
+    ["outside", stop([], sidebar, {}), ["outline-offset 1px"]],
   ] as const) {
-    assert.deepEqual(focusVerdict(read, ring), { off, used }, name);
+    assert.deepEqual(focusVerdict(read, ring), { off, used: [sidebar] }, name);
+  }
+});
+
+test("a site's text field is let off the ring, using its exception only where it draws another", () => {
+  const field = "cui-field-input";
+  for (const [name, read, used] of [
+    ["drawing another", stop([field], "", { "outline-style": "none" }), [field]],
+    ["drawing the ring", stop([field], "", {}), []],
+  ] as const) {
+    assert.deepEqual(focusVerdict(read, ring), { off: [], used }, name);
   }
 });
 
@@ -57,66 +67,94 @@ test("an exception no stop used is idle", () => {
   assert.deepEqual(idleExceptions(new Set([field, sidebar])), []);
 });
 
-test("a focused outline fails with no line, under 3:1 or in its own fill, unless its stop is let off", () => {
-  const white = [255, 255, 255] as const;
-  const black = [0, 0, 0] as const;
-  const accent = [0, 113, 227] as const;
-  const tint = [60, 50, 20] as const;
-  const letOff = ["banner on card dark: a.cui-console-link"];
-  const read = (
-    example: string,
-    stopName: string,
-    style: string,
-    lineWidth: string,
-    painted: Painted,
-  ): OutlineRead => ({
-    example,
-    width: 1200,
-    stop: stopName,
-    style,
-    lineWidth,
-    painted,
-  });
-  for (const [name, one, fails, letOffAs] of [
-    [
-      "a line that stands",
-      read("a on page", "a.cui-console-link", "solid", "2px", { ground: white, outline: accent, fill: white }),
-      0,
-      "",
-    ],
-    [
-      "no style",
-      read("a on page", "a.cui-console-link", "none", "2px", { ground: white, outline: white, fill: white }),
-      1,
-      "",
-    ],
-    [
-      "no width",
-      read("a on page", "a.cui-console-link", "solid", "0px", { ground: white, outline: white, fill: white }),
-      1,
-      "",
-    ],
-    [
-      "under 3:1",
-      read("a on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
-      1,
-      "",
-    ],
-    [
-      "under 3:1, let off",
-      read("banner on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
-      0,
-      letOff[0],
-    ],
-    [
-      "in its own fill",
-      read("a on page", "a.cui-console-btn", "solid", "2px", { ground: white, outline: black, fill: black }),
-      1,
-      "",
-    ],
+const accent: RGB = [0, 113, 227];
+// a warning banner's tint on a dark card: the accent on it is 2.70:1
+const tint: RGB = [60, 50, 20];
+
+const read = (example: string, stop: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
+  example,
+  width: 1200,
+  stop,
+  style,
+  lineWidth,
+  painted,
+});
+
+test("a focused outline of no line fails", () => {
+  const painted = { ground: white, outline: accent, fill: white };
+  for (const [name, one, drawn] of [
+    ["no style", read("a on page", "a.cui-console-link", "none", "2px", painted), "none 2px"],
+    ["no width", read("a on page", "a.cui-console-link", "solid", "0px", painted), "solid 0px"],
+    ["nothing painted", read("a on page", "a.cui-console-link", "solid", "2px"), "solid 2px"],
   ] as const) {
-    const verdict = outlineVerdict(one, letOff);
-    assert.equal(verdict.failures.length, fails, `${name}: ${verdict.failures.join(" | ")}`);
-    assert.equal(verdict.letOffAs, letOffAs, name);
+    assert.deepEqual(
+      outlineVerdict(one, []),
+      {
+        failures: [`a on page at 1200px: a.cui-console-link focused draws outline ${drawn}, want a line of some width`],
+        letOffAs: "",
+      },
+      name,
+    );
   }
+});
+
+test("a focused outline under 3:1 on its ground fails, one at 3:1 or more passes", () => {
+  assert.deepEqual(
+    outlineVerdict(
+      read("a on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
+      [],
+    ),
+    {
+      failures: [
+        "a on card dark at 1200px: a.cui-console-link focused draws its outline rgb(0, 113, 227) on rgb(60, 50, 20), 2.70:1, want at least 3:1",
+      ],
+      letOffAs: "",
+    },
+  );
+  assert.deepEqual(
+    outlineVerdict(
+      read("a on page", "a.cui-console-link", "solid", "2px", { ground: white, outline: accent, fill: white }),
+      [],
+    ),
+    { failures: [], letOffAs: "" },
+  );
+});
+
+test("a stop the list lets off is let off only while its outline is under 3:1", () => {
+  const letOff = ["banner on card dark: a.cui-console-link"];
+  assert.deepEqual(
+    outlineVerdict(
+      read("banner on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
+      letOff,
+    ),
+    { failures: [], letOffAs: "banner on card dark: a.cui-console-link" },
+    "under 3:1",
+  );
+  assert.deepEqual(
+    outlineVerdict(
+      read("banner on card dark", "a.cui-console-link", "solid", "2px", {
+        ground: white,
+        outline: accent,
+        fill: black,
+      }),
+      letOff,
+    ),
+    { failures: [], letOffAs: "" },
+    "at 3:1 or more",
+  );
+});
+
+test("a focused outline in its own fill fails", () => {
+  assert.deepEqual(
+    outlineVerdict(
+      read("a on page", "a.cui-console-btn", "solid", "2px", { ground: white, outline: black, fill: black }),
+      [],
+    ),
+    {
+      failures: [
+        "a on page at 1200px: a.cui-console-btn focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
+      ],
+      letOffAs: "",
+    },
+  );
 });

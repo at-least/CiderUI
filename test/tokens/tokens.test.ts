@@ -347,11 +347,15 @@ interface Sheet {
 }
 
 interface KitCSS {
+  // tokens.css with its comments removed
   readonly tokens: string;
   // :root's first block, in its order
   readonly vars: ReadonlyMap<string, string>;
+  // what tokens.css's later blocks (a language's, a setting's) redeclare
+  readonly overrides: readonly string[];
+  // every other stylesheet written by hand: the root's, Zola's and each part's
   readonly sheets: readonly Sheet[];
-  // every other stylesheet as written, comments too, one after another
+  // the sheets' text one after another
   readonly read: string;
 }
 
@@ -359,31 +363,31 @@ function file(path: string): string {
   return readFileSync(join(root, path), "utf8");
 }
 
+const declaration = /^\s*(--cui-[a-z0-9-]+):\s*([^;]+);/gm;
+
 function readKitCSS(): KitCSS {
   const paths = [
-    "theme.css",
-    "base.css",
-    "type.css",
-    "index.css",
-    "site.css",
-    "console.css",
-    "zola/css/ciderui-zola.css",
+    ...globSync("*.css", { cwd: root })
+      .filter((path) => path !== "tokens.css")
+      .toSorted(),
+    ...globSync("zola/css/*.css", { cwd: root }).toSorted(),
     ...globSync("components/**/*.css", { cwd: root }).toSorted(),
   ];
-  const texts = paths.map(file);
-  const tokens = file("tokens.css");
+  const sheets = paths.map((path) => ({ path, text: file(path).replaceAll(comment, "") }));
+  const tokens = file("tokens.css").replaceAll(comment, "");
   // the first block alone, :root's: a language's block overrides that table
   const end = tokens.indexOf("\n}\n");
   assert.ok(end >= 0, "tokens.css has no first block that closes");
   const vars = new Map<string, string>();
-  for (const [, name = "", value = ""] of tokens.slice(0, end).matchAll(/^\s*(--cui-[a-z0-9-]+):\s*([^;]+);/gm)) {
+  for (const [, name = "", value = ""] of tokens.slice(0, end).matchAll(declaration)) {
     vars.set(name, value.trim());
   }
   return {
     tokens,
     vars,
-    sheets: paths.map((path, i) => ({ path, text: (texts[i] ?? "").replaceAll(comment, "") })),
-    read: texts.join("\n"),
+    overrides: [...tokens.slice(end).matchAll(declaration)].map(([, name = ""]) => name),
+    sheets,
+    read: sheets.map((sheet) => sheet.text).join("\n"),
   };
 }
 
@@ -832,26 +836,38 @@ test("each console label stands its contrast on every fill it is drawn on, over 
 const trackingPrefix = "--cui-tracking-";
 
 // the table is what was measured; a size no stylesheet reads has no token
-test("a tracking token for each size of the table a stylesheet reads, at the table's em", () => {
-  const declared = namesWith(trackingPrefix);
+test("a tracking token for each size of the table a stylesheet reads", () => {
   const read = tracking.map((row) => String(row.size)).filter((size) => css.read.includes(`${trackingPrefix}${size})`));
   assert.deepEqual(
-    declared.map((name) => name.slice(trackingPrefix.length)),
+    namesWith(trackingPrefix).map((name) => name.slice(trackingPrefix.length)),
     read,
-    "a letter-spacing for each size of the table a stylesheet reads",
   );
+});
+
+test("each tracking token is the table's em for its size", () => {
+  const declared = namesWith(trackingPrefix);
+  assert.ok(declared.length > 0, `tokens.css declares no ${trackingPrefix}* token`);
   for (const name of declared) {
     const row = tracking.find((one) => String(one.size) === name.slice(trackingPrefix.length));
     assert.ok(row !== undefined, `tokens.css declares ${name}, a size the tracking table has no row for`);
-    assert.equal(css.vars.get(name), `${String(row.em)}em`, name);
+    assert.equal(css.vars.get(name), `${String(row.em)}em`, `${name} is the tracking table's em`);
   }
 });
 
-// a part's removal leaves no slot behind
+// a part's removal leaves no slot behind; a comment naming a token reads nothing
 test("every token is read by a stylesheet", () => {
   const all = css.read + css.tokens;
   assert.deepEqual(
     [...css.vars.keys()].filter((name) => !all.includes(`var(${name},`) && !all.includes(`var(${name})`)),
+    [],
+  );
+});
+
+// a setting or a language redeclares a token of the table, never one of its own: a misspelled name changes nothing
+test("each later block of tokens.css redeclares a token :root declares", () => {
+  assert.ok(css.overrides.length > 0, "tokens.css redeclares no token after :root's block");
+  assert.deepEqual(
+    css.overrides.filter((name) => !css.vars.has(name)),
     [],
   );
 });
