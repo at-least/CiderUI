@@ -79,13 +79,24 @@ const note = "color-v2-notAToken";
 look(import.meta.dirname, [
   { target: ".a", want: asc(button, "button", ["color"]) },
   { target: ".a", want: tb(tokens, { "font-size": "component-Badge-variant-size-md-textStyle-fontSize", color: fill }) },
+  {
+    target: ".b",
+    want: tb(
+      tokens,
+      { "line-height": "component-Badge-lineHeight" },
+    ),
+  },
 ]);
 `,
   );
   assert.deepEqual(reads.asc, new Map([["button", new Set(["button"])]]));
   assert.deepEqual(
     reads.tokens,
-    new Set(["component-Badge-variant-size-md-textStyle-fontSize", "color-v2-bgPlaceholder"]),
+    new Set([
+      "component-Badge-variant-size-md-textStyle-fontSize",
+      "component-Badge-lineHeight",
+      "color-v2-bgPlaceholder",
+    ]),
   );
   assert.equal(
     readsOf("b.look.ts", `const a = { "font-size": "x" };`).tokens.size,
