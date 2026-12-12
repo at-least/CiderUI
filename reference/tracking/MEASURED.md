@@ -59,6 +59,27 @@ Where the system font is not SF, ciderui's text is Inter (4.001, the variable fo
 
 Inter at 400 runs wider than apple.com's text by up to 0.0243em a character (21px), 0.0208em at 17px: a 60-character line of body text about 21px wider; 0.0141em at 80px and 96px. Measured 2026-10-19 in Safari 27.0.1 (the table), Chrome 155 on macOS and Chromium 151 on Linux, the three within 0.00006em of each other (`results/*-inter.json`); on 2026-10-22 in Playwright's Firefox 153 on Linux (in its window on a virtual X display, the Go probe's way), within 0.0011em of Safari's, its worst 0.0244em; Inter is added to apple.com's page from its bytes (`inter.js`), `fonts/inter-roman-latin.woff2`.
 
+## Traditional Chinese, by CoreText (2026-12-12)
+
+What an ideograph's advance is on a Mac, read with no browser: the question behind `tokens.css`'s `[lang|="zh"]`, which takes apple.com/tw's letter-spacing as it is. macOS 27.2 (26B123), CoreText. 「一」 and 「字」 read the same in every cell, at Regular and at Semibold (the named face) or Bold (the system font's), so one number a row; advance in em, the glyph's (`CTFontGetAdvancesForGlyphs`) and a ten-ideograph `CTLine`'s width a glyph alike:
+
+| size | `PingFang TC` by name | the system font's face for an ideograph | its advance |
+| ---: | ---: | --- | ---: |
+| 12pt | 1.0000 | `.PingFangUITextTC` | 0.9932 |
+| 14pt | | `.PingFangUITextTC` | 0.9922 |
+| 17pt | 1.0000 | `.PingFangUITextTC` | 0.9912 |
+| 19pt | | `.PingFangUITextTC` | 0.9912 |
+| 21pt | | `.PingFangUIDisplayTC` | 0.9549 |
+| 24pt | | `.PingFangUIDisplayTC` | 0.9521 |
+| 28pt | 1.0000 | `.PingFangUIDisplayTC` | 0.9521 |
+| 48pt | 1.0000 | `.PingFangUIDisplayTC` | 0.9436 |
+
+- **By name** (`CTFontCreateWithName("PingFangTC-Regular")` and `-Semibold`, each resolved to the PostScript name asked): 1em an ideograph at every size. The face has a `trak` table (`CTFontCopyTable` with `kCTFontTableTrak` is not nil), which neither its glyph advances nor a `CTLine` of it applies.
+- **The system font** (`CTFontCreateUIFontForLanguage(.system, size, "zh-Hant")`, `.SFNS-Regular`; the face `CTFontCreateForString` gives it for the ideograph, and the one a `CTLine`'s run is in, with the language attribute `zh-Hant` and with none): a face of its own, narrower than 1em by a step per size, its Text cut to 19pt and its Display cut from 21pt (20pt not read). It has a `trak` table too.
+- **The control**: the same reading of `.SFNS-Regular` in `Sphinx of black quartz judge my vow` gives 0.4950, 0.4696, 0.4484 and 0.4420em a character at 12, 17, 28 and 48pt, so this method sees a system face's tracking by size.
+
+So "1em an ideograph at any size" is the named face's alone. Not measured: which of the two a browser draws for the kit's stack under `lang="zh-Hant"` (`-apple-system` first, `"PingFang TC"` after Arial; `../stack/` did not read Chinese), and so whether apple.com/tw's letter-spacing lands on apple.com/tw's widths there as the Latin table does; apple.com/tw's own font for an ideograph; iOS. The script is not kept: a `swiftc` file of the calls named above.
+
 ## The method
 
 On https://www.apple.com/, where apple.com's webfonts are already declared, each face measured is loaded with `document.fonts.load()` and must come back `loaded`. Then one 58-character string, `Sphinx of black quartz judge my vow 0123456789 AVATAR Wave`, is set in a hidden span, `white-space: nowrap`, at each of apple.com's sizes and at 400 and 600, and its width read:

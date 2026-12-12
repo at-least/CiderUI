@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
@@ -12,6 +11,7 @@ import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
 import { chromiumArgs } from "./page.ts";
 import { everyExample, framed, on, parts, root, surfaces, themeParts } from "./parts.ts";
+import { scratchDirectory } from "./scratch.ts";
 import { look } from "./plan.ts";
 import type { PlannedCase } from "./plan.ts";
 import { readValues } from "./read.ts";
@@ -292,8 +292,8 @@ test("the repository holds no Go: the kit is Swift, its checks TypeScript and Sw
   assert.deepEqual(goFiles, [], "delete them (decision 106): the last Go kit is the tag go-last");
 });
 
-test("the parts are each set's directories, by name across both sets, and their examples each part's by file name", () => {
-  const tree = mkdtempSync(join(tmpdir(), "ciderui-parts-"));
+test("the parts are each set's directories, by name across both sets, and their examples each part's by file name", (context) => {
+  const tree = scratchDirectory(context, "ciderui-parts-");
   const example = (dir: string, file: string): void => {
     mkdirSync(join(tree, dir, "examples"), { recursive: true });
     writeFileSync(join(tree, dir, "examples", file), `<p>${file}</p>`);
@@ -810,12 +810,12 @@ test("a run reads the parts named, every part with none, and refuses a name of n
   assert.throws(() => lookFiles(["btn", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
 });
 
-test("a table is its look file's export, the value look() plans, read with no browser", async () => {
+test("a table is its look file's export, the value look() plans, read with no browser", async (context) => {
   const [table] = await tables(["console-table"]);
   assert.equal(table?.part, "console-table");
   assert.equal(table.css, "components/console/console-table/console-table.css");
   assert.ok(table.cases.length > 10);
-  const other = join(mkdtempSync(join(tmpdir(), "ciderui-table-")), "other.look.ts");
+  const other = join(scratchDirectory(context, "ciderui-table-"), "other.look.ts");
   writeFileSync(other, "export const table = { part: 'other', cases: [] };\n");
   await assert.rejects(
     tableOf(other),

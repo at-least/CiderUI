@@ -1,17 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
+import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, siteClasses } from "./markup.ts";
 import { buildSite, pages } from "./site.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "ciderui-zola-test-"));
-after(() => {
-  rmSync(scratch, { recursive: true, force: true });
-});
+const scratch = scratchDirectory({ after }, "ciderui-zola-test-");
 
 async function built(extra: Readonly<Record<string, string>> = {}): Promise<Map<string, string>> {
   const build = await buildSite(scratch, extra);
@@ -443,4 +440,5 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
     /not the pinned/,
     "a download of other bytes is refused",
   );
+  assert.deepEqual(readdirSync(cache), [], "a refused download left its work directory");
 });

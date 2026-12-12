@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
   chooseDevice,
   deviceName,
@@ -15,13 +16,16 @@ import {
   onScreen,
   parseArguments,
   parseSimctl,
+  recordTarget,
   restoreLeft,
+  safariLine,
   screenLockPath,
   stopSignals,
 } from "../../scripts/safari.ts";
 import type { Appearance, SimRuntime } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { root } from "../harness/parts.ts";
+import { scratchDirectory } from "../harness/scratch.ts";
 import { screenLocked, skipLines } from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
@@ -137,10 +141,10 @@ async function freed(lock: string): Promise<boolean> {
   return false;
 }
 
-const scratch = (): string => mkdtempSync(join(tmpdir(), "ciderui-safari-"));
+const scratch = (context: TestContext): string => scratchDirectory(context, "ciderui-safari-");
 
-test("the screen's lock holds off another holder until released, saying it waits while another holds it", async () => {
-  const lock = join(scratch(), "ui.lock");
+test("the screen's lock holds off another holder until released, saying it waits while another holds it", async (context) => {
+  const lock = join(scratch(context), "ui.lock");
   const waited: string[] = [];
   const release = await holdLock(lock, (line) => waited.push(line));
   assert.equal(waited.length, 0, "a run waited on a free lock");
@@ -160,8 +164,8 @@ test("the screen's lock holds off another holder until released, saying it waits
   assert.ok(free(lock), "the lock is still held once each holder released it");
 });
 
-test("a dark Mac is held light and given back, and a light one is not switched", () => {
-  const dir = scratch();
+test("a dark Mac is held light and given back, and a light one is not switched", (context) => {
+  const dir = scratch(context);
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
   writeFileSync(mac, "dark");
@@ -177,8 +181,8 @@ test("a dark Mac is held light and given back, and a light one is not switched",
   assert.equal(existsSync(marker), false);
 });
 
-test("a dark Mac held light leaves a marker naming the run, and with no marker nothing is given back", () => {
-  const dir = scratch();
+test("a dark Mac held light leaves a marker naming the run, and with no marker nothing is given back", (context) => {
+  const dir = scratch(context);
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
   writeFileSync(mac, "dark");
@@ -199,7 +203,7 @@ test("a run is stopped by SIGINT and SIGTERM alone, a locked screen named with w
 });
 
 test("a run killed outright releases the screen's lock, and the next run gives back the dark it left light", async (context) => {
-  const dir = scratch();
+  const dir = scratch(context);
   const lock = join(dir, "ui.lock");
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
@@ -247,7 +251,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
 });
 
 test("a run stopped by a signal gives the Mac's dark back and releases the screen's lock", async (context) => {
-  const dir = scratch();
+  const dir = scratch(context);
   const lock = join(dir, "ui.lock");
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
@@ -288,8 +292,8 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
   assert.ok(await freed(lock), "the stopped run left the lock held");
 });
 
-test("an iPhone run gives back the dark a killed Mac run left light, holds the lock, and holds nothing light", async () => {
-  const dir = scratch();
+test("an iPhone run gives back the dark a killed Mac run left light, holds the lock, and holds nothing light", async (context) => {
+  const dir = scratch(context);
   const lock = join(dir, "ui.lock");
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
@@ -327,4 +331,85 @@ test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, an
   assert.throws(() => parseArguments(["--mac", "--ios"]), /--mac and --ios together: write neither to read both/);
   assert.throws(() => parseArguments(["--iphone"]), /no option --iphone: write --mac, --ios or neither/);
   assert.throws(() => parseArguments(["--iphone", "-v"]), /^Error: safari: no option --iphone, -v: /);
+});
+
+test("a target's line holds its commit, its tree and its tally with each skip's count, or the refusal or the error that ended it", () => {
+  const run = {
+    started: "2026-01-02T03:04:05.000Z",
+    checkout: { head: "c0ffee", tree: "7ee", changed: true },
+    target: "ios",
+    seconds: 61.5,
+  } as const;
+  const tally = {
+    passed: 9,
+    failed: 1,
+    failures: ["✘ [safari ios] btn hover", "no frame"],
+    skips: new Map([["a hover", 3]]),
+  };
+  const common = {
+    started: "2026-01-02T03:04:05.000Z",
+    head: "c0ffee",
+    tree: "7ee",
+    changed: true,
+    target: "ios",
+    seconds: 61.5,
+  };
+  assert.deepEqual(safariLine({ ...run, outcome: { tally } }), {
+    ...common,
+    passed: 9,
+    failed: 1,
+    skipped: { "a hover": 3 },
+    failures: ["✘ [safari ios] btn hover", "no frame"],
+  });
+  assert.match(JSON.stringify(safariLine({ ...run, outcome: { tally } })), /"skipped":\{"a hover":3\}/);
+  assert.deepEqual(safariLine({ ...run, outcome: { refused: lockedScreen } }), { ...common, refused: lockedScreen });
+  assert.deepEqual(safariLine({ ...run, target: "mac", outcome: { error: "safaridriver timed out" } }), {
+    ...common,
+    target: "mac",
+    error: "safaridriver timed out",
+  });
+});
+
+test("each target's run appends its line, a tally's, a locked screen's or a thrown error's, and the error is thrown on", async (context) => {
+  const record = join(scratch(context), "safari.jsonl");
+  const run = { record, target: "mac", checkout: { head: "c0ffee", tree: "7ee", changed: false } } as const;
+  const tally = (failed: number) => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
+  assert.equal(await recordTarget(run, () => Promise.resolve(tally(0))), true);
+  assert.equal(await recordTarget(run, () => Promise.resolve(tally(1))), false);
+  assert.equal(await recordTarget(run, () => Promise.resolve(undefined)), false);
+  const timeout = new Error("safaridriver did not answer in 120s");
+  await assert.rejects(
+    recordTarget({ ...run, target: "ios" }, () => Promise.reject(timeout)),
+    (error) => error === timeout,
+  );
+  const lines = readFileSync(record, "utf8").trimEnd().split("\n");
+  assert.deepEqual(
+    lines.map((line) =>
+      line.replace(/"started":"[^"]+Z","head":"c0ffee","tree":"7ee","changed":false,|"seconds":[\d.]+,/g, ""),
+    ),
+    [
+      '{"target":"mac","passed":2,"failed":0,"skipped":{},"failures":[]}',
+      '{"target":"mac","passed":2,"failed":1,"skipped":{},"failures":[]}',
+      `{"target":"mac","refused":${JSON.stringify(lockedScreen)}}`,
+      '{"target":"ios","error":"safaridriver did not answer in 120s"}',
+    ],
+  );
+});
+
+test("a target whose record cannot be written is refused naming the file, the error that ended the run said with it", async (context) => {
+  const dir = scratch(context);
+  writeFileSync(join(dir, "file"), "");
+  const run = {
+    record: join(dir, "file", "safari.jsonl"),
+    target: "mac",
+    checkout: { head: "c", tree: "t", changed: false },
+  } as const;
+  await assert.rejects(
+    recordTarget(run, () => Promise.reject(new Error("safaridriver did not answer in 120s"))),
+    /^Error: safaridriver did not answer in 120s\nthe run's record was not written to .*file\/safari\.jsonl: /,
+  );
+  await assert.rejects(
+    recordTarget(run, () => Promise.resolve(undefined)),
+    /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
+  );
 });

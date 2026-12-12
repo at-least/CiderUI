@@ -4,6 +4,9 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { runDist } from "./dist.ts";
+import { readCheckout } from "./pw.ts";
+import type { Checkout } from "./pw.ts";
+import { appendRecord, safariRecord } from "./records.ts";
 import { refuseStale } from "../test/harness/built.ts";
 import { root } from "../test/harness/parts.ts";
 import type { PlannedLook } from "../test/harness/plan.ts";
@@ -293,23 +296,93 @@ export function parseArguments(args: readonly string[]): Arguments {
   return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
 
-async function runTarget(target: Target, looks: readonly PlannedLook[]): Promise<boolean> {
-  const started = Date.now();
+type Outcome = { readonly tally: Tally } | { readonly refused: string } | { readonly error: string };
+
+interface TargetRun {
+  readonly started: string;
+  readonly checkout: Checkout;
+  readonly target: Target;
+  readonly seconds: number;
+  readonly outcome: Outcome;
+}
+
+export function safariLine(run: TargetRun) {
+  const { outcome } = run;
+  return {
+    started: run.started,
+    ...run.checkout,
+    target: run.target,
+    seconds: run.seconds,
+    ...("tally" in outcome
+      ? {
+          passed: outcome.tally.passed,
+          failed: outcome.tally.failed,
+          skipped: Object.fromEntries(outcome.tally.skips),
+          failures: outcome.tally.failures,
+        }
+      : outcome),
+  };
+}
+
+interface Recorded {
+  readonly record: string;
+  readonly target: Target;
+  readonly checkout: Checkout;
+}
+
+// no tally is the locked screen's refusal; the target's own result is said before its line is appended, so a record
+// not written hides neither
+export async function recordTarget(run: Recorded, work: () => Promise<Tally | undefined>): Promise<boolean> {
+  const started = new Date();
+  let outcome: Outcome;
+  let thrown: unknown;
+  try {
+    const tally = await work();
+    outcome = tally === undefined ? { refused: lockedScreen } : { tally };
+  } catch (error) {
+    thrown = error;
+    outcome = { error: error instanceof Error ? error.message : String(error) };
+  }
+  const seconds = Math.round((Date.now() - started.getTime()) / 100) / 10;
+  if ("tally" in outcome) {
+    report(run.target, outcome.tally, seconds);
+  } else if ("refused" in outcome) {
+    console.error(`safari: ${outcome.refused}`);
+  }
+  const line = safariLine({
+    started: started.toISOString(),
+    checkout: run.checkout,
+    target: run.target,
+    seconds,
+    outcome,
+  });
+  if ("error" in outcome) {
+    try {
+      appendRecord(run.record, line);
+    } catch (unwritten) {
+      throw new Error(`${outcome.error}\n${unwritten instanceof Error ? unwritten.message : String(unwritten)}`, {
+        cause: unwritten,
+      });
+    }
+    throw thrown;
+  }
+  appendRecord(run.record, line);
+  console.log(`safari ${run.target}: recorded as the last line of ${run.record}`);
+  return "tally" in outcome && outcome.tally.failed === 0;
+}
+
+async function runTarget(target: Target, looks: readonly PlannedLook[], checkout: Checkout): Promise<boolean> {
   const screen = macScreen(
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
-  const tally = await onScreen(screen, stopSignals, async () =>
-    macScreenLocked()
-      ? undefined
-      : runSafari(target === "mac" ? { target } : { target, device: bootDevice(root) }, looks),
+  return recordTarget({ record: safariRecord, target, checkout }, () =>
+    onScreen(screen, stopSignals, async () =>
+      macScreenLocked()
+        ? undefined
+        : runSafari(target === "mac" ? { target } : { target, device: bootDevice(root) }, looks),
+    ),
   );
-  if (tally === undefined) {
-    console.error(`safari: ${lockedScreen}`);
-    return false;
-  }
-  report(target, tally, (Date.now() - started) / 1000);
-  return tally.failed === 0;
 }
 
 if (import.meta.main) {
@@ -320,9 +393,10 @@ if (import.meta.main) {
     });
     runDist();
     refuseStale();
+    const checkout = readCheckout("safari");
     let passed = true;
     for (const target of targets) {
-      passed = (await runTarget(target, looks)) && passed;
+      passed = (await runTarget(target, looks, checkout)) && passed;
     }
     process.exit(passed ? 0 : 1);
   } catch (error) {

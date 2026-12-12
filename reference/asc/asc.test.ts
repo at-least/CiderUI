@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../test/harness/parts.ts";
+import { scratchDirectory } from "../../test/harness/scratch.ts";
 import { readsIn } from "../records.ts";
 import {
   canonical,
@@ -261,8 +261,8 @@ test("a result that fails is no record, one that passes its readers' record, one
   assert.deepEqual(unread.lines.at(-1), "crashes: no look table or sweep reads it: nothing written");
 });
 
-test("save writes the record of a result that passes as prettier keeps it, and nothing of one that fails", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "ciderui-asc-"));
+test("save writes the record of a result that passes as prettier keeps it, and nothing of one that fails", async (context) => {
+  const dir = scratchDirectory(context, "ciderui-asc-");
   const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
   const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
   assert.equal((await save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir)).pass, false);

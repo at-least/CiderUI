@@ -108,10 +108,10 @@
   --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04);
 }
 
-/* Traditional Chinese: apple.com/tw's (store-tw). The system's Chinese face has no
-   tracking of its own at any size (1em an ideograph, measured on macOS), so these
-   are its values as they are, where the others are fitted to SF's. On the element
-   with the attribute, not :lang(): that would redeclare them on every element. */
+/* Traditional Chinese: apple.com/tw's (store-tw) as they are, a guess where the
+   others are fitted to SF's: which Chinese face a browser draws, and its advance
+   by size, reference/tracking/MEASURED.md. On the element with the attribute,
+   not :lang(): that would redeclare them on every element. */
 [lang|="zh"] {
   --cui-tracking-12: normal;
   --cui-tracking-14: normal;

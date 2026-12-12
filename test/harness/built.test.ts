@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { builds, readBuiltHash, readSources, stale } from "./built.ts";
 import { parts, root } from "./parts.ts";
+import { scratchDirectory } from "./scratch.ts";
 import type { Manifest } from "./built.ts";
 
 const mend = "run npm run dist";
@@ -50,8 +51,8 @@ test("a built sheet is stale where its sheet or a source moved, a source came or
   assert.deepEqual(stale({}, now("s", {})), [`dist/site.css is not in node_modules/.cache/ciderui-dist.json: ${mend}`]);
 });
 
-function plantedTree(): string {
-  const tree = mkdtempSync(join(tmpdir(), "ciderui-built-"));
+function plantedTree(context: TestContext): string {
+  const tree = scratchDirectory(context, "ciderui-built-");
   mkdirSync(join(tree, "parts", "a"), { recursive: true });
   writeFileSync(join(tree, "parts", "a", "a.html"), "<p>a</p>");
   writeFileSync(join(tree, "parts", "b.html"), "<p>b</p>");
@@ -66,8 +67,8 @@ function plantedTree(): string {
 
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 
-test("a sheet's sources follow each @import and @source of a quoted path, once each, Tailwind's own and inline sources none", () => {
-  const tree = plantedTree();
+test("a sheet's sources follow each @import and @source of a quoted path, once each, Tailwind's own and inline sources none", (context) => {
+  const tree = plantedTree(context);
   const from = relative(root, tree);
   const entry = [
     `@import "tailwindcss" source(none);`,

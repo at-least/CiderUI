@@ -4,7 +4,9 @@ import { environment } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { rewrote } from "./dist.ts";
-import { playwright } from "./pw.ts";
+import { playwright, readCheckout } from "./pw.ts";
+import type { Checkout } from "./pw.ts";
+import { appendRecord, gateRecord } from "./records.ts";
 
 interface Step {
   readonly name: string;
@@ -36,51 +38,133 @@ export const steps: readonly Step[] = [
   { name: "swift", command: ["swift/scripts/gate.sh"], mend: "the Swift kit's gate: its output is above" },
 ];
 
-function run(step: Step): string | undefined {
+function run(step: Step): { readonly passed: boolean; readonly seconds: number } {
   const started = Date.now();
   const [command, ...args] = step.command;
   // a Swift build's log runs past spawnSync's 1 MiB
   const result = spawnSync(command, args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  const seconds = secondsSince(started);
   const passed = result.status === 0 && (step.passes?.(result.stdout) ?? true);
   if (passed) {
-    console.log(`gate: ${step.name} ${seconds}s`);
-    return `${step.name} ${seconds}s`;
-  }
-  if (result.error !== undefined) {
+    console.log(`gate: ${step.name} ${seconds.toFixed(1)}s`);
+  } else if (result.error !== undefined) {
     console.error(`gate: ${step.name}: ${command} did not run: ${result.error.message}`);
-    return undefined;
+  } else {
+    process.stdout.write(result.stdout);
+    process.stderr.write(result.stderr);
+    console.error(`gate: ${step.name} failed in ${seconds.toFixed(1)}s: ${step.mend}`);
   }
-  process.stdout.write(result.stdout);
-  process.stderr.write(result.stderr);
-  console.error(`gate: ${step.name} failed in ${seconds}s: ${step.mend}`);
-  return undefined;
+  return { passed, seconds };
 }
 
-async function main(): Promise<number> {
-  const started = Date.now();
-  const times: string[] = [];
-  for (const step of steps) {
-    const time = run(step);
-    if (time === undefined) {
-      return 1;
+function secondsSince(started: number): number {
+  return Math.round((Date.now() - started) / 100) / 10;
+}
+
+interface GateRun {
+  readonly started: string;
+  readonly checkout: Checkout;
+  readonly steps: readonly (readonly [name: string, seconds: number])[];
+  readonly failed: string | undefined;
+  readonly seconds: number;
+  readonly pwOutput: string | undefined;
+}
+
+export function gateLine(run: GateRun) {
+  return {
+    started: run.started,
+    ...run.checkout,
+    status: run.failed === undefined ? "passed" : "failed",
+    ...(run.failed === undefined ? {} : { failed: run.failed }),
+    seconds: run.seconds,
+    steps: Object.fromEntries(run.steps),
+    ...(run.pwOutput === undefined ? {} : { pw: run.pwOutput }),
+  };
+}
+
+// a line cut short by a run killed while it wrote is no pass
+export function passedOn(lines: readonly string[], tree: string): boolean {
+  return lines.some((line) => {
+    let read: unknown;
+    try {
+      read = JSON.parse(line);
+    } catch {
+      return false;
     }
-    times.push(time);
+    return (
+      typeof read === "object" &&
+      read !== null &&
+      "tree" in read &&
+      read.tree === tree &&
+      "status" in read &&
+      read.status === "passed"
+    );
+  });
+}
+
+interface Gate {
+  readonly steps: readonly Step[];
+  readonly browsers: () => Promise<{ readonly status: number; readonly output: string }>;
+  readonly checkout: Checkout;
+  readonly record: string;
+}
+
+export async function runGate(gate: Gate): Promise<number> {
+  const started = new Date();
+  const times: [string, number][] = [];
+  let failed: string | undefined;
+  let pwOutput: string | undefined;
+  for (const step of gate.steps) {
+    const { passed, seconds } = run(step);
+    times.push([step.name, seconds]);
+    if (!passed) {
+      failed = step.name;
+      break;
+    }
   }
-  const browsers = Date.now();
-  await buildTestSite();
-  const status = playwright({ args: [], firefox: process.env[environment.firefox] ?? "" });
-  times.push(`pw ${((Date.now() - browsers) / 1000).toFixed(1)}s`);
-  const seconds = ((Date.now() - started) / 1000).toFixed(0);
-  console.log(`gate: ${status === 0 ? "passed" : "failed"} in ${seconds}s (${times.join(", ")})`);
-  return status;
+  if (failed === undefined) {
+    const browsers = Date.now();
+    try {
+      const ran = await gate.browsers();
+      pwOutput = ran.output;
+      failed = ran.status === 0 ? undefined : "pw";
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error));
+      failed = "pw";
+    }
+    times.push(["pw", secondsSince(browsers)]);
+  }
+  const seconds = secondsSince(started.getTime());
+  const line = gateLine({
+    started: started.toISOString(),
+    checkout: gate.checkout,
+    steps: times,
+    failed,
+    seconds,
+    pwOutput,
+  });
+  const each = times.map(([name, time]) => `${name} ${time.toFixed(1)}s`).join(", ");
+  console.log(`gate: ${line.status}${failed === undefined ? "" : ` at ${failed}`} in ${seconds.toFixed(0)}s (${each})`);
+  appendRecord(gate.record, line);
+  console.log(`gate: recorded as the last line of ${gate.record}, the working tree's id ${gate.checkout.tree}`);
+  return failed === undefined ? 0 : 1;
 }
 
 if (import.meta.main) {
   try {
-    process.exit(await main());
+    process.exit(
+      await runGate({
+        steps,
+        browsers: async () => {
+          await buildTestSite();
+          return playwright({ caller: "gate", args: [], firefox: process.env[environment.firefox] ?? "" });
+        },
+        checkout: readCheckout("gate"),
+        record: gateRecord,
+      }),
+    );
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(`gate: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
 }

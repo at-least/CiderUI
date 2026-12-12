@@ -2,7 +2,9 @@
 // starts in a second; the container and git are run from this file alone
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { relative } from "node:path";
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
@@ -19,12 +21,37 @@ export function containerPathOf(path: string): string {
   return `${workdir}/${relative(root, path)}`;
 }
 
-export function git(args: readonly string[], who: string): string {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+export function git(args: readonly string[], who: string, index?: string): string {
+  const env = index === undefined ? process.env : { ...process.env, GIT_INDEX_FILE: index };
+  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", env });
   if (result.status !== 0) {
     throw new Error(`${who}: git ${args.join(" ")}: ${result.stderr}`);
   }
   return result.stdout.trim();
+}
+
+export interface Checkout {
+  readonly head: string;
+  readonly tree: string;
+  readonly changed: boolean;
+}
+
+// the tree a commit of everything here would have: a run made before its commit is found by that commit's tree
+function readWorkingTree(who: string): string {
+  const scratch = mkdtempSync(join(tmpdir(), "ciderui-index-"));
+  const index = join(scratch, "index");
+  try {
+    copyFileSync(git(["rev-parse", "--path-format=absolute", "--git-path", "index"], who), index);
+    git(["add", "--all"], who, index);
+    return git(["write-tree"], who, index);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+export function readCheckout(who: string): Checkout {
+  const tree = readWorkingTree(who);
+  return { head: git(["rev-parse", "HEAD"], who), tree, changed: tree !== git(["rev-parse", "HEAD^{tree}"], who) };
 }
 
 function docker(args: readonly string[]): { status: number; stdout: string } {
@@ -89,34 +116,45 @@ function writeInContainer(path: string, text: string): string | undefined {
 }
 
 interface Run {
+  readonly caller: "gate" | "pw";
   readonly args: readonly string[];
   readonly firefox: string;
 }
 
+export function runRecord(run: Run, checkout: Checkout, status: number) {
+  return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox === "1", status };
+}
+
+interface Ran {
+  readonly status: number;
+  readonly output: string;
+}
+
 // run.json beside the run's output, so a trace there is read without rerunning
-export function playwright(run: Run): number {
+export function playwright(run: Run): Ran {
   const runDir = `/tmp/ciderui-run-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
-  const head = git(["rev-parse", "HEAD"], "pw");
-  const changed = git(["status", "--porcelain"], "pw") !== "";
+  const checkout = readCheckout("pw");
   const status = playwrightInContainer(run.args, {
     [environment.firefox]: run.firefox,
     [environment.runDir]: runDir,
   });
-  const record = { args: run.args, head, changed, firefox: run.firefox === "1", status };
+  const record = runRecord(run, checkout, status);
   const unwritten = writeInContainer(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
+  const output = `${container}:${runDir}`;
   console.log(
     unwritten === undefined
-      ? `pw: the run's output is ${container}:${runDir}, its arguments and commit in run.json`
-      : `pw: the run's output is ${container}:${runDir}; its run.json was not written: ${unwritten.trim()}`,
+      ? `pw: the run's output is ${output}, its caller, arguments and commit in run.json`
+      : `pw: the run's output is ${output}; its run.json was not written: ${unwritten.trim()}`,
   );
-  return status;
+  return { status, output };
 }
 
 if (import.meta.main) {
   try {
     runDist();
     await buildTestSite();
-    process.exit(playwright({ args: process.argv.slice(2), firefox: process.env[environment.firefox] ?? "" }));
+    const firefox = process.env[environment.firefox] ?? "";
+    process.exit(playwright({ caller: "pw", args: process.argv.slice(2), firefox }).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

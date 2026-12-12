@@ -16,6 +16,11 @@ is written for agents.
   `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
   `CIDERUI_FIREFOX=1` adds Firefox, at integration. A run refuses stylesheets `npm run dist` did
   not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
+  Every gate run, passed or failed, appends a line to `~/Library/Caches/ciderui/gate.jsonl` (head,
+  `tree`: the working tree's own, which the commit made of it has; status, the failed step, each
+  step's seconds, `pw`: the browsers' output as `<container>:<directory>`, lost when the container
+  is made again): the run that covers a commit is
+  `grep "\"tree\":\"$(git rev-parse 'HEAD^{tree}')\",.*\"passed\"" ~/Library/Caches/ciderui/gate.jsonl`.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
@@ -28,6 +33,8 @@ is written for agents.
   host, then on the iOS simulator's iPhone (the checkout's own device), at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
+  Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
+  refusal or the error that ended it.
 - `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
   `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
   probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
