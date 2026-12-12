@@ -2,7 +2,8 @@
 # Decision 104: a site's target taking CiderLint fails its build on a cui- name and on a theme slot's utility, each
 # line naming what to write, and on nothing else. Run by the Swift gate on macOS and by linux.sh in the container.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+# -P: the compiler names the file by its physical path, so a checkout reached through a symlink compares that one.
+cd -P "$(dirname "$0")/../.."
 fixture=swift/Tests/LintFixture
 if out=$(swift build --package-path $fixture --scratch-path .build/lint-fixture 2>&1); then
   echo "plugin: the fixture built, where its Planted.swift writes a cui- class and a theme slot's utility" >&2
