@@ -76,7 +76,7 @@ trap in each element a part builds of them, not counted:
 | 20 | `need.Field("site.GlobalNav", "a CloseAriaLabel")` | `closeAriaLabel: Words` | runtime (Words) |
 | 21 | `need.Field("site.GlobalNav.Links[i]", "a Label")` | `GlobalNav.Link(label: Words)`, trapping on the link's own line | runtime (Words) |
 | 22 | `need.Field("site.GlobalNav.Links[i]", "an Href")` | `action: .link(_:)` or `.post(_:)`; `""` traps on the link's line | runtime (URL) |
-| 23 | `need.Unset("site.Message", "Element", "Role")`, a line | no `role:`: `error:` decides it (`message-role`) | compile |
+| 23 | `need.Unset("site.Message", "Element", "Role")`, a line | no `role:`: `isError:` decides it (`message-role`) | compile |
 | 24 | the same, blocks | the same init, `.blocks(_:)` | compile |
 | 25 | `attr.Dataset("site.Message", …)` on the page's `data-state` | no `dataset:` (`message-dataset`) | compile |
 | 26 | `need.Field("site.OptionGroup.Input", "a Name")` | `OptionGroup(name: ID)`; the radios' name is `FormName(name)` and their ids extend it by `ID.extended(by:)`, trapping on the group's line | runtime (ID) |

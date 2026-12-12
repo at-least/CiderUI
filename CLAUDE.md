@@ -43,7 +43,7 @@ is written for agents.
 - `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
   signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
   the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
-- `node reference/tracking/probe.ts derive|tables|analyze|run` — the tracking probe
+- `node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables` — the tracking probe
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
@@ -65,7 +65,11 @@ is written for agents.
 ## Working here
 
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
-- Parallel agents get a worktree each (`git worktree add --detach ../ciderui-<task> main`) and iterate
-  host-only; the full gate runs once, at integration, because Playwright's image contends for one
-  Docker. Remove a worktree only after its commits are on `main`.
+- Parallel agents get a worktree each, in the one directory git, eslint, prettier, Playwright,
+  swift-format, the pointers test and the Linux copy skip
+  (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A worktree
+  iterates narrow with what is named for its checkout: its Playwright container, its Linux build
+  volume, its simulator device. The full gate runs once, at integration: its Swift builds (macOS
+  and two Linux architectures) and every look table in two engines share the one machine's CPU
+  with whatever else runs. Remove a worktree only after its commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.

@@ -5,7 +5,6 @@ export const environment = {
   picturesOut: "CIDERUI_PICTURES_OUT",
 } as const;
 
-// decision 69
 export function switchOn(name: string, value: string | undefined, when: string): boolean {
   if (value === undefined || value === "") {
     return false;
