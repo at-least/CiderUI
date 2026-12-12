@@ -396,6 +396,16 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
   );
 });
 
+test("a target's record holds the seconds its run took, to a tenth", async (context) => {
+  const record = join(scratch(context), "safari.jsonl");
+  const run = { record, target: "mac", checkout: { head: "c", tree: "t", changed: false } } as const;
+  await recordTarget(run, async () => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return { refused: lockedScreen };
+  });
+  assert.match(readFileSync(record, "utf8"), /"seconds":0\.[23],/);
+});
+
 test("a target whose record cannot be written is refused naming the file, the error that ended the run said with it", async (context) => {
   const dir = scratch(context);
   writeFileSync(join(dir, "file"), "");
