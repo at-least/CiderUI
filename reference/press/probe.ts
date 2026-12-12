@@ -1,15 +1,15 @@
 // node reference/press/probe.ts <out>: reads what a forced :active cannot, as a mouse press is a hover too: whether the
-// hover's rule or the press's draws the edge. <out>/records.ts is copied over reference/press/records.ts (then npx
-// prettier --write reference/press) after a look at the change. Run in the image scripts/pw.ts names, so the record
-// names its Chromium:
+// hover's rule or the press's draws the edge. <out>/records.ts is copied over reference/press/records.ts after a
+// look at the change. Run in the image scripts/pw.ts names, so the record names its Chromium:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui:ro" -v "$OUT:/out" -w /src/ciderui <image> node reference/press/probe.ts /out
-import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { settle } from "../../test/harness/input.ts";
 import { chromiumArgs, playwrightDriver } from "../../test/harness/page.ts";
+import { root } from "../../test/harness/parts.ts";
+import { writeRecord } from "../records.ts";
 
 interface Target {
   readonly probe: string;
@@ -183,7 +183,7 @@ for (const spec of specs) {
   };
   pages.push(`export const ${spec.ident} = ${JSON.stringify(page, null, 2)} as const satisfies ApplePage;`);
 }
-writeFileSync(
+await writeRecord(
   join(out, "records.ts"),
   [
     "// Written by node reference/press/probe.ts: apple.com's buttons at rest, hovered and pressed by a real mouse.",
@@ -192,4 +192,5 @@ writeFileSync(
     ...pages,
     "",
   ].join("\n"),
+  join(root, "reference", "press", "records.ts"),
 );

@@ -3,7 +3,7 @@
 import type { Driver } from "../harness/driver.ts";
 import { dropTabMark, markTabStart } from "../harness/driver.ts";
 
-export const keyboardReachable =
+const keyboardReachable =
   'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 export interface Stop {
@@ -90,7 +90,7 @@ export interface Unread {
   readonly why: string;
 }
 
-export interface Walk {
+interface Walk {
   readonly read: readonly Stop[];
   readonly unread: readonly Unread[];
   readonly reachedUnnamed: readonly Stop[];

@@ -6,6 +6,7 @@
 !.prettierrc.json
 !eslint.config.js
 node_modules/
+.claude/worktrees/
 swift/
 .build/
 test-results/

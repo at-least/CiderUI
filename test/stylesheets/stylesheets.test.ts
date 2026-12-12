@@ -17,7 +17,7 @@ function partStylesheets(): string[] {
 }
 
 // rule 5: a touch screen never matches (hover: hover)
-export function hoverOutsideItsQuery(css: string): string[] {
+function hoverOutsideItsQuery(css: string): string[] {
   const enclosing: string[] = [];
   const found: string[] = [];
   let start = 0;
@@ -78,7 +78,7 @@ test("the type steps at the md breakpoint", () => {
 });
 
 // decision 20
-export function consoleWidthQueries(): Set<string> {
+function consoleWidthQueries(): Set<string> {
   return new Set(
     consoleSteps.flatMap((step) => [
       `width <= ${String(step)}px`,

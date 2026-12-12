@@ -16,7 +16,7 @@ import { dirname, extname, join, relative } from "node:path";
 import { fetchZola } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
 
-export const siteSource = join(root, "zola", "test", "site");
+const siteSource = join(root, "zola", "test", "site");
 
 export interface Build {
   readonly ok: boolean;
@@ -42,7 +42,7 @@ export async function buildSite(dir: string, extra: Readonly<Record<string, stri
 
 // under the tree the image mounts; each build a directory of its own named by a pointer file a rename replaces, so a
 // run beside another never reads a site half built or removed
-export const builtSiteDir = join(root, "node_modules", ".cache", "ciderui-zola-site");
+const builtSiteDir = join(root, "node_modules", ".cache", "ciderui-zola-site");
 const pointer = join(builtSiteDir, "public-dir");
 const kept = 60 * 60 * 1000;
 

@@ -10,7 +10,7 @@ import { fontsOrigin, html, readSheet, shipped, sweepDocument } from "./document
 import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
 import { chromiumArgs } from "./page.ts";
-import { everyExample, framed, on, parts, root, surfaces, themeParts } from "./parts.ts";
+import { everyExample, framed, ignoredDirs, on, parts, root, surfaces, themeParts } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { look } from "./plan.ts";
 import type { PlannedCase } from "./plan.ts";
@@ -281,8 +281,6 @@ test("a part's proof is its look table, and no part keeps a golden record", () =
     assert.deepEqual(stale, [], `${part.dir} keeps ${stale.join(", ")}: decision 102 deleted them`);
   }
 });
-
-const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
 
 test("the repository holds no Go: the kit is Swift, its checks TypeScript and Swift (decision 106)", () => {
   const goFiles = globSync("**/{*.go,go.mod,go.sum,go.work,tools.mod,tools.sum,.golangci.yml,.golangci.yaml}", {

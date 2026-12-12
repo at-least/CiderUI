@@ -7,6 +7,8 @@ public struct ConsoleContent: FlowPart {
   let sidebar: ConsoleSidebar?
   let pageTitle: Words
 
+  /// - Parameter title: The page's `<h1>` and its `<title>`, which with a `sidebar:` of another `wordmark:` is
+  ///   "title - wordmark".
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,

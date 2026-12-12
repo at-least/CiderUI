@@ -2,10 +2,17 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
+const browserImporters = [
+  "test/harness/page.ts",
+  "test/harness/sweep.ts",
+  "test/harness/reporter.ts",
+  "test/safari/safari.ts",
+];
+
 // the .js under reference/ are scripts a probe puts into a page
 export default defineConfig(
   {
-    ignores: ["node_modules/", "swift/", ".build/", "test-results/", "dist/", "zola/", "reference/**/*.js"],
+    ignores: ["node_modules/", ".claude/worktrees/", ".build/", "test-results/", "reference/**/*.js"],
   },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -40,18 +47,11 @@ export default defineConfig(
     files: [
       "test/harness/*.ts",
       "test/safari/*.ts",
-      "test/look/*.ts",
       "scripts/*.ts",
       "components/*/*/*.look.ts",
       "test/zola/*/*.look.ts",
     ],
-    ignores: [
-      "test/harness/page.ts",
-      "test/harness/sweep.ts",
-      "test/harness/reporter.ts",
-      "test/safari/safari.ts",
-      "**/*.spec.ts",
-    ],
+    ignores: [...browserImporters, "**/*.spec.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -59,8 +59,7 @@ export default defineConfig(
           patterns: [
             {
               group: ["@playwright/*", "playwright", "playwright-core", "playwright/*", "webdriverio", "webdriverio/*"],
-              message:
-                "a browser package is imported by a driver alone (test/harness/page.ts, test/safari/safari.ts): take a Driver (test/harness/driver.ts), or move the code to a driver",
+              message: `a browser package is imported by ${browserImporters.join(", ")} and the specs alone: take a Driver (test/harness/driver.ts), or move the code to one of them`,
             },
           ],
         },

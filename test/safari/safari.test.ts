@@ -42,17 +42,17 @@ test("a function is sent as its source called on its argument's JSON, which a pa
 });
 
 test("the simulator's device is this checkout's own, named for its folder", () => {
-  assert.equal(deviceName("/Volumes/projects/ciderui"), "ciderui-ciderui");
-  assert.equal(deviceName("/Volumes/projects/ciderui-tables"), "ciderui-ciderui-tables");
+  assert.equal(deviceName("/Volumes/projects/CiderUI"), "ciderui-CiderUI");
+  assert.equal(deviceName("/Volumes/projects/CiderUI/.claude/worktrees/tables"), "ciderui-tables");
 });
 
 const simctl = {
   devices: {
     "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
-      { name: "ciderui-ciderui", udid: "OLD", state: "Shutdown", isAvailable: true },
+      { name: "ciderui-CiderUI", udid: "OLD", state: "Shutdown", isAvailable: true },
     ],
     "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
-      { name: "ciderui-ciderui", udid: "NEW", state: "Booted", isAvailable: true },
+      { name: "ciderui-CiderUI", udid: "NEW", state: "Booted", isAvailable: true },
       { name: "ciderui-other", udid: "GONE", state: "Shutdown", isAvailable: false },
     ],
     "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [
@@ -74,8 +74,8 @@ const simctl = {
 
 test("the checkout's device is the newest iOS runtime's of its name, available, else one is created there", () => {
   const listed = parseSimctl(simctl);
-  assert.deepEqual(chooseDevice(listed, "ciderui-ciderui"), {
-    device: { name: "ciderui-ciderui", udid: "NEW", state: "Booted", isAvailable: true },
+  assert.deepEqual(chooseDevice(listed, "ciderui-CiderUI"), {
+    device: { name: "ciderui-CiderUI", udid: "NEW", state: "Booted", isAvailable: true },
   });
   assert.deepEqual(chooseDevice(listed, "ciderui-other"), { create: "com.apple.CoreSimulator.SimRuntime.iOS-27-2" });
   assert.throws(() => parseSimctl({ devices: {} }), /wrote no devices and runtimes/);
@@ -107,12 +107,12 @@ test("the newest runtime is the highest version read as numbers, and one of no d
     version,
     isAvailable: true,
   });
-  const device = { name: "ciderui-ciderui", udid: "OLD", state: "Shutdown", isAvailable: true };
+  const device = { name: "ciderui-CiderUI", udid: "OLD", state: "Shutdown", isAvailable: true };
   const listed = {
     devices: new Map([["iOS-27.9", [device]]]),
     runtimes: [runtime("27.9"), runtime("27.10")],
   };
-  assert.deepEqual(chooseDevice(listed, "ciderui-ciderui"), { device });
+  assert.deepEqual(chooseDevice(listed, "ciderui-CiderUI"), { device });
   assert.deepEqual(chooseDevice(listed, "ciderui-other"), { create: "iOS-27.10" });
 });
 

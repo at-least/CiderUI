@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { everyExample, root } from "../test/harness/parts.ts";
-import { tally, verdict } from "../test/pictures/verdict.ts";
+import { keptHolds, tally, verdict } from "../test/pictures/verdict.ts";
 import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
 import {
@@ -147,7 +147,8 @@ function main(base: string): number {
   const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
   const keptPath = join(keptDir, `${trees}-${readDrawnByHash()}.json`);
   const before: unknown = existsSync(keptPath) ? JSON.parse(readFileSync(keptPath, "utf8")) : undefined;
-  let result = isKept(before) ? before : undefined;
+  const kept = isKept(before) && keptHolds(before, existsSync(before.out)) ? before : undefined;
+  let result = kept;
   if (result === undefined) {
     result = takePictures(base);
     if (result === undefined) {
@@ -158,7 +159,7 @@ function main(base: string): number {
   }
   const changed = new Set(result.changed);
   console.log(
-    `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${isKept(before) ? " (kept from a run of the same trees)" : ""}`,
+    `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${kept !== undefined ? " (kept from a run of the same trees)" : ""}`,
   );
   const wrong = verdict(changed, git(["log", "-1", "--format=%B", "HEAD"], "pictures"));
   if (wrong !== "") {

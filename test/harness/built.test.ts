@@ -132,7 +132,7 @@ test("a set's sheet is built from Tailwind's base, every class of the type and o
     ["fonts.css", "index.css", ...sheets, "console.css"].map(
       (sheet) => `@import ${JSON.stringify(join(root, sheet))};`,
     ),
-    "dist/console.css imports the base, its parts by name (decision 22), then its slots",
+    "dist/console.css imports the base, its parts by name, then its slots",
   );
   const site = setEntry("dist/site.css");
   assert.ok(site.inline.includes("cui-headline"), "dist/site.css builds no type class");

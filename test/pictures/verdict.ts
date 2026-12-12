@@ -1,6 +1,6 @@
 // decision 102
 
-export const trailer = "Pictures-changed";
+const trailer = "Pictures-changed";
 
 export const sides = ["base", "head"] as const;
 
@@ -44,6 +44,11 @@ export function verdict(changed: ReadonlySet<string>, message: string): string {
     ...(unchanged.length > 0 ? [`${String(unchanged.length)} named and not changed`] : []),
     `write ${want}`,
   ].join("; ");
+}
+
+// a kept result that changed pictures points at their directory, which the system empties from its temporary directory
+export function keptHolds(kept: { readonly changed: readonly string[] }, outExists: boolean): boolean {
+  return kept.changed.length === 0 || outExists;
 }
 
 export interface Manifest {

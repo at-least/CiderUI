@@ -1,17 +1,28 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { test } from "node:test";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
+import { git } from "../../scripts/pw.ts";
 
 test("README's own utilities build a site's classes on the kit's theme", (context) => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const entry = readme.split("```css\n")[1]?.split("```")[0];
   assert.ok(entry !== undefined, "README.md holds no css block");
   const site = scratchDirectory(context, "ciderui-readme-");
-  const kit = join(site, ".build", "checkouts", "ciderui");
+  const url = readme.match(/\.package\(url: "([^"]+)"/)?.[1];
+  assert.ok(url !== undefined, 'README.md holds no `.package(url: "…"`');
+  // SwiftPM names a checkout by its URL's last path component, case kept
+  const checkout = posix.basename(url, ".git");
+  const imported = entry.match(/@import "\.\/\.build\/checkouts\/([^/"]+)\//)?.[1];
+  assert.equal(
+    imported,
+    checkout,
+    `README.md's \`@import "./.build/checkouts/${imported ?? ""}/…"\` names another directory than SwiftPM's checkout of its \`.package(url: "${url}"\`: write the @import with .build/checkouts/${checkout}/`,
+  );
+  const kit = join(site, ".build", "checkouts", checkout);
   mkdirSync(kit, { recursive: true });
   for (const sheet of ["utilities.css", "theme.css"]) {
     copyFileSync(join(root, sheet), join(kit, sheet));
@@ -35,11 +46,7 @@ test("README's package line names the newest tag, so a site copying it gets the 
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const named = readme.match(/CiderUI\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
   assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/newlix/CiderUI.git", from: …)`');
-  const tags = spawnSync("git", ["tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*"], {
-    cwd: root,
-    encoding: "utf8",
-  });
-  assert.equal(tags.status, 0, tags.stderr);
+  const tags = git(["tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*"], "readme");
   const version = (text: string): number[] => text.split(".").map(Number);
   const newer = (a: number[], b: number[]): boolean => {
     for (const [at, part] of a.entries()) {
@@ -51,8 +58,7 @@ test("README's package line names the newest tag, so a site copying it gets the 
     return false;
   };
   const readmeVersion = named.slice(1, 4).map(Number);
-  const newest = tags.stdout
-    .trim()
+  const newest = tags
     .split("\n")
     .filter((tag) => tag !== "")
     .map(version)

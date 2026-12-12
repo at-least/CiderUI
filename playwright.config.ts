@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 import { chromiumArgs } from "./test/harness/page.ts";
 import { environment, switchOn } from "./test/harness/environment.ts";
@@ -9,6 +10,8 @@ const engines = switchOn(environment.firefox, process.env[environment.firefox], 
 export default defineConfig({
   testDir: ".",
   testMatch: ["test/*/*.spec.ts", "reference/*/*.spec.ts"],
+  // other checkouts' specs, from this checkout's root so that a worktree's own run ignores none of its own
+  testIgnore: join(import.meta.dirname, ".claude", "worktrees", "**"),
   globalSetup: "./test/harness/setup.ts",
   outputDir: process.env[environment.runDir] ?? "test-results",
   fullyParallel: true,

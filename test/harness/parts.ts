@@ -3,17 +3,27 @@ import { join } from "node:path";
 
 export const root = join(import.meta.dirname, "..", "..");
 
+// .gitignore's directories; worktrees holds other checkouts (.claude/worktrees)
+export const ignoredDirs: ReadonlySet<string> = new Set([
+  "node_modules",
+  ".build",
+  ".swiftpm",
+  ".git",
+  "test-results",
+  "worktrees",
+]);
+
 export const sets = ["site", "console"] as const;
 
 export type Set = (typeof sets)[number];
 
-export interface Part {
+interface Part {
   readonly set: Set;
   readonly name: string;
   readonly dir: string;
 }
 
-// the order a set's stylesheet imports them in, which equal-specificity rules are drawn in (decision 22)
+// the order a set's stylesheet imports them in, which equal-specificity rules are drawn in
 export function parts(from: string = root): Part[] {
   return sets
     .flatMap((set) =>

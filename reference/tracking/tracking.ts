@@ -30,7 +30,7 @@ export const scale: readonly ScaleEntry[] = [
   { size: 96, cut: "Display", letterSpacing: -0.015 },
 ];
 
-export function scaleAt(size: number): ScaleEntry {
+function scaleAt(size: number): ScaleEntry {
   const entry = scale.find((one) => one.size === size);
   if (entry === undefined) {
     throw new Error(`tracking: no size ${String(size)} in the scale`);
@@ -166,7 +166,7 @@ export function signed(value: number): string {
   return value >= 0 ? `+${value.toFixed(4)}` : value.toFixed(4);
 }
 
-export function padStart(text: string, width: number): string {
+function padStart(text: string, width: number): string {
   return " ".repeat(Math.max(0, width - Array.from(text).length)) + text;
 }
 
@@ -267,7 +267,7 @@ export function browserOf(named: string | undefined): BrowserName {
   return browser;
 }
 
-export const modes = ["measure", "verify", "inter"] as const;
+const modes = ["measure", "verify", "inter"] as const;
 export type Mode = (typeof modes)[number];
 
 // never a default, which would run measure over its record

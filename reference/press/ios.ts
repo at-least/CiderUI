@@ -2,16 +2,16 @@
 // iOS simulator's iPhone, run on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs.
 // Safari on iOS draws :active only on a page that listens for touches, and a listener added by addEventListener is not
 // visible to the page, so the press's :active is that evidence; the control pages check the instrument. --write writes
-// reference/press/ios-records.ts (then npx prettier --write reference/press).
+// reference/press/ios-records.ts.
 import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bootDevice, lockedScreen, macScreen, macScreenLocked, onScreen, stopSignals } from "../../scripts/safari.ts";
 import { openSafari } from "../../test/safari/safari.ts";
 import type { Browser } from "../../test/safari/safari.ts";
 import { root } from "../../test/harness/parts.ts";
 import { isObject } from "../asc/asc.ts";
+import { writeRecord } from "../records.ts";
 
 interface Target {
   readonly probe: string;
@@ -305,7 +305,7 @@ async function main(write: boolean): Promise<void> {
   console.log(JSON.stringify(result, null, 2));
   if (write) {
     const file = join(root, "reference", "press", "ios-records.ts");
-    writeFileSync(
+    await writeRecord(
       file,
       `// Written by node reference/press/ios.ts --write: apple.com's pill buttons under a finger held down in Safari on the iOS\n// simulator's iPhone, and the control's two pages.\nexport const iosPress = ${JSON.stringify(result, null, 2)} as const;\n`,
     );

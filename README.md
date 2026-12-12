@@ -65,7 +65,7 @@ The page writes the `<main id="main">` the global nav's skip link goes to, aroun
 A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `utilities.css`, and the sources your classes are written in:
 
 ```css
-@import "./.build/checkouts/ciderui/utilities.css";
+@import "./.build/checkouts/CiderUI/utilities.css";
 @source "./Sources";
 ```
 

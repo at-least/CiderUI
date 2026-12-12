@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { test } from "node:test";
-import { root, sets } from "../harness/parts.ts";
+import { ignoredDirs, root, sets } from "../harness/parts.ts";
 
 // `go` stays: a document naming a .go path names what is gone
 const pathExtension = String.raw`\.(?:md|css|go|mjs|js|json|html|swift|yml|ts|sh|toml|txt)`;
@@ -14,9 +14,6 @@ const repositoryPath = new RegExp(
 const designCite = /(TypedHTML(?:'s)? )?\b([Dd]ecision|[Rr]ule)s? (\d{1,3}(?:(?:, | and )\d{1,3}\b)*)/g;
 const namedClass = /(?:^|[^\w/-])(cui-[a-z][\w-]*)(\*?)/g;
 const numberedItem = /^(\d+)\. \*\*(Withdrawn)?/gm;
-
-// .gitignore's directories; worktrees holds other checkouts (.claude/worktrees)
-const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
 
 // read from the tree, not git: a file not yet added counts
 function repositoryFiles(dir = ""): string[] {

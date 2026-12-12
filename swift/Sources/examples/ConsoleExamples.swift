@@ -102,7 +102,7 @@ private func crashCartSidebar() -> ConsoleSidebar {
 }
 
 private let contentBefore =
-  #"<div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1">"#
+  #"<div class="cui-console-content"><main id="\#(MainLandmark.name)" class="cui-console-content-main" tabindex="-1">"#
 private let contentAfter = "</main></div>"
 
 private func prose(_ markdown: String) -> [any Flow] {

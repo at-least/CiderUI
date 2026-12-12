@@ -17,7 +17,7 @@ export interface Probe {
   readonly box?: true;
 }
 
-export interface Tokens {
+interface Tokens {
   readonly prefixes: readonly string[];
   // regular expressions
   readonly exclude: readonly string[];

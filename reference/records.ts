@@ -101,7 +101,8 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
-export async function writeRecord(path: string, text: string): Promise<void> {
-  const options = await resolveConfig(path);
-  writeFileSync(path, await format(text, { ...options, filepath: path }));
+// formattedAs: the repository path a record written outside the repository is copied to, whose prettier config it takes
+export async function writeRecord(path: string, text: string, formattedAs: string = path): Promise<void> {
+  const options = await resolveConfig(formattedAs);
+  writeFileSync(path, await format(text, { ...options, filepath: formattedAs }));
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { line, named, pictureName, tally, verdict } from "./verdict.ts";
+import { keptHolds, line, named, pictureName, tally, verdict } from "./verdict.ts";
 
 const message = (pictures: string): string =>
   `components/site/btn: a lighter border.\n\nThe body.\n\n${pictures}\nGate: npm run gate (passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
@@ -46,4 +46,11 @@ test("a run's tally sums each example's pictures, and judges nothing where a sid
   });
   assert.deepEqual(tally([], { base: 0, head: 0 }, 3), { wrong: "base took 0 pictures, want 0" });
   assert.deepEqual(tally([one], { base: 2, head: 1 }, 2), { wrong: "base took 2 pictures, want 4" });
+});
+
+test("a kept result holds while it changed nothing or its pictures are still there, and is taken again otherwise", () => {
+  assert.equal(keptHolds({ changed: [] }, false), true);
+  assert.equal(keptHolds({ changed: [] }, true), true);
+  assert.equal(keptHolds({ changed: [btn390] }, true), true);
+  assert.equal(keptHolds({ changed: [btn390] }, false), false);
 });

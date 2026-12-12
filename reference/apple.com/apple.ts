@@ -3,7 +3,7 @@ import { join } from "node:path";
 export const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
-export type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
+type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
 
 interface Entry {
   readonly styles: ReadonlyMap<string, Style>;
