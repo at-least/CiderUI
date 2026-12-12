@@ -37,10 +37,15 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
   mkdir -p /work/ciderui/node_modules/lucide-static
   cp /src/ciderui/node_modules/lucide-static/package.json /src/ciderui/node_modules/lucide-static/icon-nodes.json /work/ciderui/node_modules/lucide-static/
   cd /work/ciderui
-  swift test 2>&1
-  swift/scripts/plugin.sh 2>&1' 2>&1) || {
-  grep -vE '^(◇|↳|✔)' <<<"$out" >&2
-  echo "linux: swift test or the plugin failed in $image" >&2
+  swift test 2>&1 || exit 10
+  swift/scripts/plugin.sh 2>&1 || exit 11' 2>&1) || {
+  status=$?
+  swift/scripts/test-failures.sh <<<"$out" >&2
+  case $status in
+  10) echo "linux: swift test failed in $image: the failures are above" >&2 ;;
+  11) echo "linux: swift/scripts/plugin.sh failed in $image, after swift test passed there: its lines are above" >&2 ;;
+  *) echo "linux: docker run $image exited $status before swift test ran, at Docker or the copy of the checkout: its output is above" >&2 ;;
+  esac
   exit 1
 }
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')

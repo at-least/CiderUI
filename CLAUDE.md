@@ -11,19 +11,23 @@ is written for agents.
   `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in
   Playwright's image, Chromium and WebKit. Run once before a commit. `npm ci` first in a new
   checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
-  a part's look table `npm run pw -- test/look -g 'look.spec.ts <name> ' --project=chromium` (a
-  failure prints the command that reruns its case alone) or a sweep's
+  a part's look table `npm run pw -- --part=<name> --project=chromium` (repeatable; a name of no
+  part is refused; a failure prints the command that reruns its case alone) or a sweep's
   `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
-  `CIDERUI_FIREFOX=1` adds Firefox, at integration. A run refuses stylesheets `npm run dist` did
+  `CIDERUI_FIREFOX=1` adds Firefox, at integration. Playwright is launched by `npm run pw` alone:
+  `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did
   not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
+  A failed tsc, eslint, prettier, dist or unit step ends the gate there; after a failed audit or
+  Swift step the browsers still run, and the last line names every failed step.
   Every gate run, passed or failed, appends a line to `~/Library/Caches/ciderui/gate.jsonl` (head,
-  `tree`: the working tree's own, which the commit made of it has; status, the failed step, each
+  `tree`: the working tree's own, which the commit made of it has; status, `failed`: the failed steps, each
   step's seconds, `pw`: the browsers' output as `<container>:<directory>`, lost when the container
   is made again): the run that covers a commit is
   `grep "\"tree\":\"$(git rev-parse 'HEAD^{tree}')\",.*\"passed\"" ~/Library/Caches/ciderui/gate.jsonl`.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
-  changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
+  changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
+  refuses one that is not, naming the paths); it fails unless HEAD's message has `Pictures-changed:` lines naming
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
 - `npm run generate` — every generated file, after changing a part: `swift run examples`, then

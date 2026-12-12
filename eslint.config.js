@@ -12,7 +12,7 @@ const browserImporters = [
 // the .js under reference/ are scripts a probe puts into a page
 export default defineConfig(
   {
-    ignores: ["node_modules/", ".claude/worktrees/", ".build/", "test-results/", "reference/**/*.js"],
+    ignores: ["node_modules/", ".claude/worktrees/", ".build/", "reference/**/*.js"],
   },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

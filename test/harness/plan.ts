@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, join, relative, sep } from "node:path";
 import { root } from "./parts.ts";
 import type { Set } from "./parts.ts";
 import { widths } from "./want.ts";
@@ -100,25 +100,34 @@ export function look(dir: string, cases: readonly Case[]): PlannedLook {
   const names = new Set<string>();
   const planned = cases.map((testCase): PlannedCase => {
     if (names.has(testCase.name)) {
-      throw new Error(`${part}: two cases are named "${testCase.name}"`);
+      throw new Error(`${part}: two cases are named "${testCase.name}": give one another name`);
     }
     names.add(testCase.name);
     const example = join(dir, "examples", `${testCase.example}.html`);
     if (!existsSync(example)) {
-      throw new Error(`${part} ${testCase.name}: no example ${relative(root, example)}`);
+      const has = existsSync(join(dir, "examples"))
+        ? readdirSync(join(dir, "examples")).map((file) => basename(file, ".html"))
+        : [];
+      throw new Error(
+        `${part} ${testCase.name}: no example ${relative(root, example)}: name one the part has (${has.join(", ")}), or write it (a set's part: its fixture in swift/Sources/examples, then swift run examples)`,
+      );
     }
     const caseWidths = testCase.widths ?? widths;
     if (testCase.firstFrame === true && (testCase.inputs ?? []).length === 0) {
-      throw new Error(`${part} ${testCase.name}: a first frame is what an input started, and the case gives none`);
+      throw new Error(
+        `${part} ${testCase.name}: a first frame is what an input started, and the case gives none: give it inputs, or leave firstFrame out`,
+      );
     }
     for (const check of testCase.checks) {
       if (check.on !== undefined && check.state === undefined) {
-        throw new Error(`${part} ${testCase.name}: ${check.target} names where its state goes (on) and no state`);
+        throw new Error(
+          `${part} ${testCase.name}: ${check.target} names where its state goes (on) and no state: give the check its state, or leave on out`,
+        );
       }
       const unread = check.want.widths.filter((width) => !caseWidths.includes(width));
       if (unread.length > 0) {
         throw new Error(
-          `${part} ${testCase.name}: ${check.target} names a value at ${unread.join(", ")}px, a width the case does not read (${caseWidths.join(", ")})`,
+          `${part} ${testCase.name}: ${check.target} names a value at ${unread.join(", ")}px, a width the case does not read (${caseWidths.join(", ")}): add it to the case's widths, or leave its value out`,
         );
       }
     }

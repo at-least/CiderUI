@@ -5,11 +5,10 @@ import { basename, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
-import config from "../../playwright.config.ts";
 import { fontsOrigin, html, readSheet, shipped, sweepDocument } from "./document.ts";
 import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
-import { chromiumArgs } from "./page.ts";
+import { chromiumArgs, engineProjects } from "./page.ts";
 import { everyExample, framed, ignoredDirs, on, parts, root, surfaces, themeParts } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { look } from "./plan.ts";
@@ -20,8 +19,8 @@ import type { Tally } from "./reporter.ts";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
-import { switchOn } from "./environment.ts";
-import { caseTitle, lookFiles, tableOf, tables } from "./tables.ts";
+import { runDirOf, switchOn } from "./environment.ts";
+import { caseTitle, lookFiles, partsPattern, tableOf, tables } from "./tables.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
 import { asc, kit, record, tb } from "./want.ts";
 
@@ -105,18 +104,39 @@ test("a record's box is its probe's at rest", () => {
 });
 
 test("a record fails, naming its file, on a width, state or property it does not hold", () => {
-  assert.throws(() => record(page, "button", ["color"]).at(390), /fixture\.ts has no button at 390px/);
+  const own = "write the value kit\\(reason, \\{ … \\}\\)$";
+  assert.throws(
+    () => record(page, "button", ["color"]).at(390),
+    new RegExp(
+      `^Error: fixture\\.ts has no button at 390px \\(it holds 900px, 1200px\\): read a width it holds through the record call's option \\{ at: \\{ 390: <that width> \\} \\}, read the page again with 390 among the probe's widths \\(the probe that writes fixture\\.ts\\), or ${own}`,
+    ),
+  );
+  assert.throws(
+    () => record(page, "button", ["color"], { at: { 900: 1600 } }).at(900),
+    /has no button at 1600px \(it holds 900px, 1200px\): .* \{ at: \{ 900: <that width> \} \}, read the page again with 1600 among/,
+  );
+  assert.throws(
+    () => record({ ...page, file: "reference/apple.com/records/home.ts" }, "button", ["color"]).at(390),
+    /\(node reference\/apple\.com\/probe\.ts test, its probes in reference\/apple\.com\/pages\/\)/,
+  );
   assert.throws(
     () => record(page, "button", ["color"], { state: "active" }).at(1200),
-    /no test:button:active at 1200px/,
+    new RegExp(
+      `no test:button:active at 1200px \\(its states: hover\\): name a state it holds, read the page again with the state among the probe's \\(the probe that writes fixture\\.ts\\), or ${own}`,
+    ),
   );
-  assert.throws(() => record(page, "button", ["colr"]).at(1200), /no colr in test:button at 1200px/);
+  assert.throws(
+    () => record(page, "button", ["colr"]).at(1200),
+    new RegExp(
+      `no colr in test:button at 1200px: name a property it holds \\(the record call's option \\{ as: \\{ "colr": <the record's name> \\} \\} where the names differ\\), read the page again with colr among the probe's props \\(the probe that writes fixture\\.ts\\), or ${own}`,
+    ),
+  );
 });
 
 test("a record reads no width: apple.com's text is SF, the image's Inter", () => {
   assert.throws(
     () => record(page, "button", ["box-width"]),
-    /^Error: record\(test, "button"\): a record reads no width \(box-width\): it is the text's$/,
+    /^Error: record\(test, "button"\): a record reads no width \(box-width\): it is the text's: write it kit\(reason, \{ … \}\)$/,
   );
   assert.throws(() => record(page, "button", ["width"]), /a record reads no width \(width\)/);
 });
@@ -125,7 +145,10 @@ test("a kit value needs its reason, and a value at each width the case reads", (
   assert.throws(() => kit(" ", { color: "red" }), /needs its reason/);
   const wants = kit("why", { "box-width": { 1200: "1200px" }, display: "flex" });
   assert.equal(wants.at(1200).get("display")?.source, "kit: why");
-  assert.throws(() => wants.at(390), /box-width has no value at 390px/);
+  assert.throws(
+    () => wants.at(390),
+    /^Error: kit\("why"\): box-width has no value at 390px: write its value at 390, or one string for every width$/,
+  );
 });
 
 test("a verdict prints the properties not their want in one table, each with its source, and the stylesheet to mend", () => {
@@ -174,7 +197,9 @@ test("a table resolves every want when it loads, naming the part, the case and t
       ]),
     (error: unknown) =>
       error instanceof Error &&
-      /btn default: \.cui-btn: fixture\.ts has no button at 390px/.test(error.message) &&
+      /^btn default: \.cui-btn: fixture\.ts has no button at 390px \(it holds 900px, 1200px\): read a width it holds/.test(
+        error.message,
+      ) &&
       error.cause instanceof Error,
   );
 });
@@ -194,11 +219,11 @@ test("a table refuses two cases of one name, an example not committed, and a dir
         { name: "a", example: "default", checks: [check] },
         { name: "a", example: "sizes", checks: [check] },
       ]),
-    /two cases are named "a"/,
+    /^Error: btn: two cases are named "a": give one another name$/,
   );
   assert.throws(
     () => look(btn, [{ name: "a", example: "gone", checks: [check] }]),
-    /no example components\/site\/btn\/examples\/gone\.html/,
+    /no example components\/site\/btn\/examples\/gone\.html: name one the part has \(.*\bdefault\b.*\), or write it \(a set's part: its fixture in swift\/Sources\/examples, then swift run examples\)$/,
   );
   for (const dir of [
     join(root, "test"),
@@ -396,7 +421,7 @@ test("a value named at a width the case does not read is refused", () => {
   const check = { target: ".cui-btn", want: kit("why", { "box-width": values }) };
   assert.throws(
     () => look(btn, [{ name: "a", example: "default", widths: [1200, 900], checks: [check] }]),
-    /btn a: \.cui-btn names a value at 1600, 1440px, a width the case does not read \(1200, 900\)/,
+    /btn a: \.cui-btn names a value at 1600, 1440px, a width the case does not read \(1200, 900\): add it to the case's widths, or leave its value out$/,
   );
 });
 
@@ -701,15 +726,21 @@ test("an App Store Connect want names its page, probe and window, at every width
   });
   assert.throws(
     () => asc(ascPage, "button", ["box-width"]),
-    /^Error: asc\(button, "button"\): a record reads no width \(box-width\): it is the text's$/,
+    /^Error: asc\(button, "button"\): a record reads no width \(box-width\): it is the text's: write it kit\(reason, \{ … \}\)$/,
   );
 });
 
 test("an App Store Connect want fails, naming its file, on a probe or property it does not hold", () => {
   // widened, so tsc does not hold the probe's name to a literal
   const read: AscPage = ascPage;
-  assert.throws(() => asc(read, "link", ["color"]).at(1200), /^Error: asc\.ts has no link$/);
-  assert.throws(() => asc(ascPage, "button", ["padding"]).at(1200), /^Error: asc\.ts has no padding in button:button$/);
+  assert.throws(
+    () => asc(read, "link", ["color"]).at(1200),
+    /^Error: asc\.ts has no link: name a probe it holds \(button\), read the page again with link among its spec's probes \(reference\/asc\/pages\.ts, then node reference\/asc\/probe\.ts --run button\), or write the value kit\(reason, \{ … \}\)$/,
+  );
+  assert.throws(
+    () => asc(ascPage, "button", ["padding"]).at(1200),
+    /^Error: asc\.ts has no padding in button:button: name a property it holds, read the page again with padding among the probe's \(reference\/asc\/pages\.ts, then node reference\/asc\/probe\.ts --run button\), or write the value kit\(reason, \{ … \}\)$/,
+  );
   const boxless: AscPage = { ...ascPage, probes: { button: { styles: {} } } };
   assert.throws(() => asc(boxless, "button", ["box-height"]).at(1200), /has no box-height in button:button/);
 });
@@ -759,14 +790,17 @@ test("a token's want is computed in the page on its property, a box's on height 
 
 test("a token the record does not hold fails, naming its file and the token", () => {
   const read: AscTokens = ascTokens;
-  assert.throws(() => tb(read, { color: "color-label" }).at(1200), /^Error: tokens\.ts has no --tb-color-label$/);
+  assert.throws(
+    () => tb(read, { color: "color-label" }).at(1200),
+    /^Error: tokens\.ts has no --tb-color-label: name a token it holds, read the tokens again, which writes every token a tb\(\) call names \(node reference\/asc\/probe\.ts --run tokens\), or write the value kit\(reason, \{ … \}\)$/,
+  );
 });
 
 test("a first frame needs an input to start it", () => {
   const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
   assert.throws(
     () => look(btn, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
-    /btn a: a first frame is what an input started, and the case gives none/,
+    /btn a: a first frame is what an input started, and the case gives none: give it inputs, or leave firstFrame out$/,
   );
 });
 
@@ -780,16 +814,35 @@ test("a check that names where its state goes needs a state", () => {
           checks: [{ target: ".cui-btn", on: "a", want: kit("why", { color: "red" }) }],
         },
       ]),
-    /btn a: \.cui-btn names where its state goes \(on\) and no state/,
+    /btn a: \.cui-btn names where its state goes \(on\) and no state: give the check its state, or leave on out$/,
   );
 });
 
 test("Chromium runs with the records' font rendering, and the other engines as they come", () => {
-  const projects = config.projects ?? [];
-  const chromium = projects.find((project) => project.name === "chromium");
-  assert.deepEqual(chromium?.use?.launchOptions?.args, chromiumArgs);
+  const projects = engineProjects(true);
+  assert.deepEqual(
+    projects.map((project) => project.name),
+    ["chromium", "webkit", "firefox"],
+  );
+  assert.deepEqual(
+    engineProjects(false).map((project) => project.name),
+    ["chromium", "webkit"],
+  );
+  assert.deepEqual(
+    projects.map((project) => project.use.launchOptions?.args),
+    [chromiumArgs, undefined, undefined],
+  );
   assert.deepEqual(chromiumArgs, ["--font-render-hinting=none"]);
-  assert.equal(projects.find((project) => project.name === "webkit")?.use?.launchOptions, undefined);
+});
+
+test("a run with no output directory of its own is refused, naming npm run pw", () => {
+  assert.equal(runDirOf("/tmp/ciderui-run-1"), "/tmp/ciderui-run-1");
+  for (const unset of [undefined, ""]) {
+    assert.throws(
+      () => runDirOf(unset),
+      /^Error: CIDERUI_RUN_DIR is not set: Playwright is launched by npm run pw -- <playwright test's arguments>, which gives each run its own output directory; npx playwright test is refused$/,
+    );
+  }
 });
 
 test("a text-align of start is its side on a left-to-right page", () => {
@@ -821,6 +874,23 @@ test("a table is its look file's export, the value look() plans, read with no br
   );
 });
 
+test("parts named select their cases alone, and a name of no part is refused before any browser", async () => {
+  const all = await tables("every part");
+  const lines = all.flatMap((table) =>
+    table.cases.map((testCase) => ({
+      part: table.part,
+      line: ` chromium test/look/look.spec.ts ${table.part} ${caseTitle(table, testCase)}`,
+    })),
+  );
+  assert.equal(partsPattern(["btn", "console-btn"]), String.raw`look\.spec\.ts (btn|console-btn) `);
+  const both = new RegExp(partsPattern(["btn", "console-btn"]));
+  assert.deepEqual([...new Set(lines.filter(({ line }) => both.test(line)).map(({ part }) => part))].toSorted(), [
+    "btn",
+    "console-btn",
+  ]);
+  assert.throws(() => partsPattern(["bnt"]), /^Error: no part bnt: a part is a directory of/);
+});
+
 test("a case's rerun runs it alone, and a part's narrow run its cases alone, among every case of every table", async () => {
   const all = await tables("every part");
   // -g matches the project, the spec's file, its describe and the test's title, joined
@@ -835,7 +905,7 @@ test("a case's rerun runs it alone, and a part's narrow run its cases alone, amo
       const pattern = new RegExp(alone(caseTitle(table, testCase)));
       assert.equal(lines.filter(({ line }) => pattern.test(line)).length, 1, caseTitle(table, testCase));
     }
-    const narrow = new RegExp(`look\\.spec\\.ts ${table.part} `);
+    const narrow = new RegExp(partsPattern([table.part]));
     assert.deepEqual(
       lines.filter(({ line }) => narrow.test(line)).map(({ part }) => part),
       table.cases.map(() => table.part),

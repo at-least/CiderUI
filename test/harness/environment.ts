@@ -14,3 +14,12 @@ export function switchOn(name: string, value: string | undefined, when: string):
   }
   throw new Error(`${name}=${value} is refused: set it to 1 ${when}, or leave it empty`);
 }
+
+export function runDirOf(value: string | undefined): string {
+  if (value === undefined || value === "") {
+    throw new Error(
+      `${environment.runDir} is not set: Playwright is launched by npm run pw -- <playwright test's arguments>, which gives each run its own output directory; npx playwright test is refused`,
+    );
+  }
+  return value;
+}

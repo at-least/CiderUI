@@ -4,11 +4,16 @@ import Testing
 
 @testable import examples
 
-@Test func readmesExampleIsReadmeExampleSwift() throws {
+@Test func readmesExamplesAreTheExampleFilesTheAcceptanceTestsCompile() throws {
   let readme = try repositoryFile("README.md")
-  let example = try repositoryFile("swift/Tests/AcceptanceTests/ReadmeExample.swift")
-  let block = readme.components(separatedBy: "```swift\n").dropFirst().first?.components(
-    separatedBy: "```"
-  ).first
-  #expect(block == example)
+  let blocks = readme.components(separatedBy: "```swift\n").dropFirst().map {
+    $0.components(separatedBy: "```").first
+  }
+  let examples = try ["ReadmeExample.swift", "ReadmeConsoleExample.swift"].map {
+    try repositoryFile("swift/Tests/AcceptanceTests/\($0)")
+  }
+  #expect(
+    blocks == examples,
+    "README.md's swift blocks, in order, are the files of swift/Tests/AcceptanceTests named here: copy each file into its block"
+  )
 }

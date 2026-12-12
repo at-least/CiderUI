@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keptHolds, line, named, pictureName, tally, verdict } from "./verdict.ts";
+import { keptHolds, line, named, pictureName, tally, uncommitted, verdict } from "./verdict.ts";
 
 const message = (pictures: string): string =>
   `components/site/btn: a lighter border.\n\nThe body.\n\n${pictures}\nGate: npm run gate (passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
@@ -53,4 +53,13 @@ test("a kept result holds while it changed nothing or its pictures are still the
   assert.equal(keptHolds({ changed: [] }, true), true);
   assert.equal(keptHolds({ changed: [btn390] }, true), true);
   assert.equal(keptHolds({ changed: [btn390] }, false), false);
+});
+
+test("a run is refused while what the pictures are drawn from holds changes HEAD does not, and not for the harness's", () => {
+  assert.equal(uncommitted([]), "");
+  assert.equal(uncommitted(["test/pictures/pictures.spec.ts", "test/harness/page.ts", "README.md", "distant.css"]), "");
+  assert.equal(
+    uncommitted(["fonts/Inter.woff2", "README.md", "dist/site.css", "components/site/btn/examples/default.html"]),
+    "components/site/btn/examples/default.html, dist/site.css, fonts/Inter.woff2 hold changes HEAD does not: commit them (the pictures are HEAD's), then run again",
+  );
 });

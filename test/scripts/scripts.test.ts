@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -6,20 +7,20 @@ import { test } from "node:test";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { gateLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
-import { container, containerPathOf, git, readCheckout, runRecord } from "../../scripts/pw.ts";
+import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
-test("the gate runs tsc, eslint, prettier, dist, the unit tests, the audit and the Swift kit's gate, in that order (decision 106)", () => {
+test("the gate runs tsc, eslint, prettier, dist, the unit tests, the audit and the Swift kit's gate, in that order, a failure of the first five stopping it (decision 106)", () => {
   assert.deepEqual(
-    steps.map((step) => [step.name, step.command.join(" ")]),
+    steps.map((step) => [step.name, step.command.join(" "), step.stops]),
     [
-      ["tsc", "npx tsc -p ."],
-      ["eslint", "npx eslint --max-warnings=0 ."],
-      ["prettier", "npx prettier --check ."],
-      ["dist", "node scripts/dist.ts"],
-      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts"],
-      ["audit", "npm audit"],
-      ["swift", "swift/scripts/gate.sh"],
+      ["tsc", "npx tsc -p .", true],
+      ["eslint", "npx eslint --max-warnings=0 .", true],
+      ["prettier", "npx prettier --check .", true],
+      ["dist", "node scripts/dist.ts", true],
+      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts", true],
+      ["audit", "npm audit", false],
+      ["swift", "swift/scripts/gate.sh", false],
     ],
   );
 });
@@ -47,32 +48,29 @@ test("git's answer is its output trimmed, and a failure is refused naming who ra
 
 const checkout = { head: "c0ffee", tree: "7ee", changed: false };
 
-test("a gate run's line holds its commit, tree, each step's seconds and the browsers' output; a failed one its step", () => {
+test("a gate run's line holds its commit, tree, each step's seconds and the browsers' output; a failed one every failed step", () => {
   const steps = [
     ["tsc", 4.2],
     ["unit", 31],
   ] as const;
   const passed = { started: "2026-01-02T03:04:05.000Z", checkout, steps, seconds: 600.5 };
-  assert.deepEqual(
-    gateLine({ ...passed, steps: [...steps, ["pw", 565.3]], failed: undefined, pwOutput: "box:/tmp/run" }),
-    {
-      started: "2026-01-02T03:04:05.000Z",
-      head: "c0ffee",
-      tree: "7ee",
-      changed: false,
-      status: "passed",
-      seconds: 600.5,
-      steps: { tsc: 4.2, unit: 31, pw: 565.3 },
-      pw: "box:/tmp/run",
-    },
-  );
-  assert.deepEqual(gateLine({ ...passed, failed: "unit", pwOutput: undefined }), {
+  assert.deepEqual(gateLine({ ...passed, steps: [...steps, ["pw", 565.3]], failed: [], pwOutput: "box:/tmp/run" }), {
+    started: "2026-01-02T03:04:05.000Z",
+    head: "c0ffee",
+    tree: "7ee",
+    changed: false,
+    status: "passed",
+    seconds: 600.5,
+    steps: { tsc: 4.2, unit: 31, pw: 565.3 },
+    pw: "box:/tmp/run",
+  });
+  assert.deepEqual(gateLine({ ...passed, failed: ["swift", "pw"], pwOutput: undefined }), {
     started: "2026-01-02T03:04:05.000Z",
     head: "c0ffee",
     tree: "7ee",
     changed: false,
     status: "failed",
-    failed: "unit",
+    failed: ["swift", "pw"],
     seconds: 600.5,
     steps: { tsc: 4.2, unit: 31 },
   });
@@ -88,7 +86,12 @@ test("a tree is covered by a passed gate run of it, committed yet or not, a line
   assert.equal(passedOn([], "a"), false);
 });
 
-const step = (name: string, command: string) => ({ name, command: [command] as const, mend: "mend it" });
+const step = (name: string, command: string, stops = true) => ({
+  name,
+  command: [command] as const,
+  mend: "mend it",
+  stops,
+});
 
 function linesOf(record: string): unknown[] {
   return readFileSync(record, "utf8")
@@ -97,7 +100,7 @@ function linesOf(record: string): unknown[] {
     .map((line): unknown => JSON.parse(line));
 }
 
-test("every gate run appends one line: passed, failed at the step that stops it, failed at pw where the browsers fail or throw", async (context) => {
+test("every gate run appends one line: passed, failed at the step that stops it, at every failed step the browsers ran after, at pw where the browsers fail or throw", async (context) => {
   const record = join(scratchDirectory(context, "ciderui-gate-"), "records", "gate.jsonl");
   const ran: string[] = [];
   const browsers = (status: number) => () => {
@@ -107,7 +110,11 @@ test("every gate run appends one line: passed, failed at the step that stops it,
   assert.equal(await runGate({ steps: [step("one", "true")], browsers: browsers(0), checkout, record }), 0);
   const stopped = [step("one", "true"), step("two", "false"), step("three", "true")];
   assert.equal(await runGate({ steps: stopped, browsers: browsers(0), checkout, record }), 1);
-  assert.deepEqual(ran, ["pw"], "the browsers ran after a failed step");
+  assert.deepEqual(ran, ["pw"], "the browsers ran after a failed step that stops the run");
+  const went = [step("one", "false", false), step("two", "true"), step("three", "false", false)];
+  assert.equal(await runGate({ steps: went, browsers: browsers(1), checkout, record }), 1);
+  assert.equal(await runGate({ steps: went, browsers: browsers(0), checkout, record }), 1);
+  assert.deepEqual(ran, ["pw", "pw", "pw"], "the browsers did not run after failed steps that stop nothing");
   assert.equal(await runGate({ steps: [], browsers: browsers(1), checkout, record }), 1);
   const thrown = () => Promise.reject(new Error("docker run failed"));
   assert.equal(await runGate({ steps: [], browsers: thrown, checkout, record }), 1);
@@ -127,9 +134,11 @@ test("every gate run appends one line: passed, failed at the step that stops it,
     }),
     [
       ["passed", false, "one pw", "box:/tmp/run", "7ee"],
-      ["failed", "two", "one two", false, "7ee"],
-      ["failed", "pw", "pw", "box:/tmp/run", "7ee"],
-      ["failed", "pw", "pw", false, "7ee"],
+      ["failed", ["two"], "one two", false, "7ee"],
+      ["failed", ["one", "three", "pw"], "one two three pw", "box:/tmp/run", "7ee"],
+      ["failed", ["one", "three"], "one two three pw", "box:/tmp/run", "7ee"],
+      ["failed", ["pw"], "pw", "box:/tmp/run", "7ee"],
+      ["failed", ["pw"], "pw", false, "7ee"],
     ],
   );
 });
@@ -201,4 +210,79 @@ test("no test makes a directory under the system's temporary one but through scr
     (file) => file !== "test/harness/scratch.ts" && /\btmpdir\(/.test(readFileSync(join(root, file), "utf8")),
   );
   assert.deepEqual(own, [], "write scratchDirectory(context, prefix) (test/harness/scratch.ts) in each");
+});
+
+test("a failed swift test's lines keep each issue's comment and values, the host's and the container's through one filter", () => {
+  const output = [
+    "Build complete! (1.44 sec)",
+    "◇ Test run started.",
+    "↳ Testing Library Version: 2403",
+    "◇ Test aPartWritesItsExample() started.",
+    "✔ Test aPartWritesItsExample() passed after 0.001 seconds.",
+    "◇ Test scratchFailing() started.",
+    '✘ Test scratchFailing() recorded an issue at Scratch.swift:5:3: Expectation failed: got == "right"',
+    "↳ the comment an expectation carries: fix it so",
+    '↳ got == "right" → false',
+    '↳   got → "left',
+    '    second line"',
+    "✘ Test scratchFailing() failed after 0.003 seconds with 1 issue.",
+    "✘ Test run with 2 tests in 0 suites failed after 0.003 seconds with 1 issue.",
+    "Test Suite 'All tests' started at 2026-01-02 03:04:05.000.",
+    "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
+    "",
+  ];
+  const filter = (input: string) =>
+    spawnSync(join(root, "swift", "scripts", "test-failures.sh"), { input, encoding: "utf8" });
+  const kept = filter(output.join("\n"));
+  assert.equal(kept.status, 0, kept.stderr);
+  assert.deepEqual(kept.stdout.split("\n"), [
+    "Build complete! (1.44 sec)",
+    "↳ Testing Library Version: 2403",
+    ...output.slice(6, 13),
+    "",
+  ]);
+  assert.deepEqual(
+    [filter("✔ Test run with 2 tests in 0 suites passed after 0.003 seconds.\n")].map((run) => [
+      run.status,
+      run.stdout,
+    ]),
+    [[0, ""]],
+    "a run whose every line is dropped is no failure of the filter",
+  );
+  for (const script of ["gate.sh", "linux.sh"]) {
+    const text = readFileSync(join(root, "swift", "scripts", script), "utf8");
+    assert.match(
+      text,
+      /swift\/scripts\/test-failures\.sh <<<"\$out" >&2/,
+      `swift/scripts/${script} filters its own way`,
+    );
+    assert.doesNotMatch(text, /grep -vE/, `swift/scripts/${script} filters its own way`);
+  }
+});
+
+test("npm run pw's --part=<name> is the part's look table alone, every other argument Playwright's unchanged", () => {
+  assert.deepEqual(playwrightArgs(["test/axe", "--project=chromium"]), ["test/axe", "--project=chromium"]);
+  assert.deepEqual(playwrightArgs([]), []);
+  assert.deepEqual(playwrightArgs(["--part=btn", "--project=chromium"]), [
+    "test/look",
+    "-g",
+    String.raw`look\.spec\.ts (btn) `,
+    "--project=chromium",
+  ]);
+  assert.deepEqual(playwrightArgs(["--grep-invert", "dark", "--part=btn", "--part=list"]), [
+    "test/look",
+    "-g",
+    String.raw`look\.spec\.ts (btn|list) `,
+    "--grep-invert",
+    "dark",
+  ]);
+  assert.throws(() => playwrightArgs(["--part=bnt"]), /^Error: no part bnt: a part is a directory of/);
+  assert.throws(
+    () => playwrightArgs(["--part", "btn"]),
+    /^Error: pw: --part names its part after an equals sign: write --part=<name>$/,
+  );
+  assert.throws(
+    () => playwrightArgs(["--part=btn", "-g", "default"]),
+    /^Error: pw: -g beside --part=btn: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
+  );
 });

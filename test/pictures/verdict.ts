@@ -46,6 +46,17 @@ export function verdict(changed: ReadonlySet<string>, message: string): string {
   ].join("; ");
 }
 
+// what each side's pictures are drawn from, taken from its commit
+export const drawn = ["dist", "fonts", "components"] as const;
+
+// changed: every path of the working tree that differs from HEAD, untracked ones too
+export function uncommitted(changed: readonly string[]): string {
+  const under = changed.filter((path) => drawn.some((dir) => path.startsWith(`${dir}/`))).toSorted();
+  return under.length === 0
+    ? ""
+    : `${under.join(", ")} hold changes HEAD does not: commit them (the pictures are HEAD's), then run again`;
+}
+
 // a kept result that changed pictures points at their directory, which the system empties from its temporary directory
 export function keptHolds(kept: { readonly changed: readonly string[] }, outExists: boolean): boolean {
   return kept.changed.length === 0 || outExists;

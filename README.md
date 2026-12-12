@@ -60,6 +60,32 @@ let html = page.document.render()
 
 The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, with its `contentType` as `Content-Type`, its `cacheControl` as `Cache-Control` (a year, immutable) and its `vary` as the Vary header, and to a client whose `Accept-Encoding` takes gzip its `gzipped` bytes in place of the text, with its `contentEncoding` as `Content-Encoding`; and each of `CiderFonts`'s `Font.all`, the faces the stylesheets name, its `bytes` at its `path` with `Font.contentType` and `Font.cacheControl` (a day: its name carries no hash).
 
+### A console page
+
+A console page is written the same way, with `CiderConsole`. The page takes one `ConsoleContent`. The content takes the sidebar, the page's title, and the parts that go under the title as its `children:`.
+
+```swift
+import CiderConsole
+import TypedHTML
+
+let jobsPage = ConsolePage(
+  lang: "en",
+  content: ConsoleContent(
+    sidebar: ConsoleSidebar(
+      wordmark: "Acme", home: "/",
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+      closeAriaLabel: "Close"),
+    title: "Jobs",
+    children: [
+      ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["Backup", "Report"])
+    ]))
+
+let jobsHTML = jobsPage.document.render()
+```
+
+The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.text` at that path, with the same headers as the site set's stylesheet above.
+
 ### Your own utilities
 
 A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `utilities.css`, and the sources your classes are written in:
@@ -96,7 +122,7 @@ copyright = { label = "Copyright © 2026 Example Inc.", href = "/about/" }
 
 ## Developing
 
-Node.js 24 or later (then `npm ci`), Docker, and on the Mac Xcode with the swift.org 6.4.2 toolchain and its Static Linux SDK are the tools to install. One gate: `npm run gate` checks the TypeScript, tests the Zola theme with its pinned Zola, tests the Swift package on the Mac and in Linux (`swift/scripts/gate.sh`), and checks each part in headless Chromium and WebKit against apple.com's measured values, in Playwright's image; `npm run pw -- test/look -g 'look.spec.ts <name> '` runs one part's. At integration the same checks run in Firefox (`CIDERUI_FIREFOX=1`) and in Safari on the Mac and the iOS simulator (`npm run safari`), on an unlocked screen. Before a push that changes the CSS or an example, `npm run pictures` takes a picture of every example at every width at what the push changes and at HEAD, and fails unless the last commit's message names, in `Pictures-changed:` lines, exactly the pictures that changed. The checks on the host need the network (npm's packages and the pinned Zola on a first run, and npm's vulnerability database on every run). The browser's tests run in one arm64 Docker image and read this tree alone. The probes, which read apple.com and App Store Connect live, run apart from the gate, by hand: apple.com's pages are read again by `node reference/apple.com/probe.ts <page>` in Playwright's image. The last Go kit (a Go module of the same parts on thtml) is the tag `go-last`.
+Node.js 24 or later (then `npm ci`), Docker, and on the Mac Xcode with the swift.org 6.4.2 toolchain and its Static Linux SDK are the tools to install. One gate: `npm run gate` checks the TypeScript, tests the Zola theme with its pinned Zola, tests the Swift package on the Mac and in Linux (`swift/scripts/gate.sh`), and checks each part in headless Chromium and WebKit against apple.com's measured values, in Playwright's image; `npm run pw -- --part=<name>` runs one part's. At integration the same checks run in Firefox (`CIDERUI_FIREFOX=1`) and in Safari on the Mac and the iOS simulator (`npm run safari`), on an unlocked screen. Before a push that changes the CSS or an example, `npm run pictures` takes a picture of every example at every width at what the push changes and at HEAD, and fails unless the last commit's message names, in `Pictures-changed:` lines, exactly the pictures that changed. The checks on the host need the network (npm's packages and the pinned Zola on a first run, and npm's vulnerability database on every run). The browser's tests run in one arm64 Docker image and read this tree alone. The probes, which read apple.com and App Store Connect live, run apart from the gate, by hand: apple.com's pages are read again by `node reference/apple.com/probe.ts <page>` in Playwright's image. The last Go kit (a Go module of the same parts on thtml) is the tag `go-last`.
 
 ## License
 

@@ -23,6 +23,13 @@ export function lookFiles(names: Parts): string[] {
   return all.filter((part) => names.includes(part.name)).map((part) => join(root, part.dir, `${part.name}.look.ts`));
 }
 
+// Playwright's -g reads "<project> <file> <describe> <title>": the file before the name and the space after it keep
+// out a part whose name ends or starts with this one's (btn's and console-btn's)
+export function partsPattern(names: readonly [string, ...string[]]): string {
+  lookFiles(names);
+  return `look\\.spec\\.ts (${names.join("|")}) `;
+}
+
 export async function tableOf(file: string): Promise<PlannedLook> {
   const module: unknown = await import(pathToFileURL(file).href);
   const table: unknown = typeof module === "object" && module !== null ? Reflect.get(module, "table") : undefined;

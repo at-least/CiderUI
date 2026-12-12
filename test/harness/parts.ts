@@ -4,14 +4,7 @@ import { join } from "node:path";
 export const root = join(import.meta.dirname, "..", "..");
 
 // .gitignore's directories; worktrees holds other checkouts (.claude/worktrees)
-export const ignoredDirs: ReadonlySet<string> = new Set([
-  "node_modules",
-  ".build",
-  ".swiftpm",
-  ".git",
-  "test-results",
-  "worktrees",
-]);
+export const ignoredDirs: ReadonlySet<string> = new Set(["node_modules", ".build", ".swiftpm", ".git", "worktrees"]);
 
 export const sets = ["site", "console"] as const;
 

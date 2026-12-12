@@ -23,9 +23,8 @@ if ! (cd "$snapshot" && git diff --no-index --exit-code before after); then
   echo "swift gate: the examples above are not what the parts write; swift run examples, run here, wrote them: look at the change and keep it with the part's, or fix the part" >&2
   exit 1
 fi
-# On success one count line; on failure every line but the passing tests' and XCTest's empty runs, an issue's ↳ kept.
 out=$(swift test --skip-build 2>&1) || {
-  grep -vE "^(◇|✔)|^Test Suite 'All tests' |^	 Executed 0 tests" <<<"$out" >&2
+  swift/scripts/test-failures.sh <<<"$out" >&2
   echo "swift gate: swift test failed on the host: the failures are above" >&2
   exit 1
 }

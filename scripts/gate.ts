@@ -12,30 +12,40 @@ interface Step {
   readonly name: string;
   readonly command: readonly [string, ...string[]];
   readonly mend: string;
+  // a failure leaves a tree the later steps and the browsers would misread: the run ends there
+  readonly stops: boolean;
   readonly passes?: (stdout: string) => boolean;
 }
 
 export const steps: readonly Step[] = [
-  { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names" },
-  { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
-  { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
+  { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names", stops: true },
+  { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names", stops: true },
+  { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write .", stops: true },
   {
     name: "dist",
     command: ["node", "scripts/dist.ts"],
     mend: "the files it names above were stale and are rewritten now: keep them with the change (npm run generate writes every generated file), or mend the error above",
+    stops: true,
     passes: (stdout) => !stdout.includes(rewrote),
   },
   {
     name: "unit",
     command: ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
     mend: "fix what the failing test names",
+    stops: true,
   },
   {
     name: "audit",
     command: ["npm", "audit"],
     mend: "an advisory in a package the lockfile pins: a fixed version (package.json's overrides, tried with what needs it) or the reason it stays",
+    stops: false,
   },
-  { name: "swift", command: ["swift/scripts/gate.sh"], mend: "the Swift kit's gate: its output is above" },
+  {
+    name: "swift",
+    command: ["swift/scripts/gate.sh"],
+    mend: "the Swift kit's gate: its output is above",
+    stops: false,
+  },
 ];
 
 function run(step: Step): { readonly passed: boolean; readonly seconds: number } {
@@ -65,7 +75,7 @@ interface GateRun {
   readonly started: string;
   readonly checkout: Checkout;
   readonly steps: readonly (readonly [name: string, seconds: number])[];
-  readonly failed: string | undefined;
+  readonly failed: readonly string[];
   readonly seconds: number;
   readonly pwOutput: string | undefined;
 }
@@ -74,8 +84,8 @@ export function gateLine(run: GateRun) {
   return {
     started: run.started,
     ...run.checkout,
-    status: run.failed === undefined ? "passed" : "failed",
-    ...(run.failed === undefined ? {} : { failed: run.failed }),
+    status: run.failed.length === 0 ? "passed" : "failed",
+    ...(run.failed.length === 0 ? {} : { failed: run.failed }),
     seconds: run.seconds,
     steps: Object.fromEntries(run.steps),
     ...(run.pwOutput === undefined ? {} : { pw: run.pwOutput }),
@@ -112,25 +122,31 @@ interface Gate {
 export async function runGate(gate: Gate): Promise<number> {
   const started = new Date();
   const times: [string, number][] = [];
-  let failed: string | undefined;
+  const failed: string[] = [];
   let pwOutput: string | undefined;
+  let stopped = false;
   for (const step of gate.steps) {
     const { passed, seconds } = run(step);
     times.push([step.name, seconds]);
     if (!passed) {
-      failed = step.name;
-      break;
+      failed.push(step.name);
+      if (step.stops) {
+        stopped = true;
+        break;
+      }
     }
   }
-  if (failed === undefined) {
+  if (!stopped) {
     const browsers = Date.now();
     try {
       const ran = await gate.browsers();
       pwOutput = ran.output;
-      failed = ran.status === 0 ? undefined : "pw";
+      if (ran.status !== 0) {
+        failed.push("pw");
+      }
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
-      failed = "pw";
+      failed.push("pw");
     }
     times.push(["pw", secondsSince(browsers)]);
   }
@@ -144,10 +160,12 @@ export async function runGate(gate: Gate): Promise<number> {
     pwOutput,
   });
   const each = times.map(([name, time]) => `${name} ${time.toFixed(1)}s`).join(", ");
-  console.log(`gate: ${line.status}${failed === undefined ? "" : ` at ${failed}`} in ${seconds.toFixed(0)}s (${each})`);
+  console.log(
+    `gate: ${line.status}${failed.length === 0 ? "" : ` at ${failed.join(", ")}`} in ${seconds.toFixed(0)}s (${each})`,
+  );
   appendRecord(gate.record, line);
   console.log(`gate: recorded as the last line of ${gate.record}, the working tree's id ${gate.checkout.tree}`);
-  return failed === undefined ? 0 : 1;
+  return failed.length === 0 ? 0 : 1;
 }
 
 if (import.meta.main) {

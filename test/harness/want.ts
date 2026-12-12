@@ -50,11 +50,24 @@ interface RecordOptions {
 
 const textWidths = new Set(["width", "box-width"]);
 
+const ownValue = "kit(reason, { … })";
+
+// a record of reference/apple.com/records is written by that directory's probe, a live probe's by its own
+function readAgain(page: ApplePage): string {
+  return page.file.startsWith("reference/apple.com/records/")
+    ? `node reference/apple.com/probe.ts ${page.name}, its probes in reference/apple.com/pages/`
+    : `the probe that writes ${page.file}`;
+}
+
+function held(names: readonly string[]): string {
+  return names.length === 0 ? "none" : names.join(", ");
+}
+
 // a recorded page drew SF where the image draws Inter: a width is the text's and is no record's
 function refuseWidths(call: string, props: readonly string[]): void {
   for (const prop of props) {
     if (textWidths.has(prop)) {
-      throw new Error(`${call}: a record reads no width (${prop}): it is the text's`);
+      throw new Error(`${call}: a record reads no width (${prop}): it is the text's: write it ${ownValue}`);
     }
   }
 }
@@ -76,18 +89,25 @@ export function record<P extends ApplePage>(
       const where = `${page.name}:${probe}${options.state === undefined ? "" : `:${options.state}`}`;
       const read = page.probes[probe]?.[recordWidth];
       if (read === undefined) {
-        throw new Error(`${page.file} has no ${probe} at ${String(recordWidth)}px`);
+        const has = held(Object.keys(page.probes[probe] ?? {}).map((one) => `${one}px`));
+        throw new Error(
+          `${page.file} has no ${probe} at ${String(recordWidth)}px (it holds ${has}): read a width it holds through the record call's option { at: { ${String(width)}: <that width> } }, read the page again with ${String(recordWidth)} among the probe's widths (${readAgain(page)}), or write the value ${ownValue}`,
+        );
       }
       const styles = options.state === undefined ? read.styles : read.states[options.state];
       if (styles === undefined) {
-        throw new Error(`${page.file} has no ${where} at ${String(recordWidth)}px`);
+        throw new Error(
+          `${page.file} has no ${where} at ${String(recordWidth)}px (its states: ${held(Object.keys(read.states))}): name a state it holds, read the page again with the state among the probe's (${readAgain(page)}), or write the value ${ownValue}`,
+        );
       }
       const wants = new Map<string, Want>();
       for (const prop of props) {
         const theirs = options.as?.[prop] ?? prop;
         const value = boxValue(read.box, theirs, options.state) ?? styles[theirs];
         if (value === undefined) {
-          throw new Error(`${page.file} has no ${theirs} in ${where} at ${String(recordWidth)}px`);
+          throw new Error(
+            `${page.file} has no ${theirs} in ${where} at ${String(recordWidth)}px: name a property it holds (the record call's option { as: { "${prop}": <the record's name> } } where the names differ), read the page again with ${theirs} among the probe's props (${readAgain(page)}), or write the value ${ownValue}`,
+          );
         }
         const source = `${page.file} ${where} ${theirs} at ${String(recordWidth)}px (${page.browser}, ${page.date.slice(0, 10)})`;
         wants.set(prop, { value, source });
@@ -138,7 +158,9 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
         const value = values[prop];
         const at = typeof value === "string" ? value : value?.[width];
         if (at === undefined) {
-          throw new Error(`kit("${reason}"): ${prop} has no value at ${String(width)}px`);
+          throw new Error(
+            `kit("${reason}"): ${prop} has no value at ${String(width)}px: write its value at ${String(width)}, or one string for every width`,
+          );
         }
         wants.set(prop, { value: at, source: `kit: ${reason}` });
       }
@@ -181,14 +203,18 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
       }
       const probed = page.probes[probe];
       if (probed === undefined) {
-        throw new Error(`${page.file} has no ${probe}`);
+        throw new Error(
+          `${page.file} has no ${probe}: name a probe it holds (${held(Object.keys(page.probes))}), read the page again with ${probe} among its spec's probes (reference/asc/pages.ts, then node reference/asc/probe.ts --run ${page.name}), or write the value ${ownValue}`,
+        );
       }
       const wants = new Map<string, Want>();
       for (const prop of props) {
         const box = prop === "box-height" ? probed.box?.height : undefined;
         const value = box === undefined ? probed.styles[prop] : `${String(box)}px`;
         if (value === undefined) {
-          throw new Error(`${page.file} has no ${prop} in ${page.name}:${probe}`);
+          throw new Error(
+            `${page.file} has no ${prop} in ${page.name}:${probe}: name a property it holds, read the page again with ${prop} among the probe's (reference/asc/pages.ts, then node reference/asc/probe.ts --run ${page.name}), or write the value ${ownValue}`,
+          );
         }
         const source = `${page.file} ${page.name}:${probe} ${prop} at ${String(page.width)}px (${page.browser}, ${page.date.slice(0, 10)})`;
         wants.set(prop, { value, source });
@@ -221,7 +247,9 @@ export function tb<T extends AscTokens>(page: T, byProp: Readonly<Record<string,
         const name = byProp[prop] ?? "";
         const value = page.tokens[name];
         if (value === undefined) {
-          throw new Error(`${page.file} has no --tb-${name}`);
+          throw new Error(
+            `${page.file} has no --tb-${name}: name a token it holds, read the tokens again, which writes every token a tb() call names (node reference/asc/probe.ts --run tokens), or write the value ${ownValue}`,
+          );
         }
         const source = `${page.file} --tb-${name}: ${value} (${page.browser}, ${page.date.slice(0, 10)})`;
         wants.set(prop, { value, source, computed: tokenProperty(prop) });

@@ -12,6 +12,14 @@ import { ready } from "./run.ts";
 // (reference/tracking/)
 export const chromiumArgs: readonly string[] = ["--font-render-hinting=none"];
 
+export function engineProjects(firefox: boolean) {
+  const engines = firefox ? (["chromium", "webkit", "firefox"] as const) : (["chromium", "webkit"] as const);
+  return engines.map((browserName) => ({
+    name: browserName,
+    use: browserName === "chromium" ? { browserName, launchOptions: { args: [...chromiumArgs] } } : { browserName },
+  }));
+}
+
 export function playwrightDriver(page: Page): Driver {
   return {
     evaluate: <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) =>

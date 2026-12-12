@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { everyExample, root } from "../test/harness/parts.ts";
-import { keptHolds, tally, verdict } from "../test/pictures/verdict.ts";
+import { drawn, keptHolds, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
 import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
 import {
@@ -100,7 +100,7 @@ function takePictures(base: string): Kept | undefined {
     ] as const) {
       mkdirSync(join(trees, side), { recursive: true });
       const archive = join(trees, `${side}.tar`);
-      git(["archive", "--output", archive, rev, "dist", "fonts", "components"], "pictures");
+      git(["archive", "--output", archive, rev, ...drawn], "pictures");
       untar(archive, join(trees, side));
     }
     const examples = { base: everyExample(join(trees, "base")).length, head: everyExample(join(trees, "head")).length };
@@ -140,7 +140,19 @@ function takePictures(base: string): Kept | undefined {
   }
 }
 
+function changedFromHead(): string[] {
+  return [
+    git(["diff", "--name-only", "--no-renames", "-z", "HEAD"], "pictures"),
+    git(["ls-files", "--others", "--exclude-standard", "-z"], "pictures"),
+  ].flatMap((paths) => paths.split("\0").filter((path) => path !== ""));
+}
+
 function main(base: string): number {
+  const refused = uncommitted(changedFromHead());
+  if (refused !== "") {
+    console.error(`pictures: ${refused}`);
+    return 1;
+  }
   // the commits compared, as base names a branch that moves on with each push
   const baseCommit = git(["rev-parse", "--short", base], "pictures");
   const headCommit = git(["rev-parse", "--short", "HEAD"], "pictures");

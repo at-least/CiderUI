@@ -1,5 +1,5 @@
-// npm run pw -- [playwright test's arguments]: in a container kept running per checkout, so a run after the first
-// starts in a second; the container and git are run from this file alone
+// npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout, so a run
+// after the first starts in a second; the container and git are run from this file alone
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
+import { partsPattern } from "../test/harness/tables.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { runDist } from "./dist.ts";
 
@@ -149,12 +150,36 @@ export function playwright(run: Run): Ran {
   return { status, output };
 }
 
+const partFlag = "--part";
+
+// --part=<name> is the part's look table, by the path and the -g that select its cases alone; the rest is Playwright's
+export function playwrightArgs(args: readonly string[]): string[] {
+  const rest = args.filter((arg) => !arg.startsWith(`${partFlag}=`));
+  const [first, ...others] = args
+    .filter((arg) => arg.startsWith(`${partFlag}=`))
+    .map((arg) => arg.slice(partFlag.length + 1));
+  if (rest.includes(partFlag)) {
+    throw new Error(`pw: ${partFlag} names its part after an equals sign: write ${partFlag}=<name>`);
+  }
+  if (first === undefined) {
+    return rest;
+  }
+  const grep = rest.find((arg) => arg === "-g" || arg === "--grep" || arg.startsWith("--grep="));
+  if (grep !== undefined) {
+    throw new Error(
+      `pw: ${grep} beside ${partFlag}=${first}: ${partFlag} writes the -g that selects a part's cases, and Playwright reads one: leave one out (a case alone is the rerun line its failure prints)`,
+    );
+  }
+  return ["test/look", "-g", partsPattern([first, ...others]), ...rest];
+}
+
 if (import.meta.main) {
   try {
+    const args = playwrightArgs(process.argv.slice(2));
     runDist();
     await buildTestSite();
     const firefox = process.env[environment.firefox] ?? "";
-    process.exit(playwright({ caller: "pw", args: process.argv.slice(2), firefox }).status);
+    process.exit(playwright({ caller: "pw", args, firefox }).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
