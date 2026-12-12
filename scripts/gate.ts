@@ -140,7 +140,7 @@ export function passedOn(lines: readonly string[], tree: string): boolean {
 
 interface Gate {
   readonly steps: readonly Step[];
-  readonly browsers: () => Promise<{ readonly status: number; readonly output: string }>;
+  readonly browsers: (checkout: Checkout) => Promise<{ readonly status: number; readonly output: string }>;
   // read at the start and again at the end: a pass is recorded only for a tree every step read
   readonly checkout: () => Checkout;
   readonly record: string;
@@ -172,7 +172,7 @@ export async function runGate(gate: Gate): Promise<number> {
         .map(async (step) => ({ step, ...(await run(step, scratch)) }));
       const browsers = Date.now();
       try {
-        const ran = await gate.browsers();
+        const ran = await gate.browsers(checkout);
         pwOutput = ran.output;
         if (ran.status !== 0) {
           failed.push("pw");
@@ -266,9 +266,9 @@ if (import.meta.main) {
     process.exit(
       await runGate({
         steps,
-        browsers: async () => {
+        browsers: async (checkout) => {
           await buildTestSite();
-          return playwright({ caller: "gate", args: [], firefox });
+          return playwright({ caller: "gate", args: [], firefox }, checkout, new Date());
         },
         checkout: () => readCheckout("gate"),
         record: gateRecord,

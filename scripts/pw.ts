@@ -66,71 +66,75 @@ function inspect(format: string): string {
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
-function ensureContainer(): void {
+// the container, running this image: each thing done in it is a method of what this returns, so none is done before
+export interface Container {
+  playwright(args: readonly string[], env: Readonly<Record<string, string>>): Promise<number>;
+  // the error docker cp printed, or undefined where it copied
+  copyFrom(path: string, to: string): string | undefined;
+  remove(path: string): void;
+  // the error printed, or undefined where it wrote
+  write(path: string, text: string): string | undefined;
+}
+
+export function openContainer(): Container {
+  const wanted = `true ${image}`;
   const running = inspect("{{.State.Running}} {{.Config.Image}}");
-  if (running === `true ${image}`) {
-    return;
+  if (running !== wanted) {
+    if (running !== "" && docker(["rm", "-f", container]).status !== 0) {
+      throw new Error(`pw: docker rm -f ${container} failed: its output is above`);
+    }
+    const started = docker([
+      "run",
+      "--detach",
+      "--init",
+      "--ipc=host",
+      "--name",
+      container,
+      "--volume",
+      `${root}:${workdir}:ro`,
+      "--workdir",
+      workdir,
+      image,
+      "sleep",
+      "infinity",
+    ]);
+    // another run of this checkout may have started it first, of this image or, its run older, another
+    if (started.status !== 0 && inspect("{{.State.Running}} {{.Config.Image}}") !== wanted) {
+      throw new Error(`pw: docker run ${image} failed: is Docker (OrbStack) running?`);
+    }
   }
-  if (running !== "") {
-    docker(["rm", "-f", container]);
-  }
-  const started = docker([
-    "run",
-    "--detach",
-    "--init",
-    "--ipc=host",
-    "--name",
-    container,
-    "--volume",
-    `${root}:${workdir}:ro`,
-    "--workdir",
-    workdir,
-    image,
-    "sleep",
-    "infinity",
-  ]);
-  // another run of this checkout may have started it first
-  if (started.status !== 0 && inspect("{{.State.Running}}") !== "true") {
-    throw new Error(`pw: docker run ${image} failed: is Docker (OrbStack) running?`);
-  }
-}
-
-// not spawnSync: the gate's step beside the browsers is timed by the event loop this would hold
-export async function playwrightInContainer(
-  args: readonly string[],
-  env: Readonly<Record<string, string>>,
-): Promise<number> {
-  ensureContainer();
-  const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
-  const child = spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
-    stdio: "inherit",
-  });
-  return new Promise((resolve) => {
-    child.on("error", () => {
-      resolve(1);
-    });
-    child.on("close", (status) => {
-      resolve(status ?? 1);
-    });
-  });
-}
-
-export function copyFromContainer(path: string, to: string): string | undefined {
-  const result = spawnSync("docker", ["cp", `${container}:${path}`, to], { encoding: "utf8" });
-  return result.status === 0 ? undefined : result.stderr;
-}
-
-export function removeInContainer(path: string): void {
-  spawnSync("docker", ["exec", container, "rm", "-rf", path]);
-}
-
-function writeInContainer(path: string, text: string): string | undefined {
-  const dir = path.slice(0, path.lastIndexOf("/"));
-  const result = spawnSync("docker", ["exec", "-i", container, "sh", "-c", `mkdir -p ${dir} && cat > ${path}`], {
-    input: text,
-    encoding: "utf8",
-  });
-  return result.status === 0 ? undefined : result.stderr;
+  return {
+    // not spawnSync: the gate's step beside the browsers is timed by the event loop this would hold
+    playwright(args, env) {
+      const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
+      const child = spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
+        stdio: "inherit",
+      });
+      return new Promise((resolve) => {
+        child.on("error", () => {
+          resolve(1);
+        });
+        child.on("close", (status) => {
+          resolve(status ?? 1);
+        });
+      });
+    },
+    copyFrom(path, to) {
+      const result = spawnSync("docker", ["cp", `${container}:${path}`, to], { encoding: "utf8" });
+      return result.status === 0 ? undefined : result.stderr;
+    },
+    remove(path) {
+      spawnSync("docker", ["exec", container, "rm", "-rf", path]);
+    },
+    write(path, text) {
+      const dir = path.slice(0, path.lastIndexOf("/"));
+      const result = spawnSync("docker", ["exec", "-i", container, "sh", "-c", `mkdir -p ${dir} && cat > ${path}`], {
+        input: text,
+        encoding: "utf8",
+      });
+      return result.status === 0 ? undefined : result.stderr;
+    },
+  };
 }
 
 interface Run {
@@ -149,15 +153,15 @@ interface Ran {
 }
 
 // run.json beside the run's output, so a trace there is read without rerunning
-export async function playwright(run: Run): Promise<Ran> {
-  const runDir = `/tmp/ciderui-run-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
-  const checkout = readCheckout("pw");
-  const status = await playwrightInContainer(run.args, {
+export async function playwright(run: Run, checkout: Checkout, started: Date): Promise<Ran> {
+  const runDir = `/tmp/ciderui-run-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
+  const box = openContainer();
+  const status = await box.playwright(run.args, {
     [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
   });
   const record = runRecord(run, checkout, status);
-  const unwritten = writeInContainer(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
+  const unwritten = box.write(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
   const output = `${container}:${runDir}`;
   console.log(
     unwritten === undefined
@@ -196,7 +200,7 @@ if (import.meta.main) {
     const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     runDist();
     await buildTestSite();
-    process.exit((await playwright({ caller: "pw", args, firefox })).status);
+    process.exit((await playwright({ caller: "pw", args, firefox }, readCheckout("pw"), new Date())).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

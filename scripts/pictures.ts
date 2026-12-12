@@ -10,15 +10,7 @@ import { readExamples, root } from "../test/harness/parts.ts";
 import { drawn, keptHolds, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
 import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
-import {
-  container,
-  containerPathOf,
-  copyFromContainer,
-  git,
-  image,
-  playwrightInContainer,
-  removeInContainer,
-} from "./pw.ts";
+import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
 
 function untar(archive: string, dir: string): void {
   const result = spawnSync("tar", ["-x", "-f", archive, "-C", dir], { encoding: "utf8" });
@@ -84,15 +76,35 @@ function readDrawnByHash(): string {
   return hash.digest("hex").slice(0, 16);
 }
 
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // EPERM: the process is there, another user's
+    return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+}
+
+// the trees a run cut off before its cleanup left, each named for its run's pid: another run's, still going, stay
+export function removeLeftBehind(cache: string): void {
+  for (const entry of existsSync(cache) ? readdirSync(cache) : []) {
+    const pid = Number(entry.split("-")[0]);
+    if (!Number.isInteger(pid) || !isRunning(pid)) {
+      rmSync(join(cache, entry), { recursive: true, force: true });
+    }
+  }
+}
+
 async function takePictures(base: string): Promise<Kept | undefined> {
   const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
-  // a run cut off before its cleanup left its trees: no run is using them now but this one
-  rmSync(cache, { recursive: true, force: true });
-  const trees = join(cache, stamp);
+  removeLeftBehind(cache);
+  const trees = join(cache, `${String(process.pid)}-${stamp}`);
   const out = join(tmpdir(), `ciderui-pictures-${stamp}`);
   const inContainer = `/tmp/ciderui-pictures-${stamp}`;
+  const box = openContainer();
   try {
     for (const [side, rev] of [
       ["base", base],
@@ -104,17 +116,17 @@ async function takePictures(base: string): Promise<Kept | undefined> {
       untar(archive, join(trees, side));
     }
     const examples = { base: readExamples(join(trees, "base")).length, head: readExamples(join(trees, "head")).length };
-    const status = await playwrightInContainer(["test/pictures/pictures.spec.ts", "--project=chromium"], {
+    const status = await box.playwright(["test/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
       [environment.runDir]: `${inContainer}/run`,
     });
     if (status !== 0) {
-      const copied = copyFromContainer(inContainer, out) === undefined;
+      const copied = box.copyFrom(inContainer, out) === undefined;
       console.error(`pictures: the run failed${copied ? `; its output is ${out}` : ", writing nothing"}`);
       return undefined;
     }
-    const uncopied = copyFromContainer(inContainer, out);
+    const uncopied = box.copyFrom(inContainer, out);
     if (uncopied !== undefined) {
       throw new Error(`pictures: docker cp ${container}:${inContainer} ${out}: ${uncopied}`);
     }
@@ -136,7 +148,7 @@ async function takePictures(base: string): Promise<Kept | undefined> {
     return { ...summed, out: join(out, "changed") };
   } finally {
     rmSync(trees, { recursive: true, force: true });
-    removeInContainer(inContainer);
+    box.remove(inContainer);
   }
 }
 

@@ -1,6 +1,6 @@
 // npm run generate (decisions 78, 104): in this order, as each step reads what the last wrote
 import { spawnSync } from "node:child_process";
-import { rewrote, runDist } from "./dist.ts";
+import { runDist } from "./dist.ts";
 import { root } from "../test/harness/parts.ts";
 
 function swift(product: string): void {
@@ -15,9 +15,7 @@ function swift(product: string): void {
 if (import.meta.main) {
   try {
     swift("examples");
-    for (const path of runDist()) {
-      console.log(`${rewrote}${path}`);
-    }
+    runDist();
     swift("generate");
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

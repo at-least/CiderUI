@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { closeSync, constants, existsSync, globSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  existsSync,
+  globSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +19,7 @@ import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { busyOn, gateLine, machineLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
+import { removeLeftBehind } from "../../scripts/pictures.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
 test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first five stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {
@@ -386,4 +397,18 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
     () => playwrightArgs(["--part=btn", "-g", "default"]),
     /^Error: pw: -g beside --part=btn: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
   );
+});
+
+test("a pictures run removes the trees of a run no longer going and keeps a running one's", (context) => {
+  const cache = scratchDirectory(context, "ciderui-pictures-cache-");
+  // a pid above every system's limit is no process's
+  for (const entry of [
+    `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
+    "99999999-2026-12-12T00-00-00-000Z",
+    "loose",
+  ]) {
+    mkdirSync(join(cache, entry));
+  }
+  removeLeftBehind(cache);
+  assert.deepEqual(readdirSync(cache), [`${String(process.pid)}-2026-12-13T00-00-00-000Z`]);
 });

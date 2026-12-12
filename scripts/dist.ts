@@ -34,7 +34,8 @@ function slotTable(themeCSS: string, setSheets: readonly { readonly name: string
 // a sheet is built to a temporary file first, so a failed build leaves the last one whole; the entries sit under
 // node_modules, where their @import "tailwindcss" resolves; the slot table is written only where it changed, so
 // CiderLint's sources are not touched by a run that changed nothing
-export function runDist(): string[] {
+// prints each committed file it rewrote, which the gate's dist step fails on
+export function runDist(): void {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   mkdirSync(sweepDir, { recursive: true });
@@ -80,7 +81,9 @@ export function runDist(): string[] {
       writeFileSync(join(root, slotTablePath), table);
       changed.push(slotTablePath);
     }
-    return changed;
+    for (const path of changed) {
+      console.log(`${rewrote}${path}`);
+    }
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
@@ -88,9 +91,7 @@ export function runDist(): string[] {
 
 if (import.meta.main) {
   try {
-    for (const path of runDist()) {
-      console.log(`${rewrote}${path}`);
-    }
+    runDist();
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
