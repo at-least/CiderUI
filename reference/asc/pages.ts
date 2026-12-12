@@ -1,35 +1,28 @@
-// App Store Connect's pages as reference/asc's probe reads them, by the name its command line takes. A spec reads
-// probes or tokens, exactly one, in a window its width names (2 device pixels): a desktop's 1920, a phone's 390, or
-// one each side of a step of the console's.
-// A path's <app> and <team> are filled from ids.json, outside the repository. A probe's fields are what the page's
-// reader (reader.js) takes, as JSON; a record's probesDigest is of them, so a field moved or renamed fails every check.
+// A path's <app> and <team> are filled from ids.json, outside the repository. A record's probesDigest is of a probe's
+// fields, so a field moved or renamed fails every check.
 
 export interface Probe {
   readonly name: string;
-  // the selector of a host whose shadow root the probe reads in
+  // a host whose shadow root select reads in
   readonly shadow?: string;
   readonly select: string;
-  // the element whose trimmed text this is, of those select finds
+  // trimmed
   readonly text?: string;
-  // the nth (from 0) of the elements select finds, on the page (not hidden) but where unseen is true
+  // from 0, counting only shown elements unless unseen
   readonly nth?: number;
   readonly unseen?: true;
-  // the element so many parents up from the one found
   readonly up?: number;
   readonly pseudo?: string;
   readonly props: readonly string[];
   readonly box?: true;
 }
 
-// the toolkit's --tb-* custom properties on :root whose name starts with a prefix and matches no exclude (regular
-// expressions, the page's)
 export interface Tokens {
   readonly prefixes: readonly string[];
+  // regular expressions
   readonly exclude: readonly string[];
 }
 
-// a spec reads probes, at least one, or tokens, never both: of a spec reading both the record would hold the tokens
-// alone, and one reading neither would pass its check having read nothing
 export type Spec = {
   readonly path: string;
   readonly width: 1920 | 1069 | 1068 | 1025 | 1024 | 1023 | 736 | 735 | 641 | 640 | 390;
@@ -38,7 +31,6 @@ export type Spec = {
   | { readonly tokens: Tokens; readonly probes?: never }
 );
 
-// the property lists the specs read, apple.com's specs' own
 const type = ["font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color"];
 const box = [
   "padding-top",
@@ -598,8 +590,7 @@ const hoverLink: Spec = {
   ],
 };
 
-// the analytics menu's item under the pointer (the page marks it rt-Item--effect--hover): read with the pointer
-// resting on a menu item that is not the current one
+// read with the pointer resting by hand on a menu item that is not the current one
 const hoverMenu: Spec = {
   path: overview,
   width: 1920,

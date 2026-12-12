@@ -1,6 +1,3 @@
-// Playwright's side of the harness: a browser's page opened on a document (document.ts) and driven as a Driver. One of
-// the harness's two drivers, with test/safari/safari.ts, which alone import a browser package (eslint.config.js), but
-// what Playwright loads itself (a spec, the reporter) and the sweeps' sweep.ts.
 import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { call, matchesMedia } from "./driver.ts";
@@ -48,8 +45,7 @@ async function routeFonts(context: BrowserContext, fonts: string): Promise<void>
   );
 }
 
-// the system's settings a sweep reads a page under, beyond a case's: its appearance and Increase Contrast (Reduce
-// Transparency is a browser's launch flag, test/settings/)
+// Reduce Transparency is not here: it is a browser's launch flag (test/settings/)
 export interface Settings {
   readonly systemDark: boolean;
   readonly moreContrast: boolean;
@@ -57,14 +53,10 @@ export interface Settings {
 
 const asSet: Settings = { systemDark: false, moreContrast: false };
 
-// a page of body on the set's stylesheet as the tree holds it, every face loaded and the emulated media what the
-// options asked
 export async function open(browser: Browser, set: Sheet, body: Body, options: PageOptions): Promise<Page> {
   return openDocument(browser, html(readSheet(set, fontsOrigin), body), options);
 }
 
-// a page of a document (html() or sweepDocument()), every face loaded from fonts (this checkout's, or another commit's
-// tree's, test/pictures/) and the emulated media what the options and the settings asked
 export async function openDocument(
   browser: Browser,
   shown: string,

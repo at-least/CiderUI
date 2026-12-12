@@ -15,8 +15,7 @@ import TypedHTML
   #expect(page.document.check() == [])
 }
 
-/// Decision 111: the page writes the one main, so a `Main` given in its content or around it is refused by the page's
-/// check, as no type refuses it.
+/// Decision 111: no type refuses a `Main`, so the page's check does.
 @Test func aMainThePageGivesIsRefusedByItsCheck() {
   let inside = Page(lang: "en", title: "Store", main: [Main(children: ["Hi"])])
   #expect(

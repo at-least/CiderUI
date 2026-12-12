@@ -12,7 +12,6 @@ import Testing
   #expect(isFresh, "\(lucidePath) is stale: run swift run generate")
 }
 
-/// The generated file's header names the version npm installed, which package-lock.json pins.
 @Test func theIconsAreOfTheLucideStaticPackageLockPins() throws {
   let lock = try JSONSerialization.jsonObject(with: Data(repositoryFile("package-lock.json").utf8))
   let packages = try #require((lock as? [String: Any])?["packages"] as? [String: Any])
@@ -20,7 +19,7 @@ import Testing
   #expect(try readLucide(root: repositoryRoot).version == pinned["version"] as? String)
 }
 
-/// So a site's release binary carries only the icons it calls (decision 88): a plain public function is kept whole.
+/// Decision 88.
 @Test func everyIconIsEmittedIntoItsCaller() throws {
   let lucide = try readLucide(root: repositoryRoot)
   let functions = lucide.source.components(separatedBy: "public static func ").count - 1
@@ -50,7 +49,6 @@ import Testing
   #expect(icons.map(\.swiftName) == ["`repeat`"])
 }
 
-/// A string's escapes are read as JSON writes them, a `\u` one as the scalar it names in UTF-8.
 @Test func aStringsEscapesAreReadAsJSONWritesThem() throws {
   let icons = try lucideIcons(#"{"a": [["path", {"d": "M0\u00e9\/"}]]}"#)
   #expect(icons.flatMap(\.shapes).map(\.call) == [#"Path(d: "M0é/", fileID: fileID, line: line)"#])

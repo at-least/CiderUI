@@ -1,7 +1,6 @@
 import TypedHTML
 
-/// Lucide's icons, each an `<svg>` 1em square stroked in `currentColor`; in a line of text a page adds
-/// `class: ["inline"]`, as Tailwind's preflight makes an `<svg>` a block.
+/// In a line of text a page adds `class: ["inline"]`: Tailwind's preflight makes an `<svg>` a block.
 public enum Lucide: Sendable {
   package typealias Icon = @Sendable (_ class: [Class], _ fileID: StaticString, _ line: UInt) -> SVG
 

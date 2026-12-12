@@ -1,8 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// `role="alert"` when `isError`, announced though the page loads with it; otherwise `role="status"`, announced when a
-/// script writes it, so its content may be none.
+/// Its content may be none: a `role="status"` message is announced when a script writes it.
 public struct Message: FlowPart {
   public let content: [any Flow]
 

@@ -1,11 +1,7 @@
-// node reference/press/probe.ts <out>: apple.com's buttons pressed by a real mouse, read live, run by hand (a re-measure
-// changes the record and the looks that read it). It reads what a forced :active could not: a mouse press is a hover
-// too, so whether the hover's rule or the press's draws the edge. Each probe is read at rest (the pointer off it),
-// hovered (the pointer on it) and pressed (the button held down on it, the click cancelled), each state asserted to
-// match :hover and :active as it should, on the targets reference/apple.com's store and home specs read (the store's
-// buttons injected with its classes, the home page's dark tile's own). It writes <out>/records.ts, an ApplePage per
-// page, copied over reference/press/records.ts (then npx prettier --write reference/press) after a look at the change.
-// Run in the image scripts/pw.ts names, so the record names its Chromium:
+// node reference/press/probe.ts <out>: reads what a forced :active cannot, as a mouse press is a hover too: whether the
+// hover's rule or the press's draws the edge. <out>/records.ts is copied over reference/press/records.ts (then npx
+// prettier --write reference/press) after a look at the change. Run in the image scripts/pw.ts names, so the record
+// names its Chromium:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui:ro" -v "$OUT:/out" -w /src/ciderui <image> node reference/press/probe.ts /out
 import { writeFileSync } from "node:fs";
@@ -24,7 +20,6 @@ interface Spec {
   readonly ident: string;
   readonly name: string;
   readonly url: string;
-  // markup put into the page before the probes are read, as reference/apple.com's spec injects it
   readonly inject?: { readonly into: string; readonly html: string };
   readonly targets: readonly Target[];
 }
@@ -99,7 +94,6 @@ async function styles(page: Page, select: string, hover: boolean, active: boolea
   return read.styles;
 }
 
-// the pointer on the target's middle, which must be the target's own: a banner over it would be read instead
 async function center(page: Page, select: string): Promise<{ x: number; y: number }> {
   return page.evaluate((select) => {
     const el = document.querySelector(select);
@@ -119,7 +113,6 @@ async function center(page: Page, select: string): Promise<{ x: number; y: numbe
 
 async function readTarget(page: Page, select: string): Promise<Read> {
   const { x, y } = await center(page, select);
-  // the rest is read with the pointer in the window's corner, off every button
   await page.mouse.move(1, height - 1);
   await settle(playwrightDriver(page));
   const rest = await styles(page, select, false, false);

@@ -1,5 +1,4 @@
-// What reference/press/MEASURED.md and the iPhone's run (test/safari/safari.ts) say of the finger's press, held to the
-// record reference/press/ios.ts wrote: a run of it again that finds otherwise fails here.
+// What reference/press/MEASURED.md and test/safari/safari.ts say of the finger's press, held to ios-records.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { iosPress } from "./ios-records.ts";
@@ -13,7 +12,6 @@ function page(name: string): PageReading {
   return read;
 }
 
-// a probe's readings, each a reading: a target the page did not hold fails
 function readings(from: PageReading, probe: string): Reading[] {
   const all = from.probes[probe] ?? [];
   assert.ok(all.length > 0, `${from.url} has no ${probe}`);

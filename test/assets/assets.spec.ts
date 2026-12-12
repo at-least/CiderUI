@@ -1,4 +1,3 @@
-// What a site links: dist/<set>.css as it ships, and its own utilities' stylesheet after it (README.md).
 import { expect, test } from "@playwright/test";
 import { openDocument } from "../harness/page.ts";
 import { sweepSheet } from "../harness/sheets.ts";

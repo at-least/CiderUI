@@ -16,6 +16,6 @@ Claim 3 failed first in Chromium: the last tab, 3.4px of it in the row, focused 
 
 Measured 2026-10-28 to 2026-11-07, the rows above; results/ holds the runs of 2026-12-09, each with its date and browser.
 
-Claim 2, the tabs' edge fade, went by decision 40; its column is the record of the runs above, read off the window's pixels, not off the computed `mask-image`: the bar on a flat blue ground, once on a `cui-light` page (white behind it, the red channel) and once on a `cui-dark` one (black behind it, the blue channel), the pixel 1px under its top edge saying where the mask let the page through. Each page set its scheme: on air (Dark) a page that followed the system's was black behind the bar, and the fade read as no fade (red 0 at every point).
+Claim 2, the tabs' edge fade, is gone (decision 40); its column is the record of the runs above, read off the window's pixels, not off the computed `mask-image`: the bar on a flat blue ground, once on a `cui-light` page (white behind it, the red channel) and once on a `cui-dark` one (black behind it, the blue channel), the pixel 1px under its top edge saying where the mask let the page through. Each page set its scheme: on air (Dark) a page that followed the system's was black behind the bar, and the fade read as no fade (red 0 at every point).
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/console/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/console/`.

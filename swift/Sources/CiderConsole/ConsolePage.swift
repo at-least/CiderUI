@@ -4,7 +4,7 @@ import TypedHTML
 public struct ConsolePage: Sendable {
   public let document: Document
 
-  /// `overlays` (its `ConsoleDialog`s) are written after the content, outside the `<main>` a page's script may swap.
+  /// `overlays` stand outside the `<main>` a page's script may swap.
   public init(
     lang: LanguageTag, head: [any Metadata] = [],
     scheme: ConsoleScheme? = nil,

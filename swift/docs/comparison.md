@@ -3,7 +3,7 @@
 The Go kit is gone (decision 106); this is the record of its port, its Go names those of the tag go-last and the
 commits before it (`swift/docs/go-last-names.txt`, which `swift/scripts/go-last-names.sh` writes). ciderui's Go parts (`go/site`, `go/console`) checked at run time what Go's types cannot hold: each `need.*`,
 `attr.Dataset` and `panic` of a part, the document's, the `CheckMarkup` run and `ciderui check`'s `cui-` rule. This file
-maps each to where the Swift design catches it, then compares what each language's API can say.
+maps each to where the Swift design catches it, and each Go part's API to its Swift part's.
 
 Where a check went:
 
@@ -44,7 +44,7 @@ trap in each element a part builds of them, not counted:
 | call | rule | sites |
 |---|---|---|
 | `requireURL` | an empty URL | 6 |
-| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:` since decision 111; the chart's plot and bars none since decision 117) | 15 |
+| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:`, decision 111; none on the chart's plot and bars, decision 117) | 15 |
 | `requireDistinct` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
 | `require` | a pattern on a number input, in `ConsoleField`'s (decision 110); a custom command without `--`, in `ConsoleButton`'s (decision 122); an empty title, in `ConsoleDialog`'s (decision 126) | 3 |
@@ -248,42 +248,3 @@ and the rest) are the tool's, not rules.
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `.tbody`, `ConsoleTableColumn<Row>(label:isFigure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |
 | `ConsoleType…` | `ConsoleTypeStyle` |
-
-## What the Swift API says that the Go one cannot
-
-- **Which text must not be empty, in the signature.** TypedHTML's `Words` against `String` marks a label apart from data; Go's
-  `string` is both, so each required field needs its own `need.Field` and its own test.
-- **A choice as a sum type with payloads.** `PillButton.Action.link(_:)` / `.submit(disabled:)`, `Message.Content`,
-  `ConsoleField.Control`, `TextField.Validity.error(_:)`: the element and what it needs are one value; Go spells
-  them as a generic element (`Btn[E thtml.A | thtml.Button]`) plus fields that may contradict it, checked by
-  `need.Unset`.
-- **A required value with no zero value.** A missing `color:`, `size:`, `id:`, `action:` is a missing argument; in Go
-  every field has a zero value, so "absent" is only detectable at run time.
-- **"One at least" as a first and the rest** (`link:otherLinks:`), where Go needs `need.Some`.
-- **Rows typed by the page's own record.** `ConsoleTable<Row>` with closures per column: the compiler ties each cell
-  to its column; Go has no generic closures over a field list without losing the literal form.
-- **No parameter for what the kit owns.** A Swift init lists exactly the page's attributes; Go takes the page's whole
-  element and must refuse the fields it owns (`thtml:"owns=…"`, `need.Unset`, `attr.Dataset`).
-- **Unavailable members that name the fix** (`.primary`, `.medium`, `Words(_:)`), where Go's analyzer or a panic
-  would.
-- **Literal-only values.** `ID`, `FormName`, `LanguageTag`, `Words` cannot be made from a `String` variable without saying so
-  (`"\(x)"`).
-- **The caller's line in every element** by default arguments, where Go reads it only from a panic's stack.
-
-## What the Go API says that the Swift one cannot
-
-- **A refusal of a literal at analysis time, in every site.** ciderui's analyzer refused a `cui-` class literal or an
-  owned field in any site's own code; in Swift a `cui-` literal on the site's own element (`Div(class: ["cui-btn"])`)
-  is refused by CiderLint at the site's build only where its target takes the plugin (DESIGN.md decision 104), and an
-  owned field has no spelling (decision 80).
-- **The page's whole element.** A Go part keeps any attribute the page sets on its element, without the kit adding a
-  parameter; a Swift part takes only the attributes it lists, so a new need is a new parameter (decision 80): ARIA on
-  a field or a dialog, a message's data (decisions 95 and 96).
-- **Any key in a dataset.** Go's `thtml.Dataset` is a map a page fills; the Swift kit takes data only where a site
-  needed it, through `ConsoleButton.ScriptData`.
-- **Checks over the whole markup.** Go's `CheckMarkup` reads the rendered page's classes and `data-*`/`aria-*` values
-  against the stylesheets, a site's own elements among them; the Swift kit holds its own markup to those rules and,
-  of a site's, only what CiderLint reads in its sources, a `cui-` name and a theme slot's utility (rows 2, 7 and 21 of
-  "The markup checks' rules"; its dropped rows are the rest).
-- **An empty string refused before run time where it is a literal**: neither does it, but Go's analyzer could; Swift
-  would need a macro, which this package does not take (decision 94).

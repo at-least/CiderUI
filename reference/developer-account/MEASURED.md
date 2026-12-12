@@ -23,4 +23,4 @@ Chrome 154 on Linux, its window 1920 by 898 at 2 device pixels; read 2026-10-23 
 - Dark, which the site has: read light only.
 - Any width but 1920px.
 
-The probe that read it (`go run ./reference/developer-account`, its specs and its records) was deleted on 2026-12-11, no check reading it: they are in git history at 66eef66f, under `reference/developer-account/`.
+The probe that read it (`go run ./reference/developer-account`, its specs and its records) is in git history at 66eef66f, under `reference/developer-account/`.

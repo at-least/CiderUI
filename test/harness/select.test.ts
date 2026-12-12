@@ -20,7 +20,6 @@ function planned(testCase: Omit<Case, "name" | "example" | "checks">, checks: Ca
   return one;
 }
 
-// what a selection reads, as text: each width and its checks' targets (a reading at rest marked), then each not read
 function shown(selection: Selection): string[] {
   if ("skip" in selection) {
     return [`skip: ${selection.skip}`];

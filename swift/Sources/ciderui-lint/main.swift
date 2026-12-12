@@ -1,9 +1,7 @@
 import CiderLintRules
 import Foundation
 
-// CiderLint's tool: each Swift file named is read and its findings printed as the compiler's errors, so a site's
-// build fails on them. Every file is read before any is judged, so an unreadable one stops the run with its error
-// alone.
+// Every file is read before any is judged, so an unreadable one stops the run with its error alone.
 var sources: [(path: String, text: String)] = []
 for path in CommandLine.arguments.dropFirst() {
   do {

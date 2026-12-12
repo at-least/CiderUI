@@ -2,7 +2,7 @@
 
 Apple's own console, for a site that is one (crashcart, the owner's error tracker: its tables, statuses, sidebar and charts), where apple.com's pages show none of these. Its pages hold an account's data, and only a signed-in browser reaches them (a headless one lands on `/login?targetUrl=%2Fapps&authResult=FAILED`), so they were read in the owner's own Chrome, signed in by the owner.
 
-The October results were read by hand, the spec's script run by Claude in Chrome's javascript tool; `--run` reads through Playwright in a Chrome profile outside the repository that the owner signed in to (`--login`). The command line is `probe.ts`'s (in Go until 2026-12-11, `internal/signedin`'s, in git history at 66eef66f); a result is written only once it passes its check (`asc.ts`'s `verify`: its digests, its path and window, every probe matched, nothing of the account), and only as the records a look table or a sweep reads, `records/<spec>.ts` and `records/tokens.ts`: the whole results the Go probe kept, `results/<spec>.go`, are in git history at 66eef66f. An element is recorded by its tag, classes and role, never its text, link or label; the app's and the team's ids are `<app>` and `<team>`. Read only: the pages were reached by their own links and the address bar; nothing was typed, dismissed, saved or submitted.
+The October results were read by hand, the spec's script run by Claude in Chrome's javascript tool; `--run` reads through Playwright in a Chrome profile outside the repository that the owner signed in to (`--login`). The command line is `probe.ts`'s; a result is written only once it passes its check (`asc.ts`'s `verify`: its digests, its path and window, every probe matched, nothing of the account), and only as the records a look table or a sweep reads, `records/<spec>.ts` and `records/tokens.ts`: the whole results the Go probe kept, `results/<spec>.go`, are in git history at 66eef66f. An element is recorded by its tag, classes and role, never its text, link or label; the app's and the team's ids are `<app>` and `<team>`. Read only: the pages were reached by their own links and the address bar; nothing was typed, dismissed, saved or submitted.
 
 Chrome 154 on Linux, its window 1920 by 954 at 2 device pixels; read 2026-10-23 (17:02 to 17:07 UTC on the 22nd).
 
@@ -69,12 +69,5 @@ The analytics overview, the newer look, steps at the toolkit's own widths, not t
 - States: focused and pressed (hovered only on the analytics page, `hover-*`); a menu or popover opened (the status filter's, an info button's), a dialog. The newer look's Badge, Banner, Tabs, Chip, Popover, EmptyState, inputs and Toggle have no instance in the account: their tokens alone.
 - Other statuses' colors: one app, its builds' green and its version's yellow.
 - Xcode Cloud; Users and Access (its table the builds' component); the sales, payments and business pages, not opened.
-
-```sh
-node reference/asc/probe.ts --login                # sign in, in the profile's Chrome
-node reference/asc/probe.ts --run <spec>           # read, check, write the records it feeds
-node reference/asc/probe.ts <spec>                 # the script to run in a page by hand
-node reference/asc/probe.ts --save <spec> <file>   # check what it handed back, write the records it feeds
-```
 
 A spec no look table or sweep reads is read and checked, and nothing is written; a probe a reader names that the page did not hand back fails the run. `asc.test.ts` holds every record to its readers: each page a reader imports, each probe one it names.

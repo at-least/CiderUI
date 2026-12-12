@@ -1,6 +1,5 @@
-// Every example on every surface of its set, not listed cases: six times a site built on ciderui (crashcart) found a
-// failing pair the cases had not listed. axe-core's rules layout answers (color-contrast, link-in-text-block), each
-// example's surfaces read on one page, the body swapped (decision 64).
+// every example on every surface, not listed cases: six times a site built on ciderui found a failing pair the cases
+// had not listed (decision 64)
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settle } from "../harness/input.ts";

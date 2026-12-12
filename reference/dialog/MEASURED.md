@@ -33,4 +33,4 @@ And a button in a form:
 
 Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (results/; Safari in front of the Mac throughout, results/front-safari.log), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: by the page's script on the iOS simulator (safaridriver's taps never click there), so its opener is never focused and there is no focus to give back, and no key is pressed; by the keyboard in Safari on the Mac (the button focused, Return); by Playwright elsewhere. Claim 7's point is above the panel's middle, not at the window's left edge: below 816px the panel is the window's width, and a point at its edge hits the panel. Not measured: Firefox on macOS, a real iPhone; a click on the layer, which closes apple.com's overlay by its script and nothing here.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/dialog/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/dialog/`.

@@ -28,7 +28,6 @@ export function newsroom(): Page {
         widths: [900, 390],
         states: ["hover"],
       },
-      // last: the page stays open after the click
       {
         name: "menu.open",
         click: "#globalnav-menutrigger-button",

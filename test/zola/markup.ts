@@ -1,14 +1,9 @@
-// What a page of the theme's templates can get wrong that its look does not show: a kit class neither dist/site.css nor
-// the theme's own sheet holds a rule for (a misspelt one draws nothing, in silence), an attribute written twice, an id empty, holding a space or
-// written twice, a reference to an id the page lacks (a skip link to no #main), a stateful aria-* value ARIA holds
-// none of, more than one <main>, and an interactive element or a label inside one of its kind. Zola escapes a
-// listing's text, so every tag here is markup; a comment is none.
+// Zola escapes a listing's text, so every tag here is markup; a comment is none
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "../harness/parts.ts";
 
-// every cui- class the theme's pages' two sheets name: the site set's, the type's included, and the theme's own parts'
-// (decision 116)
+// decision 116
 export function siteClasses(): ReadonlySet<string> {
   const sheets = ["dist/site.css", "zola/static/ciderui-zola.css"].map((path) =>
     readFileSync(join(root, path), "utf8"),
@@ -50,7 +45,6 @@ const ariaValues: Readonly<Record<string, readonly string[]>> = {
   "aria-sort": ["ascending", "descending", "none", "other"],
 };
 
-// a line for each problem, none when there is none
 export function markupProblems(html: string, classes: ReadonlySet<string>): string[] {
   const markup = html.replaceAll(/<!--[\s\S]*?-->/g, "");
   const problems: string[] = [];

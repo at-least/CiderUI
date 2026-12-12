@@ -1,10 +1,4 @@
-// The look tables in real Safari, at integration on the mini's host (decision 102): Safari on macOS through its
-// safaridriver, and Safari on the iOS simulator's iPhone through the same driver, each a WebDriver session WebdriverIO
-// opens. Each table is the value Playwright's look spec reads (test/harness/tables.ts), each case read as select.ts
-// chooses for the target by run.ts's runCase, input.ts's real input and judge.ts's judge, as in Playwright; what Safari
-// cannot be given (a touch screen on the Mac, a pointer on the iPhone, forced colors, reduced motion) is skipped with
-// its reason, and every skip is counted in the run's report. One of the harness's two drivers, with
-// test/harness/page.ts (eslint.config.js).
+// decision 102
 import { createServer } from "node:http";
 import type { Server } from "node:http";
 import { readFileSync } from "node:fs";
@@ -20,23 +14,20 @@ import { ready, runCase } from "../harness/run.ts";
 import { select } from "../harness/select.ts";
 import type { Selection, Target as SelectTarget } from "../harness/select.ts";
 
-// Safari on the Mac, or on the iOS simulator's iPhone
 export type Target = Extract<SelectTarget, "mac" | "ios">;
 
-// each reason a run did not read a case or a check and how many, a line each, by count
 export function skipLines(skips: ReadonlyMap<string, number>): string[] {
   return [...skips]
     .sort(([, one], [, other]) => other - one)
     .map(([reason, count]) => `safari: ${String(count)} not read: ${reason}`);
 }
 
-// whether the console's screen is locked, read off ioreg -n Root -d1 -a: a locked screen's Safari draws no frame and
-// takes no input
+// a locked screen's Safari draws no frame and takes no input
 export function screenLocked(ioreg: string): boolean {
   return /<key>CGSSessionScreenIsLocked<\/key>\s*<true\/>/.test(ioreg);
 }
 
-// a page and the faces it names, served from 127.0.0.1: each case's document at a path of its own, so none is cached
+// each case's document at a path of its own, so Safari caches none
 interface Pages {
   readonly origin: string;
   show(document: string): string;
@@ -88,11 +79,10 @@ async function serve(): Promise<Pages> {
 
 export type Browser = Awaited<ReturnType<typeof remote>>;
 
-// a window Safari cannot be given: the Mac's screen holds none so tall, or the iPhone's is its own
+// the Mac's screen holds no window so tall; the iPhone's window is its own
 class WindowRefused extends Error {}
 
-// Safari driven as Driver: one pointer, a mouse on the Mac and a finger on the iPhone, its state kept between actions;
-// Tab is Option-Tab on the Mac, which moves to links as Safari's own Tab does not by default
+// Option-Tab on the Mac: Safari's own Tab skips links by default
 function safariDriver(browser: Browser, target: Target): Driver {
   const pointer = (actions: readonly Record<string, unknown>[]): Promise<void> =>
     browser.performActions([
@@ -111,7 +101,6 @@ function safariDriver(browser: Browser, target: Target): Driver {
   };
   const driver: Driver = {
     stickyHover: target === "ios",
-    // WebDriver returns the page's JSON untyped, as Playwright's evaluate of a source does
     evaluate: (fn, arg) => browser.executeScript(`return ${call(fn, arg)}`, []),
     hover: async (selector) => {
       await pointer([await onto(selector)]);
@@ -155,7 +144,6 @@ export interface Tally {
   passed: number;
   failed: number;
   readonly failures: string[];
-  // each reason a case or a check was not read, and how many were not
   readonly skips: Map<string, number>;
 }
 
@@ -163,8 +151,6 @@ function skip(tally: Tally, reason: string): void {
   tally.skips.set(reason, (tally.skips.get(reason) ?? 0) + 1);
 }
 
-// a case read in Safari on the target as select.ts chose: its first width's window, ready, the pointer at rest on the
-// Mac, then runCase; a window the Mac's screen cannot give it is counted as not read
 async function readCase(
   browser: Browser,
   pages: Pages,
@@ -218,12 +204,10 @@ async function readCase(
 
 export interface Session {
   readonly target: Target;
-  // the simulator's device, by its UDID, for the iPhone
   readonly device?: string;
 }
 
-// a WebDriver session in Safari on the target, which the caller ends (deleteSession); the caller holds the screen's
-// lock (scripts/safari.ts's onScreen), as safaridriver drives the one Safari
+// the caller holds the screen's lock (scripts/safari.ts's onScreen): safaridriver drives the one Safari
 export async function openSafari(session: Session): Promise<Browser> {
   // safaridriver's own capabilities, which WebdriverIO's types do not name
   const iPhone = {
@@ -238,7 +222,6 @@ export async function openSafari(session: Session): Promise<Browser> {
   });
 }
 
-// every case of the tables read in one Safari session, what each reads chosen before Safari opens
 export async function runSafari(session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
   const chosen = looks.flatMap((look) =>

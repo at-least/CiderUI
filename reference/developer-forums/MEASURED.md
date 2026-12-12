@@ -14,4 +14,4 @@ Chrome 156 on macOS, its window 1920 by 907 at 2 device pixels; read 2026-10-28 
 
 - A phone's width; the last page (its next button's); a list with one page; hovered, pressed and focused states; the forums in dark (the site follows the system's).
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/developer-forums/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/developer-forums/`.

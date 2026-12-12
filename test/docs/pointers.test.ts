@@ -15,10 +15,10 @@ const designCite = /(TypedHTML(?:'s)? )?\b([Dd]ecision|[Rr]ule)s? (\d{1,3}(?:(?:
 const namedClass = /(?:^|[^\w/-])(cui-[a-z][\w-]*)(\*?)/g;
 const numberedItem = /^(\d+)\. \*\*(Withdrawn)?/gm;
 
-// the directories .gitignore names: built, installed, or another checkout's (.claude/worktrees)
+// .gitignore's directories; worktrees holds other checkouts (.claude/worktrees)
 const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
 
-// the repository's files, the untracked among them before git add, read from the tree
+// read from the tree, not git: a file not yet added counts
 function repositoryFiles(dir = ""): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = posix.join(dir, entry.name);
@@ -43,7 +43,6 @@ function globMatches(pattern: string, names: Iterable<string>): boolean {
   return false;
 }
 
-// a path a file names that is not there, each once
 function stalePaths(file: string, text: string, names: ReadonlySet<string>, exists: ReadonlySet<string>): string[] {
   const stale: string[] = [];
   const check = (target: string): void => {
@@ -72,13 +71,11 @@ function stalePaths(file: string, text: string, names: ReadonlySet<string>, exis
 }
 
 interface DesignCounts {
-  // the numbers DESIGN.md's decisions hold: a cite names one of them
   readonly decisions: ReadonlySet<number>;
   readonly rules: number;
   readonly withdrawn: readonly number[];
 }
 
-// a cite of a decision or rule DESIGN.md does not hold, or of a withdrawn decision on a line that does not say so
 function staleCites(text: string, counts: DesignCounts): string[] {
   const stale: string[] = [];
   for (const line of text.split("\n")) {
@@ -104,8 +101,6 @@ function staleCites(text: string, counts: DesignCounts): string[] {
   return stale;
 }
 
-// a class a line names that the kit does not hold (a name ending * any class it starts); a line saying withdrawn names
-// what went
 function staleClasses(text: string, classes: ReadonlySet<string>): string[] {
   const stale: string[] = [];
   for (const line of text.split("\n")) {
@@ -122,7 +117,7 @@ function staleClasses(text: string, classes: ReadonlySet<string>): string[] {
   return stale;
 }
 
-// every cui- class of the two built sheets and the Zola theme's (its own parts', decision 116)
+// decision 116
 function kitClasses(): Set<string> {
   return new Set(
     [...sets.map((set) => `dist/${set}.css`), "zola/static/ciderui-zola.css"].flatMap((sheet) =>

@@ -22,7 +22,6 @@ struct GzipRefused: Error, CustomStringConvertible {
   var description: String { "gzip -dc exited \(status): the bytes are no gzip it reads" }
 }
 
-/// What the system's gzip reads from `bytes`, which it checks against their CRC-32 and length.
 private func gunzipped(_ bytes: [UInt8]) throws -> String {
   let file = FileManager.default.temporaryDirectory.appending(
     path: "ciderui-\(UUID().uuidString).gz")
@@ -46,7 +45,7 @@ struct Gzipped: Sendable, CustomTestStringConvertible {
   let text: String
 }
 
-/// Decision 127: the bytes a client that takes gzip is sent are the stylesheet's text, whole, and carry no time.
+/// Decision 127.
 @Test(arguments: [
   Gzipped(
     testDescription: "the site's", gzipped: SiteStylesheet.gzipped, text: SiteStylesheet.text),

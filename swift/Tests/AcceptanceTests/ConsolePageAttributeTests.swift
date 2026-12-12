@@ -62,9 +62,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   )
 }
 
-/// Decision 125: an element that asks through the page's confirm dialog carries the confirm's question as htmx's
-/// hx-confirm and the dialog's data, the button's after its own and before the page's script data, a form's through
-/// the confirm's hx(_:) and dataset.
+/// Decision 125.
 @Test func aConfirmingButtonAndFormCarryTheQuestionAndTheDialogsData() {
   let ask = ConsoleConfirm(
     question: "Delete job 12?", action: "Delete", detail: "Its runs go too.", destructive: true)
@@ -153,7 +151,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(button.render())")
 }
 
-/// Decision 109: an icon is an `SVG`, a page's own as a Lucide icon, drawn before the label.
+/// Decision 109.
 @Test func aConsoleButtonDrawsThePagesOwnSVGBeforeItsLabel() {
   let mark = SVG(
     viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18),
@@ -171,7 +169,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     scriptData: [
       ConsoleCode.ScriptData(name: "date", value: "20261211"),
       ConsoleCode.ScriptData(name: "pending", value: "Choose a course"),
-      // the code writes no data-* of its own, so a button's name is the page's here
+      // ConsoleCode writes no data-* of its own, so a button's `variant` is the page's here
       ConsoleCode.ScriptData(name: "variant", value: "x"),
     ], children: ["B20261211"])
   #expect(

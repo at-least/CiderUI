@@ -250,11 +250,7 @@ Typed into (`search-typed:*`, read 2026-10-21, three runs alike, and again 2026-
 
 ## Running it
 
-```sh
-docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/apple.com/probe.ts home
-```
-
-`pages/<name>.ts` is a page's spec, `pages.ts` the registry, `spec.ts` what a probe can be; `probe.ts`'s header holds what a probe can do and what reading it cannot show. A run writes the records a look table or a sweep reads, `records/<name>.ts` (`apple.ts`, through `../records.ts`), and nothing of a page no reader reads; `apple.test.ts` holds every record to its readers and to its spec's url and widths. The whole results every page was read into until 2026-12-11 (`results/<name>.go`, every probe at every width, its markup, animations and keyframes, which this file's values cite), the Go probe that wrote them and its `report` step are in git history at da87749d. What a reading taught the harness that neither holds:
+`pages/<name>.ts` is a page's spec, `pages.ts` the registry, `spec.ts` what a probe can be; `probe.ts`'s header holds what a probe can do and what reading it cannot show. A run writes the records a look table or a sweep reads, `records/<name>.ts` (`apple.ts`, through `../records.ts`), and nothing of a page no reader reads; `apple.test.ts` holds every record to its readers and to its spec's url and widths. The whole results every page was read into (`results/<name>.go`, every probe at every width, its markup, animations and keyframes, which this file's values cite), the Go probe that wrote them and its `report` step are in git history at da87749d. What a reading taught the harness that neither holds:
 
 - The store's elements rename after hydration (`rf-ccard-content-eyebrow` in the served HTML is `rf-ccard-content-header-eyebrow` in the page).
 - A touch screen is emulated before the page's load, as its script reads it then (`html.touch`); emulated after, the page keeps `no-touch` and the store's card lifts.

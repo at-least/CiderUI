@@ -2,11 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { line, named, pictureName, tally, verdict } from "./verdict.ts";
 
-// a message of this repository's shape: the subject, a body, the trailers' paragraph, the attribution after it
 const message = (pictures: string): string =>
   `components/site/btn: a lighter border.\n\nThe body.\n\n${pictures}\nGate: npm run gate (passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
 
-// a picture is named by its part, its example and its width
 const btn390 = pictureName("btn", "default", 390);
 const btn900 = pictureName("btn", "default", 900);
 

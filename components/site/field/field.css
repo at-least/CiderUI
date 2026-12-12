@@ -67,11 +67,9 @@
   }
 
   /* rules of their own: a browser that does not know this pseudo-class would
-     drop a selector list naming it. A suggestion the browser previews is shown
-     before the value is set, so :placeholder-shown still holds: the label
-     floats over it here, and the browser's fill is covered by the ground.
-     No check reads them: no input puts on autofill (DESIGN.md, "How a
-     component is proven") */
+     drop a selector list naming it. A previewed suggestion is shown before the
+     value is set, so :placeholder-shown still holds. No check reads them: no
+     input puts on autofill */
   .cui-field-input:-webkit-autofill + .cui-field-label {
     top: 10px;
     font-size: 12px;

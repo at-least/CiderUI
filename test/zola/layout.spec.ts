@@ -1,6 +1,5 @@
-// The Zola theme's test site drawn: built on the host before the run (pw.ts, test/zola/site.ts) and served at its
-// base_url, which its pages link their stylesheets to: served at another origin a page was drawn unstyled, a code line
-// running it 645px wide at 320px, so each page's two stylesheets are counted.
+// served at its base_url: at another origin a page was drawn unstyled (a code line ran it 645px wide at 320px), so
+// each page's two stylesheets are counted
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -16,8 +15,6 @@ const types: Readonly<Record<string, string>> = {
   ".svg": "image/svg+xml",
 };
 
-// a page of the built site at width, every request to its origin answered from the public directory and any other
-// refused
 async function openSite(browser: Browser, width: number): Promise<Page> {
   const publicDir = testSitePublicDir();
   const origin = siteOrigin();

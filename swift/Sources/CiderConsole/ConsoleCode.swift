@@ -18,7 +18,7 @@ public struct ConsoleCode: PhrasingPart {
     ]
   }
 
-  /// The code writes no `data-*` of its own (console-code.css selects none), so it refuses no name.
+  /// Refuses no name: console-code.css selects no `data-*`.
   public struct ScriptData: Sendable {
     let attribute: DataAttribute
 

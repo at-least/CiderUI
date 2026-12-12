@@ -1,5 +1,3 @@
-// A check's verdict: what the page read against what the table wants, in one spelling (normalize.ts), and where it is
-// not, one table of the properties and the stylesheet to mend. Through any driver: no browser package is imported here.
 import { same } from "./normalize.ts";
 import type { Driver } from "./driver.ts";
 import { computeTokens, readValues } from "./read.ts";
@@ -10,7 +8,6 @@ interface Look {
   readonly target: string;
   readonly pseudo: string | null;
   readonly wants: ReadonlyMap<string, Want>;
-  // the part's stylesheet: where a read that is not its want is mended, unless the want is what moved
   readonly css: string;
 }
 
@@ -32,7 +29,6 @@ function table(rows: readonly Row[]): string {
   return [head, ...cells].map((cell) => `  ${line(cell)}`).join("\n");
 }
 
-// the look's verdict on what was read: every want met, or one table of those not and the stylesheet to mend
 export interface Verdict {
   readonly pass: boolean;
   readonly message: string;
@@ -59,8 +55,6 @@ export function verdict(look: Look, read: Readonly<Record<string, string>>): Ver
   };
 }
 
-// a look read in the page through any driver: every property in one getComputedStyle, a token's want computed beside
-// the target, each side in one engine's spelling (normalize.ts)
 export async function judge(driver: Driver, look: Look): Promise<Verdict> {
   const read = await driver.evaluate(readValues, {
     selector: look.target,

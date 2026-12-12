@@ -5,8 +5,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
 {%- endcomponent cui_menu_glyph %}
 
-{#- cui_globalnav: site.GlobalNav without POST links, the skip link before
-    it; links [{ label, href }]. -#}
+{#- cui_globalnav: the Swift kit's GlobalNav without its POST links. -#}
 {% component cui_globalnav(wordmark, home, links, aria_label, skip_label, open_aria_label, close_aria_label) -%}
 {%- if not home %}{{ throw(message="ciderui-zola: the global nav needs the site's base URL (base_url in config.toml)") }}{% endif -%}
 {%- if not wordmark %}{{ throw(message="ciderui-zola: the global nav needs the site's title (title in config.toml)") }}{% endif -%}

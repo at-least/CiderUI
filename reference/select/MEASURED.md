@@ -43,4 +43,4 @@ What the probe found:
 
 Not measured: Firefox on macOS, a real iPhone or iPad; a selection dragged from the page's text across the nav.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/select/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/select/`.

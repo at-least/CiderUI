@@ -1,25 +1,20 @@
-// Which of a case a target reads and which it does not, each not read with its reason: every rule of it, for every
-// target, in one function of values. A run reads what select gives (run.ts's runCase) and reports what it skips:
-// Playwright's engines as a skipped test or a test's annotation, Safari as its report's counts.
+// Every rule of what a target reads, for every target, in one function of values, so Playwright and Safari skip alike.
 import { iosPress } from "../../reference/press/ios-records.ts";
 import { defaultHeight } from "./plan.ts";
 import type { Check, PlannedCase } from "./plan.ts";
 import type { Want, Width } from "./want.ts";
 
-// Playwright's engines, and Safari on the Mac and on the iOS simulator's iPhone
 export type Target = "chromium" | "webkit" | "firefox" | "mac" | "ios";
 
-// the simulator's iPhone (an iPhone 17e) lays out this wide, as apple.com's phone width
+// the simulator's iPhone 17e lays out this wide
 const phoneWidth: Width = 390;
 
-// a check read at a width: its wants, or where atRest names a reason, what its target reads before its state is put on
 export interface Reading {
   readonly check: Check;
   readonly wants: ReadonlyMap<string, Want>;
   readonly atRest?: string;
 }
 
-// a check at a width a target does not read, and why
 export interface Unread {
   readonly width: Width;
   readonly target: string;
@@ -29,21 +24,15 @@ export interface Unread {
 export type Selection =
   | { readonly skip: string }
   | {
-      // the width the page loads at, the first of steps
       readonly first: Width;
-      // each width the window is given, in order, and the checks read at it
       readonly steps: ReadonlyMap<Width, readonly Reading[]>;
       readonly unread: readonly Unread[];
     };
 
-// a finger's press on the iPhone reads as the target at rest: Safari on iOS draws no :active under a held finger on a
-// page with no touch listener, and drew none on apple.com's pills (rule 5 keeps the hover apple.com draws there behind
-// (hover: hover))
 const fingerPress = `reference/press/ios-records.ts: Safari on an iPhone drew no :active under a held finger on apple.com's pills (${iosPress.browser}, ${iosPress.date.slice(0, 10)}), nor on the kit, which writes no script (decision 11)`;
 
 const safari = (target: Target): boolean => target === "mac" || target === "ios";
 
-// why a case is not read on the target, or undefined where it is
 function caseSkip(testCase: PlannedCase, target: Target): string | undefined {
   if (!safari(target)) {
     return testCase.forcedColors && target !== "chromium"
@@ -71,7 +60,6 @@ function caseSkip(testCase: PlannedCase, target: Target): string | undefined {
   return undefined;
 }
 
-// why a check is not read at a width on the target, or undefined where it is: the width first, then the check
 function checkSkip(check: Check, width: Width, target: Target): string | undefined {
   if (target === "ios" && width !== phoneWidth) {
     return `the iPhone's window is ${String(phoneWidth)}px wide: a touch case's other widths are read in Playwright alone`;
@@ -91,8 +79,6 @@ function checkSkip(check: Check, width: Width, target: Target): string | undefin
   return undefined;
 }
 
-// what the target reads of the case: none, with the reason, or the widths its window is given and at each the checks
-// read, every check not read listed with its reason; a case none of whose checks is read is not read
 export function select(testCase: PlannedCase, target: Target): Selection {
   const skip = caseSkip(testCase, target);
   if (skip !== undefined) {

@@ -1,6 +1,5 @@
-// The Zola the theme's checks build with: its min_version (zola/theme.toml), the oldest a site may use, fetched once
-// from its release at the sha256 pinned here into node_modules/.cache (gone with a fresh clone, so a gate there fetches
-// it again), unpacked and published by one rename, so two runs at once leave one binary that runs.
+// the theme's min_version, the oldest Zola a site may use; published by one rename, so two runs at once leave one
+// binary that runs
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -16,8 +15,7 @@ interface Asset {
 
 const release = `https://github.com/getzola/zola/releases/download/v${zolaVersion}/zola-v${zolaVersion}`;
 
-// the release's archive of the one machine a gate runs on, the mini's host: the theme's site is built there, before the
-// image's run
+// the one machine a gate runs on: the theme's site is built on the mini's host, before the image's run
 export const zolaAssets: Readonly<Record<string, Asset>> = {
   "darwin-arm64": {
     url: `${release}-aarch64-apple-darwin.tar.gz`,
@@ -37,7 +35,6 @@ export function zolaAsset(platform: string): Asset {
   return asset;
 }
 
-// the archive's bytes, refused unless they are the pinned ones
 export function verified(asset: Asset, bytes: Uint8Array): Uint8Array {
   const sum = createHash("sha256").update(bytes).digest("hex");
   if (sum !== asset.sha256) {
@@ -46,7 +43,6 @@ export function verified(asset: Asset, bytes: Uint8Array): Uint8Array {
   return bytes;
 }
 
-// the pinned Zola's path, fetched first where the cache lacks it
 export async function fetchZola(
   platform = `${process.platform}-${process.arch}`,
   cache = zolaCache,

@@ -1,18 +1,11 @@
-// What each stylesheet npm run dist builds is built from, and whether the built sheets are still what their sources
-// make. scripts/dist.ts builds each sheet from its entry here and writes the manifest: each sheet's content hash and
-// those of the files Tailwind read for it (the entry's @import files, theirs in turn, and the files of its @source
-// directories), with its entry's own text. Playwright's run (test/harness/setup.ts) and a Safari run refuse a sheet
-// whose sources moved since, before any test reads it. Content hashes, not times: a checkout or a mount keeps neither.
-// No browser package is imported here.
+// Content hashes, not times: a checkout or a mount keeps neither.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parts, root, sets } from "./parts.ts";
 import { readSweepEntries, sweepDir } from "./sheets.ts";
 
-// a sheet npm run dist builds: its entry, a text written for Tailwind or a file of the tree, and where it goes
 export interface Build {
-  // from the root
   readonly output: string;
   readonly entry: { readonly text: string } | { readonly file: string };
 }
@@ -21,8 +14,7 @@ function utilities(sheet: string): string[] {
   return [...readFileSync(join(root, sheet), "utf8").matchAll(/^@utility (cui-[\w-]+)/gm)].map(([, name = ""]) => name);
 }
 
-// a set's sheet: Tailwind's base, Inter, every part of the set by name, the set's slots, every class of the type and of
-// the parts' @utility rules, and every utility an example writes (decision 34)
+// decision 34
 function setEntry(set: string): string {
   const own = parts().filter((part) => part.set === set);
   const sheets = own.map((part) => `${part.dir}/${part.name}.css`);
@@ -38,7 +30,6 @@ function setEntry(set: string): string {
   ].join("\n");
 }
 
-// every sheet npm run dist builds: each set's, the Zola theme's and the sweeps' own (sheets.ts)
 export function builds(): Build[] {
   return [
     ...sets.map((set) => ({ output: `dist/${set}.css`, entry: { text: setEntry(set) } })),
@@ -52,17 +43,14 @@ export function builds(): Build[] {
 
 export const manifestPath = "node_modules/.cache/ciderui-dist.json";
 
-// each built sheet's hash and its sources', by path from the root; "entry" is a written entry's text, the root taken
-// out, so it reads alike in any checkout
+// "entry" is a written entry's text with the root taken out, so it hashes alike in any checkout
 export type Manifest = Readonly<
   Record<string, { readonly sheet: string; readonly sources: Readonly<Record<string, string>> }>
 >;
 
 const hash = (text: string | Buffer): string => createHash("sha256").update(text).digest("hex");
 
-// the files of the tree a CSS text has Tailwind read: its @import files (Tailwind's own, "tailwindcss…", are none) and
-// theirs, and each file of its @source directories, from the root; a form this does not follow is refused, so no file
-// Tailwind reads is left out of the hashes
+// a form this does not follow is refused, so no file Tailwind reads is left out of the hashes
 function readBy(css: string, from: string, found: Set<string>): void {
   for (const [statement, path = ""] of css.matchAll(/@(?:import|source)\s+(?:"([^"]*)")?[^;]*;/g)) {
     if (path.startsWith("tailwindcss") || /^@source\s+inline\(/.test(statement)) {
@@ -87,7 +75,6 @@ function readBy(css: string, from: string, found: Set<string>): void {
   }
 }
 
-// the sources of a build as the tree holds them now, each with its hash
 export function readSources(build: Build): Record<string, string> {
   const found = new Set<string>();
   const hashes: Record<string, string> = {};
@@ -104,13 +91,11 @@ export function readSources(build: Build): Record<string, string> {
   return hashes;
 }
 
-// a built sheet's hash, or undefined where it is not built
 function readSheetHash(output: string): string | undefined {
   const path = join(root, output);
   return existsSync(path) ? hash(readFileSync(path)) : undefined;
 }
 
-// a sheet npm run dist has just built: its hash
 export function readBuiltHash(output: string): string {
   const digest = readSheetHash(output);
   if (digest === undefined) {
@@ -119,15 +104,12 @@ export function readBuiltHash(output: string): string {
   return digest;
 }
 
-// what a manifest of the tree now would hold, read from the tree: each build's sources now, and its sheet as built
 function readTreeManifest(): Manifest {
   return Object.fromEntries(
     builds().map((build) => [build.output, { sheet: readSheetHash(build.output) ?? "", sources: readSources(build) }]),
   );
 }
 
-// each sheet the recorded manifest does not hold as the tree now makes it, a line each naming the first file that
-// moved; none where every sheet is fresh
 export function stale(recorded: Manifest, now: Manifest): string[] {
   const mend = "run npm run dist";
   return Object.entries(now).flatMap(([output, { sheet, sources: nowSources }]) => {
@@ -172,7 +154,6 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
-// throws, naming each stale sheet and npm run dist, where a built sheet is not what the tree's sources make now
 export function refuseStale(): void {
   const path = join(root, manifestPath);
   if (!existsSync(path)) {

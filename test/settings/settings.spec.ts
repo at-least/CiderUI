@@ -1,6 +1,3 @@
-// The system's settings a page must follow, read off every example as it ships, so a new part is held with no line of
-// its own: Increase Contrast and the system's appearance (Reduce Transparency, a browser's launch setting, is
-// transparency.spec.ts).
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { openDocument } from "../harness/page.ts";
@@ -10,7 +7,7 @@ import { one } from "../harness/sweep.ts";
 import { chromiumAlone, colorOf, desktop, examples, setPage, show } from "./settings.ts";
 import { shipped, sweepDocument } from "../harness/document.ts";
 
-// Increase Contrast: secondary text and edges at the text's color
+// Increase Contrast
 const contrast: Readonly<Record<Set, readonly { strong: string; names: readonly string[] }[]>> = {
   site: [
     { strong: "--cui-c-text", names: ["--cui-c-text-2", "--cui-c-text-3", "--cui-c-border", "--cui-c-divider"] },
@@ -57,7 +54,7 @@ for (const set of sets) {
   });
 }
 
-// a hue, on the text or under it, is an accent's, a link's or a status's, held to 4.5:1 (tokens.css)
+// a hue is an accent's, a link's or a status's, held to 4.5:1 (tokens.css)
 function hue(hex: string): boolean {
   const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
   if (channels.some(Number.isNaN)) {

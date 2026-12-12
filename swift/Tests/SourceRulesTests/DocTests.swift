@@ -9,7 +9,6 @@ private func read(_ url: URL) throws -> String {
 private func swiftNames() throws -> SwiftNames {
   let folders = [
     root.appendingPathComponent("swift/Sources"), root.appendingPathComponent("swift/Tests"),
-    // TypedHTML at the version Package.resolved pins, where SwiftPM checks it out
     root.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
   ]
   // the compile-fail snippets hold names that do not compile, so a removed one would stay found
@@ -19,8 +18,7 @@ private func swiftNames() throws -> SwiftNames {
   return try SwiftNames(sources: sources + [read(root.appendingPathComponent("Package.swift"))])
 }
 
-/// What a document may cite besides the Swift kit's names (decision 100). The Go kit is gone (decision 106): its names
-/// are those of go-last and the commits before it, as swift/scripts/go-last-names.sh writes them.
+/// Decisions 100 and 106.
 private func otherNames() throws -> OtherNames {
   let typeScript = try files(under: root, suffix: ".ts").map {
     try read($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
@@ -49,8 +47,6 @@ private func otherNames() throws -> OtherNames {
         .map(String.init)))
 }
 
-/// The documents whose names are read, every section: the agents' (the rules under .claude among them) and README's.
-/// swift/scripts/go-last-names.sh reads the same.
 let documents =
   ["DESIGN.md", "README.md", "CLAUDE.md", "swift/docs/comparison.md"]
   + files(under: root.appendingPathComponent(".claude/rules"), suffix: ".md").map {
@@ -176,7 +172,6 @@ func publicTypes(in source: String) -> [String] {
   return names
 }
 
-/// A span opened by two backquotes, a table cell's code holding a `|`, and a call whose labels repeat one.
 @Test(arguments: [
   ("Cites ``NoSuchThing``.", ["1: `NoSuchThing`"]),
   ("| Swift | Go |\n|---|---|\n| `a|b` | `Btn` |", []),

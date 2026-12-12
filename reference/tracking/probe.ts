@@ -1,6 +1,4 @@
-// node reference/tracking/probe.ts <step>: how far system-ui's widths sit from apple.com's own cut (SF Pro Text, SF Pro
-// Display) at apple.com's sizes, and the letter-spacing that lands the kit's font stack on them (MEASURED.md). One step
-// a run:
+// node reference/tracking/probe.ts <step>, one step a run:
 //
 //	run <browser> <mode>      the mode's script (<mode>.js) in https://www.apple.com/ in the browser, its result written
 //	                          to results/<browser>-<mode>.json, then analyzed; run by hand, as it changes the record
@@ -8,14 +6,9 @@
 //	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
 //	tables                    MEASURED.md's two tables, from results/ and table.ts
 //
-// The browsers: safari and ios through safaridriver (Safari's "Allow remote automation" on; ios on this checkout's
-// own simulator device), holding the Mac screen's lock as npm run safari does, in the Safari WebdriverIO opens; chrome
-// (the installed Google Chrome) through Playwright on this Mac; chromium and firefox through Playwright on Linux, the
-// records' control, in the image scripts/pw.ts names with this checkout mounted writable:
+// safari and ios need Safari's "Allow remote automation" on; chromium and firefox run in the image scripts/pw.ts names:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure
-//
-// The modes: measure, verify, inter.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
@@ -49,13 +42,10 @@ import {
 } from "./tracking.ts";
 import type { BrowserName, Mode } from "./tracking.ts";
 
-// the kit's font stack and its names, read from the tree's tokens.css
 function readFont(): { stack: string; families: string[] } {
   return fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
 }
 
-// the mode's script, read from <mode>.js and called with its arguments (verify's font and inter's face read from the
-// tree), as an expression whose value is a promise of the result
 function readExpression(mode: Mode): string {
   const sizes = scale.map(({ size }) => size);
   const args: Record<Mode, () => unknown[]> = {
@@ -135,7 +125,6 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
   });
 }
 
-// the analysis's font: the stack and its names, which verify alone reads, from the tree
 function readFontOf(mode: Mode): { stack: string; families: string[] } {
   return mode === "verify" ? readFont() : { stack: "", families: [] };
 }

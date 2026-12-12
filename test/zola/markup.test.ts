@@ -1,4 +1,3 @@
-// markupProblems over planted pages: each rule seen refusing, and a whole page passing.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { markupProblems } from "./markup.ts";

@@ -12,8 +12,6 @@ import Testing
   #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
 }
 
-/// Each remainder by 3 of a face's length: none, one byte and two, the last group read whole, of two or of three
-/// letters; `+` and `/` the last two values.
 @Test(arguments: [
   ("YWJj", [0x61, 0x62, 0x63]), ("YQ==", [0x61]), ("YWI=", [0x61, 0x62]), ("+/8=", [0xfb, 0xff]),
 ])

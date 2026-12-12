@@ -1,8 +1,4 @@
-// npm run gate: the gate (decision 106), in order, each step's output shown only when it fails: tsc, eslint,
-// prettier, dist/ (the unit tests and the Swift kit's tests read it; a committed file it rewrites fails the step, as
-// the tree held a stale one), the harness's and the probes' unit tests (the
-// probes' hold each record to what the looks and sweeps read), npm audit, the Swift kit's gate, then the looks and
-// sweeps in Playwright's image, Chromium and WebKit.
+// npm run gate (decision 106)
 import { spawnSync } from "node:child_process";
 import { environment } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
@@ -13,9 +9,7 @@ import { playwright } from "./pw.ts";
 interface Step {
   readonly name: string;
   readonly command: readonly [string, ...string[]];
-  // what to do when the step fails, where its own output does not say
   readonly mend: string;
-  // where the status alone does not say: the step passes when its output is what this wants
   readonly passes?: (stdout: string) => boolean;
 }
 
@@ -42,7 +36,6 @@ export const steps: readonly Step[] = [
   { name: "swift", command: ["swift/scripts/gate.sh"], mend: "the Swift kit's gate: its output is above" },
 ];
 
-// a step's name and seconds when it passed, so the gate's last line can say where the time went
 function run(step: Step): string | undefined {
   const started = Date.now();
   const [command, ...args] = step.command;
@@ -74,7 +67,6 @@ async function main(): Promise<number> {
     }
     times.push(time);
   }
-  // dist/ is the dist step's; the Zola theme's test site is built for the run
   const browsers = Date.now();
   await buildTestSite();
   const status = playwright({ args: [], firefox: process.env[environment.firefox] ?? "" });

@@ -1,7 +1,6 @@
 import TypedHTML
 
-// Decision 107: the refusals no part's init gives `swift run generate` to read (Refusals.generated.swift's), each
-// unavailable, so it is ranked below what it stands beside and taken only by the mistake its message names.
+// Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
 // The Go kit's names (go-last), which an agent may remember.
 

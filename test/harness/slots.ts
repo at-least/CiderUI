@@ -1,9 +1,6 @@
-// The theme's color utilities and the slots each set binds them to, read off theme.css and a set's built sheet: a
-// utility of theme.css (text-body, border-divider) reads a --cui-set-* variable, which each set's sheet binds to one of
-// its own --cui-c-* slots, so a site's own sheet, built once, draws the colors of whichever set its page links. What a
-// slot's utility (text-(--cui-c-text)) is written as instead is this table's. Nothing here imports a browser.
+// A theme utility reads a --cui-set-* variable each set binds to a slot, so a site's own sheet, built once, draws the
+// colors of whichever set its page links (decision 104).
 
-// theme.css's namespaces of a color and the utilities Tailwind makes of each
 const namespaces: readonly { readonly variablePrefix: string; readonly prefixes: readonly string[] }[] = [
   { variablePrefix: "--text-color-", prefixes: ["text"] },
   { variablePrefix: "--background-color-", prefixes: ["bg"] },
@@ -14,24 +11,17 @@ const namespaces: readonly { readonly variablePrefix: string; readonly prefixes:
 ];
 
 interface ThemeColor {
-  // theme.css's variable, --color-divider
   readonly themeVar: string;
-  // the utility Tailwind makes of it, border-divider
   readonly utility: string;
-  // the utility's prefix, border
   readonly prefix: string;
-  // the set's variable it reads, --cui-set-divider
   readonly setVar: string;
 }
 
 const declarations = (block: string): [string, string][] =>
   [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+)(?:;|$)/g)].map(([, name = "", value = ""]) => [name, value.trim()]);
 
-// the custom property a value is var() of alone, or undefined
 const varOf = (value: string): string | undefined => /^var\((--[\w-]+)\)$/.exec(value)?.[1];
 
-// the bodies of theme.css's @theme rules; one holding a rule of its own (an @keyframes) is refused, as this reader would
-// stop at its first } and lose every color after it
 function themeBlocks(text: string): string[] {
   return [...text.matchAll(/@theme[^{]*\{/g)].map((match) => {
     const start = match.index + match[0].length;
@@ -46,7 +36,6 @@ function themeBlocks(text: string): string[] {
   });
 }
 
-// every color utility of theme.css's @theme rules that reads a --cui-set-* variable
 export function themeColors(themeCSS: string): ThemeColor[] {
   return themeBlocks(themeCSS.replaceAll(/\/\*[\s\S]*?\*\//g, "")).flatMap((block) =>
     declarations(block).flatMap(([themeVar, value]) => {
@@ -65,15 +54,11 @@ export function themeColors(themeCSS: string): ThemeColor[] {
 }
 
 interface Bindings {
-  // the stylesheet a set's bindings are written in, site.css or console.css
   readonly sheet: string;
-  // each --cui-set-* variable to its --cui-c-* slot
   readonly bindings: ReadonlyMap<string, string>;
   readonly refusals: readonly string[];
 }
 
-// a set's bindings of its --cui-set-* variables to --cui-c-* slots, read off its built sheet, each a declaration's
-// (after a { or a ;); a variable bound to two slots is refused, naming sheet, where they are written
 export function slotBindings(builtCSS: string, sheet: string): Bindings {
   const bindings = new Map<string, string>();
   const refusals: string[] = [];
@@ -91,9 +76,7 @@ export function slotBindings(builtCSS: string, sheet: string): Bindings {
   return { sheet, bindings, refusals };
 }
 
-// each slot's utility by its prefix, "<prefix>-(<slot>)" to the utility a page writes for it, over the bindings of one
-// set or of several (a site's own sheet is drawn on either); a theme color a set does not bind, and two utilities for
-// one prefix and slot, are refused
+// over several sets' bindings: a site's own sheet is drawn on either
 export function slotUtilities(
   colors: readonly ThemeColor[],
   ...sets: readonly Bindings[]
@@ -125,7 +108,6 @@ export function slotUtilities(
 
 export const slotTablePath = "swift/Sources/CiderLintRules/SlotUtilities.generated.swift";
 
-// the Swift source of CiderLint's table of each slot's utility, which npm run dist writes to slotTablePath
 export function slotTableSwift(utilities: ReadonlyMap<string, string>): string {
   const rows = [...utilities].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return [

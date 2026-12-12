@@ -53,8 +53,7 @@ is written for agents.
   `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
   `Autocomplete.generated.swift` from `swift/Sources/generate/Autocomplete.swift` and each set's
   `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
-  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78). `npm run generate`
-  runs both, with `npm run dist` between.
+  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78).
 
 ## Working here
 

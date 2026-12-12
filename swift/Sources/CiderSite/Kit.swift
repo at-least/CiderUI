@@ -124,7 +124,7 @@ public enum TypeStyle: CaseIterable, Sendable {
   }
 }
 
-/// `dark` darkens the element and all inside it; `light` inside a dark one lightens it again (rule 11).
+/// `light` inside a `dark` one lightens it again (rule 11).
 public enum Scheme: CaseIterable, Sendable {
   case dark
   case light

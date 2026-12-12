@@ -1,6 +1,4 @@
-// npm run safari -- [--mac | --ios] [<part>...]: the parts' look tables in real Safari on this Mac's host, then in
-// Safari on the iOS simulator's iPhone, a device of this checkout's own, at integration (decision 66); --mac or --ios
-// reads one alone. The screen must be unlocked and shown: a locked screen's Safari draws no frame and takes no input.
+// npm run safari -- [--mac | --ios] [<part>...] (decision 66): a locked screen's Safari draws no frame and takes no input
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -14,8 +12,7 @@ import type { Parts } from "../test/harness/tables.ts";
 import { runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
 import type { Tally, Target } from "../test/safari/safari.ts";
 
-// the simulator's device of this checkout, <project>-<checkout folder>: a device another checkout boots or erases
-// would be taken from under a run
+// a device of this checkout's own: one another checkout boots or erases would be taken from under a run
 export function deviceName(checkout: string): string {
   return `ciderui-${basename(checkout)}`;
 }
@@ -46,7 +43,6 @@ export interface SimRuntime {
 }
 
 interface Simctl {
-  // each runtime's devices, by the runtime's identifier
   readonly devices: ReadonlyMap<string, readonly SimDevice[]>;
   readonly runtimes: readonly SimRuntime[];
 }
@@ -67,7 +63,6 @@ function text(value: unknown, key: string): string {
   return read;
 }
 
-// xcrun simctl list --json devices runtimes, each device and runtime read field by field
 export function parseSimctl(json: unknown): Simctl {
   const devices = field(json, "devices");
   const runtimes = field(json, "runtimes");
@@ -105,8 +100,7 @@ function newer(a: SimRuntime, b: SimRuntime): number {
   return b.version.localeCompare(a.version, "en", { numeric: true });
 }
 
-// the device of the name on the newest iOS runtime installed that has one, or the runtime to create it on: a device of
-// a runtime removed is not available, and the newest runtime's is taken before an older one's
+// a device of a removed runtime is not available
 export function chooseDevice(
   listed: Simctl,
   name: string,
@@ -125,7 +119,6 @@ export function chooseDevice(
   return { create: newest.identifier };
 }
 
-// the checkout's device, created if it is not there, booted, light, Safari's remote automation on; its UDID
 export function bootDevice(checkout: string): string {
   const name = deviceName(checkout);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
@@ -146,8 +139,6 @@ export function bootDevice(checkout: string): string {
 
 const appearanceScript = 'tell application "System Events" to tell appearance preferences to';
 
-// the Mac's appearance, dark or not: the console follows it (decision 35), and a case reads a light page, as
-// Playwright's are
 export interface Appearance {
   dark(): boolean;
   setDark(dark: boolean): void;
@@ -160,12 +151,9 @@ const macAppearance: Appearance = {
   },
 };
 
-// written while a run holds a dark Mac light, removed once it gives the dark back: a run killed before it could
-// (SIGKILL, a crash of node itself) leaves it, and the next run gives the dark back first. One per Mac, as the
-// appearance is
+// left by a run killed (SIGKILL) while it held a dark Mac light, so the next run gives the dark back first
 const appearanceMarker = join(homedir(), "Library", "Caches", "ciderui-safari-dark-mode");
 
-// gives back the dark a run cut off left light, if a marker says one did; true where it did
 export function restoreLeft(marker: string, appearance: Appearance): boolean {
   if (!existsSync(marker)) {
     return false;
@@ -175,8 +163,6 @@ export function restoreLeft(marker: string, appearance: Appearance): boolean {
   return true;
 }
 
-// the appearance light while work runs, a marker naming owner left while it is held; the returned function gives the
-// dark back, which the caller calls however the work ends: done, thrown, or a signal
 export function holdLight(marker: string, appearance: Appearance, owner: string): () => void {
   if (!appearance.dark()) {
     return () => undefined;
@@ -188,15 +174,12 @@ export function holdLight(marker: string, appearance: Appearance, owner: string)
   };
 }
 
-// one run on the Mac's screen at a time: the lock every project's macOS UI tests take (the mini's xcodebuild, by
-// /usr/bin/lockf, which is flock(2)) and reference/tracking/probe.ts's Safari runs, as XCUITest clicks the one screen,
-// a run switches the Mac's appearance and a Safari session quits a Safari another runs
+// the lock every project's macOS UI tests take (the mini's xcodebuild, by lockf): XCUITest clicks the one screen, a
+// run switches the Mac's appearance, and a Safari session quits a Safari another runs
 export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tests.lock");
 
-// holds the lock at path until the returned release, saying so through waiting while another holds it. A child lockf
-// holds it until this process's pipe to it closes, so the lock is released however this process ends, a SIGKILL too;
-// in a process group of its own, so a ^C does not end it before this run's handler has given the appearance back,
-// which another run would find half switched
+// a child lockf holds it until this process's pipe to it closes, so a SIGKILL releases it too; in a process group of
+// its own, so a ^C does not end it before this run's handler has given the appearance back
 export async function holdLock(path: string, waiting: (line: string) => void): Promise<() => Promise<void>> {
   if (spawnSync("/usr/bin/lockf", ["-k", "-t", "0", path, "/usr/bin/true"]).status !== 0) {
     waiting(`safari: waiting for another run on this Mac's screen to finish (${path}: macOS UI tests share it)`);
@@ -229,17 +212,12 @@ interface Screen {
   readonly lock: string;
   readonly marker: string;
   readonly appearance: Appearance;
-  // the Mac's appearance while the work runs: held light (the Mac's Safari run), or as it is (the iPhone's)
   readonly held: "light" | "as it is";
   readonly owner: string;
 }
 
-// SIGINT and SIGTERM: a run stopped by either gives the screen back and exits 1
 export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
-// work run holding the screen's lock and the appearance as screen.held says, a dark Mac a run killed outright left
-// light given back first; the appearance given back and the lock released however it ends: done, thrown, or one of
-// exitOn's signals, on which the process exits 1
 export async function onScreen<T>(
   screen: Screen,
   exitOn: readonly NodeJS.Signals[],
@@ -285,12 +263,10 @@ function report(target: Target, tally: Tally, seconds: number): void {
   );
 }
 
-// this Mac's screen, as a run on it holds it: owner names the run in the marker a dark Mac held light leaves
 export function macScreen(owner: string, held: Screen["held"]): Screen {
   return { lock: screenLockPath, marker: appearanceMarker, appearance: macAppearance, held, owner };
 }
 
-// whether this Mac's screen is locked, where Safari draws no frame and takes no input
 export function macScreenLocked(): boolean {
   return screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]));
 }
@@ -303,7 +279,6 @@ interface Arguments {
   readonly parts: Parts;
 }
 
-// the command's arguments: the Mac and then the iPhone, or the one --mac or --ios names, and the parts named
 export function parseArguments(args: readonly string[]): Arguments {
   const flags = args.filter((arg) => arg.startsWith("-"));
   const unknown = flags.filter((flag) => flag !== "--mac" && flag !== "--ios");
@@ -318,7 +293,6 @@ export function parseArguments(args: readonly string[]): Arguments {
   return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
 
-// a target's run; false where a case failed or the screen was locked
 async function runTarget(target: Target, looks: readonly PlannedLook[]): Promise<boolean> {
   const started = Date.now();
   const screen = macScreen(

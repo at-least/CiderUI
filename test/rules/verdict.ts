@@ -1,7 +1,3 @@
-// The rules sweep's verdicts on what it read: a keyboard stop's focused outline against apple.com's ring (rule 9), and a
-// console stop's outline against its ground (WCAG 2.2's 1.4.11). No browser.
-
-// a focus ring's properties
 export const outline = ["outline-style", "outline-color", "outline-width", "outline-offset"] as const;
 
 export type Ring = Readonly<Record<(typeof outline)[number], string>>;
@@ -12,17 +8,12 @@ export const noRing: readonly string[] = ["cui-field-input"];
 // rule 9's moved rings: a control at an edge that clips draws the ring inside itself, its own width in
 export const ringInside: readonly string[] = [".cui-console-sidebar-footer .cui-console-btn"];
 
-// a keyboard stop of an example and its outline, focused
 export interface TabStop {
-  // its own classes
   readonly own: readonly string[];
-  // the ringInside selector it matches, or ""
   readonly inside: string;
   readonly focused: Ring;
 }
 
-// a stop's focused outline against the ring: the properties off (none for a part noRing lets off), and the exceptions
-// of noRing and ringInside the stop used
 export function focusVerdict(stop: TabStop, ring: Ring): { off: string[]; used: string[] } {
   const used: string[] = [];
   const want: Ring = stop.inside === "" ? ring : { ...ring, "outline-offset": `-${ring["outline-width"]}` };
@@ -36,11 +27,9 @@ export function focusVerdict(stop: TabStop, ring: Ring): { off: string[]; used: 
   if (exempt.length === 0) {
     return { off, used };
   }
-  // an exception is used only where its stop draws other than the ring
   return { off: [], used: off.length > 0 ? [...used, ...exempt] : used };
 }
 
-// the exceptions of noRing and ringInside no stop used, in their order
 export function idleExceptions(used: ReadonlySet<string>): string[] {
   return [...noRing, ...ringInside].filter((name) => !used.has(name));
 }
@@ -76,21 +65,18 @@ export interface Painted {
   readonly fill: RGB;
 }
 
-// a focused stop's outline as read and painted
 export interface OutlineRead {
-  // the example and its surface, "<example> on <surface>"
+  // "<example> on <surface>"
   readonly example: string;
   readonly width: number;
   readonly stop: string;
   readonly style: string;
   readonly lineWidth: string;
-  // painted only for an outline of some width
   readonly painted: Painted | undefined;
 }
 
 const rgb = (color: RGB): string => `rgb(${color.join(", ")})`;
 
-// one focused outline judged: its failures, and the stop as letOff names it where that list lets its contrast off
 export function outlineVerdict(read: OutlineRead, letOff: readonly string[]): { failures: string[]; letOffAs: string } {
   const where = `${read.example} at ${String(read.width)}px`;
   if (read.style === "none" || read.lineWidth === "0px" || read.painted === undefined) {

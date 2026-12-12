@@ -1,48 +1,34 @@
-// A browser as the harness drives it: real input and code run in the page. Playwright's page (page.ts: every gate's
-// Chromium and WebKit, Firefox at integration) and a WebDriver session of Safari (test/safari/) each implement it, so a
-// look table is read by one loop (run.ts's runCase), one input (input.ts) and one judge (judge.ts) in every browser. No
-// browser package is imported here.
-
-// what a page is sent as a function's argument: JSON, which both drivers send, so tsc refuses a value JSON would change
-// (undefined inside an object, a Map, NaN)
+// both drivers send an argument as JSON, so tsc refuses a value JSON would change (undefined inside an object, a Map, NaN)
 export type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json };
 
 export interface Driver {
-  // runs fn in the page, its source alone sent: every function it calls is inside it
+  // fn's source alone is sent: every function it calls is inside it
   evaluate<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
-  // whether the element a finger last tapped keeps :hover, as Safari on the iPhone keeps it until another is tapped
+  // Safari on the iPhone keeps :hover on the element a finger last tapped until another is tapped
   readonly stickyHover: boolean;
-  // the pointer onto the center of the first element the selector finds
   hover(selector: string): Promise<void>;
-  // a click on the first element the selector finds
   click(selector: string): Promise<void>;
-  // the pointer's button (a finger on a touch screen) held down where the pointer is, and let go
   down(): Promise<void>;
   up(): Promise<void>;
-  // the pointer to a point of the window
   move(x: number, y: number): Promise<void>;
-  // a key pressed on the page as it is: Tab moves the focus to the next control, links among them
+  // Tab stops on links too, in every driver
   key(key: "Tab" | "Escape"): Promise<void>;
-  // the window's content resized
   resize(width: number, height: number): Promise<void>;
 }
 
-// a call of fn on arg as the page runs it: fn's source and arg's JSON, which is all either driver sends
 export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): string {
   return `(${fn.toString()})(${arg === undefined ? "" : JSON.stringify(arg)})`;
 }
 
 declare global {
   interface Window {
-    // while true, a click is cancelled before the page sees it: input.ts's release of a press; undefined until
-    // listenForCancelledClicks listens
     cuiCancelClicks?: boolean;
   }
 }
 
-// What both drivers run in the page, each function whole: page.evaluate and WebDriver send a function's source alone.
+// Each function below runs in the page whole: a driver sends its source alone.
 
-// a click cancelled while window.cuiCancelClicks is set, so a press released on a link follows nothing
+// so a press released on a link follows nothing
 export function listenForCancelledClicks(): void {
   window.cuiCancelClicks = false;
   addEventListener(
@@ -57,7 +43,6 @@ export function listenForCancelledClicks(): void {
   );
 }
 
-// refused before listenForCancelledClicks ran (run.ts's ready), where a click would be followed after all
 export function cancelClicks(on: boolean): void {
   if (window.cuiCancelClicks === undefined) {
     throw new Error(
@@ -67,7 +52,6 @@ export function cancelClicks(on: boolean): void {
   window.cuiCancelClicks = on;
 }
 
-// the faces that failed to load, once every face asked for has settled
 export function failedFaces(): Promise<string[]> {
   return document.fonts.ready.then((faces) =>
     [...faces]
@@ -80,7 +64,6 @@ export function matchesMedia(query: string): boolean {
   return matchMedia(query).matches;
 }
 
-// two frames, then every finite animation and transition running to its end, then two frames more
 export async function settleFrames(): Promise<void> {
   const frames = (): Promise<void> =>
     new Promise((resolve) => {
@@ -106,7 +89,6 @@ export async function settleFrames(): Promise<void> {
   await frames();
 }
 
-// a mark focused at the page's start, in no tab order, which the next Tab leaves
 export function markTabStart(): void {
   const mark = document.createElement("span");
   mark.id = "cui-tab-start";
@@ -129,8 +111,6 @@ export function blurFocus(): void {
   }
 }
 
-// a corner of the window where the page alone is: a footer or a sidebar may fill another, a sheet in the top layer
-// every one
 export function bareCorner(): [number, number] {
   const corners: [number, number][] = [
     [0, innerHeight - 1],
@@ -145,9 +125,7 @@ export function bareCorner(): [number, number] {
   return bare ?? corners[0] ?? [0, 0];
 }
 
-// the kit's parts the pointer hovers, but a sheet in the top layer (a modal dialog's backdrop, an open popover the
-// window's size) and what holds it, which fill every corner, as a user's pointer would hover them wherever it rests;
-// the page's own blocks hover nothing a kit rule reads: a part is an element of a cui- class
+// a top-layer sheet and what holds it are left out: they fill every corner, so a resting pointer hovers them anyway
 export function hoveredParts(): string[] {
   return [...document.querySelectorAll(":hover")]
     .filter((el) => el !== document.documentElement && el !== document.body)
@@ -156,7 +134,6 @@ export function hoveredParts(): string[] {
     .map((el) => [el.tagName.toLowerCase(), ...el.classList].join("."));
 }
 
-// every animation running held at its start, so the reads after cannot see a later frame
 export function holdAnimations(): void {
   for (const animation of document.getAnimations()) {
     animation.pause();
@@ -164,7 +141,6 @@ export function holdAnimations(): void {
   }
 }
 
-// a checkbox's indeterminate, a property only a page's script sets, on the first element the selector finds
 export function setIndeterminate(selector: string): void {
   const el = document.querySelector(selector);
   if (!(el instanceof HTMLInputElement && el.type === "checkbox")) {
@@ -173,8 +149,7 @@ export function setIndeterminate(selector: string): void {
   el.indeterminate = true;
 }
 
-// the first element the selector finds scrolled into view where it is not, then its center in the window: where a
-// pointer moved onto it lands, as Playwright's hover lands
+// where Playwright's hover lands
 export function centerScrolledIntoView(selector: string): [number, number] {
   const el = document.querySelector(selector);
   if (el === null) {

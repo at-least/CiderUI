@@ -3,7 +3,7 @@ import TypedHTML
 
 public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
-  /// The `<tbody>` the table writes, alone: a reply that swaps the rows renders it.
+  /// For a reply that swaps the rows.
   public let tbody: Tbody
   let columns: [ConsoleTableColumn<Row>]
 
@@ -110,8 +110,7 @@ public struct ConsoleTableCell: PhrasingPart {
     let site = CallSite(fileID: fileID, line: line)
     var words: [any Phrasing] = []
     if let href {
-      // Decision 74: a record of a blank name still links, its words the table's mark for none (decision 97), so the
-      // row keeps its way and the link a name.
+      // Decision 74: a blank name still links, its words the table's mark for none (decision 97).
       let text = label.allSatisfy(\.isWhitespace) ? "—" : label
       words.append(
         A(href: href, class: [Kit.tableLink], children: [text], fileID: fileID, line: line))

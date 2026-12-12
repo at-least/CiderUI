@@ -12,4 +12,4 @@ On iPhone 18 Pro's page the note's `scroll-margin-top` is 0px before the click a
 
 ciderui has no local nav (decision 33). A local nav brought back wants iPhone 18 Pro's way, `:target`'s `scroll-margin-top` the bar's height: without it the note lands 0px down, under the bar.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/anchor/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/anchor/`.

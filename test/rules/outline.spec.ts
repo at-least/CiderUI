@@ -1,6 +1,4 @@
-// Every console control's focus outline stands 3:1 off the ground it is drawn on (WCAG 2.2's 1.4.11), on each surface
-// of the set, at a phone's width and the desktop's: each stop focused as a keyboard does (walk.ts), its outline painted
-// over what is under it as the page lays one color over another.
+// WCAG 2.2's 1.4.11
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
@@ -15,8 +13,7 @@ import { shipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 
-// a stop no one sees, a checkbox's input at opacity 0, shows its focus on the element after it: that element is marked
-// data-cui-outlined
+// a checkbox's input, at opacity 0, shows its focus on the element after it
 function markOutlined(stop: string): void {
   const e = document.querySelector(stop);
   if (e === null) {
@@ -34,8 +31,7 @@ function markOutlined(stop: string): void {
   drawn.setAttribute("data-cui-outlined", "");
 }
 
-// what a page draws, read off a canvas, which lays one color over another as the page does; an outline inside its
-// element is drawn on the element's own fill
+// a canvas lays one color over another as the page does
 function paint({ outlineColor, fill, inside }: { outlineColor: string; fill: string; inside: boolean }): Painted {
   const context = document.createElement("canvas").getContext("2d");
   if (context === null) {
@@ -61,7 +57,6 @@ function paint({ outlineColor, fill, inside }: { outlineColor: string; fill: str
   return { ground: over(ground), outline: over([...ground, outlineColor]), fill: over([...under, fill]) };
 }
 
-// each stop's focused outline, and each stop not read (a stop not drawn at this width is the walk's at the other)
 async function readOutlines(
   page: Page,
   example: string,
@@ -94,9 +89,6 @@ async function readOutlines(
   };
 }
 
-// one console example's focused outlines on each surface at each width, on a page of its own, and the stops not read
-// there, each "<example> on <surface> at <width>px: <stop>: <why>": a stop the page does not draw (in a closed dialog,
-// at a width that hides it)
 async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: OutlineRead[]; unread: string[] }> {
   const page = await openDocument(browser, sweepDocument(shipped("console"), ""), {
     width: 1200,
@@ -114,7 +106,7 @@ async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: 
       },
       on(surface, example),
     );
-    // a phone's width too: there a row of tabs scrolls and the sidebar's button shows
+    // at a phone's width a row of tabs scrolls and the sidebar's button shows
     for (const width of [390, 1200]) {
       await page.setViewportSize({ width, height: defaultHeight });
       const where = `${example.id} on ${surface.name}`;
@@ -136,7 +128,6 @@ for (const example of consoleExamples) {
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
     const { reads, unread } = await outlinesOf(browser, example);
-    // every outline's line and every stop not read kept in the run's annotations (--reporter=json)
     test.info().annotations.push(
       ...unread.map((line) => ({ type: "stop not read", description: line })),
       ...reads.flatMap((read) =>
@@ -154,7 +145,6 @@ for (const example of consoleExamples) {
   });
 }
 
-// each stop the list lets off is read under 3:1, so the list holds only what is short
 test("every outline listed as short is still read under 3:1", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
   const listed = new Set(shortOnADarkCardsBanner.map((known) => known.split(" on ")[0] ?? ""));

@@ -1,5 +1,3 @@
-// A case read through a Driver, as select.ts chose it for the target: one loop for Playwright's engines and Safari
-// (test/safari/). No browser package is imported here.
 import { failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
 import type { Driver } from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
@@ -10,8 +8,6 @@ import { readValues } from "./read.ts";
 import type { Reading } from "./select.ts";
 import type { Want, Width } from "./want.ts";
 
-// a page loaded made ready for a case: clicks cancellable, every face loaded, the emulated media what the case asked,
-// settled
 export async function ready(driver: Driver, options: { readonly touch: boolean; readonly forcedColors: boolean }) {
   await driver.evaluate(listenForCancelledClicks, undefined);
   const failed = await driver.evaluate(failedFaces, undefined);
@@ -29,7 +25,6 @@ export async function ready(driver: Driver, options: { readonly touch: boolean; 
   await settle(driver);
 }
 
-// what a verdict names a check by: the part, the case, the width, the target and the state put on it
 export function checkLabel(part: string, caseName: string, width: Width, check: Check): string {
   const state =
     check.state === undefined
@@ -38,9 +33,6 @@ export function checkLabel(part: string, caseName: string, width: Width, check: 
   return `${part} ${caseName} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`;
 }
 
-// a case on a page whose window is opened's width: its inputs, then at each of steps' widths (the window resized to
-// it) each check read there, its state put on by real input and taken off again, each verdict handed to judged as it
-// comes
 export async function runCase(
   driver: Driver,
   table: Pick<PlannedLook, "part" | "css">,
@@ -74,7 +66,6 @@ export async function runCase(
   }
 }
 
-// each of a check's properties as the target reads before its state is put on, wanted with the reason
 async function restWants(
   driver: Driver,
   check: Check,

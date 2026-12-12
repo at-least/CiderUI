@@ -2,9 +2,6 @@ import CiderSite
 import Testing
 import TypedHTML
 
-// The markup the site set's stylesheet and assistive technology read: each part's classes, ids and their wiring,
-// roles and data-* variants, read back from what the part renders.
-
 private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> String {
   GlobalNav(
     wordmark: "Cider", home: "/", link: link, otherLinks: otherLinks, ariaLabel: "Global",

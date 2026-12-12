@@ -1,21 +1,16 @@
 import Foundation
 
-/// Decision 107: beside each public init of a set's parts, an unavailable twin for each common mistake, so the
-/// compiler's first error names the fix. Read from the parts' sources, so a twin cannot drift from its init.
+/// Decision 107. Read from the parts' sources, so a twin cannot drift from its init. A twin is unavailable, so the
+/// compiler ranks it below the part's own init and takes it only for a call that makes its mistake.
 struct Refusals: Sendable {
   let module: String
-  /// The modules the generated file imports, in the order written.
   let imports: [String]
-  /// How each required parameter of no plain type is written, keyed `<type>.<label>`: a part's new one stops the
-  /// generator until it is added, and one no init takes stops it too.
   let requiredPhrases: [String: String]
-  /// The forms another library or the Go kit writes a parameter in.
   let substitutions: [Substitution]
 
   var sourcesPath: String { generate.sourcesPath(of: module) }
   var generatedPath: String { "\(sourcesPath)/Refusals.generated.swift" }
 
-  /// The generated file, from the module's part files in the order given.
   func source(files: [SourceFile]) throws -> String {
     var inits: [PartInit] = []
     var types: Set<String> = []
@@ -50,8 +45,6 @@ struct Refusals: Sendable {
 
       \(imports.map { "import \($0)" }.joined(separator: "\n"))
 
-      // Decision 107: each init is unavailable, so it is ranked below the part's own and taken only by a call that
-      // makes the mistake its message names.
 
       """ + blocks.joined(separator: "\n")
   }
@@ -75,7 +68,7 @@ struct Refusals: Sendable {
 
         """)
     }
-    // A String where a value made from a literal is taken; required, so the twin matches only a call that makes it.
+    // required, so the twin matches only a call that passes a String
     for (place, parameter) in parameters.enumerated() {
       guard let message = stringMessage(parameter) else { continue }
       var replaced = parameters
@@ -84,7 +77,6 @@ struct Refusals: Sendable {
         label: parameter.label, type: optional ? "String?" : "String", defaultText: "")
       twin(message, parameters: replaced)
     }
-    // "One at least" written as one list.
     for (place, first) in parameters.enumerated() {
       let others = "other" + first.label.prefix(1).uppercased() + first.label.dropFirst() + "s"
       guard let otherPlace = parameters.firstIndex(where: { $0.label == others }) else { continue }
@@ -96,11 +88,10 @@ struct Refusals: Sendable {
         "\(partInit.type) takes \(first.label): the first and \(others): the rest, so it has one at least",
         parameters: replaced)
     }
-    // A required parameter left out whose value the compiler's error does not say how to write.
     for (place, parameter) in parameters.enumerated() where !parameter.isPlain {
       var replaced = parameters
       replaced.remove(at: place)
-      // Another init takes the call without it (`ConsoleButton`'s `confirm:`, whose init without it is the plain one).
+      // another init takes the call without it (`ConsoleButton`'s `confirm:`)
       if siblings.contains(where: { $0.parameters.map(\.label) == replaced.map(\.label) }) {
         continue
       }
@@ -151,7 +142,7 @@ struct Refusals: Sendable {
   }
 }
 
-/// A parameter written in another library's form or the Go kit's: the twin takes `written` in its place.
+/// A parameter as another library or the Go kit writes it.
 struct Substitution: Sendable {
   let type: String
   let label: String
@@ -159,7 +150,7 @@ struct Substitution: Sendable {
   let message: String
 }
 
-/// Every part's `icon:` given phrasing: one message, as the parameter is one type (decision 109).
+/// Decision 109.
 private let iconIsAGlyph =
   "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
 
@@ -343,19 +334,16 @@ let refusals = [
     ]),
 ]
 
-/// A Swift file of a module: its path from the repository's root, and its text.
 struct SourceFile: Sendable {
   let path: String
   let text: String
 }
 
-/// The folder of a module's sources, from the repository's root.
 func sourcesPath(of module: String) -> String {
   "swift/Sources/\(module)"
 }
 
-/// The files of a module the reader takes, in name order: each `.swift` file but the generated ones and the
-/// hand-written `Refusals.swift`, beside no part's init.
+/// Not `Refusals.swift`: its unavailable inits are no part's.
 func readPartFiles(of module: String, root: String) throws -> [SourceFile] {
   let folder = sourcesPath(of: module)
   return try FileManager.default.contentsOfDirectory(atPath: root + "/" + folder)
@@ -372,7 +360,7 @@ func readPartFiles(of module: String, root: String) throws -> [SourceFile] {
 struct PartInit {
   let type: String
   let parameters: [Parameter]
-  /// The init's first line, counted from 1, and its lines through its closing brace.
+  /// Counted from 1.
   let line: Int
   let text: String
 }
@@ -411,8 +399,7 @@ struct Parameter: Equatable {
   }
 }
 
-/// Each `public init(` of a type, the type named by the declarations around it, read by their indentation
-/// (swift-format's two spaces, which `swift/scripts/swift-format.sh lint` holds); each type's path into `types`.
+/// A type is read by its indentation, which `swift/scripts/swift-format.sh lint` holds.
 func partInits(in file: SourceFile, types declared: inout Set<String>) throws -> [PartInit] {
   var types: [(indent: Int, name: String)] = []
   var inits: [PartInit] = []
@@ -443,8 +430,6 @@ func partInits(in file: SourceFile, types declared: inout Set<String>) throws ->
   return inits
 }
 
-/// The lines of the declaration starting at `place` through its closing brace, the first line after it at its own
-/// indentation that is `}` (swift-format's layout).
 func declaration(in lines: [Substring], at place: Int, of path: String) throws -> String {
   let indent = lines[place].prefix { $0 == " " }
   guard let end = lines[place...].firstIndex(where: { $0 == indent + "}" }) else {
@@ -456,8 +441,6 @@ func declaration(in lines: [Substring], at place: Int, of path: String) throws -
   return lines[place...end].joined(separator: "\n")
 }
 
-/// The comma-separated parts of the parenthesized list `text` starts with, each its spaces collapsed: a comma inside
-/// brackets, parentheses, angle brackets or a string literal does not split.
 func topLevelParts(ofParenthesized text: Substring) -> [String] {
   var parts: [String] = []
   var current = ""

@@ -1,9 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// Decision 111: the page writes its `<main id="main" tabindex="-1">`, the skip link's target, around `main:`;
-/// `beforeMain:` stands before it (the global nav, a ribbon), `afterMain:` after it (the footer, scripts, dialogs).
-/// The page's own head comes after the set's stylesheet, so the page's own sheet wins over a part.
+/// Decision 111. The page's own head comes after the set's stylesheet, so the page's own sheet wins over a part.
 public struct Page: Sendable {
   public let document: Document
 

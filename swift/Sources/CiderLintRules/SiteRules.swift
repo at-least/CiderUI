@@ -1,7 +1,5 @@
 import SourceRules
 
-/// What a site's own source may not write: a `cui-` name, which only the kit's parts write, and a theme slot's
-/// utility (`text-(--cui-c-text)`), which the sets name by the color (`text-body`). Each finding names what to write.
 package func siteFindings(_ source: String) -> [SourceFinding] {
   lex(source).filter { $0.kind == .string }.flatMap(literalFindings)
 }
@@ -29,8 +27,7 @@ private func literalFindings(_ literal: Token) -> [SourceFinding] {
   return findings
 }
 
-/// A literal's text with each escape (`\n`) and interpolation (`\(x)`) a space, its newlines kept: the lexer gives the
-/// strings inside an interpolation as tokens of their own, read there.
+/// An interpolation is blanked: the lexer gives the strings inside one as tokens of their own.
 private func withoutEscapes(_ text: [Character]) -> [Character] {
   var out = text
   var at = 0
@@ -60,7 +57,6 @@ private func isSeparator(_ character: Character) -> Bool {
   character.isWhitespace || "\"'<>=,;{}".contains(character)
 }
 
-/// `name` is `word` from its `cui-`.
 private func fix(for word: String, name: String) -> String {
   if let utility = slotUtility(word) {
     return "reads ciderui's color variable directly: write \(utility)"
@@ -80,8 +76,6 @@ private func fix(for word: String, name: String) -> String {
     "no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
 }
 
-/// `text-(--cui-c-text)`, `hover:bg-(--cui-c-x)/50` and `!text-(--cui-c-x)` to what the sets name the slot's color, variants and modifier
-/// kept.
 private func slotUtility(_ word: String) -> String? {
   guard let open = word.firstRange(of: "-(--cui-c-"),
     let close = word[open.upperBound...].firstIndex(of: ")")
@@ -101,15 +95,12 @@ private func slotUtility(_ word: String) -> String? {
   return variants + utility + word[word.index(after: close)...]
 }
 
-/// The public parts that write a kit name, by the longest of `partsOfPrefix`'s prefixes it is or starts with before a `-`.
 func parts(ofName name: String) -> [String]? {
   partsOfPrefix.filter { name == $0.key || name.hasPrefix($0.key + "-") }.max {
     $0.key.count < $1.key.count
   }?.value
 }
 
-/// Each block of the kit's classes and ids to the public parts that write it; `ciderLintNamesAPartForEveryKitName`
-/// holds every `Kit` constant to a row and every part to a public type.
 let partsOfPrefix: [String: [String]] = [
   "cui-accordion": ["Accordion"],
   "cui-btn": ["PillButton"],
@@ -155,9 +146,6 @@ let partsOfPrefix: [String: [String]] = [
   "cui-console-tab": ["ConsoleTabs"],
 ]
 
-/// The site's `TypeStyle` and `Scheme` and the console's `ConsoleTypeStyle`, each case's class (`cui-headline`,
-/// `cui-console-h1-plus-emph`, `cui-dark`) to the Swift a site writes; `ciderLintNamesEachStyleCase` holds them to
-/// both Kit.swift files.
 let styleOfClass: [String: String] = Dictionary(
   uniqueKeysWithValues:
     typeStyleCases.map { ("cui-" + kebab($0), "TypeStyle.\($0).class") }
@@ -180,7 +168,6 @@ let consoleTypeStyleCases = [
   "h6Emph", "body", "bodyEmph", "small", "smallEmph", "xs", "xsEmph", "mono",
 ]
 
-/// `headlineElevated` to `headline-elevated`, `h1PlusEmph` to `h1-plus-emph`.
 func kebab(_ name: String) -> String {
   name.reduce(into: "") { kebab, character in
     if character.isUppercase {

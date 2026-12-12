@@ -1,5 +1,3 @@
-// Every page reference/apple.com's probe reads, by the name its command line takes; its record is
-// records/<name>.ts, where a look table or a sweep reads it.
 import { airpods } from "./pages/airpods.ts";
 import { appstoreRatingsDark } from "./pages/appstore-ratings-dark.ts";
 import { appstoreRatings } from "./pages/appstore-ratings.ts";

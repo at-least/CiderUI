@@ -1,7 +1,3 @@
-// What reference/asc's probe checks and writes, apart from the browser (probe.ts): the argument a spec's page reader is
-// given, the verdict on what the page handed back (a result is written only once it passes), and the records a look
-// table or a sweep reads, records/<page>.ts and records/tokens.ts. The readers, reader.js and tokens.js, run in App
-// Store Connect's page; a result carries the SHA-256 of each, of the argument and of itself, as the page computed them.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { writeRecord } from "../records.ts";
@@ -12,7 +8,7 @@ import type { Probe, Spec } from "./pages.ts";
 export const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
-// a reader's text as the page holds it, whose digest a result carries: the file's, without its last newline
+// without its last newline, as the page holds it for the digest a result carries
 function readerText(file: string): string {
   return readFileSync(join(here, file), "utf8").replace(/\n$/, "");
 }
@@ -20,12 +16,11 @@ function readerText(file: string): string {
 export const probeReader = readerText("reader.js");
 export const tokensReader = readerText("tokens.js");
 
-// what the spec's page reader is given, as JSON: its probes, or the tokens it reads
 export function specGiven(spec: Spec): readonly Probe[] | { prefixes: readonly string[]; exclude: readonly string[] } {
   return "tokens" in spec ? spec.tokens : spec.probes;
 }
 
-// JSON with every object's keys sorted, as the page's canon() writes it (Array.prototype.sort's UTF-16 order)
+// as the page's canon() writes it (Array.prototype.sort's UTF-16 order)
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(canonical).join(",")}]`;
@@ -39,20 +34,18 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-// SHA-256 of the text's UTF-8, its bytes as numbers, as the page's sha() gives it
+// as the page's sha() gives it
 export function digest(text: string): number[] {
   return [...createHash("sha256").update(text, "utf8").digest()];
 }
 
-// the script that reads the spec's page, its value the reader's output: a probes reader's { result, sha256 }; a
-// tokens reader downloads <name>.json and gives a count
 export function pageCall(name: string, spec: Spec): string {
   return "tokens" in spec
     ? `(${tokensReader})(${JSON.stringify(spec.tokens)}, ${JSON.stringify(`${name}.json`)})`
     : `(${probeReader})(${JSON.stringify(spec.probes)})`;
 }
 
-// nothing of the account in what was read: no id (six digits or more, not a fraction's), no UUID, no address
+// an id is six digits or more, not a fraction's
 export function holdsIDOrAddress(text: string): boolean {
   return /(?<![\d.])\d{6,}/.test(text) || /[0-9a-f]{8}-[0-9a-f]{4}-|@/.test(text);
 }
@@ -63,8 +56,7 @@ export function maskPathIDs(path: string): string {
     .replace(/\d{6,}/g, "<app>");
 }
 
-// where the page was sent, if not the spec's path (the sign-in's redirect can come after the load): the message names
-// the spec's path and the page's with its ids masked, never an id
+// checked after the load, as the sign-in's redirect can come after it
 export function wrongPage(name: string, spec: Spec, filled: string, pageURL: string): string | undefined {
   const reached = new URL(pageURL);
   if (reached.pathname === filled) {
@@ -73,7 +65,6 @@ export function wrongPage(name: string, spec: Spec, filled: string, pageURL: str
   return `${name}: not on ${spec.path} (sent to ${reached.host}${maskPathIDs(reached.pathname)}): sign in again (node reference/asc/probe.ts --login)`;
 }
 
-// a probes reader's output, { result, sha256 }, as a record's file holds it: the result with its sha256 beside it
 export function unwrap(name: string, handed: unknown): Record<string, unknown> {
   if (!isObject(handed) || !isObject(handed["result"]) || handed["sha256"] === undefined) {
     throw new Error(`${name}: the reader handed back no result and sha256`);
@@ -81,7 +72,6 @@ export function unwrap(name: string, handed: unknown): Record<string, unknown> {
   return { ...handed["result"], sha256: handed["sha256"] };
 }
 
-// the spec's path with its <app> and <team> filled from ids.json's
 export function fillPath(path: string, ids: Readonly<Record<string, string>>, idsFile: string): string {
   return path.replace(/<(app|team)>/g, (_, key: string) => {
     const id = ids[key];
@@ -92,7 +82,6 @@ export function fillPath(path: string, ids: Readonly<Record<string, string>>, id
   });
 }
 
-// a value as a template literal writes it
 function text(value: unknown): string {
   if (typeof value === "string") {
     return value;
@@ -112,9 +101,6 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 
 export type Verdict = { readonly ok: string } | { readonly fails: readonly string[] };
 
-// a result as the page handed it back (its sha256 beside it), checked against the spec it was read by: its digest its
-// own, given the spec's argument and run by this reader, on the spec's path in a window of its width, every probe or
-// token read, nothing of the account in it
 export function verify(name: string, spec: Spec, file: Readonly<Record<string, unknown>>): Verdict {
   const { sha256, ...result } = file;
   const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -170,7 +156,6 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   };
 }
 
-// a result that passed: what a record is written from
 export interface Read {
   readonly name: string;
   readonly path: string;
@@ -207,7 +192,6 @@ function objectAt(value: unknown, at: string): Record<string, unknown> {
   return value;
 }
 
-// a result that passed verify, as a record is written from it; a value of another shape is refused, naming where
 export function readOf(name: string, file: Readonly<Record<string, unknown>>): Read {
   const window = file["window"];
   if (!Array.isArray(window) || window.length !== 3) {
@@ -251,7 +235,6 @@ export function readOf(name: string, file: Readonly<Record<string, unknown>>): R
   };
 }
 
-// a page's name as the identifier a look imports it by: testflight-narrow is testflightNarrow
 export function ident(name: string): string {
   return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 }
@@ -263,8 +246,6 @@ function styles(indent: string, list: ReadonlyMap<string, string>): string {
   return ["{", ...lines, `${indent}}`].join("\n");
 }
 
-// records/<page>.ts: the probes a look table or a sweep reads, before prettier; a probe read that the result lacks is
-// refused
 export function pageRecord(read: Read, probes: ReadonlySet<string>): string {
   const lines = [
     `// Written by node reference/asc/probe.ts from App Store Connect's ${read.name} page: the probes a look table or a sweep reads.`,
@@ -294,8 +275,6 @@ export function pageRecord(read: Read, probes: ReadonlySet<string>): string {
   return lines.join("\n");
 }
 
-// records/tokens.ts: the toolkit's tokens a reader names (a string literal, a token's name its own without --tb-),
-// or whose name a literal ending in "-" starts, in the result's order; undefined where a reader names none
 export function tokensRecord(read: Read, literals: ReadonlySet<string>): string | undefined {
   const prefixes = [...literals].filter((literal) => literal.endsWith("-"));
   const named = [...read.tokens]
@@ -320,8 +299,6 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
   ].join("\n");
 }
 
-// what the page handed back judged, and the record its readers read made of it where it passes: the lines to print
-// (the verdict, or that nothing is to be written) and the record's path in dir and text, where a reader reads it
 export function recordOf(
   name: string,
   spec: Spec,
@@ -353,8 +330,6 @@ export function recordOf(
   };
 }
 
-// recordOf's record written, where there is one: its lines (the verdict, what was written or that nothing was) and
-// whether it passed
 export async function save(
   name: string,
   spec: Spec,

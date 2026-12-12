@@ -94,7 +94,6 @@ let lucideElements: [String: (type: String, attributes: [(String, LucideValue)])
   "polygon": ("Polygon", [("points", .string)]),
 ]
 
-/// npm's lucide-static, at the version package-lock.json pins (`npm ci`).
 func readLucide(root: String) throws -> LucideSpec {
   let package = root + "/node_modules/lucide-static/"
   guard FileManager.default.fileExists(atPath: package + "icon-nodes.json") else {
@@ -196,7 +195,7 @@ func swiftValue(_ text: String, as kind: LucideValue) -> String? {
   }
 }
 
-/// A value of icon-nodes.json: a string, an array or an object, its members in file order, which Foundation's reader sorts.
+/// Members in file order, which Foundation's reader sorts.
 indirect enum JSON {
   case string(String)
   case array([JSON])

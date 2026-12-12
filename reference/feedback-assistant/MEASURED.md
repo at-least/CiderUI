@@ -35,4 +35,4 @@ Chrome 154 on Linux at 2 device pixels; read 2026-10-23: `item` at 00:21 UTC in 
 
 Claude in Chrome's output hid the values of every probe named `author…` (as it hides a hex digest), so the byline's probes are named `byline`.
 
-The probe that read it (`go run ./reference/feedback-assistant`, its specs and its records) was deleted on 2026-12-11, no check reading it: they are in git history at 66eef66f, under `reference/feedback-assistant/`.
+The probe that read it (`go run ./reference/feedback-assistant`, its specs and its records) is in git history at 66eef66f, under `reference/feedback-assistant/`.

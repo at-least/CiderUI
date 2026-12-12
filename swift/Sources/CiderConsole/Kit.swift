@@ -165,7 +165,7 @@ public enum ConsoleTypeStyle: CaseIterable, Sendable {
   }
 }
 
-/// nil follows the system's appearance (decision 35); `.light` holds the page light.
+/// nil follows the system's appearance (decision 35).
 public enum ConsoleScheme: CaseIterable, Sendable {
   case light
 

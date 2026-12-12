@@ -1,7 +1,4 @@
-// npm run generate: every generated file, in the order each reads the last: the examples from the Swift parts
-// (`swift run examples`, decision 78), dist/ and the slot table from the CSS and the examples (npm run dist, decision
-// 104), then the Swift kit's generated sources from dist/, fonts/ and the parts (`swift run generate`). Run after
-// changing a part; then read the diff of what it wrote.
+// npm run generate (decisions 78, 104): in this order, as each step reads what the last wrote
 import { spawnSync } from "node:child_process";
 import { rewrote, runDist } from "./dist.ts";
 import { root } from "../test/harness/parts.ts";

@@ -16,7 +16,6 @@ import Testing
 
 private let siteSheet = Stylesheet(set: "site", module: "CiderSite", type: "SiteStylesheet")
 
-/// A raw string is closed by `"` and an escape opened by `\`, each followed by its delimiter's `#`s.
 @Test(arguments: [("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##")])
 func aStylesheetsDelimiterOutgrowsEveryHashRunInIt(css: String, hashes: String) {
   let source = siteSheet.source(css: css)
@@ -52,7 +51,6 @@ struct GzipRefused: Error, CustomStringConvertible {
   var description: String { "gzip -dc exited \(status): the bytes are no gzip it reads" }
 }
 
-/// What the system's gzip reads from `bytes`, which it checks against their CRC-32 and length.
 private func gunzipped(_ bytes: [UInt8]) throws -> String {
   let file = FileManager.default.temporaryDirectory.appending(
     path: "ciderui-\(UUID().uuidString).gz")
@@ -70,9 +68,7 @@ private func gunzipped(_ bytes: [UInt8]) throws -> String {
   return String(decoding: data, as: UTF8.self)
 }
 
-/// Decision 127: no text, one byte, the longest match over and over, every byte value of UTF-8 text (the literal
-/// codes of 8 and 9 bits), and a repeat past the window, which is no match. The system's gzip is the decoder: what is
-/// tested is that another program reads these bytes, which bytes kept from one run could not say.
+/// Decision 127. The system's gzip decodes: bytes kept from one run could not say that another program reads them.
 @Test(arguments: [
   "", "a", String(repeating: "ab", count: 40_000),
   (0..<3_000).map { "\($0 * 7919 % 40_009)é→" }.joined(separator: ";"),

@@ -7,8 +7,6 @@ public struct ConsoleContent: FlowPart {
   let sidebar: ConsoleSidebar?
   let pageTitle: Words
 
-  /// `title:` is the page's heading, and its `<title>` is "title - wordmark" when a `sidebar:` is given, unless the two
-  /// are equal.
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,

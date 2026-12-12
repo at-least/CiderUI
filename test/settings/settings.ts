@@ -1,5 +1,3 @@
-// What the settings sweeps share: every example, a page of a set's sheet as it ships under the settings asked, an
-// example swapped in, and a color as the page computes it.
 import type { Browser, Page } from "@playwright/test";
 import { settle } from "../harness/input.ts";
 import type { PageOptions, Settings } from "../harness/page.ts";
@@ -25,7 +23,6 @@ export async function setPage(browser: Browser, set: Set, settings?: Settings): 
   return openDocument(browser, sweepDocument(shipped(set), ""), desktop, settings);
 }
 
-// an example swapped in for the page's body, as its set's page holds it, settled
 export async function show(page: Page, example: Example): Promise<void> {
   await page.evaluate((markup) => {
     document.body.innerHTML = markup;
@@ -33,7 +30,6 @@ export async function show(page: Page, example: Example): Promise<void> {
   await settle(playwrightDriver(page));
 }
 
-// a color as the page computes it
 export async function colorOf(page: Page, value: string): Promise<string> {
   return page.evaluate((v) => {
     const probe = document.createElement("i");

@@ -1,13 +1,8 @@
-// The stylesheets a sweep compiles of its own, beside dist/: the kit's sources with the classes it reads (the type's
-// classes, the dark variant, the breakpoints), or a site's own sheet as README.md tells it (utilities.css and the
-// classes its pages write). scripts/dist.ts builds each with the lockfile's Tailwind on the host, before a run, into
-// node_modules/.cache/ciderui-sweeps/ (the image reads the tree, node_modules too, and runs no Tailwind of its own); a
-// sweep reads its sheet by name. Nothing here imports a browser.
+// scripts/dist.ts builds each on the host: the image runs no Tailwind of its own.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "./parts.ts";
 
-// the kit's stylesheets of imports (from the root), and the classes named, as the sets' sheets are built
 function kitEntry(imports: readonly string[], classes: string): string {
   return [
     `@import "tailwindcss" source(none);`,
@@ -17,7 +12,7 @@ function kitEntry(imports: readonly string[], classes: string): string {
   ].join("\n");
 }
 
-// a site's own sheet: utilities.css and the classes its pages write, as README.md's own utilities do (`test/docs/readme.test.ts` builds README's own entry)
+// a site's own sheet as README.md tells it (`test/docs/readme.test.ts` builds README's own entry)
 function ownEntry(classes: string): string {
   return [
     `@import ${JSON.stringify(join(root, "utilities.css"))};`,
@@ -26,7 +21,6 @@ function ownEntry(classes: string): string {
   ].join("\n");
 }
 
-// every @utility cui-* of type.css as the tree holds it, the type's classes
 export function readTypeClasses(): string[] {
   return [...readFileSync(join(root, "type.css"), "utf8").matchAll(/@utility (cui-[a-z-]+)/g)].map(
     ([, name = ""]) => name,
@@ -35,7 +29,6 @@ export function readTypeClasses(): string[] {
 
 type SweepSheet = "type" | "kit" | "own" | "breakpoints" | "padding";
 
-// each sweep's sheet's entry, the type's read from the tree's type.css
 export function readSweepEntries(): Record<SweepSheet, string> {
   return {
     // the type's classes, a variant of a rung and a utility over one (test/type/)
@@ -58,7 +51,6 @@ export function readSweepEntries(): Record<SweepSheet, string> {
 
 export const sweepDir = join(root, "node_modules", ".cache", "ciderui-sweeps");
 
-// a sweep's sheet as scripts/dist.ts built it
 export function sweepSheet(name: SweepSheet): string {
   const path = join(sweepDir, `${name}.css`);
   if (!existsSync(path)) {

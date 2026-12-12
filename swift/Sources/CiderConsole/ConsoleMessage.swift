@@ -1,8 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// `role="alert"` when `isError`, announced though the page loads with it; otherwise `role="status"`, announced when a
-/// script writes it, so its content may be none.
+/// Its content may be none: a `role="status"` message is announced when a script writes it.
 public struct ConsoleMessage: FlowPart {
   public let content: [any Flow]
 
@@ -16,7 +15,6 @@ public struct ConsoleMessage: FlowPart {
       message, isError: isError, id: id, preserve: false, class: `class`, site: site)
   }
 
-  /// `hx-preserve="true"`: htmx keeps the message through a swap that brings it again, finding it by this id.
   public init(
     content message: Content, isError: Bool = false, preservedID: ID, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line

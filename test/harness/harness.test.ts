@@ -282,7 +282,6 @@ test("a part's proof is its look table, and no part keeps a golden record", () =
   }
 });
 
-// the directories .gitignore names: built, installed or another checkout's
 const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
 
 test("the repository holds no Go: the kit is Swift, its checks TypeScript and Swift (decision 106)", () => {
@@ -443,14 +442,12 @@ interface Rect {
 
 interface FakeElement {
   readonly styles: Readonly<Record<string, string>>;
-  // its pseudo-element's computed styles, where a read names one
   readonly pseudoStyles?: Readonly<Record<string, string>>;
   readonly parentElement: FakeElement | null;
   getBoundingClientRect(): Rect & { readonly right: number };
   getAttribute(name: string): string | null;
 }
 
-// an SVG shape or group: readValues knows one as an SVGGraphicsElement not an SVGSVGElement, which readFake names it
 class FakeShape {
   readonly styles: Readonly<Record<string, string>> = {};
   readonly parentElement: FakeElement | FakeShape;
@@ -480,29 +477,24 @@ class FakeShape {
   getClientRects(): readonly unknown[] {
     return this.drawn ? [{}] : [];
   }
-  // the box a stroke widens, which a drawn shape's read must not take
+  // a stroke's box, which a drawn shape's read must not take
   getBoundingClientRect(): Rect & { readonly right: number } {
     return { top: -99, left: -99, width: 999, height: 999, right: 900 };
   }
 }
 
-// an <svg>, a CSS box though an SVGGraphicsElement too: readValues reads its getBoundingClientRect
 class FakeSvg extends FakeShape {}
 
-// what elementFromPoint finds: an element's tag and classes
 interface Found {
   readonly tagName: string;
   readonly classList: readonly string[];
 }
 
-// the page around the target: the element with the focus, and what each point of the window finds
 interface FakePage {
   readonly activeElement?: unknown;
   readonly elementFromPoint?: (x: number, y: number) => Found | null;
 }
 
-// readValues run as page.evaluate sends it, its source alone, in a context of a fake page: target is what the selector
-// finds, each element's computed style its styles; the engine knows user-select by its -webkit- name alone
 function readFake(
   target: FakeElement | FakeShape | null,
   props: readonly string[],
@@ -542,7 +534,7 @@ function fake(
   };
 }
 
-// a value made in the context is of its realm: compared as plain data
+// a value made in the context is of its realm
 function plain(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value));
 }
@@ -608,7 +600,6 @@ test("hit is what the pointer finds at the box's four corners, a tenth in, and i
 });
 
 test("an SVG shape's box is its geometry's through its transforms, not a box holding its stroke", () => {
-  // a 1px gridline at y 70, 576 long, in an svg at (0, 0); its stroke's box would be 69.5px down and 1px tall
   const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
   const line = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity);
   assert.deepEqual(plain(readFake(line, ["box-y", "box-height", "box-width"])), {
@@ -616,7 +607,6 @@ test("an SVG shape's box is its geometry's through its transforms, not a box hol
     "box-height": "0px",
     "box-width": "576px",
   });
-  // a line 14 long turned 45 degrees and moved to (10, 20): its box 14 / sqrt(2) square, from (10, 20)
   const half = Math.SQRT1_2;
   const turned = new FakeShape(
     { x: 0, y: 0, width: 14, height: 0, top: 0, left: 0 },
@@ -629,14 +619,11 @@ test("an SVG shape's box is its geometry's through its transforms, not a box hol
     "box-width": side,
     "box-height": side,
   });
-  // in a group whose geometry starts at y 60: placed in the group's geometry, not in a box holding its strokes
   const group = new FakeShape({ x: 0, y: 60, width: 576, height: 10, top: 60, left: 0 }, identity);
   const grouped = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity, group);
   assert.deepEqual(plain(readFake(grouped, ["box-y"])), { "box-y": "10px" });
-  // a shape not drawn (under display: none) reads its box as any element's, as Firefox refuses its getBBox
   const hidden = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity, fake({}), false);
   assert.deepEqual(plain(readFake(hidden, ["box-height"])), { "box-height": "999px" });
-  // a 10px square turned a quarter and moved 100px right: every term of the transform moves a corner
   const square = new FakeShape(
     { x: 0, y: 0, width: 10, height: 10, top: 0, left: 0 },
     { a: 0, b: 1, c: -1, d: 0, e: 100, f: 0 },
@@ -648,7 +635,6 @@ test("an SVG shape's box is its geometry's through its transforms, not a box hol
     "box-height": "10px",
     "box-right": "100px",
   });
-  // placed across in its group's geometry too
   const column = new FakeShape({ x: 40, y: 0, width: 10, height: 10, top: 0, left: 40 }, identity);
   const cell = new FakeShape({ x: 50, y: 0, width: 4, height: 4, top: 0, left: 50 }, identity, column);
   assert.deepEqual(plain(readFake(cell, ["box-x"])), { "box-x": "10px" });
@@ -660,8 +646,6 @@ test("an <svg> is read as a CSS box, its box the element's", () => {
   assert.deepEqual(plain(readFake(svg, ["box-height"])), { "box-height": "999px" });
 });
 
-// the live probe read the elements the 2026-10-19 records read: at rest and hovered, each value it shares with them
-// is theirs
 function sameRestAndHover(live: ApplePage, recorded: ApplePage): void {
   for (const [probe, byWidth] of Object.entries(live.probes)) {
     for (const [width, read] of Object.entries(byWidth)) {
@@ -724,7 +708,7 @@ test("an App Store Connect want names its page, probe and window, at every width
 });
 
 test("an App Store Connect want fails, naming its file, on a probe or property it does not hold", () => {
-  // a page read as any page: its probes' names are no literal a reader's tsc holds it to
+  // widened, so tsc does not hold the probe's name to a literal
   const read: AscPage = ascPage;
   assert.throws(() => asc(read, "link", ["color"]).at(1200), /^Error: asc\.ts has no link$/);
   assert.throws(() => asc(ascPage, "button", ["padding"]).at(1200), /^Error: asc\.ts has no padding in button:button$/);
@@ -841,7 +825,7 @@ test("a table is its look file's export, the value look() plans, read with no br
 
 test("a case's rerun runs it alone, and a part's narrow run its cases alone, among every case of every table", async () => {
   const all = await tables("every part");
-  // the line -g matches: the project, the spec's file, its describe (the part), the test's title
+  // -g matches the project, the spec's file, its describe and the test's title, joined
   const lines = all.flatMap((table) =>
     table.cases.map((testCase) => ({
       part: table.part,

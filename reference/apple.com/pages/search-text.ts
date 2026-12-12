@@ -77,8 +77,7 @@ export function searchText(): Page {
         widths: phone,
       },
       { name: "submit", select: submit, props: button, box: true, position: true },
-      // hovered and focused last: the still style that holds a state cancels
-      // the page's animations
+      // hovered and focused last: taking the still style off restarts the page's animations
       { name: "reset.states", select: reset, props: ["fill", ...focusProps], states: ["hover", "focus-visible"] },
       { name: "submit.states", select: submit, props: ["fill", ...focusProps], states: ["hover", "focus-visible"] },
     ],

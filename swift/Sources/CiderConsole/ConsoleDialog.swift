@@ -1,8 +1,8 @@
 import CiderKit
 import TypedHTML
 
-/// Opened by `showModal()` or `.command(.showModal, for: id)`: an `open` attribute would show it with no backdrop, and
-/// Escape would not close it.
+/// No `open` parameter: an open dialog shows no backdrop and Escape does not close it. `showModal()` or
+/// `.command(.showModal, for: id)` opens it.
 public struct ConsoleDialog: FlowPart {
   public let content: [any Flow]
 
@@ -23,8 +23,6 @@ public struct ConsoleDialog: FlowPart {
       class: `class`, hx: hx, site: site)
   }
 
-  /// A dialog whose title the page's script writes, into its heading `<id>-title`, which names the dialog: its detail
-  /// and its go-ahead button's words are the page's own elements, found by their ids.
   public init(
     scriptTitledID id: ID, children: [any Flow] = [], action: any Phrasing,
     otherActions: [any Phrasing] = [], class: [Class] = [], hx: Hx? = nil,

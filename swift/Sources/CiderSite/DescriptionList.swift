@@ -1,7 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// Each term and its value in a `<div>`: dl.css lays out by `dl > div > dt`.
+/// Each term and its value in a `<div>`: dl.css selects `dl > div > dt`.
 public struct DescriptionList: FlowPart {
   public let content: [any Flow]
 

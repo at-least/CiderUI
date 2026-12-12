@@ -5,37 +5,30 @@ import type { Set } from "./parts.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
 
-// the window's height where a case names none
 export const defaultHeight = 800;
 
 export type Lang = "en" | "zh-Hant";
 
-// the sheets a look's page links: a set's, or the Zola theme's pages' two (decision 116)
+// "zola": the Zola theme's pages' two sheets (decision 116)
 export type Sheet = Set | "zola";
 
-// a state is put on by real input: hover moves the pointer onto the target, press moves it there and holds the
-// button down, so a pressed target is hovered too (on a touch screen, a finger's press: no hover rule applies); focus
-// presses Tab from the page's start until the target has it, as the keyboard focuses
+// put on by real input: a pressed target is hovered too but on a touch screen; focus is reached by Tab from the start
 export type State = "hover" | "press" | "focus";
 
 export interface Check {
   readonly target: string;
   readonly pseudo?: "::before" | "::after" | "::placeholder" | "::details-content" | "::backdrop";
   readonly state?: State;
-  // where the state is put on, where it is not the target: a label read while its input has the focus
+  // where the state is put on, when not the target
   readonly on?: string;
-  // why the check is read in Chromium alone: a value of a text's box (its width, its line's height, a measure in
-  // ch), which WebKit on Linux draws in Inter a fraction wider and Safari in SF
+  // the reason: WebKit on Linux draws Inter a fraction wider, Safari draws SF
   readonly chromium?: string;
-  // why the check is not read in Safari, where WebKit on Linux reads it: a text's box, which Safari draws in the
-  // system's font (SF) and every engine of the image in Inter
+  // the reason: Safari draws a text's box in SF, every engine of the image in Inter
   readonly safari?: string;
   readonly want: Wanted;
 }
 
-// what the page is given before its checks, in order: a click on the first element its selector finds (the pointer
-// then moved off), a key pressed on the page as it is (on a page loaded, Tab reaches the first stop), or a checkbox's
-// indeterminate set on the first its selector finds, as a page's script sets it (no input or markup can)
+// indeterminate is set by script: no input or markup can set it
 export type Input =
   { readonly click: string } | { readonly key: "Tab" | "Escape" } | { readonly indeterminate: string };
 
@@ -44,18 +37,13 @@ export interface Case {
   readonly example: string;
   readonly widths?: readonly [Width, ...Width[]];
   readonly touch?: boolean;
-  // the example inside a cui-dark section, a dark part of a light page, as a page sets one
   readonly dark?: boolean;
-  // the page's language, which a part's :lang(zh) rules and tokens.css's [lang|="zh"] read
   readonly lang?: Lang;
-  // forced colors, a system setting: Chromium's emulation alone
+  // Chromium's emulation alone
   readonly forcedColors?: boolean;
-  // the window's height, where a part's place reads it (defaultHeight otherwise)
   readonly height?: number;
-  // the system's setting that stills motion, which base.css answers
   readonly reducedMotion?: boolean;
   readonly inputs?: readonly Input[];
-  // read at the first frame of what the inputs started: every animation held at its start
   readonly firstFrame?: boolean;
   readonly checks: readonly [Check, ...Check[]];
 }
@@ -67,7 +55,6 @@ interface Planned {
 
 export interface PlannedCase {
   readonly name: string;
-  // the committed example's markup
   readonly markup: string;
   readonly forcedColors: boolean;
   readonly height: number;
@@ -80,12 +67,10 @@ export interface PlannedCase {
   readonly steps: ReadonlyMap<Width, readonly Planned[]>;
 }
 
-// a part's look table as a value: a class, so a run that imports a table's file (tables.ts) tells it from any other
-// value its export could hold
+// a class, so tables.ts tells a table from any other value a file exports
 export class PlannedLook {
   readonly set: Sheet;
   readonly part: string;
-  // the stylesheet a read that is not its want mends
   readonly css: string;
   readonly cases: readonly PlannedCase[];
 
@@ -97,14 +82,10 @@ export class PlannedLook {
   }
 }
 
-// look plans a part's cases: dir is the part's directory (import.meta.dirname), its examples the committed ones, its
-// stylesheet dist/<set>.css as it ships, or a Zola theme part's the theme's pages' two. Every wanted value is resolved
-// when the table loads, so a record's missing probe, width or property, an example missing or two cases of one name
-// fail before a browser opens; it reads the part's files and nothing else
+// every wanted value is resolved when the table loads, so a table's mistake fails before a browser opens
 export function look(dir: string, cases: readonly Case[]): PlannedLook {
   const where = relative(root, dir).split(sep);
   const [top, set, part] = where;
-  // a set's part, its sheet the set's, or the Zola theme's (decision 116), its sheet the theme's pages' two
   const sheet: Sheet | undefined =
     top === "components" && (set === "site" || set === "console")
       ? set

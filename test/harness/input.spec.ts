@@ -14,7 +14,6 @@ import { runCase } from "./run.ts";
 import type { Reading } from "./select.ts";
 import { kit } from "./want.ts";
 
-// the harness's input and its in-page reads, on committed examples
 async function example(browser: Browser, set: Set, part: string, id: string): Promise<Page> {
   const markup = readFileSync(join(root, "components", set, part, "examples", `${id}.html`), "utf8");
   return open(
@@ -193,7 +192,6 @@ test("the pointer at rest may hover no kit part, but where a finger's hover stic
   browser,
 }) => {
   const page = await example(browser, "site", "btn", "default");
-  // a pointer that stays where it hovered: the corner it is sent to never reached
   const stays = { ...playwrightDriver(page), move: () => Promise.resolve() };
   await page.locator(".cui-btn").first().hover();
   await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-btn: a later check would read it hovered/);
@@ -238,7 +236,6 @@ test("a check wanted at rest wants what its target reads before the press, with 
     );
     return seen;
   };
-  // pressed, the button reads otherwise than at rest: a want of its rest is not met, its source the reason
   const [restful] = await verdicts({ check, wants, atRest: "at rest: a test's reason" });
   expect(restful?.pass).toBe(false);
   expect(restful?.message).toMatch(

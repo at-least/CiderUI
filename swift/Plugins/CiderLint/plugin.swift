@@ -1,7 +1,6 @@
 import PackagePlugin
 
-/// `ciderui-lint` over a site's target on every build (decision 104): a `cui-` name or a theme slot's utility in its
-/// sources is the build's error, naming what to write.
+/// Decision 104.
 @main
 struct CiderLint: BuildToolPlugin {
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {

@@ -15,4 +15,4 @@ The probe behind ciderui's dark sections. apple.com's dark is a section's, not t
 
 Each element's color and ground are exactly the pair's side (`rgb(29, 29, 31)` on `rgb(255, 255, 255)`, `rgb(245, 245, 247)` on `rgb(0, 0, 0)`); measured 2026-10-19 (results/), Firefox 2026-10-22 (Playwright's build, in its window on a virtual X display: the Go probe). The pairs are unregistered custom properties, whose computed value is the `light-dark()` itself, resolved where it is used. Not measured: Firefox on macOS.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/scheme/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/scheme/`.

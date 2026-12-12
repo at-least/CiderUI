@@ -58,11 +58,8 @@
   }
 
   /* a rule of its own: a browser that does not know this pseudo-class would
-     drop a selector list naming it. A field the browser fills (a sign-in's
-     password, autocomplete="current-password") keeps the field's ground and
-     text, as the site set's field does, where the browser's fill would cover
-     them. No check reads it: no input puts on autofill (DESIGN.md, "How a
-     component is proven") */
+     drop a selector list naming it. No check reads it: no input puts on
+     autofill */
   .cui-console-field-input:-webkit-autofill {
     box-shadow: inset 0 0 0 1000px var(--cui-c-console-neutral-background-primary);
     -webkit-text-fill-color: var(--cui-c-console-neutral-label-primary);

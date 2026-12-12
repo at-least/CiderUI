@@ -36,7 +36,6 @@ export function product(): Page {
   return {
     url: "https://www.apple.com/iphone-18-pro/",
     probes: [
-      // a class the page does not define reads as this paragraph does
       { name: "type.none", inject: "<p>Sample text</p>", into: "main", props: typeProps },
       ...typography,
       { name: "page.body", select: "body", props: pageProps },
@@ -260,7 +259,6 @@ export function product(): Page {
         box: true,
         states: ["hover"],
       },
-      // the phone menu last: opened, it stays open
       { name: "nav.search", select: "#globalnav .globalnav-link-search", props: ["color"], states: ["hover"] },
       {
         name: "nav.menutrigger",

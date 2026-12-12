@@ -131,7 +131,6 @@ export function localnavProbes(): Probe[] {
       box: true,
       widths: [833, 390],
     },
-    // last: the page stays so after the click
     {
       name: "tray.open",
       click: "#ac-localnav .ac-ln-menucta",

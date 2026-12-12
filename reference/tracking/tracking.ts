@@ -1,6 +1,3 @@
-// What reference/tracking's probe reads and writes, apart from the browsers (probe.ts): apple.com's scale, the analyses
-// of a run's result, the table of ciderui's letter-spacing derived from the Safari and Chrome measurements (table.ts)
-// and MEASURED.md's two tables. A result is results/<browser>-<mode>.json, as a run wrote it.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -14,9 +11,8 @@ interface ScaleEntry {
   readonly letterSpacing: number;
 }
 
-// apple.com's scale (measured, ../apple.com/: the store's t- ladder and the home page's 56px): the size, the cut it
-// sets at that size, and its letter-spacing in em. 32px and 48px are the store's and the product page's (+0.004em,
-// -0.003em), not the home page's (+0.002em, -0.002em).
+// measured, ../apple.com/: the store's t- ladder and the home page's 56px. 32px and 48px are the store's and the product
+// page's (+0.004em, -0.003em), not the home page's (+0.002em, -0.002em).
 export const scale: readonly ScaleEntry[] = [
   { size: 12, cut: "Text", letterSpacing: -0.01 },
   { size: 14, cut: "Text", letterSpacing: -0.016 },
@@ -52,13 +48,10 @@ export const interFont = "fonts/inter-roman-latin.woff2";
 // nonzero letter-spacing is 0.002em)
 export const tolerance = 0.003;
 
-// verify: decided before the run, the kit's own font stack (tokens.css's --cui-font, whichever of its names the
-// browser has: -apple-system in Safari, BlinkMacSystemFont in Chrome, which has no -apple-system) at ciderui's
-// letter-spacing within 0.0015em per character of apple.com's text (the table averages two weights and two browsers;
-// at 56px 0.0015em is 0.08px a character); each name read beside it, system-ui too, which derived it
+// verify's, decided before the run: tokens.css's --cui-font at ciderui's letter-spacing, per character of apple.com's
+// text (the table averages two weights and two browsers; at 56px 0.0015em is 0.08px a character)
 const verifyTolerance = 0.0015;
 
-// tokens.css's --cui-font, and the names verify reads: the three system names, then the stack itself
 export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
   const match = /--cui-font:\s*([^;]+);/.exec(tokensCSS);
   const stack = match?.[1];
@@ -68,7 +61,6 @@ export function fontStack(tokensCSS: string): { stack: string; families: string[
   return { stack, families: ["system-ui", "-apple-system", "BlinkMacSystemFont", stack] };
 }
 
-// a row of a run's result: each width in px, a width not read 0 (a mode reads some of them)
 export interface Row {
   readonly size: number;
   readonly weight: number;
@@ -92,7 +84,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// a width not read is 0, as is one the page could not read (NaN, which its JSON.stringify writes null)
+// the page's JSON.stringify writes an unreadable NaN as null
 function numberAt(row: Record<string, unknown>, key: string, at: string): number {
   const value = row[key];
   if (value === undefined || value === null) {
@@ -104,7 +96,6 @@ function numberAt(row: Record<string, unknown>, key: string, at: string): number
   return value;
 }
 
-// a run's result as the page handed it back, or as results/ holds it
 export function parseResult(json: unknown, at: string): Result {
   if (!isRecord(json) || !Array.isArray(json["rows"])) {
     throw new Error(`${at}: no object with rows`);
@@ -144,8 +135,6 @@ export function parseResult(json: unknown, at: string): Result {
   return { browser: text("browser"), ua: text("ua"), rows };
 }
 
-// what a run writes to results/<browser>-<mode>.json: the browser, the date and what the page handed back, in that
-// order, each level indented one space
 export function recordText(browser: string, date: string, got: object): string {
   return JSON.stringify({ browser, date, ...got }, null, 1);
 }
@@ -177,7 +166,6 @@ export function signed(value: number): string {
   return value >= 0 ? `+${value.toFixed(4)}` : value.toFixed(4);
 }
 
-// padded to a width in characters
 export function padStart(text: string, width: number): string {
   return " ".repeat(Math.max(0, width - Array.from(text).length)) + text;
 }
@@ -230,7 +218,6 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
   for (const row of measured.rows) {
     let cells = "";
     for (const family of families) {
-      // an unread name is NaN: its column prints NaN and the run fails
       const delta = emDelta((row.fams[family] ?? NaN) - row.web, row.size);
       worst.set(family, Math.max(worst.get(family) ?? 0, Math.abs(delta)));
       cells += padStart(signed(delta), 20);
@@ -249,8 +236,7 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
   return { pass, report: out };
 }
 
-// inter: no pass mark for the distance, which is what is being measured; the run fails only if Inter did not load
-// (inter.js throws) or drew nothing
+// no pass mark for the distance, which is what is being measured
 export function analyzeInter(label: string, measured: Result): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "size weight  Δ(Inter at ciderui ls − apple.com)  Inter alone: ls to land on apple.com\n";
@@ -270,7 +256,7 @@ export function analyzeInter(label: string, measured: Result): Analysis {
 export const browsers = ["safari", "ios", "chrome", "chromium", "firefox"] as const;
 export type BrowserName = (typeof browsers)[number];
 
-// Playwright's Chromium and Firefox are read on Linux, in the image scripts/pw.ts names: the records' control
+// read on Linux, in the image scripts/pw.ts names: the records' control
 export const linuxBrowsers: readonly BrowserName[] = ["chromium", "firefox"];
 
 export function browserOf(named: string | undefined): BrowserName {
@@ -322,8 +308,6 @@ interface Derived {
   readonly maxGap: number;
 }
 
-// the letter-spacing system-ui needs per size: apple.com's value minus the measured Δ, averaged over both browsers and
-// both weights, kept to four places
 export function deriveTable(safari: Result, chrome: Result): Derived {
   let maxGap = 0;
   const rows = scale.map(({ size, cut, letterSpacing }) => {
@@ -340,7 +324,6 @@ export function deriveTable(safari: Result, chrome: Result): Derived {
   return { rows, maxGap };
 }
 
-// table.ts as derive writes it, the text prettier keeps
 export function tableText(rows: readonly Tracking[]): string {
   return [
     "// Written by node reference/tracking/probe.ts derive from the Safari and Chrome measurements: the letter-spacing at",
@@ -352,7 +335,6 @@ export function tableText(rows: readonly Tracking[]): string {
   ].join("\n");
 }
 
-// what MEASURED.md's tables are made from: Safari's, Chrome's and iOS's measure runs and Safari's inter run
 interface TableRuns {
   readonly safari: Result;
   readonly chrome: Result;
@@ -392,7 +374,6 @@ export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): st
   return out;
 }
 
-// the arguments a mode's page script (measure.js, verify.js, inter.js) is called with
 export function scaleArgument(): Record<string, [string, number]> {
   return Object.fromEntries(scale.map(({ size, cut, letterSpacing }) => [String(size), [cut, letterSpacing]]));
 }

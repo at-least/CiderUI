@@ -1,7 +1,3 @@
-// The type's classes (type.css) at apple.com's widths, each rung apple.com's store's size, line and weight, its tracking
-// the fitted table's at that size (reference/tracking/), in the kit's stack, stepping at the md breakpoint, a variant of
-// a rung and a utility over one, and in Traditional Chinese apple.com/tw's. A class type.css adds fails until it is
-// given its record here.
 import { expect, test } from "@playwright/test";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { storeTw } from "../../reference/apple.com/records/store-tw.ts";
@@ -22,8 +18,7 @@ const stack =
 const storeProps = ["font-size", "line-height", "font-weight"];
 const twProps = ["font-size", "line-height", "letter-spacing"];
 
-// each rung's records: the store's, and apple.com/tw's for Traditional Chinese; the store defines no t-body, so
-// cui-body is the page's body text
+// the store defines no t-body: cui-body is the page's body text
 const rungs: Readonly<Record<string, { readonly store: Wanted; readonly tw: Wanted }>> = {
   "cui-headline-elevated": {
     store: record(store, "type.t-headline-elevated", storeProps),
@@ -111,8 +106,6 @@ const markup = [
   `<p id="variant" class="cui-headline lg:cui-headline-elevated">v</p><p id="plain" class="cui-headline text-[20px]">p</p>`,
 ].join("");
 
-// what one test held and what it found off: a value its record's (a length within a
-// thirty-second of a pixel), or a letter-spacing within 0.001px
 class Checks {
   held = 0;
   readonly off: string[] = [];

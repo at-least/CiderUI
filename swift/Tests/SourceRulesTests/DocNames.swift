@@ -125,16 +125,11 @@ struct SwiftNames {
   }
 }
 
-/// Where a span stands, which says what may hold the name it cites. A decision marked withdrawn is history kept whole,
-/// and its spans are not read.
+/// A decision marked withdrawn is history kept whole, and its spans are not read.
 enum Citing: Equatable {
-  /// A table's column other than Go's: the Swift kit's.
   case swift
-  /// A table's Go column: the Go kit's, as of go-last and the commits before it.
   case go
-  /// A clause that says nothing is gone: the code's now.
   case live
-  /// A clause that says Go's or gone (`Go`, `go-last`, `withdrawn`, `gone`): the code's now or the Go kit's.
   case history
 }
 
@@ -201,19 +196,12 @@ func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing
   return spans
 }
 
-/// A paragraph's code spans, each read as its clause says. A clause ends at a sentence's end (a period, a question or
-/// an exclamation mark that whitespace follows, or a parenthesis closing after one), at a semicolon, or where a list
-/// item or a heading starts its line. A parenthesis is a clause inside its own: the clause around it marks it, and it
-/// does not mark the clause around it (`(the Go kit's names)` beside today's names). A marked clause that ends in a
-/// colon marks the clauses of the list it starts, to the sentence's end ("Withdrawn: A; B"). So a word that
-/// marks history marks the names it speaks of, not every name of a decision's long sentence.
+/// A word that marks history marks its clause's names, not every name of a decision's long sentence.
 private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, citing: Citing)] {
   struct Clause {
     var words = ""
     var spans: [Int] = []
-    // spans of the parentheses closed inside it, each with whether its own words marked it
     var inner: [(span: Int, marked: Bool)] = []
-    // a list a marked clause's colon started
     var listed = false
     var marked: Bool {
       listed
@@ -295,7 +283,6 @@ private func tableCells(of row: String) -> [String] {
   return cells
 }
 
-/// Each code span, from the offset of its opening backquote to the end of its closing one.
 private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: String)] {
   var spans: [(Int, Int, String)] = []
   var index = 0
@@ -321,18 +308,11 @@ private let pathExtensions: Set<String> = [
   "css", "go", "html", "js", "json", "md", "mjs", "sh", "swift", "toml", "ts", "txt", "yml",
 ]
 
-/// What a document may cite besides the Swift kit's names.
 struct OtherNames {
-  /// The repository's TypeScript, its comments left out: `words`, any lowercase name alone or called with no labels
-  /// (`consoleSteps`, `getBBox()`); `declared`, a type, a function or a constant it declares (`Driver`).
   var typeScriptWords: Set<String>
   var typeScriptDeclared: Set<String>
-  /// The tokens of its stylesheets, comments left out, a selector's dots kept: a font's or a system color's name
-  /// (`GrayText`), a selector (`section.footnotes`), cited whole.
   var stylesheets: Set<String>
-  /// The names at the repository's root, a file with no extension among them (`LICENSE`), matched exactly.
   var rootFiles: Set<String>
-  /// The Go kit's, as of go-last and the commits before it.
   var go: Set<String>
 }
 

@@ -3,7 +3,7 @@ import PackageDescription
 
 let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
-// TypedHTML decision 40 backstop, on the targets no product holds (a package used by URL refuses unsafe flags).
+// TypedHTML decision 40, on the targets no product holds: a package used by URL refuses unsafe flags.
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
 let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "TypedHTML")
 let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]
@@ -17,7 +17,6 @@ let package = Package(
     .library(name: "CiderConsole", targets: ["CiderConsole"]),
     .library(name: "CiderIcons", targets: ["CiderIcons"]),
     .library(name: "CiderFonts", targets: ["CiderFonts"]),
-    // Decision 104: a site's own sources hold no cui- name and no theme slot's utility.
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
@@ -48,7 +47,6 @@ let package = Package(
     .plugin(
       name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"],
       path: "swift/Plugins/CiderLint"),
-    // The repository's root, which the generator, the examples' writer and the tests read files under.
     .target(name: "Repository", path: "swift/Sources/Repository", swiftSettings: strict),
     .executableTarget(
       name: "generate", dependencies: ["Repository"], path: "swift/Sources/generate",
@@ -75,7 +73,6 @@ let package = Package(
       name: "CiderIconsTests", dependencies: ["generate", "Repository"],
       path: "swift/Tests/CiderIconsTests",
       swiftSettings: gated),
-    // Decision 121: what a site imports, and nothing else (SourceRulesTests holds the list).
     .testTarget(
       name: "AcceptanceTests",
       dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", typedHTML],

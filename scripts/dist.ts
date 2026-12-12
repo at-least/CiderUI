@@ -1,11 +1,4 @@
-// npm run dist: writes dist/site.css, dist/console.css and zola/static/ciderui-zola.css with Tailwind (the lockfile's),
-// each set's sheet Tailwind's base, Inter, every part of the set by name, the set's slots, every class of the type and
-// of the parts' @utility rules, and every utility an example writes (decision 34), the sweeps' own sheets
-// (test/harness/sheets.ts) into node_modules/.cache, each from its entry in test/harness/built.ts, the manifest of what
-// each was built from (built.ts's manifestPath, which a run refuses a stale sheet by), and CiderLint's table of each
-// theme slot's utility (test/harness/slots.ts's slotTablePath) from theme.css and both sets' built sheets (decision
-// 104). npm run pw runs it before each run (npm run gate in its dist step), so a run reads the stylesheets as the tree's CSS makes them. It prints each
-// committed file it rewrote, which the gate refuses (decision 106).
+// npm run dist (decisions 34, 104, 106)
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,7 +7,6 @@ import { root, sets } from "../test/harness/parts.ts";
 import { sweepDir } from "../test/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";
 
-// the start of the line naming a committed file a build rewrote: the gate's dist step fails on one
 export const rewrote = "dist: rewrote ";
 
 function tailwind(input: string, output: string): void {
@@ -26,10 +18,8 @@ function tailwind(input: string, output: string): void {
   }
 }
 
-// a file's text, or "" where there is none yet (a first build's output)
 const read = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
-// CiderLint's table, from theme.css's text and each set's built sheet's; a set's refusal throws
 function slotTable(themeCSS: string, setSheets: readonly { readonly name: string; readonly css: string }[]): string {
   const { utilities, refusals } = slotUtilities(
     themeColors(themeCSS),
@@ -41,10 +31,9 @@ function slotTable(themeCSS: string, setSheets: readonly { readonly name: string
   return slotTableSwift(utilities);
 }
 
-// npm run dist: writes every file it names above; returns the committed ones (dist/, the Zola theme's sheet, the slot
-// table, from the root) whose bytes changed. Each sheet is built to a temporary file first, so a failed build leaves
-// the last one whole; the entries sit under node_modules, where their @import "tailwindcss" resolves. The slot table is
-// written only where it changed, so a run that changed nothing leaves CiderLint's sources as they were.
+// a sheet is built to a temporary file first, so a failed build leaves the last one whole; the entries sit under
+// node_modules, where their @import "tailwindcss" resolves; the slot table is written only where it changed, so
+// CiderLint's sources are not touched by a run that changed nothing
 export function runDist(): string[] {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });

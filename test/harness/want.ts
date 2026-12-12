@@ -3,13 +3,11 @@ import type { ApplePage, AscPage, AscTokens, ProbeAt } from "./record.ts";
 export interface Want {
   readonly value: string;
   readonly source: string;
-  // a token's value, computed in the page on this property of an element beside the target before it is compared
   readonly computed?: string;
 }
 
-// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (apple.com's 735 and
-// 834; the console's 640, 735, 1023 and 1024, the last of a band; App Store Connect's older look's 1068), and App Store
-// Connect's windows (1920, 1440) and a small phone's (375)
+// apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (apple.com's 735 and 834; the console's 640, 735,
+// 1023 and 1024; App Store Connect's older look's 1068), App Store Connect's windows (1920, 1440), a small phone's (375)
 export type Width =
   | 1920
   | 1600
@@ -31,7 +29,7 @@ export type Width =
   | 390
   | 375;
 
-// apple.com's widths but its 1600, which a case names where the window's max-width reads otherwise there
+// not 1600: a case names it where the window's max-width reads otherwise there
 export const widths: readonly Width[] = [1200, 900, 390];
 
 // only record(), asc(), tb() and kit() write one, so every value a table wants has its source
@@ -40,22 +38,19 @@ const sourced: unique symbol = Symbol("sourced");
 export interface Wanted {
   readonly [sourced]: true;
   readonly props: readonly string[];
-  // the widths its values name one by one, each one the case must read
   readonly widths: readonly Width[];
   at(width: Width): ReadonlyMap<string, Want>;
 }
 
 interface RecordOptions {
   readonly state?: string;
-  // the width of the record read at the case's width, where apple.com's step is elsewhere
   readonly at?: Partial<Record<Width, number>>;
-  // the record's property read for the case's, where apple.com draws it on another
   readonly as?: Readonly<Record<string, string>>;
 }
 
 const textWidths = new Set(["width", "box-width"]);
 
-// a record of a page that drew SF, where the image draws Inter: a width is the text's and is no record's
+// a recorded page drew SF where the image draws Inter: a width is the text's and is no record's
 function refuseWidths(call: string, props: readonly string[]): void {
   for (const prop of props) {
     if (textWidths.has(prop)) {
@@ -64,8 +59,7 @@ function refuseWidths(call: string, props: readonly string[]): void {
   }
 }
 
-// a probe of a recorded page, its name written as a literal: reference/records.ts finds the probes a record holds so; apple.com
-// drew SF where the image draws Inter, so a width is the text's and is no record's
+// the probe's name is written as a literal: reference/records.ts finds the probes a reader names so
 export function record<P extends ApplePage>(
   page: P,
   probe: keyof P["probes"] & string,
@@ -129,7 +123,6 @@ function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] 
 
 type KitValue = string | Readonly<Partial<Record<Width, string>>>;
 
-// the kit's own value where no record is the standard: the reason says why, or names the decision that does
 export function kit(reason: string, values: Readonly<Record<string, KitValue>>): Wanted {
   if (reason.trim() === "") {
     throw new Error("kit: a value of the kit's own needs its reason");
@@ -154,18 +147,16 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   };
 }
 
-// the console's steps, each the last width of a band (decision 20): the page scale's phone to 640px, the stacked table
-// to 735px, the sidebar's sheet to 1023px, the toolkit's Content's middle room to 1024px
+// each the last width of a band (decision 20)
 export const consoleSteps: readonly Width[] = [640, 735, 1023, 1024];
 
-// App Store Connect's desktop window, where a record holds a part's own sizes, which do not move with the window's
+// a record read at App Store Connect's desktop window holds a part's own sizes, which do not move with the window
 const desktop = 1920;
 
 function band(width: number): number {
   return consoleSteps.filter((step) => step < width).length;
 }
 
-// a band's widths, as an error names them
 function bandName(band: number): string {
   const low = band === 0 ? 0 : (consoleSteps[band - 1] ?? 0) + 1;
   const high = consoleSteps[band];
@@ -175,9 +166,6 @@ function bandName(band: number): string {
   return low === high ? `at ${String(low)}px` : `from ${String(low)}px to ${String(high)}px`;
 }
 
-// a probe of App Store Connect's page, read at its one window's width: one read at a desktop's a value that does not
-// move with the window's (a console part's own sizes), one read at another the layout of its band alone, between the
-// same console steps; its text was SF, so a width is no record's
 export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & string, props: readonly string[]): Wanted {
   refuseWidths(`asc(${page.name}, "${probe}")`, props);
   return {
@@ -210,7 +198,7 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
   };
 }
 
-// a box length (read.ts's box-*) is read as a token on a block's height or width; box-shadow is a property
+// box-shadow is a property, not a box length
 const boxLengths = new Set(["box-width", "box-top", "box-left", "box-right", "box-x", "box-y"]);
 
 function tokenProperty(prop: string): string {
@@ -220,8 +208,7 @@ function tokenProperty(prop: string): string {
   return boxLengths.has(prop) ? "width" : prop;
 }
 
-// App Store Connect's token for each property, its value computed in the page beside the target (a length in em or a
-// color as the engine spells it): the one want resolved in the page, not when the table loads
+// the one want resolved in the page, not when the table loads: a length in em or a color as the engine spells it
 export function tb<T extends AscTokens>(page: T, byProp: Readonly<Record<string, keyof T["tokens"] & string>>): Wanted {
   const props = Object.keys(byProp);
   return {

@@ -1,12 +1,5 @@
-// npm run pictures [-- <base>]: every example's picture at apple.com's widths at the base commit (origin/main, what a
-// push changes, where none is named) and at HEAD, each side's dist/, fonts/ and components/ as its commit holds them
-// (the working tree's are not read; the spec and the harness that draw both sides are the working tree's), compared
-// pixel for pixel in Playwright's image (test/pictures/), and the pictures changed held to HEAD's Pictures-changed:
-// lines, which name what the push changes (decision 102). Run at integration, before a push that changes CSS or
-// examples. Each changed picture's before, after and diff are written to a directory of the run's own, named last.
-// The result is kept under the two sides' tree ids and a hash of what draws them (the spec, the harness, Playwright's
-// config and image), so a run after only HEAD's message was amended compares nothing again and checks the message
-// alone, and a change to what draws the pictures is a new key.
+// npm run pictures [-- <base>] (decision 102): each side's dist/, fonts/ and components/ from its commit, drawn by
+// the working tree's spec and harness
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -27,7 +20,6 @@ import {
   removeInContainer,
 } from "./pw.ts";
 
-// an archive unpacked into dir
 function untar(archive: string, dir: string): void {
   const result = spawnSync("tar", ["-x", "-f", archive, "-C", dir], { encoding: "utf8" });
   if (result.status !== 0) {
@@ -52,12 +44,10 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
-// a comparison's result, kept under the base's and HEAD's tree ids and readDrawnByHash: a run after only HEAD's message was
-// amended reads it and checks the message alone
+// kept under both trees' ids and readDrawnByHash, so a run after only HEAD's message was amended compares nothing again
 interface Kept {
   readonly compared: number;
   readonly changed: readonly string[];
-  // the directory of each changed picture's before, after and diff
   readonly out: string;
 }
 
@@ -78,8 +68,6 @@ function isKept(value: unknown): value is Kept {
 // outside the trees' cache, which each run empties
 const keptDir = join(root, "node_modules", ".cache", "ciderui-pictures-kept");
 
-// what draws both sides' pictures, read from the tree and hashed: the spec and every file of the harness (widths among
-// them), Playwright's config and its image
 function readDrawnByHash(): string {
   const files = [
     "playwright.config.ts",
@@ -96,8 +84,6 @@ function readDrawnByHash(): string {
   return hash.digest("hex").slice(0, 16);
 }
 
-// every example at every width at both sides taken and compared in Playwright's image; undefined where the run or a
-// control failed, said on stderr
 function takePictures(base: string): Kept | undefined {
   const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
   // under the checkout, which the container reads

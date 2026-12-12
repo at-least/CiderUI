@@ -21,4 +21,4 @@ iOS Safari's text autosizing drew the stack's line 1.31 times as wide (645.435px
 
 The line is 17px text in the stack; what the page fetched is read two frames and a second after it drew, and Inter is loaded on purpose only after the stack's and `system-ui`'s widths are read.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/stack/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/stack/`.

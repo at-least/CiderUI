@@ -1,6 +1,6 @@
 # The global nav's flyouts, with no script
 
-The global nav's flyouts went by DESIGN.md decision 36, their probe by decision 55; below is the record of what was read.
+The kit has no flyouts (DESIGN.md decision 36).
 
 The probe behind the global nav's flyouts, apple.com's menus under its links (`../apple.com/`, `flyout:*`), which apple.com's script opens: the pointer resting 120ms on a link, and on a touch screen a tap on the link; the link's button for the keyboard; to 833px a row of the menu opening its flyout over it. page.html held the techniques at their smallest (a sticky bar under a 70px banner, its list a closed popover shown as its row, as the nav's is; two links with a flyout each and one without), and nothing in it was a script but what read it:
 
@@ -64,4 +64,4 @@ What the probe found:
 
 Not measured: Firefox on macOS, a real iPhone or iPad; an iPad with a trackpad or mouse (its pointer hovers: the page's hover rules would apply); the flyouts' motion (the component's tests read it in Chromium).
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/flyout/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/flyout/`.

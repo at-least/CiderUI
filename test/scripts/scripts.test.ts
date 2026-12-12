@@ -1,5 +1,3 @@
-// The scripts' decisions that need no container, no browser and no simulator: the gate's steps, a path as the
-// container reads it, git's answer and refusal.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -35,7 +33,6 @@ test("a path of the checkout is the container's under its mount, and the contain
   assert.match(container, /^ciderui-pw-[0-9a-f]{12}$/);
 });
 
-// git is the subject: its output trimmed, and its refusal named by who ran it
 test("git's answer is its output trimmed, and a failure is refused naming who ran it and the command", () => {
   assert.equal(git(["rev-parse", "--show-toplevel"], "test"), root);
   assert.throws(

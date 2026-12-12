@@ -4,7 +4,6 @@ import TypedHTML
 public struct GlobalNav: FlowPart {
   public let content: [any Flow]
 
-  /// `skipLabel`'s link lands on the page's own `<main id="main" tabindex="-1">`.
   public init(
     wordmark: Words, home: URLValue, link: Link, otherLinks: [Link] = [], ariaLabel: Words,
     skipLabel: Words, openAriaLabel: Words, closeAriaLabel: Words,
@@ -106,7 +105,6 @@ public struct GlobalNav: FlowPart {
     }
   }
 
-  /// A POST, for a change a GET link must not make (sign out).
   public enum Action: Sendable {
     case link(URLValue)
     case post(URLValue)

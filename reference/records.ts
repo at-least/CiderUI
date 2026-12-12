@@ -1,16 +1,9 @@
-// What the look tables and the sweeps read of the probes' records, so a probe writes those and no more: each
-// apple.com probe a reader names (record(<page>, "<probe>", …), <page> imported by its own name from
-// reference/apple.com/records/<page>.ts), each App Store Connect probe (asc(<page>, "<probe>"), from
-// reference/asc/records/<page>.ts), and the string literals of a reader that imports the toolkit's tokens
-// (reference/asc/records/tokens.ts), each a token's name or, ending in "-", the start of every name it reads. A reader
-// is a components/**/*.ts or a test/**/*.ts but the harness's own (test/harness/, whose unit tests read pages of their
-// own); a record read live in TypeScript of its own (reference/<probe>/records.ts) is its probe's.
+// A probe writes only what a reader reads. A tokens reader's literal ending in "-" reads every token it starts.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { format, resolveConfig } from "prettier";
 
 export interface Reads {
-  // each page's probes, by the name a reader imports it under
   readonly apple: Map<string, Set<string>>;
   readonly asc: Map<string, Set<string>>;
   readonly tokens: Set<string>;
@@ -35,8 +28,6 @@ function add(read: Map<string, Set<string>>, page: string, probe: string): void 
 
 const noReads = (): Reads => ({ apple: new Map(), asc: new Map(), tokens: new Set() });
 
-// what one reader reads, the file's text given; a call of a page it imports from nowhere a record is refused, naming the
-// import to write
 export function readsOf(file: string, text: string): Reads {
   const reads = noReads();
   const imported = {
@@ -88,9 +79,9 @@ function files(dir: string, skip: string): string[] {
   });
 }
 
-// what every reader in the repository at root reads, read from its files
 export function readsIn(root: string): Reads {
   const reads = noReads();
+  // the harness's unit tests read pages of their own
   const harness = join(root, "test", "harness");
   for (const dir of ["components", "test"]) {
     for (const file of files(join(root, dir), harness)) {
@@ -110,7 +101,6 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
-// a record's text as the gate's prettier keeps it, written to path
 export async function writeRecord(path: string, text: string): Promise<void> {
   const options = await resolveConfig(path);
   writeFileSync(path, await format(text, { ...options, filepath: path }));

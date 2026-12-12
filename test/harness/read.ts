@@ -1,7 +1,5 @@
-// What a check reads: a computed property (a vendor-prefixed one under its unprefixed name, where the engine knows only
-// the prefix), a box length (box-*, getBoundingClientRect's), whether the element has focus, or what the pointer finds
-// at five points of its box (hit). Where an engine reports what it draws otherwise, the value is read as it is drawn, in
-// one way in every engine (each read in Firefox 153, its pixels Chromium's):
+// Where an engine reports otherwise than it draws, the value is read as drawn, alike in every engine (each seen in
+// Firefox 153, its pixels Chromium's):
 // - an SVG shape's box is its geometry's, as Chromium and WebKit report it, where Firefox's getBoundingClientRect holds
 //   its stroke (a 1px gridline 69.5px down for 70px; a rotated stroke's box larger still);
 // - a content of attr(<name>) is the attribute's value as CSS writes a string, which Firefox draws and reports unresolved;
@@ -16,8 +14,7 @@ type ReadArgs = {
 
 // every function it calls is inside it: page.evaluate sends its source alone
 export function readValues({ selector, pseudo, props }: ReadArgs): Record<string, string> {
-  // the box of an SVG shape's or group's geometry (getBBox, its fill's) in the window, through its transforms;
-  // undefined for any other element (an <svg> is a CSS box) and for one not drawn, whose getBBox Firefox refuses
+  // an <svg> is a CSS box; Firefox refuses getBBox on a shape not drawn
   function shapeBox(
     el: Element,
   ): { left: number; top: number; width: number; height: number; right: number } | undefined {
@@ -41,7 +38,6 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
     return { left, top, right, width: right - left, height: Math.max(...ys) - top };
   }
 
-  // a property's computed value, under its -webkit- name where the engine knows only that
   function computed(cs: CSSStyleDeclaration, prop: string): string {
     if (CSS.supports(prop, "initial")) {
       return cs.getPropertyValue(prop);
@@ -52,7 +48,6 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
     throw new Error(`unknown property ${prop}`);
   }
 
-  // an auto user-select as Chromium and WebKit compute it: its nearest ancestor's not auto
   function inheritedSelect(from: Element | null): string {
     for (let el = from; el !== null; el = el.parentElement) {
       const value = computed(getComputedStyle(el), "user-select");
@@ -63,7 +58,6 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
     return "auto";
   }
 
-  // a string as CSS serializes one: quoted, a quote and a backslash escaped, a control character by its code
   function cssString(text: string): string {
     const escaped = Array.from(text, (c) => {
       const code = c.charCodeAt(0);
@@ -146,16 +140,15 @@ type ComputeArgs = {
   readonly pairs: readonly (readonly [prop: string, value: string])[];
 };
 
-// each token's value as the engine computes it on a block beside the target (a custom element, which no part's
-// `> div` rule selects), so an em is the target's parent's
+// a custom element, which no part's `> div` rule selects, beside the target, so an em is the target's parent's
 export function computeTokens({ selector, pairs }: ComputeArgs): string[] {
   const el = document.querySelector(selector);
   if (el?.parentElement == null) {
     throw new Error(`no element with a parent for ${selector}`);
   }
   const parent = el.parentElement;
-  // a block of its own for each token: Safari 27.2 reads a block restyled in place at its first style (15px read 16px),
-  // which WebKit on Linux does not, so npm run safari is its test (console-table's "table phone")
+  // a block for each token: Safari 27.2 read a block restyled in place at its first style (15px read 16px), WebKit on
+  // Linux does not, so npm run safari is its test (console-table's "table phone")
   return pairs.map(([prop, value]) => {
     const probe = document.createElement("cui-tb-probe");
     probe.style.cssText = "display: block";

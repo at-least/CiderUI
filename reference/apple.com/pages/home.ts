@@ -31,7 +31,6 @@ export function home(): Page {
   return {
     url: "https://www.apple.com/",
     probes: [
-      // a class the page does not define reads as this paragraph does
       { name: "type.none", inject: "<p>Sample text</p>", into: "main", props: typeProps },
       ...typography,
       { name: "page.html", select: "html", props: ["background-color", "color-scheme"] },
@@ -274,7 +273,6 @@ export function home(): Page {
         props: [...boxProps, "width", "height", "opacity"],
         box: true,
       },
-      // a neutral button on a dark gallery item (li.media-gallery-item.theme-dark)
       {
         name: "gallery.button-neutral",
         select: ".button.button-neutral",
@@ -435,7 +433,6 @@ export function home(): Page {
         box: true,
         widths: [390],
       },
-      // last: the page stays open after the click
       {
         name: "menu.open",
         click: "#globalnav-menutrigger-button",

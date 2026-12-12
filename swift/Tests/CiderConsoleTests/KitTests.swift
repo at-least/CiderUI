@@ -30,8 +30,7 @@ import TypedHTML
   #expect(missing == [])
 }
 
-/// A console page has one h1, its `ConsoleContent`'s title (decision 101): no other part, nor the kit's own helpers,
-/// writes one.
+/// Decision 101.
 @Test func onlyConsoleContentWritesAnH1() throws {
   var writers: [String] = []
   for module in ["CiderConsole", "CiderKit"] {

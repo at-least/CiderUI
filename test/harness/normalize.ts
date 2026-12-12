@@ -1,4 +1,4 @@
-// An engine's spelling of a value, made one: each rule is a difference read between the engines the looks run in.
+// Each rule is a difference read between the engines the looks run in.
 // WebKit prints a color function's parts to six decimals where Chromium prints the shortest (oklch(0.542 0.162
 // 251.899994) for oklch(0.542 0.162 251.9)): both sides are rounded to three.
 const colorFunction = /^(oklch|oklab|lab|lch|color)\(([^)]*)\)$/;

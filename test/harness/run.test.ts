@@ -1,6 +1,4 @@
-// A case read through a Driver (decision 123), on a driver of this file: each function the harness sends a page is
-// answered by a stand-in, and every call is logged in order, so the loop's order of input, reads and verdicts is held
-// with no browser. The page's functions themselves run in Playwright's and Safari's runs.
+// Decision 123: a stand-in answers each function sent to the page, so the loop's order is held with no browser.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -35,7 +33,7 @@ import type { Want } from "./want.ts";
 
 type PageFunction<A, R> = (arg: A) => R | Promise<R>;
 
-// a stand-in found for a function is of that function's own signature: standIn() is the one way one is kept
+// sound because standIn() is the one way a stand-in is kept
 function isStandIn<A, R>(_fn: PageFunction<A, R>, by: unknown): by is PageFunction<A, R> {
   return typeof by === "function";
 }
@@ -63,7 +61,6 @@ class LoggedDriver implements Driver {
     this.standIn(focused, () => true);
     this.standIn(bareCorner, () => [0, 0]);
     this.standIn(hoveredParts, () => []);
-    // every property reads the fixture's want, display: table
     this.standIn(readValues, ({ props }) => Object.fromEntries(props.map((prop) => [prop, "table"])));
     this.standIn(computeTokens, ({ pairs }) => pairs.map(([prop]) => `${prop} computed`));
   }

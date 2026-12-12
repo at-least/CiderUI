@@ -93,7 +93,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   #expect(pill.render().contains(#"class="cui-btn cui-dark cui-caption""#), "got: \(pill.render())")
 }
 
-/// Decision 109: an icon is an `SVG`, a page's own as a Lucide icon, drawn before the label.
+/// Decision 109.
 @Test func aPillDrawsThePagesOwnSVGBeforeItsLabel() {
   let mark = SVG(
     viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18),

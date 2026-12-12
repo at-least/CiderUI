@@ -2,17 +2,14 @@ import Foundation
 import SourceRules
 import Testing
 
-/// What a site takes (decision 121): the four products and TypedHTML's, written as the manifest spells them.
+/// Decision 121.
 private let siteDependencies = [
   "\"CiderSite\"", "\"CiderConsole\"", "\"CiderIcons\"", "\"CiderFonts\"", "typedHTML",
 ]
-/// What a site imports: the products, TypedHTML, and what a test of them reads with.
 private let siteImports: Set<String> = [
   "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", "TypedHTML", "Testing", "Foundation",
 ]
 
-/// Each item of `AcceptanceTests`' `dependencies:` in Package.swift, as its tokens spell it, strings quoted; nil when
-/// the manifest declares no such list.
 func acceptanceDependencies(manifest: String) -> [String]? {
   let tokens = lex(manifest)
   guard
@@ -47,8 +44,6 @@ func acceptanceDependencies(manifest: String) -> [String]? {
   return nil
 }
 
-/// Each import of an acceptance test's source that is not a plain `import` of what a site imports (a `@testable` or
-/// an `@_spi(…)` one among them), as `<line>: <its tokens>`.
 func refusedImports(in source: String) -> [String] {
   let tokens = lex(source)
   let importLines = Set(tokens.filter { $0.kind == .word && $0.text == "import" }.map(\.line))
@@ -59,8 +54,7 @@ func refusedImports(in source: String) -> [String] {
   }
 }
 
-/// The names `source` declares `package` at the start of a line: visible to a test target of this package, but not to
-/// a site, so the import rule alone does not keep them out of an acceptance test.
+/// A `package` name is visible to this package's test targets, so the import rule alone lets it through.
 func packageDeclarations(in source: String) -> Set<String> {
   var names: Set<String> = []
   for line in source.split(separator: "\n") {
@@ -74,14 +68,12 @@ func packageDeclarations(in source: String) -> Set<String> {
   return names
 }
 
-/// Each word of `source` that is one of `names`, as `<line>: <name>`.
 func uses(of names: Set<String>, in source: String) -> [String] {
   lex(source).filter { $0.kind == .word && names.contains($0.text) }.map {
     "\($0.line): \($0.text)"
   }
 }
 
-/// The `package` declarations of the products and CiderKit.
 private func packageNames() throws -> Set<String> {
   var names: Set<String> = []
   for module in ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"] {
@@ -94,8 +86,7 @@ private func packageNames() throws -> Set<String> {
   return names
 }
 
-/// An acceptance test goes in through what a site calls and reads the result back the same way: its target takes the
-/// products a site takes, and its files import them plainly, so a test naming an internal does not compile there.
+/// Decision 121.
 @Test func anAcceptanceTestTakesAndImportsOnlyWhatASiteDoes() throws {
   let manifest = try String(
     contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8)

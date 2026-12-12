@@ -89,8 +89,6 @@ func ciderLintPassesACleanSource(source: String) {
   #expect(siteFindings(source).map(\.description) == [])
 }
 
-/// Each string of a module's Kit.swift: its text, the function it is written in (`typeClass`, `schemeClass`), the case
-/// it is the value of (`case .headline: "cui-headline"`) and the constant (`static let btn: Class = "cui-btn"`).
 private func kitStrings(ofModule module: String) throws -> [(
   text: String, function: String, caseName: String?, constant: String?
 )] {
@@ -127,8 +125,7 @@ private func publicTypes(ofModule module: String) throws -> Set<String> {
       })
 }
 
-/// The parts of a module whose file reads each Kit constant (`Kit.btn` in PillButton.swift), a support file's
-/// (Skip.swift, Support.swift) not counted: it writes for several parts.
+/// A support file (Skip.swift, Support.swift) writes for several parts, so it is not counted.
 private func writers(ofModule module: String, publicTypes: Set<String>) throws -> [String: Set<
   String
 >] {
@@ -146,8 +143,6 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   return writers
 }
 
-/// Every class and id a set's Kit.swift names, but its styles', is one CiderLint names a part for, a part whose file
-/// writes it where one does, and each part named is a public type of the sets.
 @Test func ciderLintNamesAPartForEveryKitName() throws {
   let types = try publicTypes(ofModule: "CiderSite").union(publicTypes(ofModule: "CiderConsole"))
   var unnamed: [String] = []
@@ -174,8 +169,6 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   #expect(missing == [], "partsOfPrefix names a part no set declares public")
 }
 
-/// Each case of `TypeStyle`, `Scheme` and `ConsoleTypeStyle` with its class, as both Kit.swift files write them, is
-/// the Swift CiderLint names for that class.
 @Test func ciderLintNamesEachStyleCase() throws {
   let enums = [
     "CiderSite typeClass": "TypeStyle", "CiderSite schemeClass": "Scheme",

@@ -6,7 +6,6 @@ export interface ProbeAt {
   readonly box?: { readonly width: number; readonly height: number; readonly top?: number; readonly left?: number };
 }
 
-// a page of apple.com as reference/apple.com's probe read it, its probes at each width they were read at
 export interface ApplePage {
   readonly file: string;
   readonly name: string;
@@ -16,7 +15,6 @@ export interface ApplePage {
   readonly probes: Readonly<Record<string, Readonly<Partial<Record<number, ProbeAt>>>>>;
 }
 
-// a page of App Store Connect as reference/asc's probe read it, signed in, in one window (its width)
 export interface AscPage {
   readonly file: string;
   readonly name: string;
@@ -32,7 +30,6 @@ export interface Box {
   readonly height: number;
 }
 
-// App Store Connect's toolkit's tokens (--tb-<name>) as its page declares them, each a value its page computes
 export interface AscTokens {
   readonly file: string;
   readonly browser: string;

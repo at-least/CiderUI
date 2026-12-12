@@ -30,16 +30,12 @@ export default defineConfig(
     },
   },
   { files: ["eslint.config.js"], extends: [tseslint.configs.disableTypeChecked] },
-  // Playwright reads its configuration, a reporter and a global setup as a module's default export, and ESLint its
-  // configuration
+  // Playwright and ESLint read these as a module's default export
   {
     files: ["playwright.config.ts", "test/harness/reporter.ts", "test/harness/setup.ts", "eslint.config.js"],
     rules: { "no-restricted-syntax": "off" },
   },
-  // the harness reads a case through a Driver: a browser package is imported by the two drivers alone, Playwright's
-  // (page.ts) and Safari's (test/safari/safari.ts), and by what Playwright itself loads (a spec, its reporter), so the
-  // tables, the planning, select, the case's loop and the judge load in node with no browser, and Safari's run loads
-  // no Playwright
+  // so the tables, the planning and the judge load in node with no browser, and Safari's run loads no Playwright
   {
     files: [
       "test/harness/*.ts",
@@ -71,8 +67,7 @@ export default defineConfig(
       ],
     },
   },
-  // apple.com's probe forces a state on apple.com's own page, where no real input reaches it (a link's :focus-visible
-  // with no keyboard path to it, a frame's element), and taps through Chromium's touch events: a record, not a check
+  // the probe forces states on apple.com's page that no real input reaches (a :focus-visible with no keyboard path)
   { files: ["reference/apple.com/probe.ts"], rules: { "no-restricted-properties": "off" } },
   // node:test's test() returns a promise its runner awaits
   { files: ["**/*.test.ts"], rules: { "@typescript-eslint/no-floating-promises": "off" } },

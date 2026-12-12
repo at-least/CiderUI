@@ -33,7 +33,6 @@ function row(values: Partial<Row> & Pick<Row, "size" | "weight">): Row {
   return { text: 0, display: 0, sys: 0, fams: {}, web: 0, inter: 0, inter0: 0, web0: 0, ...values };
 }
 
-// every size and weight, system-ui deltaEm a character wider than the size's cut
 function measured(browser: string, deltaEm: number): Result {
   const rows = scale.flatMap(({ size, cut }) =>
     weights.map((weight) => {
@@ -254,7 +253,6 @@ test("each mode gives its verdict and report", () => {
 
 test("the font stack is the kit's --cui-font after the three system names", () => {
   const { stack: kit, families } = fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
-  // tokens.css's --cui-font opens with the two names a browser on a Mac has one of
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
@@ -396,7 +394,6 @@ test("a run's record is the browser, the date, then what the page handed back, i
     text,
     '{\n "browser": "safari 27.2 on macOS 27.2",\n "date": "2026-12-11T00:00:00.000Z",\n "ua": "UA",\n "rows": []\n}',
   );
-  // each stored result has that shape: written again from its parts, it is its own bytes
   for (const name of ["safari-measure", "chrome-verify", "firefox-inter"]) {
     const stored = readFileSync(join(resultsDir, `${name}.json`), "utf8");
     const { browser, date, ...got } = objectOf(JSON.parse(stored));

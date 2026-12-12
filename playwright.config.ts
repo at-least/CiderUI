@@ -2,16 +2,13 @@ import { defineConfig } from "@playwright/test";
 import { chromiumArgs } from "./test/harness/page.ts";
 import { environment, switchOn } from "./test/harness/environment.ts";
 
-// Chromium and WebKit in every gate; Firefox at integration
 const engines = switchOn(environment.firefox, process.env[environment.firefox], "at integration")
   ? (["chromium", "webkit", "firefox"] as const)
   : (["chromium", "webkit"] as const);
 
 export default defineConfig({
   testDir: ".",
-  // every look table is read by test/look/look.spec.ts
   testMatch: ["test/*/*.spec.ts", "reference/*/*.spec.ts"],
-  // a stylesheet npm run dist did not build from the tree as it is refused before any test
   globalSetup: "./test/harness/setup.ts",
   outputDir: process.env[environment.runDir] ?? "test-results",
   fullyParallel: true,

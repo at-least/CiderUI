@@ -1,7 +1,5 @@
 /* no type.css here: the kit's sheet ships the type, and a copy in this
-   sheet, linked after the kit's, would win over a newer kit's values (decision 41).
-   A site's own sheet imports this file and names its sources (README.md); Tailwind's CLI
-   resolves the tailwindcss/ imports from a node_modules above it. */
+   sheet, linked after the kit's, would win over a newer kit's values (decision 41). */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);

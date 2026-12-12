@@ -15,7 +15,6 @@ func aChartsLastBarEndsInsideThePlot(count: Int) {
   #expect(end <= ConsoleChart.Layout.width, "\(count) bars end at \(end)")
 }
 
-/// Six bars take a slot of 86 each; a seventh shares the 600 among them all, each slot 85.71.
 @Test(arguments: [(6, [3.0, 89, 80]), (7, [3.0, 89, 80])])
 func aChartsBarsShareThePlotOnceMoreThanSixWouldOverflowIt(count: Int, firstTwoXAndWidth: [Double])
 {

@@ -1,5 +1,4 @@
-// npm's lucide-static, which `swift run generate` reads (decision 88): its icon-nodes.json is the icons' own files, and
-// every file's <svg> carries the one root the generator writes for every icon.
+// decision 88
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +7,6 @@ import { root } from "../harness/parts.ts";
 
 const lucide = join(root, "node_modules", "lucide-static");
 
-// what the generator writes on every icon's <svg> beside its class, xmlns, width and height
 const rootAttributes = {
   viewBox: "0 0 24 24",
   fill: "none",

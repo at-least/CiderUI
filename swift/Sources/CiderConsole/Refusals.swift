@@ -1,7 +1,6 @@
 import TypedHTML
 
-// Decision 107: the refusals no part's init gives `swift run generate` to read (Refusals.generated.swift's), each
-// unavailable, so it is ranked below what it stands beside and taken only by the mistake its message names.
+// Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
 // The Go kit's names (go-last), which an agent may remember.
 
@@ -257,8 +256,7 @@ extension ConsoleMessage.Content {
   }
 }
 
-// The chart's form before decision 117, its plot's geometry and its scale's words the page's: the chart now lays out
-// its bars and writes its scale from them. One init for the old call, which named both, beside no init of the chart's.
+// Decision 117: the chart's form whose page gave the plot's geometry and the scale's words.
 
 extension ConsoleChart {
   @available(

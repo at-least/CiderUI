@@ -38,7 +38,6 @@ private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
   ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), isError: isError)
 }
 
-/// The header examples show a header alone, cut from the part's markup.
 private func header(of part: any Flow, prefix before: String, suffix after: String) throws -> Raw {
   let got = part.render()
   guard got.hasPrefix(before), got.hasSuffix(after) else {
@@ -53,8 +52,6 @@ private struct HeaderNotFound: Error {
   let got: String
 }
 
-/// The examples that show a piece of what a part writes (the sidebar's menu, its skip link, the content's open
-/// button): the `tag` element whose start tag holds `marker`, or what is inside it.
 private func piece(of part: any Flow, tag: String, holding marker: String, inside: Bool = false)
   throws -> Raw
 {
@@ -83,7 +80,6 @@ private struct PieceNotFound: Error {
   let got: String
 }
 
-/// The sidebar the sidebar's examples draw.
 private func crashCartSidebar() -> ConsoleSidebar {
   sidebar(
     current: "#issues",
@@ -109,7 +105,6 @@ private let contentBefore =
   #"<div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1">"#
 private let contentAfter = "</main></div>"
 
-/// What a markdown renderer writes, a `<pre>`'s lines kept.
 private func prose(_ markdown: String) -> [any Flow] {
   [
     Div(
@@ -551,7 +546,6 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  // a type rung is a utility: a variant composes with one, and a plain utility wins over one (type.css)
   Example(console: "page", id: "composes") {
     [
       Div(
@@ -692,7 +686,6 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  // a checkbox that is a cell's own control selects its row; one inside a cell's dialog is that control's
   Example(console: "table", id: "controls") {
     [
       Div(
@@ -729,7 +722,6 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  // a linked row's other controls take their own pointer
   Example(console: "table", id: "linked") {
     [
       ConsoleTable(

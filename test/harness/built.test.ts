@@ -50,7 +50,6 @@ test("a built sheet is stale where its sheet or a source moved, a source came or
   assert.deepEqual(stale({}, now("s", {})), [`dist/site.css is not in node_modules/.cache/ciderui-dist.json: ${mend}`]);
 });
 
-// a tree of CSS of the test's own, outside the root: a path from the root is read as Tailwind reads it
 function plantedTree(): string {
   const tree = mkdtempSync(join(tmpdir(), "ciderui-built-"));
   mkdirSync(join(tree, "parts", "a"), { recursive: true });
@@ -105,7 +104,6 @@ test("an @import of a path neither from / nor from . is refused, naming the stat
   );
 });
 
-// a set's built entry's lines, and the classes its inline source names
 function setEntry(output: string): { readonly lines: string[]; readonly inline: string[] } {
   const build = builds().find((one) => one.output === output);
   if (build === undefined || !("text" in build.entry)) {

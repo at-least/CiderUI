@@ -3,8 +3,6 @@
 import CiderIcons
 import TypedHTML
 
-// Decision 107: each init is unavailable, so it is ranked below the part's own and taken only by a call that
-// makes the mistake its message names.
 extension ConsoleBanner {
   @available(*, unavailable, message: "ConsoleBanner requires color: .info, .success, .warning or .error")
   public init(

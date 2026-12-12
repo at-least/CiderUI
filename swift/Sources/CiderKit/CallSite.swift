@@ -17,8 +17,7 @@ package struct CallSite: Sendable {
     require(url != "", "\(parameter) is empty: give the URL it links to")
   }
 
-  /// Decision 94: a value the page gave, checked as the element taking it would, before the part builds one, so the trap
-  /// names `parameter`, the part and the label a caller writes ("GlobalNav skipLabel"); nil passes.
+  /// Decision 94: checked before the part builds its element, so the trap names the label a caller writes.
   package func check(_ words: Words?, named parameter: String) {
     words?.check(named: parameter, fileID: fileID, line: line)
   }
@@ -35,9 +34,8 @@ package struct CallSite: Sendable {
     tag.check(named: parameter, fileID: fileID, line: line)
   }
 
-  /// Decision 96: a page's script data on a part, refused where its name is one the part writes, whether it writes it
-  /// this time or not, as the part's stylesheet would draw it. `setters` maps each such name to the parameter that
-  /// writes it, which the refusal names (decision 115).
+  /// Decision 96: a name the part writes is refused even where it does not write it this time, as its stylesheet would
+  /// draw it; the refusal names its setter (decision 115).
   package func scriptData(
     name: StaticString, value: String, typeName: String, owner: String, setters: [String: String]
   ) -> DataAttribute {
@@ -50,7 +48,7 @@ package struct CallSite: Sendable {
     return DataAttribute(name: name, value: value, fileID: fileID, line: line)
   }
 
-  /// Each class checked as TypedHTML's elements would (`check(_:named:)`), then for the kit's own (decision 80).
+  /// Decision 80.
   package func requirePageClasses(
     _ classes: [Class], named parameter: String, isKits: (Class) -> Bool, vocabulary: String
   ) {

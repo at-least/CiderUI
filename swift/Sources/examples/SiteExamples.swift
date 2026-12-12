@@ -17,7 +17,6 @@ private func nav(_ last: GlobalNav.Link) -> GlobalNav {
     closeAriaLabel: "Close")
 }
 
-/// What a markdown renderer writes, a `<pre>`'s lines kept.
 private func prose(_ markdown: String) -> [any Flow] {
   [Prose(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])]
 }

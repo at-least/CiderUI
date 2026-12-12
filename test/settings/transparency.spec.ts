@@ -1,16 +1,13 @@
-// Reduce Transparency, read off every example as it ships: Playwright's context has no option for it and the harness
-// refuses the DevTools protocol, so this file's browser is launched with Chromium's own setting, a file of its own as a
-// launch option holds a worker.
+// a file of its own: Playwright's context has no Reduce Transparency option and the harness refuses the DevTools
+// protocol, so the browser is launched with Chromium's setting, and a launch option holds a worker
 import { expect, test } from "@playwright/test";
 import { chromiumArgs } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
 import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 import { defaultHeight } from "../harness/plan.ts";
 
-// Reduce Transparency: nothing blurs what is behind it, no ground lets it show. A tint or a dim is not a ground: under
-// this alpha it colors what is behind on purpose. A mark too small to hold text is not one either. A field is near white
-// on a page it is the same color as: its ground is allowed on a field's own box alone, the bar's translucent white being
-// the same color, and its Reduce Transparency side read as a field's.
+// a tint or a dim under this alpha colors what is behind on purpose, and a mark too small to hold text is no ground; a
+// field's near-white ground, the bar's translucent white's color, is allowed on a field's own box alone
 function throughGround({ field }: { field: string }): string[] {
   const tint = 0.5;
   const mark = 24;

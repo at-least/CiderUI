@@ -3,9 +3,6 @@ import CiderIcons
 import Testing
 import TypedHTML
 
-// The markup the console set's stylesheet and assistive technology read: each part's classes, ids and their wiring,
-// roles and data-* variants, read back from what the part renders.
-
 private func sidebar(
   _ sections: [ConsoleSidebar.Section], current: URLValue? = nil
 ) -> ConsoleSidebar {
@@ -158,8 +155,7 @@ private func sidebar(
     ), "got: \(got)")
 }
 
-/// Decision 126: the page's script writes the title into the heading `<id>-title`, which names the dialog; the
-/// detail and the go-ahead button are the page's own elements, found by their ids.
+/// Decision 126.
 @Test func aDialogItsScriptTitlesHasAnEmptyHeadingThatNamesIt() {
   let got = ConsoleDialog(
     scriptTitledID: "confirm", children: [P(id: "confirm-detail", children: [])],
@@ -187,7 +183,7 @@ private func sidebar(
     "got: \(table)")
 }
 
-/// Decision 124: a reply that swaps the rows writes the table's `<tbody>` alone, from the same columns and rows.
+/// Decision 124.
 @Test func aTablesBodyAloneIsTheBodyInsideTheTable() throws {
   let table = ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" },
@@ -202,7 +198,7 @@ private func sidebar(
     "got: \(table.tbody.render())")
 }
 
-/// Decision 124: a reply marks the body out of band through its `hx:`, htmx swapping it for the body of its id.
+/// Decision 124.
 @Test func aTablesBodyOutOfBandCarriesItsIDAndTheSwap() {
   let table = ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" }, rows: [1],

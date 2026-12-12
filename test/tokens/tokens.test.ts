@@ -1,7 +1,3 @@
-// The token contract as tokens.css writes it, held to its sources: each site color apple.com's (or its fitted value and
-// why), each console color App Store Connect's light and the dark decision 18 derives from it (or its fitted value),
-// the contrast each pair is drawn at, the tracking table's sizes, the slots, and what no stylesheet may write. Text and
-// records alone: no browser.
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +18,6 @@ import { root } from "../harness/parts.ts";
 import type { Wanted, Width } from "../harness/want.ts";
 import { record } from "../harness/want.ts";
 
-// a side of a color: apple.com's value of a probe at a width, or the kit's fitted value and why
 type Side = { readonly wanted: Wanted; readonly width: Width } | { readonly fitted: string; readonly why: string };
 
 const at = (wanted: Wanted, width: Width = 1200): Side => ({ wanted, width });
@@ -35,7 +30,6 @@ const borderTop = ["border-top-color"];
 const hover = { state: "hover" };
 const active = { state: "active" };
 
-// the site set's colors, in tokens.css's order, each side's source
 const contract: readonly { readonly name: string; readonly light: Side; readonly dark: Side }[] = [
   { name: "--cui-c-bg", light: at(record(home, "page.body", bg)), dark: at(record(product, "page.body", bg)) },
   { name: "--cui-c-bg-alt", light: at(record(home, "hero.tile", bg)), dark: at(record(product, "section.dark", bg)) },
@@ -173,11 +167,9 @@ const contract: readonly { readonly name: string; readonly light: Side; readonly
     light: at(record(home, "footer.section-rule", bg), 390),
     dark: at(record(home, "footer.section-rule", bg), 390),
   },
-  // one value on both sides, read at a wide window and a phone's
   { name: "--cui-c-scrim", light: at(record(overlay, "overlay", bg)), dark: at(record(overlay, "overlay", bg), 390) },
 ];
 
-// a console color whose source is no color role of the same name
 const sources: Readonly<Record<string, keyof typeof toolkitRecord.tokens>> = {
   "--cui-c-console-brand-fill-hover":
     "component-Button-variant-colorRole-brand-effect-hover-variant-filled-backgroundColor",
@@ -204,12 +196,11 @@ const sources: Readonly<Record<string, keyof typeof toolkitRecord.tokens>> = {
   "--cui-c-console-dialog-stroke": "component-Modal-variant-variant-modal-stroke",
 };
 
-// the prefixes of the tokens a source is read among, every color role and the palette's steps, each ramp walked: these
-// literals are what reference/records.ts records them by (a literal ending in "-"), so a name built at run time is recorded
+// literals: reference/records.ts records a token read by a literal ending in "-", and misses a name built at run time
 const rolePrefix = "color-role-";
 const palettePrefix = "color-palette-";
 
-// a console color fitted off the toolkit's, a side "" where that side is the toolkit's
+// a side "" is the toolkit's
 const fittedConsole: readonly {
   readonly name: string;
   readonly light: string;
@@ -314,7 +305,7 @@ const fittedConsole: readonly {
   },
 ];
 
-// every named color CSS has; not transparent, currentColor or inherit, which are no color of a stylesheet's own
+// not transparent, currentColor or inherit: no color of a stylesheet's own
 const named =
   /\b(aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)\b/i;
 
@@ -342,20 +333,14 @@ function oklchToSRGB(l: number, c: number, h: number): [number, number, number] 
 
 interface Sheet {
   readonly path: string;
-  // the file with its comments removed
   readonly text: string;
 }
 
 interface KitCSS {
-  // tokens.css with its comments removed
   readonly tokens: string;
-  // :root's first block, in its order
   readonly vars: ReadonlyMap<string, string>;
-  // what tokens.css's later blocks (a language's, a setting's) redeclare
   readonly overrides: readonly string[];
-  // every other stylesheet written by hand: the root's, Zola's and each part's
   readonly sheets: readonly Sheet[];
-  // the sheets' text one after another
   readonly read: string;
 }
 
@@ -375,7 +360,7 @@ function readKitCSS(): KitCSS {
   ];
   const sheets = paths.map((path) => ({ path, text: file(path).replaceAll(comment, "") }));
   const tokens = file("tokens.css").replaceAll(comment, "");
-  // the first block alone, :root's: a language's block overrides that table
+  // :root's block alone: a later block (a language's, a setting's) overrides it
   const end = tokens.indexOf("\n}\n");
   assert.ok(end >= 0, "tokens.css has no first block that closes");
   const vars = new Map<string, string>();
@@ -406,7 +391,6 @@ const dark = 1;
 const bothSides = [light, dark] as const;
 const sideNames = ["light", "dark"] as const;
 
-// a token's two sides: light-dark()'s, or one value on both
 function sides(name: string): [string, string] {
   const declared = value(name);
   if (!declared.startsWith("light-dark(")) {
@@ -445,7 +429,6 @@ function channels(color: string): [number, number, number, number] {
   return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), Number(rgb[4])];
 }
 
-// a color as getComputedStyle prints it
 function computedRGB(color: string): string {
   const [r, g, b, a] = channels(color);
   return a === 1
@@ -453,14 +436,13 @@ function computedRGB(color: string): string {
     : `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(a)})`;
 }
 
-// what a reading wants, and where from
 function recorded(side: { readonly wanted: Wanted; readonly width: Width }): { value: string; source: string } {
   const [want] = side.wanted.at(side.width).values();
   assert.ok(want !== undefined, "a record() of no property");
   return want;
 }
 
-// what one test held and what it found off: every check counted, so a test reading nothing fails
+// every check counted, so a test reading nothing fails
 class Checks {
   held = 0;
   readonly off: string[] = [];
@@ -510,7 +492,6 @@ test("each side of a site color is apple.com's or its fitted value", () => {
   checks.done();
 });
 
-// App Store Connect's toolkit's tokens, by their names without --tb-, in the record's order
 const toolkit: ReadonlyMap<string, string> = new Map(Object.entries(toolkitRecord.tokens));
 
 function toolkitValue(key: string): string {
@@ -559,8 +540,6 @@ function rampName(key: string): string {
 
 const turn = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
-// the palette's step a color is: the one of its value, else the nearest lightness in the ramp nearest its hue among the
-// ramps of its kind (gray or not)
 function stepOf(side: string, color: string): Step {
   const target = lch(color);
   const all = steps(side);
@@ -589,7 +568,7 @@ function stepOf(side: string, color: string): Step {
 const withAlpha = (opaque: string, parsed: Lch): string =>
   parsed.alpha === undefined ? opaque : `${opaque.slice(0, -1)} / ${parsed.alpha})`;
 
-// the dark side decision 18 derives for a console color from the toolkit's light one
+// decision 18
 function derivedDark(name: string): string {
   const lightSide = toolkitValue(sourceOf(name));
   const parsed = lch(lightSide);
@@ -643,8 +622,7 @@ test("each console color is App Store Connect's light and its derived dark, or i
   checks.done();
 });
 
-// what the layers draw, the first on top and the last opaque: a translucent color is what it draws over the color under
-// it
+// the first layer on top, the last opaque
 function over(...layers: string[]): string {
   let under = layers.at(-1) ?? "";
   for (let i = layers.length - 2; i >= 0; i -= 1) {
@@ -709,7 +687,6 @@ test("the site set's text and edges stand their contrast on their grounds", () =
       }
     }
   }
-  // the nav's text on its bar, the bar over the page's grounds (what scrolls under it is the page's)
   const bar = "--cui-c-bar";
   for (const on of ["--cui-c-on-bar", "--cui-c-on-bar-hover"]) {
     for (const ground of grounds) {
@@ -719,8 +696,7 @@ test("the site set's text and edges stand their contrast on their grounds", () =
       }
     }
   }
-  // a field's text, its value and its label, on its ground over the field's own (the page's ground, light: a field
-  // keeps its light look); in error, its label on the error's ground
+  // a field keeps its light look on a dark page
   for (const fg of ["--cui-c-text", "--cui-c-text-2"]) {
     const ground = over(sides("--cui-c-field")[light], sides("--cui-c-bg")[light]);
     holds(`${fg} on --cui-c-field over --cui-c-bg, light`, ratio(sides(fg)[light], ground), 4.5);
@@ -730,7 +706,7 @@ test("the site set's text and edges stand their contrast on their grounds", () =
     ratio(sides("--cui-c-error")[light], sides("--cui-c-field-error")[light]),
     4.5,
   );
-  // the footer's text on its ground, the alternate (light: the footer keeps its light look)
+  // the footer keeps its light look on a dark page
   for (const fg of ["--cui-c-on-footer", "--cui-c-on-footer-link", "--cui-c-on-footer-title"]) {
     const ground = sides("--cui-c-bg-alt")[light];
     holds(`${fg} on --cui-c-bg-alt, light`, ratio(over(sides(fg)[light], ground), ground), 4.5);
@@ -738,7 +714,7 @@ test("the site set's text and edges stand their contrast on their grounds", () =
   checks.done();
 });
 
-// a fill is the layers a label is drawn on, the top first; none is the bare base
+// the top layer first; none is the bare base
 type Fill = readonly string[];
 
 const fills = (...names: string[]): Fill[] => names.map((name) => [name]);
@@ -758,7 +734,6 @@ function consoleMinimums(): { fg: string; fills: Fill[]; least: number }[] {
   );
   const bare: Fill[] = [[]];
   const roles = ["info", "success", "warning", "error"];
-  // a banner's tints: the neutral's and each role's
   const tints = [
     ...fills("--cui-c-console-neutral-fill-quaternary"),
     ...roles.map((role) => [`--cui-c-console-${role}-fill-tertiary`]),
@@ -769,39 +744,31 @@ function consoleMinimums(): { fg: string; fills: Fill[]; least: number }[] {
       fills: [...bare, ...fills("--cui-c-console-neutral-accent-quaternary"), ...grayFills, ...tints],
       least: 4.5,
     },
-    // the secondary label: a current menu item's, a banner's neutral icon, a field's placeholder
     { fg: "--cui-c-console-neutral-label-secondary", fills: [...bare, ...grayFills, ...tints], least: 4.5 },
-    // a button's label on its fill, at rest, hovered and pressed
     { fg: "--cui-c-console-brand-label-on-accent-primary", fills: [...onFills, ...pressFills], least: 4.5 },
     { fg: "--cui-c-console-on-accent-press", fills: pressFills, least: 4.5 },
     { fg: "--cui-c-console-neutral-label-hover", fills: fills("--cui-c-console-gray-fill-hover"), least: 4.5 },
-    // a badge's label on the base, on its own tint and on the gray fill
     ...roles.map((role) => ({
       fg: `--cui-c-console-${role}-label-primary`,
       fills: [...bare, ...fills(`--cui-c-console-${role}-accent-quaternary`, "--cui-c-console-neutral-fill-tertiary")],
       least: 4.5,
     })),
-    // a banner's icon on its tint
     ...roles.map((role) => ({
       fg: `--cui-c-console-${role}-label-primary`,
       fills: fills(`--cui-c-console-${role}-fill-tertiary`),
       least: 4.5,
     })),
-    // a plain button's, a link's
     ...[
       "--cui-c-console-brand-label-primary",
       "--cui-c-console-brand-label-hover",
       "--cui-c-console-brand-label-press",
     ].map((fg) => ({ fg, fills: bare, least: 4.5 })),
-    // a link in a banner's sentence, on the banner's tint
     { fg: "--cui-c-console-brand-label-on-tint", fills: tints, least: 4.5 },
-    // a gray button's red label, on the base and on its gray
     ...[
       "--cui-c-console-error-label-primary",
       "--cui-c-console-error-label-hover",
       "--cui-c-console-error-label-press",
     ].map((fg) => ({ fg, fills: [...bare, ...grayFills], least: 4.5 })),
-    // a field's edge and its red edge in error
     ...["--cui-c-console-field-border", "--cui-c-console-error-label-primary"].map((fg) => ({
       fg,
       fills: bare,
@@ -835,7 +802,6 @@ test("each console label stands its contrast on every fill it is drawn on, over 
 
 const trackingPrefix = "--cui-tracking-";
 
-// the table is what was measured; a size no stylesheet reads has no token
 test("a tracking token for each size of the table a stylesheet reads", () => {
   const read = tracking.map((row) => String(row.size)).filter((size) => css.read.includes(`${trackingPrefix}${size})`));
   assert.deepEqual(
@@ -854,7 +820,6 @@ test("each tracking token is the table's em for its size", () => {
   }
 });
 
-// a part's removal leaves no slot behind; a comment naming a token reads nothing
 test("every token is read by a stylesheet", () => {
   const all = css.read + css.tokens;
   assert.deepEqual(
@@ -863,7 +828,6 @@ test("every token is read by a stylesheet", () => {
   );
 });
 
-// a setting or a language redeclares a token of the table, never one of its own: a misspelled name changes nothing
 test("each later block of tokens.css redeclares a token :root declares", () => {
   assert.ok(css.overrides.length > 0, "tokens.css redeclares no token after :root's block");
   assert.deepEqual(
@@ -922,7 +886,7 @@ test("the console's shadows are App Store Connect's", () => {
 
 test("no stylesheet writes a color of its own", () => {
   const own = css.sheets.flatMap((sheet) => {
-    // a custom property's name is no color (--cui-c-console-gray-fill-hover)
+    // a custom property's name holds color words (--cui-c-console-gray-fill-hover)
     const values = [...sheet.text.matchAll(/:\s*([^;{}]+)[;}]/g)]
       .map(([, declared = ""]) => declared)
       .join(" ; ")
@@ -934,8 +898,7 @@ test("no stylesheet writes a color of its own", () => {
   assert.deepEqual(own, []);
 });
 
-// rule 1: nothing !important, which a utility on the same element would lose to. base.css's reduced-motion block is the
-// exception: it must override every transition a part declares, whatever its layer or specificity
+// rule 1; base.css's reduced-motion block overrides every part's transition, whatever its layer or specificity
 test("no stylesheet writes !important, but base.css under reduced motion", () => {
   const found = css.sheets.flatMap((sheet) => {
     const still =
@@ -948,7 +911,7 @@ test("no stylesheet writes !important, but base.css under reduced motion", () =>
   assert.deepEqual(found, []);
 });
 
-// the dialog's backdrop reads the scrim, which the toolkit names none of
+// the dialog's backdrop reads --cui-c-scrim: the toolkit has no scrim
 test("a console part reads the console's colors alone", () => {
   const consoleSheets = css.sheets.filter((sheet) => sheet.path.startsWith("components/console/"));
   assert.ok(consoleSheets.length > 0, "no stylesheet under components/console read, want every console part's");

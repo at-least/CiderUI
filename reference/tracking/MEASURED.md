@@ -1,6 +1,6 @@
 # The system font's tracking
 
-The probe behind ciderui's letter-spacing. ciderui cannot ship SF Pro, so its text is `system-ui`, which is SF on Apple's platforms; apple.com sets its own SF Pro Text and SF Pro Display webfonts with a letter-spacing per size. The question: is `system-ui` the same font at the same widths as apple.com's cut, so apple.com's letter-spacing can be copied, or does it carry tracking of its own, which apple.com's letter-spacing would then double?
+The probe behind ciderui's letter-spacing. ciderui cannot ship SF Pro, so its text is the system font (`tokens.css`'s `--cui-font`, `../stack/`), which is SF on Apple's platforms; apple.com sets its own SF Pro Text and SF Pro Display webfonts with a letter-spacing per size. The question: is `system-ui` the same font at the same widths as apple.com's cut, so apple.com's letter-spacing can be copied, or does it carry tracking of its own, which apple.com's letter-spacing would then double?
 
 ## The answer
 

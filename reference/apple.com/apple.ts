@@ -1,14 +1,8 @@
-// What reference/apple.com's probe writes of a page it read (probe.ts reads it): the records a look table or a sweep
-// reads, records/<page>.ts, each probe a reader names at every width it was read at, its styles, the states forced on
-// it and its box. A reading is what the probe's page functions handed back: the page's url, where it ended, the
-// browser and the date, and at each width each probe's entry, or null where it matched nothing.
 import { join } from "node:path";
 
 export const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
-// a style a probe read: a property's computed text, or a picture's (an image property's base64 SVG: its viewBox and
-// shapes), which no check compares
 export type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
 
 interface Entry {
@@ -22,7 +16,6 @@ export interface Reading {
   readonly url: string;
   readonly browser: string;
   readonly date: string;
-  // each width read, ascending, and each probe at it in the spec's order: its entry, or null where it matched nothing
   readonly widths: ReadonlyMap<number, ReadonlyMap<string, Entry | null>>;
 }
 
@@ -94,7 +87,6 @@ function entryOf(value: unknown, at: string): Entry | null {
   };
 }
 
-// a reading as the probe's page functions handed it back
 export function readingOf(name: string, raw: unknown): Reading {
   if (!isObject(raw) || !isObject(raw["widths"])) {
     return fail(name, "no reading with widths");
@@ -122,7 +114,6 @@ export function readingOf(name: string, raw: unknown): Reading {
   };
 }
 
-// a page's name as the identifier a look imports it by: buy-tw is buyTw
 export function ident(name: string): string {
   return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 }
@@ -135,8 +126,6 @@ function styles(indent: string, list: ReadonlyMap<string, Style>): string {
   return ["{", ...lines, `${indent}}`].join("\n");
 }
 
-// records/<page>.ts: the probes a look table or a sweep reads, each at every width it was read at, before prettier; a
-// probe read at no width is refused
 export function pageRecord(reading: Reading, probes: ReadonlySet<string>): string {
   const lines = [
     `// Written by node reference/apple.com/probe.ts from ${reading.url}: the probes a look table or a sweep reads.`,

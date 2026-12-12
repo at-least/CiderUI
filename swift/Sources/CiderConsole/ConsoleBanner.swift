@@ -2,7 +2,6 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// `role="alert"` for `.error`, announced when it appears; `role="status"` for the other colors.
 public struct ConsoleBanner: FlowPart {
   public let content: [any Flow]
 
@@ -22,7 +21,6 @@ public struct ConsoleBanner: FlowPart {
     if !actions.isEmpty {
       words.append(P(class: [Kit.bannerActions], children: actions, fileID: fileID, line: line))
     }
-    // one glyph per color, so a reader learns it once
     let icon: Lucide.Icon =
       switch color {
       case .info: Lucide.info

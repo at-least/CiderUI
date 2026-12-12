@@ -1,10 +1,8 @@
-/// A font the stylesheets name (`url(fonts/…)`), which a site serves at `path` with `contentType` and `cacheControl`.
 public struct Font: Sendable {
   public let path: String
   public let bytes: [UInt8]
-  /// The `Content-Type` header's value, every face's.
   public static let contentType = "font/woff2"
-  /// The `Cache-Control` header's value, every face's: its name carries no hash, so a browser asks again after a day.
+  /// A day, not for good: a face's path carries no hash.
   public static let cacheControl = "public, max-age=86400"
 
   /// A face's bytes are base64 in the source: a `[UInt8]` literal of hundreds of thousands of elements is too slow to

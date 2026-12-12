@@ -133,7 +133,6 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   ) { try partInits(in: file, types: &types) }
 }
 
-/// The rules of a set of one part, whose init takes `Words` and a required `Action`.
 private let pillRules = Refusals(
   module: "Kit", imports: ["CiderIcons", "TypedHTML"],
   requiredPhrases: ["Pill.action": ".link(\"/path\")"],
@@ -161,8 +160,6 @@ private let pillFile = SourceFile(
       import CiderIcons
       import TypedHTML
 
-      // Decision 107: each init is unavailable, so it is ranked below the part's own and taken only by a call that
-      // makes the mistake its message names.
       extension Pill {
         @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
         public init(
@@ -191,7 +188,6 @@ private let pillFile = SourceFile(
       """#)
 }
 
-/// The twins of one init of `file`'s text, under rules of no phrase and no substitution but `phrases`.
 private func twins(of text: String, phrases: [String: String] = [:]) throws -> String {
   try Refusals(module: "Kit", imports: [], requiredPhrases: phrases, substitutions: [])
     .source(files: [SourceFile(path: "Part.swift", text: text)])

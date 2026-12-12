@@ -1,5 +1,4 @@
-// Every example audited by axe-core (@axe-core/playwright, pinned) for the rules a DOM answers: every button and link
-// has a name, every ARIA value is valid (decision 64). A new part is held with no line of its own.
+// decision 64
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
@@ -9,10 +8,9 @@ const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 
 const chromiumAlone = "the rules a DOM answers: one engine reads every example once";
 
-// what axe finds in markup, on a page of the markup alone (no kit sheet, the rules being the DOM's) with every popover
-// shown (manual, so showing one closes no other) and every dialog and details open (a details' name dropped, so a group
-// opens whole): axe passes over what is hidden, and a kit's sheet hides a control until it is opened or at a width (the
-// global nav's close button, the sidebar's), which a name still has to be given (decision 64)
+// no kit sheet and everything opened: axe passes over what is hidden, and the kit hides a control until it is opened or
+// at a width (the global nav's close button); a popover shown as manual closes no other; a details' name dropped, so
+// its group opens whole
 async function found(browser: Browser, markup: string): Promise<string[]> {
   const context = await browser.newContext();
   try {
@@ -46,7 +44,6 @@ async function found(browser: Browser, markup: string): Promise<string[]> {
   }
 }
 
-// the control: what the kit hides until it is opened is read too, every one of two siblings of each kind
 test("axe finds a nameless button in every closed popover, dialog and details", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
   const hidden = [

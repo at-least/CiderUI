@@ -77,11 +77,9 @@ public struct PillButton: PhrasingPart {
   enum OwnData {
     static let size: StaticString = "size"
     static let variant: StaticString = "variant"
-    /// Each name, and the parameter that writes it.
     static let setters = [size.description: "size:", variant.description: "variant:"]
   }
 
-  /// A name the pill writes itself traps whether it writes it this time or not, as a page's would draw the pill.
   public struct ScriptData: Sendable {
     let attribute: DataAttribute
 

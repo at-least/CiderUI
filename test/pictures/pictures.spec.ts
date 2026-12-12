@@ -1,7 +1,4 @@
-// Every example's picture at apple.com's widths, at a base commit and at HEAD, compared pixel for pixel: what no check
-// names a picture holds (decision 102). npm run pictures runs it, each side's dist/, fonts/ and components/ as its commit
-// holds them, under CIDERUI_PICTURES (base/ and head/) and writing to CIDERUI_PICTURES_OUT; with neither it declares
-// no test, so the gate does not run it.
+// decision 102; without CIDERUI_PICTURES and CIDERUI_PICTURES_OUT it declares no test, so the gate does not run it
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, Page } from "@playwright/test";
@@ -20,7 +17,6 @@ import { environment } from "../harness/environment.ts";
 const sidesDir = process.env[environment.pictures] ?? "";
 const out = process.env[environment.picturesOut] ?? "";
 
-// a side's pictures of one example, each width's PNG; none where the side has no such example
 async function picturesOf(browser: Browser, side: string, example: Example): Promise<Map<number, Buffer>> {
   const page = await openDocument(
     browser,
@@ -29,10 +25,9 @@ async function picturesOf(browser: Browser, side: string, example: Example): Pro
     undefined,
     join(side, "fonts"),
   );
-  // every face loaded before the example is drawn: a face that loads after it repaints only
-  // what it invalidates, and under a run's load a rounded corner at the window's edge kept its first paint a shade off
-  // in some runs and not in others (read 2026-12-11: field/long at 1200px, 36 pictures in six browsers at once, two
-  // different pictures with the faces loaded after, one with them loaded before)
+  // a face loaded after the draw repaints only what it invalidates: under load a rounded corner at the window's edge
+  // kept its first paint a shade off (2026-12-11, field/long at 1200px, 36 pictures in six browsers at once: two
+  // distinct pictures with the faces loaded after, one with them loaded before)
   const failed = await page.evaluate(() =>
     Promise.all([...document.fonts].map((face) => face.load().catch(() => face))).then(() =>
       [...document.fonts].filter((face) => face.status === "error").map((face) => `${face.family} ${face.weight}`),
@@ -55,8 +50,6 @@ async function picturesOf(browser: Browser, side: string, example: Example): Pro
   return taken;
 }
 
-// whether two pictures differ in any pixel or in size, and a picture of where: each pixel that differs red, the rest
-// the after's, faded
 function differ({ before, after }: { before: string; after: string }): Promise<{ differs: boolean; diff: string }> {
   const load = (data: string): Promise<HTMLImageElement> =>
     new Promise((resolve, reject) => {

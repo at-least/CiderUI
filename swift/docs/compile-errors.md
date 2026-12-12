@@ -1,10 +1,9 @@
 # Compile errors: each common mistake writing pages with the kit, and its first error
 
 Decision 107, TypedHTML decision 45's method applied to `CiderSite`, `CiderConsole` and `CiderIcons`; `CiderFonts`
-has no row, as a page writes nothing of it: a site's router reads `Font.all`, each its `path` and `bytes`, and `Font.contentType` and `Font.cacheControl`. Each row is a
-mistake an agent makes writing pages with the kit, the fixture `swift/Tests/CompileFail/<mistake>.swift` (its code),
-and the compiler's first error under `-warnings-as-errors` before decision 107 (decision 109 for an
-`icon:` given phrasing, which compiled before it; decision 110 for its rows, each of a parameter it added; decisions 111 to 114 for theirs; decisions 117 to 119 for the forms they replaced, which compiled before them; decision 122 for the forms it renamed, which compiled before it; decisions 124 on for theirs, each without its refusal) and now; `swift/scripts/compile-fail.sh`
+has no row, as a page writes nothing of it. Each row is a mistake an agent makes writing pages with the kit, the fixture
+`swift/Tests/CompileFail/<mistake>.swift` (its code), and the compiler's first error under `-warnings-as-errors`
+before its refusal was added (by decision 107, or by the later decision that added it) and now; `swift/scripts/compile-fail.sh`
 holds each fixture's first error to its first line and to its row's Now (its Before where Now is "same"), each row to
 a fixture, and the counts below to the Named column. A first error names the fix
 when it says what to write, or when the change is plain from it alone: wrap a value in a list, drop an argument, take

@@ -1,6 +1,3 @@
-// The page the kit's base sheet draws: apple.com's body text in the kit's stack, its bold, its focus ring on keyboard
-// focus alone, a section's scheme, the dark variant, apple.com's three breakpoints, reduced motion, and a site's own
-// utilities drawing the colors of the set its page links (README.md's setup).
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
@@ -38,7 +35,6 @@ const desktop: PageOptions = {
 const light = { color: "rgb(29, 29, 31)", "background-color": "rgb(255, 255, 255)" };
 const dark = { color: "rgb(245, 245, 247)", "background-color": "rgb(0, 0, 0)" };
 
-// the kit's base and the site set's slots, with the classes the page writes (test/harness/sheets.ts)
 async function kitPage(browser: Browser, options: PageOptions = desktop, settings?: Settings): Promise<Page> {
   return openDocument(browser, sweepDocument(sweepSheet("kit"), markup), options, settings);
 }
@@ -49,8 +45,7 @@ function wanted(prop: string, want: string, got: string, what: string): void {
 
 test("the body draws apple.com's text in the kit's stack", async ({ browser, browserName }) => {
   const page = await kitPage(browser);
-  // Firefox computes no font smoothing, its -moz-osx-font-smoothing being macOS's alone: the stylesheet is read for it
-  // below
+  // Firefox computes no font smoothing (-moz-osx-font-smoothing is macOS's alone): the stylesheet is read below
   const smoothing = browserName === "firefox" ? [] : ["-webkit-font-smoothing"];
   const props = [
     "font-size",
@@ -217,7 +212,6 @@ test("reduced motion stills every transition and ends every animation at once", 
 
 const divider = { site: "--cui-c-divider", console: "--cui-c-console-neutral-border-tertiary" } as const;
 
-// a site's own utility, the property it draws, and the token it draws in each set
 const setColors = [
   {
     id: "body",
@@ -266,7 +260,7 @@ const setColors = [
   },
 ] as const;
 
-// a site's setup as README.md tells it: the set's sheet as it ships, its own sheet after it
+// README.md's setup
 async function sitePage(browser: Browser, set: (typeof sets)[number], body: string): Promise<Page> {
   const page = await openDocument(browser, sweepDocument(shipped(set), body), { ...desktop, reducedMotion: true });
   await page.addStyleTag({ content: sweepSheet("own") });

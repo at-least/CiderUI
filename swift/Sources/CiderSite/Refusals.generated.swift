@@ -2,8 +2,6 @@
 
 import TypedHTML
 
-// Decision 107: each init is unavailable, so it is ranked below the part's own and taken only by a call that
-// makes the mistake its message names.
 extension DescriptionList {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(

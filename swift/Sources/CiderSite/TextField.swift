@@ -4,8 +4,7 @@ import TypedHTML
 public struct TextField: FlowPart {
   public let content: [any Flow]
 
-  /// `type` nil: a text input, which writes no type (decision 112). `.invalid`: the red edge with no words, for a
-  /// value too short to judge.
+  /// `type` nil writes no type (decision 112). `.invalid`: the red edge with no words, for a value too short to judge.
   public init(
     id: ID, type: Kind? = nil, label: Words, value: String? = nil,
     autocomplete: Autocomplete? = nil, validity: Validity? = nil, help: Words? = nil,

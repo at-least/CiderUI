@@ -1,4 +1,3 @@
-// The real input a look puts a state on with: the pointer, its button, the keyboard's Tab, through a Driver.
 import {
   bareCorner,
   blurFocus,
@@ -14,17 +13,14 @@ import {
 import type { Driver } from "./driver.ts";
 import type { Input, State } from "./plan.ts";
 
-// Tab presses from the page's start before a focus is refused: more than any example's controls
+// more than any example's controls
 const tabLimit = 60;
 
-// waits two frames, then for every finite animation and transition running, then two frames more
 export async function settle(driver: Driver): Promise<void> {
   await driver.evaluate(settleFrames, undefined);
 }
 
-// the keyboard's focus: Tab pressed from the page's start (a mark focused there, in no tab order, then gone) until the
-// target has it, so a check reads what the keyboard reaches and :focus-visible as the keyboard draws it; the presses it
-// took
+// by Tab, not focus(): a check reads what the keyboard reaches and :focus-visible as the keyboard draws it
 export async function focus(driver: Driver, target: string): Promise<number> {
   await driver.evaluate(markTabStart, undefined);
   for (let presses = 1; presses <= tabLimit; presses++) {
@@ -54,9 +50,7 @@ export async function put(driver: Driver, target: string, state: State | undefin
   await settle(driver);
 }
 
-// a press is released where it was held, its click cancelled (driver.ts) and its focus dropped, so it changes nothing
-// a later check reads; moving off with the button held would drag a link, after which WebKit keeps the link's :active.
-// The pointer then rests where it hovers nothing but the page.
+// released where it was held: moving off with the button held drags a link, after which WebKit keeps its :active
 export async function release(driver: Driver, state: State | undefined): Promise<void> {
   if (state === undefined) {
     return;
@@ -75,9 +69,7 @@ export async function release(driver: Driver, state: State | undefined): Promise
   await rest(driver);
 }
 
-// the pointer moved off to a corner of the window, where it must hover nothing but the page. Safari on the iPhone keeps
-// :hover on the element a finger last tapped, as a user's would, so where the driver's hover sticks it is not counted:
-// no kit rule reads :hover on a touch screen (rule 5 puts each behind (hover: hover))
+// a sticky hover is not counted: no kit rule reads :hover on a touch screen (rule 5)
 export async function rest(driver: Driver): Promise<void> {
   const [x, y] = await driver.evaluate(bareCorner, undefined);
   await driver.move(x, y);
@@ -93,8 +85,6 @@ export async function rest(driver: Driver): Promise<void> {
   }
 }
 
-// an input lands on the page settled; after a click the pointer moves off, so a hover is drawn only where a check puts
-// it on. At the first frame, what the last input started is held at its start instead of settled.
 export async function give(driver: Driver, inputs: readonly Input[], firstFrame: boolean): Promise<void> {
   for (const [i, input] of inputs.entries()) {
     if ("click" in input) {

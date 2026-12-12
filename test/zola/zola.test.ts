@@ -1,6 +1,3 @@
-// The Zola theme (zola/), its test site built with the pinned Zola: every page whole, each template's words where the
-// site's settings put them, the build stopped naming the setting a site got wrong, and the two examples the theme
-// alone writes (decision 78) what its components write.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +8,6 @@ import { root } from "../harness/parts.ts";
 import { markupProblems, siteClasses } from "./markup.ts";
 import { buildSite, pages } from "./site.ts";
 
-// every build's directory, removed once the file's tests end
 const scratch = mkdtempSync(join(tmpdir(), "ciderui-zola-test-"));
 after(() => {
   rmSync(scratch, { recursive: true, force: true });
@@ -37,8 +33,7 @@ const tera = /\{\{|\{%|\{#|%\}|#\}/;
 const markdown = /\[\^[^\]]*\]|\]\([^)]*\)|\*\*[^*]+\*\*/;
 const htmlTag = /<html[^>]*>/;
 
-// the test site holds every template (index, section with a heading, page, 404) and the footer's directory: fewer pages
-// built means one of them went
+// every template (index, section with a heading, page, 404) and the footer's directory: fewer means one went
 const sitePages = 12;
 
 test("every page of the test site is whole", async () => {
@@ -160,7 +155,7 @@ test("a site's head block follows the feeds, and an empty description writes no 
   }
 });
 
-// the site's description, not its section's: a page's template is not given its section
+// Zola gives a page's template no section
 test("a page with no description takes the site's", async () => {
   const raw = read("zola/test/site/content/writing.md");
   const own = `description = "Every element the markdown writes, in the theme's look."`;
@@ -189,8 +184,7 @@ test("a component's throw names the word's key and the item's index", async () =
     "content/broken/_index.md": `+++\ntitle = "Broken"\ntemplate = "broken.html"\n+++\n`,
     "templates/broken.html": `${source}\n`,
   });
-  // the test site's dated pages with no date, so one page alone has a date and one template alone writes it: a page's
-  // own (page.html) and its section's list (section.html) throw the same words
+  // one dated page alone: page.html and section.html throw the same words
   const undated: Record<string, string> = { "content/writing.md": `+++\ntitle = "Writing"\n+++\n` };
   for (const story of ["1", "2", "3", "4", "5"]) {
     undated[`content/news/story-${story}.md`] = `+++\ntitle = "Story ${story}"\n+++\n`;
@@ -390,7 +384,7 @@ test("the nav's wordmark links the home page, and the footer's line where the si
   }
 });
 
-// each example's file and the template that writes it: a site part's, or the theme's own part's (decision 116)
+// decisions 78 and 116
 const markupCases: readonly (readonly [string, string])[] = [
   [
     "components/site/globalnav/examples/globalnav.html",
@@ -411,7 +405,7 @@ const markupCases: readonly (readonly [string, string])[] = [
   ],
 ];
 
-// each line's sides trimmed, the lines joined: the template's indentation is not the example's
+// the template's indentation is not the example's
 function trimmed(html: string): string {
   return html
     .split("\n")
@@ -419,7 +413,7 @@ function trimmed(html: string): string {
     .join("");
 }
 
-// every case on one page, each between its own begin and end comment: one build for all, a case's markup cut out exactly
+// every case on one page: one build for all
 test("the components write the examples the theme alone writes", async () => {
   const page = markupCases.map(([example, source]) => `<!--begin ${example}-->\n${source}\n<!--end ${example}-->\n`);
   const found = await built({

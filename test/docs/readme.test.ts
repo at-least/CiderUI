@@ -1,5 +1,3 @@
-// README.md's own utilities, as a site does it: its css block as the entry at a package's root, the kit where SwiftPM
-// checks it out, Tailwind installed at that root, and a class the site's sources write in the sheet built.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";

@@ -6,8 +6,8 @@ Does each of the kit's parts that draws a state or a color in a color of its own
 | --- | --- | --- | --- | --- | --- |
 | forced colors matched, the option drawn checked unlike unchecked (the controls) | ok | ok | ok | ok | ok |
 
-Run 2026-10-22 (results/; the empty select it holds went by decision 36).
+Run 2026-10-22 (results/; the empty select it holds is gone, decision 36).
 
 apple.com's parts are the kit's here: not measured in forced colors on apple.com. Not in Safari: WebKit has no forced colors (macOS's Increase Contrast draws no page in a theme's colors).
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/forced/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/forced/`.

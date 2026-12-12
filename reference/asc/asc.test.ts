@@ -39,7 +39,6 @@ const probeSpec: Spec = {
 };
 const validProbes = { title: { html: "h1", styles: { "font-size": "24px" }, box: { width: 120, height: 29.5 } } };
 
-// a result as the page's reader hands it back, with its digests as the page computes them
 function handed(spec: Spec, path: string, key: string, read: unknown, reader: string): Record<string, unknown> {
   const result = {
     path,

@@ -19,4 +19,4 @@ The ring with the slide: clipping both axes (`overflow: clip`) hid the ring's le
 
 Firefox is Playwright's build, Gecko with its automation patched in, in its window on a virtual X display (the Go probe's). Safari on the Mac clicks the question as Chrome does. Safari matches no `:focus` in a window not in front: in two runs where another app kept taking the Mac's front (results/front-safari-1.log, `-2.log`), every read with no ring had `document.hasFocus()` false and every read with the window in front had the ring whole. In the run kept Safari was in front throughout (results/front-safari.log), so main.go's wait for the window in front is untried where it is needed.
 
-The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/details/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/details/`.

@@ -1,5 +1,3 @@
-// What the kit's stylesheets hold as text, read off the sources and the sets' built sheets: rules no browser is needed
-// to hold.
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -18,8 +16,7 @@ function partStylesheets(): string[] {
   return paths;
 }
 
-// the preludes of the rules naming :hover outside every (hover: hover), in a sheet minified or not: a touch screen never
-// matches what the query gates (rule 5)
+// rule 5: a touch screen never matches (hover: hover)
 export function hoverOutsideItsQuery(css: string): string[] {
   const enclosing: string[] = [];
   const found: string[] = [];
@@ -80,7 +77,7 @@ test("the type steps at the md breakpoint", () => {
   }
 });
 
-// a width query a console part may write: each side of each console step, the last width of its band (decision 20)
+// decision 20
 export function consoleWidthQueries(): Set<string> {
   return new Set(
     consoleSteps.flatMap((step) => [
@@ -231,7 +228,6 @@ test("each set binds every theme color theme.css reads to one slot, and no slot 
   }
   const both = slotUtilities(colors, ...built);
   assert.deepEqual(both.refusals, [], "the two sets together");
-  // the table a slot's utility is named by
   assert.equal(both.utilities.get("text-(--cui-c-text)"), "text-body");
   assert.equal(both.utilities.get("border-(--cui-c-console-field-border)"), "border-border");
   assert.equal(both.utilities.get("bg-(--cui-c-console-card)"), "bg-alt");

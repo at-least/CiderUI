@@ -1,7 +1,4 @@
-// The kit's rules that hold for every part, read off every example, not listed per part: a new part is held to them
-// with no line of its own. No color moves (rule 10); each text tracks as fitted (tokens.css; the console's font tracks
-// itself); each keyboard stop draws base.css's one ring, apple.com's (rule 9). Rule 5 is test/stylesheets/'s, read off
-// the built sheets.
+// rules 9 and 10 read off every example, so a new part is held with no line of its own
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
@@ -23,7 +20,6 @@ const chromiumAlone = "the rules are the kit's, read once: Chromium reads every 
 
 const widths = [390, 900, 1200];
 
-// apple.com's ring, its button's at 1200px under keyboard focus
 const appleRing = record(home, "button", [...outline], { state: "focus-visible" }).at(1200);
 const ringOf = (read: (prop: string) => string | undefined): Ring => ({
   "outline-style": read("outline-style") ?? "",
@@ -68,8 +64,7 @@ function readTextAndMotion({ set, fitted }: { set: string; fitted: Record<string
         spacing.push(`${label(e)}: ${cs.letterSpacing}`);
       }
     } else if (/monospace\s*$/.test(cs.fontFamily)) {
-      // the mono font is not the system font, whose tracking tokens.css fits: code keeps its own spacing, as the
-      // console's does
+      // tokens.css fits the system font's tracking: the mono font keeps its own spacing
       if (cs.letterSpacing !== "normal") {
         spacing.push(`${label(e)}: mono at ${cs.letterSpacing}`);
       }
@@ -115,8 +110,7 @@ async function readExample(browser: Browser, example: Example): Promise<Read> {
       example.set === "console" ? "the font tracks itself" : "each size its fitted letter-spacing (tokens.css)";
     off.push(...found.spacing.map((line) => `${at}: ${what}: ${line}`));
   }
-  // the stops at the widest, as a page is read; then each not read there with everything the kit hides until it is
-  // opened shown, at the widest and at a phone's width (where a sheet's buttons show)
+  // a sheet's buttons show at a phone's width alone
   const used = new Set<string>();
   const key = (stop: Stop): string => `${String(stop.index)} ${stop.name}`;
   const done = new Set<string>();
@@ -179,7 +173,6 @@ for (const example of examples) {
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
     const read = await readExample(browser, example);
-    // what was read and what was not, kept in the run's annotations (--reporter=json)
     test
       .info()
       .annotations.push(
@@ -195,19 +188,17 @@ for (const example of examples) {
   });
 }
 
-// an exception nothing needs is a part let off for nothing: each read where an example names its part
 test("every part that sets the ring aside or draws it inside is still read in an example", async ({
   browser,
   browserName,
 }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
-  // every example naming an excepted part read in turn: 9s alone, past the default 30s under the whole gate's load
+  // 9 s alone, past the default 30 s under the whole gate's load
   test.setTimeout(120_000);
   const used = new Set<string>();
   const named = [...noRing, ...ringInside].flatMap((selector) => selector.match(/cui-[\w-]+/g) ?? []);
   const naming = examples.filter((one) => named.some((name) => one.markup.includes(name)));
-  // one test walks every one of these examples, a page each (8 s alone on the mini): Playwright's 30 s, a case's, is
-  // the budget of each example, so a gate beside other checkouts' runs (a load of 16) does not end it midway
+  // 8 s alone on the mini; 30 s an example, so a gate beside other checkouts' runs (a load of 16) does not end it
   test.setTimeout(naming.length * 30_000);
   for (const example of naming) {
     for (const name of (await readExample(browser, example)).used) {

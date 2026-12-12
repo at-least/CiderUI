@@ -17,8 +17,7 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
-  /// A button that asks before its request: `hx` with the confirm's question as its `hx-confirm`, and the confirm's
-  /// data after the button's own (decision 125).
+  /// Decision 125.
   public init(
     label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
@@ -45,7 +44,6 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
-  /// The button of no words that asks before its request, as the one with a label.
   public init(
     action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx,
@@ -129,13 +127,11 @@ public struct ConsoleButton: PhrasingPart {
     case command(Command, for: ID, disabled: Bool = false)
   }
 
-  /// HTML's `command` keywords a dialog takes, and a custom one, which only sends the target its `command` event for
-  /// the page's script. The popover keywords come with a part that writes a popover.
+  /// The popover keywords come with a part that writes a popover.
   public enum Command: Sendable {
     case showModal
     case close
     case requestClose
-    /// Starts with `--`, or traps where the button is written.
     case custom(String)
 
     var keyword: String {
@@ -176,7 +172,6 @@ public struct ConsoleButton: PhrasingPart {
     static let color: StaticString = "color"
     static let variant: StaticString = "variant"
     static let size: StaticString = "size"
-    /// Each name, and the parameter that writes it.
     static let setters = [
       color.description: "destructive:", variant.description: "variant:", size.description: "size:",
       ConsoleConfirm.action.description: "confirm:", ConsoleConfirm.detail.description: "confirm:",
@@ -184,7 +179,6 @@ public struct ConsoleButton: PhrasingPart {
     ]
   }
 
-  /// A name the button writes itself traps whether it writes it this time or not, as a page's would draw the button.
   public struct ScriptData: Sendable {
     let attribute: DataAttribute
 

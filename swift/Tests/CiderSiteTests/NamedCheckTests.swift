@@ -4,13 +4,11 @@ import Testing
 
 @testable import generate
 
-/// Decision 94: the TypedHTML values a page gives a part, each checked in the part's init under its parameter's name.
+/// Decision 94.
 private let checkedTypes: Set<String> = [
   "Words", "Words?", "ID", "ID?", "FormName", "FormName?", "LanguageTag", "[Class]",
 ]
 
-/// Each parameter of a checked type the init's text, or a `Self.<name>(` function it calls, checks by name: its label,
-/// the name it is read by and its type.
 func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [(
   label: String, name: String, type: String
 )] {
@@ -23,7 +21,6 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
     }
   }
   return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
-    // `content message: Content`: the body reads the second word
     let signature = partInit.text.firstMatch(
       of: try Regex(
         "\\b\(parameter.label) (\\w+): \(NSRegularExpression.escapedPattern(for: parameter.type))"))

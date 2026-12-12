@@ -58,7 +58,6 @@ test("every record is what its readers read, of its spec's url and widths", asyn
     assert.ok(typeof page === "object" && page !== null && "probes" in page && "url" in page);
     const spec = specs[name]?.();
     assert.ok(spec !== undefined, `records/${name}.ts: pages.ts has no spec ${name}`);
-    // a spec whose url or widths changed stands against its record until the page is read again
     assert.equal(page.url, spec.url, `records/${name}.ts: read on another url than its spec's`);
     const probes = page.probes;
     assert.ok(typeof probes === "object" && probes !== null);

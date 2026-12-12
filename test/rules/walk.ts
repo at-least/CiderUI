@@ -1,19 +1,13 @@
-// A page's keyboard stops focused one by one as a keyboard does, each read while it has focus: Tab from the page's
-// start through every stop it reaches, then each stop Tab passes over that still takes focus (a radio of a group, which
-// arrow keys reach) focused after it, the keyboard's :focus-visible kept. A stop that takes no focus (disabled, not
-// drawn: in a closed popover, at a width that hides it) is not read, and is returned with why. An element no selector
-// names that Tab reaches (a scroll box with nothing to focus inside, which Chromium puts in the tab order) is marked a
-// stop when it is reached and read as one.
+// Tab passes over a radio of a group (arrow keys reach it), so it is focused after the Tab walk; Chromium puts a scroll
+// box with nothing to focus inside in the tab order, an element no selector names, read as a stop
 import type { Driver } from "../harness/driver.ts";
 import { dropTabMark, markTabStart } from "../harness/driver.ts";
 
-// what the keyboard reaches: a stop
 export const keyboardReachable =
   'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 export interface Stop {
   readonly index: number;
-  // the stop's tag and classes, and the attributes that tell its kind apart
   readonly name: string;
   readonly own: readonly string[];
 }
@@ -21,8 +15,6 @@ export interface Stop {
 // a type, not an interface: an argument sent to the page is Json (driver.ts)
 type Marking = { readonly selector: string; readonly focusedAt: number | null };
 
-// with focusedAt null, every stop the selector finds marked data-cui-stop by its index, every mark of an earlier walk
-// gone; else the element that has focus marked at focusedAt. Each named and classed in one way.
 function mark({ selector, focusedAt }: Marking): Stop[] {
   const stop = (e: Element, index: number): Stop => {
     e.setAttribute("data-cui-stop", String(index));
@@ -55,7 +47,6 @@ function focusedStop(): { index: number; visible: boolean } {
   return { index: index === null ? -2 : Number(index), visible: active.matches(":focus-visible") };
 }
 
-// why a stop takes no focus, or "" where it does
 function whyNoFocus(index: number): string {
   const e = document.querySelector(`[data-cui-stop="${String(index)}"]`);
   if (!(e instanceof HTMLElement)) {
@@ -77,8 +68,7 @@ function focusStop(index: number): void {
   }
 }
 
-// every popover shown (manual, so showing one closes no other), every dialog and details open (a details' name dropped,
-// so a group opens whole): a stop the kit hides until it is opened is drawn, as axe.spec.ts audits it
+// a popover shown as manual closes no other; a details' name dropped, so its group opens whole
 export function openEverything(): void {
   for (const shown of document.querySelectorAll<HTMLElement>("[popover]")) {
     shown.popover = "manual";
@@ -101,15 +91,11 @@ export interface Unread {
 }
 
 export interface Walk {
-  // each stop read, by Tab or focused after it
   readonly read: readonly Stop[];
-  // each stop wanted and not read, and why
   readonly unread: readonly Unread[];
-  // each element Tab reached that no selector names, read as a stop
   readonly reachedUnnamed: readonly Stop[];
 }
 
-// each stop focused as a keyboard does, read called while it has focus on each stop wanted (Tab passes the others)
 export async function walk(
   driver: Driver,
   read: (stop: Stop) => Promise<void>,
@@ -162,5 +148,5 @@ export async function walk(
   };
 }
 
-// a stop no keyboard focuses: the one kind a sweep passes over, as its focus is never drawn
+// a disabled stop's focus is never drawn
 export const neverFocused = (unread: Unread): boolean => unread.why === "disabled";
