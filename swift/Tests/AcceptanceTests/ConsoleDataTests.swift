@@ -125,3 +125,23 @@ private func chart(_ values: [Int]) -> String {
   let got = chart(Array(repeating: 1, count: 2_000))
   #expect(got.contains(#"width="0""#), "got: \(got.prefix(400))")
 }
+
+@Test func aChartOfSevenBarsSharesThePlotsWidthAndScalesEachBarToThePeak() {
+  let got = chart([1, 2, 3, 4, 5, 6, 7])
+  // 600 shared by seven: a slot of 85.7, each bar 80 of it and 3 in; 136 the peak's height, 4 under the top
+  #expect(
+    got
+      == #"<figure class="cui-console-chart" aria-label="Events"><div class="cui-console-chart-plot">"#
+      + #"<svg xmlns="http://www.w3.org/2000/svg" class="cui-console-chart-grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/><line x1="0" y1="50%" x2="100%" y2="50%"/></svg>"#
+      + #"<span class="cui-console-chart-scale" aria-hidden="true">peak 7</span><span class="cui-console-chart-scale" aria-hidden="true" data-at="half">3.5</span>"#
+      + #"<svg xmlns="http://www.w3.org/2000/svg" height="140" viewBox="0 0 600 140" preserveAspectRatio="none" class="cui-console-chart-svg">"#
+      + #"<g class="cui-console-chart-bar"><title>1</title><rect x="3" y="121" width="80" height="19" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>2</title><rect x="89" y="101" width="80" height="39" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>3</title><rect x="174" y="82" width="80" height="58" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>4</title><rect x="260" y="62" width="80" height="78" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>5</title><rect x="346" y="43" width="80" height="97" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>6</title><rect x="432" y="23" width="80" height="117" class="cui-console-chart-mark"/></g>"#
+      + #"<g class="cui-console-chart-bar"><title>7</title><rect x="517" y="4" width="80" height="136" class="cui-console-chart-mark"/></g>"#
+      + #"</svg></div><div class="cui-console-chart-axis" aria-hidden="true"><span>a</span><span>b</span></div></figure>"#,
+    "got: \(got)")
+}

@@ -394,3 +394,89 @@ private func writeFormHxThatAlsoAsks() {
   #expect(
     stderr.contains(#"ConsoleField error: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
+
+@Test func aCommandForAnEmptyTargetTrapsNamingCommandFor() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton(label: "Close", action: .command(.close, for: ""))
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleButton .command(for:): ID "": an id is one token"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aConfirmOfAnEmptyActionTrapsNamingAction() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleConfirm(question: "Delete job 12?", action: "")
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleConfirm action: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aButtonsScriptDataOfTheConfirmDialogsDetailTrapsNamingConfirm() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton.ScriptData(name: "confirm-detail", value: "Gone for good.")
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "ConsoleButton.ScriptData name \"confirm-detail\": data-confirm-detail is the button's own, set by confirm:;"
+    ), "stderr: \(stderr)")
+}
+
+@Test func aButtonsScriptDataOfTheConfirmDialogsColorTrapsNamingConfirm() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton.ScriptData(name: "confirm-color", value: "error")
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "ConsoleButton.ScriptData name \"confirm-color\": data-confirm-color is the button's own, set by confirm:;"
+    ), "stderr: \(stderr)")
+}
+
+@Test func aScriptTitledDialogOfAnEmptyIDTrapsNamingScriptTitledID() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleDialog(scriptTitledID: "", action: ConsoleButton(label: "OK", action: .submit()))
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleDialog scriptTitledID: ID "": an id is one token"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aTablesBodyOfAnEmptyIDTrapsNamingItsID() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleTableBody(id: "")
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleTableBody id: ID "": an id is one token"#), "stderr: \(stderr)")
+}
+
+@Test func aTablesBodyGivenAKitClassTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleTableBody(class: ["cui-console-table"])
+  }
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
+    ), "stderr: \(stderr)")
+}

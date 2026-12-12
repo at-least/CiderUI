@@ -261,8 +261,18 @@ const setColors = [
 ] as const;
 
 // README.md's setup
-async function sitePage(browser: Browser, set: (typeof sets)[number], body: string): Promise<Page> {
-  const page = await openDocument(browser, sweepDocument(shipped(set), body), { ...desktop, reducedMotion: true });
+async function sitePage(
+  browser: Browser,
+  set: (typeof sets)[number],
+  body: string,
+  settings?: Settings,
+): Promise<Page> {
+  const page = await openDocument(
+    browser,
+    sweepDocument(shipped(set), body),
+    { ...desktop, reducedMotion: true },
+    settings,
+  );
   await page.addStyleTag({ content: sweepSheet("own") });
   return page;
 }
@@ -279,14 +289,18 @@ test("a site's own utilities draw the colors of the set its page links", async (
         .join("") +
       `<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`;
     drawn[set] = {};
-    // dark too, on a page of its own: the console's link and accent share a light side
+    // dark too, on a page of its own: the console's link and accent share a light side. Dark as each set's page
+    // makes it: the site's a section of the page's own taking Scheme.dark, the console's the system's appearance,
+    // which ConsolePage follows (ConsoleScheme has no dark)
+    const dark = {
+      site: { body: `<section class="cui-dark">${body}</section>`, systemDark: false },
+      console: { body, systemDark: true },
+    }[set];
     for (const scheme of ["light", "dark"] as const) {
-      const page = await sitePage(browser, set, body);
-      if (scheme === "dark") {
-        await page.evaluate(() => {
-          document.documentElement.classList.add("cui-dark");
-        });
-      }
+      const page =
+        scheme === "light"
+          ? await sitePage(browser, set, body)
+          : await sitePage(browser, set, dark.body, { systemDark: dark.systemDark, moreContrast: false });
       for (const c of setColors) {
         const got = await one(page, `#${c.id}`, c.prop);
         const want = await one(page, `#${c.id}-want`, c.prop);
@@ -294,6 +308,11 @@ test("a site's own utilities draw the colors of the set its page links", async (
           drawn[set][c.id] = got;
         }
         expect(got, `${set}, ${scheme}: a site's own ${c.classes} draws ${c.token[set]}`).toBe(want);
+      }
+      if (scheme === "dark") {
+        expect(await one(page, "#body", "color"), `${set}: the dark page draws its text dark's`).not.toBe(
+          drawn[set]["body"],
+        );
       }
       const bare = await one(page, "#bare-want", "border-top-color");
       for (const pseudo of ["::before", "::after"]) {

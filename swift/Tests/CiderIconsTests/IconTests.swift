@@ -90,6 +90,9 @@ import Testing
   (
     #"{"a": [["path", {"d": "M0\nL1"}]]}"#, "a: <path>'s d \"M0\nL1\" is not a value its type takes"
   ),
+  (
+    #"{"a": [["path", {"d": "M0\rL1"}]]}"#, "a: <path>'s d \"M0\rL1\" is not a value its type takes"
+  ),
 ])
 func theGeneratorRefusesWhatItCannotWrite(json: String, want: String) {
   let error = #expect(throws: SpecError.self) { try lucideIcons(json) }
