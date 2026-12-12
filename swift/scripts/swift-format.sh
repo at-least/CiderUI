@@ -7,7 +7,7 @@ files=()
 while IFS= read -r f; do
   # a tracked file deleted on disk is still listed
   [ -e "$f" ] || continue
-  head -n 1 "$f" | grep -q 'Code generated .* DO NOT EDIT' || files+=("$f")
+  case $f in *.generated.swift) ;; *) files+=("$f") ;; esac
 done < <(git ls-files --cached --others --exclude-standard '*.swift')
 case $mode in
   lint) xcrun swift-format lint --strict --parallel "${files[@]}" ;;

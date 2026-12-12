@@ -100,6 +100,21 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   }
 }
 
+@Test(arguments: ["public init<T>(label: T) {", "public init?(label: Words) {"])
+func anInitTheReaderCannotReadStopsTheGenerator(line: String) {
+  var types: Set<String> = []
+  #expect(
+    throws: SpecError(
+      description:
+        "Part.swift:2: a part's public init is read as `public init(` on one line, so its refusals are written: give it no generic parameters and no `?`, or make it not public"
+    )
+  ) {
+    try partInits(
+      in: SourceFile(path: "Part.swift", text: "public struct Part {\n  \(line)\n  }\n}"),
+      types: &types)
+  }
+}
+
 @Test func aGenericTypeIsNamedWithoutItsParameters() throws {
   var types: Set<String> = []
   let inits = try partInits(
