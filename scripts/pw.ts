@@ -1,5 +1,5 @@
 // npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout, so a run
-// after the first starts in a second; the container and git are run from this file alone
+// after the first starts in a second
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -37,7 +37,7 @@ export interface Checkout {
   readonly changed: boolean;
 }
 
-// the tree a commit of everything here would have: a run made before its commit is found by that commit's tree
+// a run made before its commit is found by that commit's tree
 function readWorkingTree(who: string): string {
   const scratch = mkdtempSync(join(tmpdir(), "ciderui-index-"));
   const index = join(scratch, "index");
@@ -60,13 +60,13 @@ function docker(args: readonly string[]): { status: number; stdout: string } {
   return { status: result.status ?? 1, stdout: result.stdout.trim() };
 }
 
-// the container's state, empty where there is none: docker's "no such object" is the answer, not an error to print
+// docker's "no such object" is the answer, not an error to print
 function inspect(format: string): string {
   const result = spawnSync("docker", ["inspect", "--format", format, container], { encoding: "utf8" });
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
-// the container, running this image: each thing done in it is a method of what this returns, so none is done before
+// each use of the container is a method of what openContainer returns, so none is done before it runs
 export interface Container {
   playwright(args: readonly string[], env: Readonly<Record<string, string>>): Promise<number>;
   // the error docker cp printed, or undefined where it copied
@@ -98,7 +98,7 @@ export function openContainer(): Container {
       "sleep",
       "infinity",
     ]);
-    // another run of this checkout may have started it first, of this image or, its run older, another
+    // another run of this checkout may have started it first
     if (started.status !== 0 && inspect("{{.State.Running}} {{.Config.Image}}") !== wanted) {
       throw new Error(`pw: docker run ${image} failed: is Docker (OrbStack) running?`);
     }
@@ -141,7 +141,6 @@ interface Run {
   readonly caller: "gate" | "pw";
   readonly args: readonly string[];
   readonly firefox: boolean;
-  // buildTestSite's
   readonly testSite: string;
 }
 
@@ -176,7 +175,6 @@ export async function playwright(run: Run, checkout: Checkout, started: Date): P
 
 const partFlag = "--part";
 
-// --part=<name> is the part's look table, by the path and the -g that select its cases alone; the rest is Playwright's
 export function playwrightArgs(args: readonly string[]): string[] {
   const rest = args.filter((arg) => !arg.startsWith(`${partFlag}=`));
   const [first, ...others] = args

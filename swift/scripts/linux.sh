@@ -8,7 +8,6 @@ image=swift:$swift_version
 swift=$toolchain/usr/bin/swift
 mark=$EPOCHREALTIME
 times=()
-# each step's seconds, the last line's, which gate.sh prints on its own
 timed() {
   local now=$EPOCHREALTIME
   times+=("$1 $(awk -v a="$mark" -v b="$now" 'BEGIN { printf "%.1fs", b - a }')")

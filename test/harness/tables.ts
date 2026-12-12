@@ -23,8 +23,7 @@ export function readLookFiles(names: Parts): string[] {
   return all.filter((part) => names.includes(part.name)).map((part) => join(root, part.dir, `${part.name}.look.ts`));
 }
 
-// Playwright's -g reads "<project> <file> <describe> <title>": the file before the name and the space after it keep
-// out a part whose name ends or starts with this one's (btn's and console-btn's)
+// -g matches "<project> <file> <describe> <title>": the file before and the space after keep console-btn out of btn
 export function partsPattern(names: readonly [string, ...string[]]): string {
   readLookFiles(names);
   return `look\\.spec\\.ts (${names.join("|")}) `;

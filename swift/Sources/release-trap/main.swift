@@ -1,4 +1,4 @@
-// Decision 131: built optimized by swift/scripts/gate.sh, which wants this line's trap named on standard error.
+// Decision 131: swift/scripts/release-trap.sh builds this optimized and wants this line's trap on standard error.
 import CiderSite
 
 _ = GlobalNav(

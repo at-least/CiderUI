@@ -1,7 +1,6 @@
 /// Decision 130: a site's route sends each of `servedFiles`, the faces the sets' stylesheets name.
 public enum Font: Sendable {
-  /// `response` gives every header to send, in order, and the body; a face is sent as it is whatever the request's
-  /// Accept-Encoding, as WOFF2 is compressed already.
+  /// `response` gives every header to send, in order; a face ignores Accept-Encoding, as WOFF2 is compressed already.
   public static let servedFiles:
     [(
       path: String,

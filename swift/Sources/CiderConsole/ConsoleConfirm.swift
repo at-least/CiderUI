@@ -4,7 +4,6 @@ import TypedHTML
 /// Decision 125: `ConsoleButton(hx:confirm:)` and `ConsoleForm(hx:confirm:children:)` take it.
 public struct ConsoleConfirm: Sendable {
   let question: Words
-  /// The `data-confirm-*` the page's dialog reads.
   let attributes: [DataAttribute]
 
   public init(

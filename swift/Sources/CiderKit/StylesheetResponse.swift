@@ -1,5 +1,4 @@
-/// Decision 130: every header a server sends for a set's stylesheet, in order, and the body, gzip to a request whose
-/// Accept-Encoding takes it.
+/// Decision 130.
 package func stylesheetResponse(acceptEncoding: String?, plain: [UInt8], gzip: [UInt8]) -> (
   headers: [(name: String, value: String)], body: [UInt8]
 ) {
@@ -40,7 +39,6 @@ private func trimmed(_ text: Substring) -> Substring {
   return text[first...last]
 }
 
-/// A qvalue above 0: `1`, `1.000`, `0.001`; not `0`, `0.0`, `0.5000`, `2`.
 private func isPositiveWeight(_ weight: Substring) -> Bool {
   let parts = weight.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
   let decimals = parts.count == 2 ? parts[1] : ""

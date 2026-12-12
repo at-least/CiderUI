@@ -289,9 +289,7 @@ test("a site's own utilities draw the colors of the set its page links", async (
         .join("") +
       `<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`;
     drawn[set] = {};
-    // dark too, on a page of its own: the console's link and accent share a light side. Dark as each set's page
-    // makes it: the site's a section of the page's own taking Scheme.dark, the console's the system's appearance,
-    // which ConsolePage follows (ConsoleScheme has no dark)
+    // dark on a page of its own, as the console's link and accent share a light side; ConsoleScheme has no dark
     const dark = {
       site: { body: `<section class="cui-dark">${body}</section>`, systemDark: false },
       console: { body, systemDark: true },

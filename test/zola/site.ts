@@ -28,8 +28,7 @@ export async function buildSite(dir: string, extra: Readonly<Record<string, stri
   return { ...(await zolaBuild(site, publicDir)), publicDir };
 }
 
-// under the tree the image mounts, a directory of each run's own (named for its pid), so a run beside another never
-// reads a site half built or removed; the run is handed it by environment.testSite
+// a directory per run (named for its pid) under the tree the image mounts, so a run never reads another's half-built site
 const builtSiteDir = join(root, "node_modules", ".cache", "ciderui-zola-site");
 
 // the built site's public directory, relative to the checkout

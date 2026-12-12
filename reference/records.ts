@@ -1,5 +1,4 @@
-// A probe writes only what a reader reads: the toolkit's tokens a tb() call's values or a token() call names; a
-// token() name ending in "-" reads every token it starts.
+// A probe writes only what a reader reads.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { format, resolveConfig } from "prettier";
@@ -107,7 +106,6 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
-// formattedAs: the repository path a record written outside the repository is copied to, whose prettier config it takes
 export async function writeRecord(path: string, text: string, formattedAs: string = path): Promise<void> {
   const options = await resolveConfig(formattedAs);
   writeFileSync(path, await format(text, { ...options, filepath: formattedAs }));

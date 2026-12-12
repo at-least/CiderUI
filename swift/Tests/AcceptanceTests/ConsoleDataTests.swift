@@ -125,7 +125,6 @@ private func chart(_ values: [Int]) -> String {
 
 @Test func aChartOfSevenBarsSharesThePlotsWidthAndScalesEachBarToThePeak() {
   let got = chart([1, 2, 3, 4, 5, 6, 7])
-  // 600 shared by seven: a slot of 85.7, each bar 80 of it and 3 in; 136 the peak's height, 4 under the top
   #expect(
     got
       == #"<figure class="cui-console-chart" aria-label="Events"><div class="cui-console-chart-plot">"#

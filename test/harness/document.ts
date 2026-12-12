@@ -39,8 +39,7 @@ export interface Body {
   readonly lang: Lang;
 }
 
-// a phone's Safari lays out 980px without the viewport; a dark console is the system's dark, which the root's
-// color-scheme stands for where an engine has no emulation (Safari), and the site set's dark its cui-dark
+// a phone's Safari lays out 980px without the viewport, and Safari has no emulation of the console's system dark but the root's color-scheme
 export function html(css: string, body: Body, sheet: Sheet): string {
   const dark = body.dark && sheet === "console";
   const shown = body.dark && !dark ? `<section class="cui-dark">${body.example}</section>` : body.example;

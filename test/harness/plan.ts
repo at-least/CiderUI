@@ -21,9 +21,9 @@ export interface Check {
   readonly state?: State;
   // where the state is put on, when not the target
   readonly on?: string;
-  // read in Chromium alone, for the reason given: WebKit on Linux draws Inter a fraction wider, Safari draws SF
+  // the reason, such as: WebKit on Linux draws Inter a fraction wider, Safari draws SF
   readonly chromiumAlone?: string;
-  // read in every engine but Safari, for the reason given: Safari draws a text's box in SF, the image's engines Inter
+  // the reason, such as: Safari draws a text's box in SF, the image's engines Inter
   readonly notInSafari?: string;
   readonly want: Wanted;
 }

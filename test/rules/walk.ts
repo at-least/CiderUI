@@ -37,7 +37,7 @@ function mark({ selector, focusedAt }: Marking): Stop[] {
   return [...document.body.querySelectorAll(selector)].map(stop);
 }
 
-// what has focus: nothing (or the page's body), an element no stop is, or a stop
+// the page's body having focus is nothing
 type Focused =
   | { readonly on: "nothing" }
   | { readonly on: "unmarked"; readonly visible: boolean }

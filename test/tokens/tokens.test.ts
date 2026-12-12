@@ -217,7 +217,6 @@ const sources: Readonly<Record<string, keyof typeof toolkitRecord.tokens>> = {
   "--cui-c-console-dialog-stroke": token("component-Modal-variant-variant-modal-stroke"),
 };
 
-// token(): reference/records.ts records a token read by a name ending in "-", and misses a name built at run time
 const rolePrefix = token("color-role-");
 const palettePrefix = token("color-palette-");
 

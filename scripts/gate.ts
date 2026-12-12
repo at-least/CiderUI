@@ -15,12 +15,9 @@ interface Step {
   readonly name: string;
   readonly command: readonly [string, ...string[]];
   readonly mend: string;
-  // stops: before the browsers, a failure ending the run there, as it leaves a tree the later steps and the browsers
-  // would misread; before: before the browsers, the run going on past a failure; beside: at once with the browsers,
-  // as it writes nothing they read
+  // stops: a failure leaves a tree later steps would misread; beside: runs with the browsers, writing nothing they read
   readonly runs: "stops" | "before" | "beside";
   readonly passes?: (output: string) => boolean;
-  // the line of a passing step's output printed after its seconds: its own steps' seconds
   readonly times?: (output: string) => string | undefined;
 }
 
@@ -61,8 +58,7 @@ interface Ran {
   readonly seconds: number;
 }
 
-// the output to a file of the run's own, not a pipe: a step beside the browsers would stall on a full pipe while
-// Playwright's output is written
+// a file, not a pipe: a step beside the browsers stalls on a full pipe while Playwright writes
 async function run(step: Step, scratch: string): Promise<Ran> {
   const started = Date.now();
   const [command, ...args] = step.command;
@@ -217,7 +213,6 @@ export async function runGate(gate: Gate): Promise<number> {
   return failed.length === 0 ? 0 : 1;
 }
 
-// what else on this machine builds or runs browsers: each takes the CPU or Docker the gate's steps wait on
 const busy: readonly (readonly [name: string, command: RegExp])[] = [
   ["other gate", /\bscripts\/gate\.ts\b/],
   ["Playwright run", /\bplaywright test\b/],

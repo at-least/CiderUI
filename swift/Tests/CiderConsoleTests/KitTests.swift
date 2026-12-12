@@ -15,7 +15,7 @@ import TypedHTML
   #expect(ConsoleTypeStyle.allCases.map(\.class.name) == want)
 }
 
-/// Decision 133: the sheet a console page links draws what the console writes, and no other class of the kit's.
+/// Decision 133.
 @Test func theConsoleSheetsClassesAreTheClassesTheConsoleWrites() throws {
   let css = try repositoryFile("dist/console.css")
   let drawn = Set(css.matches(of: /\.(cui-[a-z0-9-]+)/).map { String($0.output.1) })

@@ -122,7 +122,6 @@ export function chooseDevice(
   return { create: newest.identifier };
 }
 
-// creates the checkout's device where it has none, boots it, sets it light and lets Safari be driven
 export function prepareDevice(checkout: string): string {
   const name = deviceName(checkout);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
@@ -220,15 +219,14 @@ interface Screen {
   readonly owner: string;
 }
 
-// the iOS version the simulator's device runs: Safari's user agent names a frozen one
+// not Safari's user agent, which names a frozen iOS version
 export function deviceRuntime(udid: string): string {
   return run("xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"]).trim();
 }
 
 export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
-// handed to onScreen's work alone (its symbol is this module's): what drives Safari takes it, so only a caller
-// holding the screen's lock reaches it
+// handed to onScreen's work alone, so only a caller holding the screen's lock drives Safari
 const heldScreen: unique symbol = Symbol("held screen");
 export interface HeldScreen {
   readonly [heldScreen]: true;
@@ -309,7 +307,6 @@ export function parseArguments(args: readonly string[]): Arguments {
   return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
 
-// what a target's work returns: its tally, or the reason it read nothing
 type Ran = { readonly tally: Tally } | { readonly refused: string };
 
 type Outcome = Ran | { readonly error: string };

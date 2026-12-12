@@ -108,10 +108,9 @@
   --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04);
 }
 
-/* Traditional Chinese: apple.com/tw's (store-tw) as they are, a guess where the
-   others are fitted to SF's: which Chinese face a browser draws, and its advance
-   by size, reference/tracking/MEASURED.md. On the element with the attribute,
-   not :lang(): that would redeclare them on every element. */
+/* apple.com/tw's (store-tw), a guess where others fit SF's
+   (reference/tracking/MEASURED.md); not :lang(), which redeclares them on
+   every element */
 [lang|="zh"] {
   --cui-tracking-12: normal;
   --cui-tracking-14: normal;

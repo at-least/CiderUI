@@ -80,7 +80,6 @@ export async function fetchZola(
   }
 }
 
-// builds the site at root into publicDir with the pinned Zola
 export async function zolaBuild(
   site: string,
   publicDir: string,

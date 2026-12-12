@@ -2,8 +2,6 @@ import Foundation
 import Repository
 import TypedHTML
 
-/// `swift run examples` writes every example into components/; `swift run examples <directory>` writes them under
-/// the directory instead, at the same paths, so a check can compare them with the tree's and leave it as it is.
 @main
 enum WriteExamples {
   static func main() throws {

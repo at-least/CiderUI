@@ -1,6 +1,6 @@
 @layer base {
-  /* not in tokens.css: an unlayered :root would beat `cui-light` on <html>.
-     :where(): the console's own overrides it, a `cui-dark` or `cui-light` wins */
+  /* layered and in :where(): an unlayered or stronger :root would beat
+     `cui-light`, `cui-dark` and the console's own */
   :where(:root) {
     color-scheme: light;
   }

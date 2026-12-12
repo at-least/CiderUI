@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 export const root = join(import.meta.dirname, "..", "..");
 
-// .gitignore's directories; worktrees holds other checkouts (.claude/worktrees)
+// worktrees: .claude/worktrees holds other checkouts
 export const ignoredDirs: ReadonlySet<string> = new Set(["node_modules", ".build", ".swiftpm", ".git", "worktrees"]);
 
 export const sets = ["site", "console"] as const;
@@ -71,7 +71,7 @@ export const surfaces: Readonly<Record<Set, readonly Surface[]>> = {
   ],
   console: [
     { name: "page", open: `<div class="cui-console-page">`, close: `</div>` },
-    // the system's dark, which the console follows: its color-scheme, as no engine but Chromium emulates one per element
+    // the console follows the system's dark, which only Chromium emulates per element: color-scheme stands for it
     { name: "dark", open: `<div class="cui-console-page" style="color-scheme: dark">`, close: `</div>` },
     { name: "card", open: `<div class="cui-console-page"><div class="cui-console-card">`, close: `</div></div>` },
     {

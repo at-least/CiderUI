@@ -1,9 +1,8 @@
-// one JSON line a run, in a file a later reader greps: which run covered a commit, and why one failed
 import { appendFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-// per machine and outside every checkout: npm ci empties node_modules, and a worktree is removed once it is merged
+// outside every checkout: npm ci empties node_modules, and a merged worktree is removed
 const recordsDir = join(homedir(), "Library", "Caches", "ciderui");
 export const gateRecord = join(recordsDir, "gate.jsonl");
 export const safariRecord = join(recordsDir, "safari.jsonl");

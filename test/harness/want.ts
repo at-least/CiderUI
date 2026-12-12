@@ -52,7 +52,6 @@ const textWidths = new Set(["width", "box-width"]);
 
 const ownValue = "kit(reason, { … })";
 
-// a record of reference/apple.com/records is written by that directory's probe, a live probe's by its own
 function readAgain(page: ApplePage): string {
   return page.file.startsWith("reference/apple.com/records/")
     ? `node reference/apple.com/probe.ts ${page.name}, its probes in reference/apple.com/pages/`
@@ -234,8 +233,7 @@ function tokenProperty(prop: string): string {
   return boxLengths.has(prop) ? "width" : prop;
 }
 
-// a toolkit token named outside a tb() call, or a prefix ending in "-" naming every token it starts: the name the asc
-// probe writes into reference/asc/records/tokens.ts (reference/records.ts reads these calls and tb()'s alone)
+// reference/records.ts finds the asc tokens to record in token() and tb() calls alone, a name ending in "-" each it starts
 export function token<const N extends string>(name: N): N {
   return name;
 }

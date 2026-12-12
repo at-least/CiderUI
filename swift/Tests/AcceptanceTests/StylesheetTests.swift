@@ -17,7 +17,6 @@ struct Sheet: Sendable, CustomTestStringConvertible {
   let path: String
   let servedFiles: [ServedFile]
 
-  /// The response of the set's one file at `path`; `eachSetServesItsStylesheetAloneAtItsPath` judges the files.
   func response(acceptEncoding: String?) throws -> (headers: [String], body: [UInt8]) {
     guard let file = servedFiles.first(where: { $0.path == path }) else {
       throw NoFileAtPath(sheet: testDescription, path: path)

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Decision 131: a kit trap in an optimized build names the site's file, line and message on standard error.
-# swift/Sources/release-trap is built -c release and run; its one trap is its GlobalNav, of an empty home.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if ! out=$(swift build -c release --product release-trap 2>&1); then

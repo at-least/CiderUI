@@ -6,7 +6,6 @@ interface Ending {
   after(remove: () => void): void;
 }
 
-// removed when its test ends, pass or fail: of is the test's context, or node:test's after for a file's own
 export function scratchDirectory(of: Ending, prefix: string): string {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   of.after(() => {
@@ -25,7 +24,6 @@ function isRunning(pid: number): boolean {
   }
 }
 
-// what a run cut off before its cleanup left in dir, each entry named <pid>-...: a run's still going stay
 export function removeLeftBehind(cache: string): void {
   for (const entry of existsSync(cache) ? readdirSync(cache) : []) {
     const pid = Number(entry.split("-")[0]);

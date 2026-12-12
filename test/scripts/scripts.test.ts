@@ -192,8 +192,7 @@ test("every gate run appends one line: passed, failed at the step that stops it,
   );
 });
 
-// a step run before or after the browsers hangs on the pipe: the timeout ends it, deciding no pass, and the hook frees
-// the pipe's two ends so that the run exits
+// a step not run beside the browsers hangs on the pipe: the timeout fails it and the hook frees the pipe so the run exits
 test(
   "a step beside the browsers runs at once with them, its failure the run's, and not at all after a step that stops the run",
   { timeout: 60_000 },
@@ -205,7 +204,6 @@ test(
     });
     const dir = scratchDirectory(context, "ciderui-gate-");
     const record = join(dir, "gate.jsonl");
-    // the browsers' write to the pipe waits for the step beside them to read it: run after them, the run would hang
     const pipe = join(dir, "pipe");
     assert.equal(spawnSync("mkfifo", [pipe]).status, 0);
     const browsers = async () => {
@@ -412,7 +410,7 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
 
 test("a pictures run removes the trees of a run no longer going and keeps a running one's, another user's too", (context) => {
   const cache = scratchDirectory(context, "ciderui-pictures-cache-");
-  // a pid above every system's limit is no process's; pid 1 is the system's, which a signal to it is refused
+  // no system has pid 99999999; pid 1 refuses the signal (EPERM)
   for (const entry of [
     `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
     "1-2026-12-13T00-00-00-000Z",

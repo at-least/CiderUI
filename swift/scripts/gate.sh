@@ -5,7 +5,6 @@ cd "$(dirname "$0")/../.."
 started=$EPOCHREALTIME
 mark=$started
 times=()
-# each step's seconds, printed on GATE PASS's line
 timed() {
   local now=$EPOCHREALTIME
   times+=("$1 $(awk -v a="$mark" -v b="$now" 'BEGIN { printf "%.1fs", b - a }')")
@@ -18,8 +17,7 @@ swift/scripts/swift-format.sh lint || {
 timed format
 swift build --build-tests
 timed build
-# The examples are what the parts write (decision 78): written again under a directory of the gate's own, none
-# differs from the tree's, which is left as it is.
+# Decision 78: the examples, written again into a directory of the gate's own so the tree is left as it is, match it.
 snapshot=$(mktemp -d)
 trap 'rm -rf "$snapshot"' EXIT
 copy_examples() {
