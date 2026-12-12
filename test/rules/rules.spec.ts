@@ -193,13 +193,9 @@ test("every part that sets the ring aside or draws it inside is still read in an
   browserName,
 }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
-  // 9 s alone, past the default 30 s under the whole gate's load
-  test.setTimeout(120_000);
   const used = new Set<string>();
   const named = [...noRing, ...ringInside].flatMap((selector) => selector.match(/cui-[\w-]+/g) ?? []);
   const naming = examples.filter((one) => named.some((name) => one.markup.includes(name)));
-  // 8 s alone on the mini; 30 s an example, so a gate beside other checkouts' runs (a load of 16) does not end it
-  test.setTimeout(naming.length * 30_000);
   for (const example of naming) {
     for (const name of (await readExample(browser, example)).used) {
       used.add(name);
