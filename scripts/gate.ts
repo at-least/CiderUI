@@ -1,7 +1,7 @@
 // npm run gate (decision 106)
-import { spawn } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { spawn, spawnSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, statfsSync } from "node:fs";
+import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { environment, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
@@ -217,8 +217,51 @@ export async function runGate(gate: Gate): Promise<number> {
   return failed.length === 0 ? 0 : 1;
 }
 
+// what else on this machine builds or runs browsers: each takes the CPU or Docker the gate's steps wait on
+const busy: readonly (readonly [name: string, command: RegExp])[] = [
+  ["other gate", /\bscripts\/gate\.ts\b/],
+  ["Playwright run", /\bplaywright test\b/],
+  ["Swift compiler", /\/swift-frontend /],
+  ["xcodebuild", /\/xcodebuild /],
+];
+
+export function busyOn(commands: readonly string[]): string[] {
+  return busy.flatMap(([name, command]) => {
+    const count = commands.filter((line) => command.test(line)).length;
+    return count === 0 ? [] : [`${String(count)} ${name}${count === 1 ? "" : "s"}`];
+  });
+}
+
+export function machineLine(machine: {
+  readonly load: number;
+  readonly cpus: number;
+  readonly freeGB: number;
+  readonly busy: readonly string[];
+}): string {
+  const running = machine.busy.length === 0 ? "nothing else building" : `running already: ${machine.busy.join(", ")}`;
+  return `gate: on this machine: load ${machine.load.toFixed(1)} over ${String(machine.cpus)} CPUs, ${String(machine.freeGB)} GB free on the checkout's disk, ${running}`;
+}
+
+function readMachine(): string {
+  const listed = spawnSync("ps", ["-Ao", "pid=,command="], { encoding: "utf8" });
+  // this run's own process and the shell npm started it in
+  const own = [process.pid, process.ppid].map((pid) => `${String(pid)} `);
+  const commands = listed.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !own.some((pid) => line.startsWith(pid)));
+  const disk = statfsSync(root);
+  return machineLine({
+    load: loadavg()[0] ?? 0,
+    cpus: availableParallelism(),
+    freeGB: Math.floor((disk.bavail * disk.bsize) / 1e9),
+    busy: busyOn(commands),
+  });
+}
+
 if (import.meta.main) {
   try {
+    console.log(readMachine());
     const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     process.exit(
       await runGate({

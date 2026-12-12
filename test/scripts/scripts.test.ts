@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { gateLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
+import { busyOn, gateLine, machineLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
@@ -42,6 +42,28 @@ test("the gate prints the Swift kit's own steps' seconds from its GATE PASS line
     "format 1.0s, build 2.0s (x86_64 9.0s)",
   );
   assert.equal(swift.times("swift gate: 400 tests passed on the host\n"), undefined);
+});
+
+test("the gate's first line names what else on the machine builds or runs browsers, the load and the free disk", () => {
+  assert.deepEqual(
+    busyOn([
+      "101 node scripts/gate.ts",
+      "102 docker exec ciderui-pw-1 npx playwright test",
+      "103 docker exec ciderui-pw-2 npx playwright test --project=chromium",
+      "104 /Library/Developer/Toolchains/swift.xctoolchain/usr/bin/swift-frontend -frontend -c",
+      "105 /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test",
+      "106 vim swift/scripts/gate.sh",
+    ]),
+    ["1 other gate", "2 Playwright runs", "1 Swift compiler", "1 xcodebuild"],
+  );
+  assert.equal(
+    machineLine({ load: 3.14, cpus: 15, freeGB: 1800, busy: [] }),
+    "gate: on this machine: load 3.1 over 15 CPUs, 1800 GB free on the checkout's disk, nothing else building",
+  );
+  assert.equal(
+    machineLine({ load: 20, cpus: 15, freeGB: 2, busy: ["1 other gate"] }),
+    "gate: on this machine: load 20.0 over 15 CPUs, 2 GB free on the checkout's disk, running already: 1 other gate",
+  );
 });
 
 test("a path of the checkout is the container's under its mount, and the container is the checkout's own", () => {
