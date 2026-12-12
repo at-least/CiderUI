@@ -53,5 +53,9 @@ timed plugin
 swift/scripts/linux.sh | tee "$snapshot/linux.out"
 timed linux
 linux=$(sed -n 's/^linux: steps //p' "$snapshot/linux.out")
+[ -n "$linux" ] || {
+  echo "swift gate: linux.sh printed no 'linux: steps ' line: its last echo names each step's seconds" >&2
+  exit 1
+}
 total=$(awk -v a="$started" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.1f", b - a }')
 echo "GATE PASS in ${total}s: $(IFS=,; sed 's/,/, /g' <<<"${times[*]}") ($linux)"
