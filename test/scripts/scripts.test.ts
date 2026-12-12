@@ -21,6 +21,9 @@ import { busyOn, gateLine, machineLine, passedOn, runGate, steps } from "../../s
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
+// before any test reads the checkout
+const indexAtStart = git(["write-tree"], "test");
+
 test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first five stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {
   assert.deepEqual(
     steps.map((step) => [step.name, step.command.join(" "), step.runs]),
@@ -305,6 +308,15 @@ test("the checkout read is HEAD's commit, the working tree's own tree, and wheth
   assert.equal(read.tree === git(["rev-parse", "HEAD^{tree}"], "test"), !dirty);
   assert.equal(git(["cat-file", "-t", read.tree], "test"), "tree");
   assert.equal(read.changed, dirty);
+});
+
+test("reading the checkout leaves git's index as it was, a change not staged by it", () => {
+  readCheckout("test");
+  assert.equal(
+    git(["write-tree"], "test"),
+    indexAtStart,
+    "readCheckout staged the working tree in the checkout's own index",
+  );
 });
 
 test("a scratch directory is removed when its test ends", () => {
