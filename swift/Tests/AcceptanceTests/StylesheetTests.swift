@@ -66,7 +66,8 @@ func aRequestThatTakesGzipIsSentTheGzipAndToldSo(_ sheet: Sheet, acceptEncoding:
     "gzip ; Q=0", "GZIP;q=0", "gzip;q=0, *", "*;q=0", "x-gzip;q=0", "gzip;q=", "gzip;q=abc",
     "gzip;q=2", "gzip;q=0.5000", "gzip;q", "gzipped", "not-gzip", "br;q=1, gzip;q=0",
     "gzip;q=1.5", "gzip;q=2.5", "gzip;q=.5", "gzip;q=0.5a", "gzip;q=0.\u{665}", "gzip;q=1.0.0",
-    "gzip;q = 0", "gzip;level=1;q=0",
+    "gzip;q = 0", "gzip;level=1;q=0", "*, *;q=0", "*;q=0, *", "gzip, gzip;q=0",
+    "gzip;q=0, gzip",
   ])
 func aRequestThatTakesNoGzipIsSentThePlainText(_ sheet: Sheet, acceptEncoding: String?) throws {
   let response = try sheet.response(acceptEncoding: acceptEncoding)

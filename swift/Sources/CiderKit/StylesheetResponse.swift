@@ -13,26 +13,23 @@ package func stylesheetResponse(acceptEncoding: String?, plain: [UInt8], gzip: [
   return (headers + [(name: "Content-Encoding", value: "gzip")], gzip)
 }
 
-/// RFC 9110's Accept-Encoding: gzip's own weight decides before `*`'s, and a weight that is no qvalue takes nothing.
+/// RFC 9110's Accept-Encoding: gzip's own weight decides before `*`'s, a weight that is no qvalue
+/// takes nothing, and a coding listed twice is refused where any of its entries refuses it.
 func acceptsGzip(_ acceptEncoding: String?) -> Bool {
-  var named: Bool?
-  var wildcard = false
+  var taken: [Substring: Bool] = [:]
   for item in (acceptEncoding ?? "").split(separator: ",") {
     let parts = item.split(separator: ";", omittingEmptySubsequences: false).map(trimmed)
-    let coding = parts[0].lowercased()
+    let coding = Substring(parts[0].lowercased())
     guard ["gzip", "x-gzip", "*"].contains(coding) else { continue }
     let isTaken = parts.dropFirst().allSatisfy { parameter in
       let pair = parameter.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
         .map(trimmed)
       return pair[0].lowercased() != "q" || (pair.count == 2 && isPositiveWeight(pair[1]))
     }
-    if coding == "*" {
-      wildcard = isTaken
-    } else {
-      named = named == true || isTaken
-    }
+    taken[coding] = (taken[coding] ?? true) && isTaken
   }
-  return named ?? wildcard
+  if taken["gzip"] == nil && taken["x-gzip"] == nil { return taken["*"] ?? false }
+  return taken["gzip"] == true || taken["x-gzip"] == true
 }
 
 private func trimmed(_ text: Substring) -> Substring {
