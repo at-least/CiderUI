@@ -20,6 +20,10 @@ import Testing
       "1: \"border-(--cui-c-console-field-border)/50\": reads ciderui's color variable directly: write border-border/50"
     ),
     (
+      "let c = \"hover:text-[var(--cui-c-text)]\"",
+      "1: \"hover:text-[var(--cui-c-text)]\": reads ciderui's color variable directly: write hover:text-body"
+    ),
+    (
       "let c = \"cui-headline\"",
       "1: \"cui-headline\": ciderui's class: write TypeStyle.headline.class"
     ),

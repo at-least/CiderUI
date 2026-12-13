@@ -454,7 +454,8 @@ func declaration(in lines: [Substring], at place: Int, path: String) throws -> S
 func topLevelParts(ofParenthesized text: Substring) -> [String] {
   var parts: [String] = []
   var current = ""
-  var depth = 0
+  var bracketDepth = 0
+  var angleDepth = 0
   var inString = false
   var escaped = false
   var previous: Character = " "
@@ -470,13 +471,19 @@ func topLevelParts(ofParenthesized text: Substring) -> [String] {
       }
     } else if character == "\"" {
       inString = true
-    } else if "([<".contains(character) {
-      depth += 1
-      if depth == 1 { continue }
-    } else if ")]".contains(character) || (character == ">" && previous != "-") {
-      depth -= 1
-      if depth == 0 { break }
-    } else if character == "," && depth == 1 {
+    } else if "([".contains(character) {
+      bracketDepth += 1
+      if bracketDepth == 1 { continue }
+    } else if ")]".contains(character) {
+      bracketDepth -= 1
+      if bracketDepth == 0 { break }
+    } else if character == "<", bracketDepth >= 1,
+      previous.isLetter || previous.isNumber || previous == "_"
+    {
+      angleDepth += 1
+    } else if character == ">", angleDepth > 0, previous != "-" {
+      angleDepth -= 1
+    } else if character == ",", bracketDepth == 1, angleDepth == 0 {
       parts.append(current)
       current = ""
       continue

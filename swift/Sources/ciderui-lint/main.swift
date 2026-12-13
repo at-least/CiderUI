@@ -2,9 +2,14 @@ import CiderLintRules
 import Foundation
 import SourceRules
 
+let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments.isEmpty || arguments.contains(where: { $0.hasPrefix("-") }) {
+  FileHandle.standardError.write(Data("usage: ciderui-lint <path>...\n".utf8))
+  exit(2)
+}
 // Every file is read before any is judged, so an unreadable one stops the run with its error alone.
 var sources: [(path: String, text: String)] = []
-for path in CommandLine.arguments.dropFirst() {
+for path in arguments {
   do {
     sources.append((path, try String(contentsOfFile: path, encoding: .utf8)))
   } catch {

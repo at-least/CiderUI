@@ -11,7 +11,7 @@ import { sweepSheet } from "../harness/sheets.ts";
 import { one, style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { readShipped, sweepDocument } from "../harness/document.ts";
+import { fontStack, readShipped, sweepDocument } from "../harness/document.ts";
 
 const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
 <section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
@@ -21,8 +21,7 @@ const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bo
 <style>@keyframes cui-test { to { opacity: 0.5; } }</style><p id="animated" style="animation: cui-test 1s infinite">animated</p><div id="smooth" style="scroll-behavior: smooth">smooth</div>
 <div id="fixed" style="background-attachment: fixed">fixed</div><style>#pseudo::before { content: ""; transition: color 1s 0.5s; animation: cui-test 1s infinite; }</style><p id="pseudo">pseudo</p>`;
 
-const stack =
-  '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
+const stack = fontStack;
 
 const desktop: PageOptions = {
   width: 1200,

@@ -10,10 +10,9 @@ import { style } from "../harness/sweep.ts";
 import type { Wanted, Width } from "../harness/want.ts";
 import { record, widths } from "../harness/want.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { sweepDocument } from "../harness/document.ts";
+import { fontStack, sweepDocument } from "../harness/document.ts";
 
-const stack =
-  '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
+const stack = fontStack;
 
 const storeProps = ["font-size", "line-height", "font-weight"];
 const twProps = ["font-size", "line-height", "letter-spacing"];

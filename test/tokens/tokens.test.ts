@@ -14,9 +14,11 @@ import { retail } from "../../reference/apple.com/records/retail.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { tokens as toolkitRecord } from "../../reference/asc/records/tokens.ts";
 import { tracking } from "../../reference/tracking/table.ts";
+import { fontStack } from "../harness/document.ts";
 import { root } from "../harness/parts.ts";
 import type { Wanted, Width } from "../harness/want.ts";
 import { record, token } from "../harness/want.ts";
+import { contrast } from "../rules/verdict.ts";
 
 type Side = { readonly wanted: Wanted; readonly width: Width } | { readonly fitted: string; readonly why: string };
 
@@ -657,18 +659,11 @@ function over(...layers: string[]): string {
   return under;
 }
 
-function luminance(color: string): number {
-  const rgba = channels(color);
-  return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
-    const channel = (rgba[i] ?? 0) / 255;
-    return sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  }, 0);
-}
-
 // WCAG 2's contrast ratio of two opaque colors
 function ratio(a: string, b: string): number {
-  const [lighter, darker] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
-  return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
+  const [ar, ag, ab] = channels(a);
+  const [br, bg, bb] = channels(b);
+  return contrast([ar, ag, ab], [br, bg, bb]);
 }
 
 const contrastLine = (what: string, got: number, least: number): string =>
@@ -873,10 +868,7 @@ test("each set declares the --cui-set-* slots theme.css and base.css read, no mo
 });
 
 test("the font stacks name the system's face, then Inter, and the system's mono", () => {
-  assert.equal(
-    value("--cui-font"),
-    '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
-  );
+  assert.equal(value("--cui-font"), fontStack);
   assert.equal(value("--cui-font-mono"), 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace');
 });
 

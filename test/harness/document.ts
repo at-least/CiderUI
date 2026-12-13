@@ -7,6 +7,9 @@ import type { Lang, Sheet } from "./plan.ts";
 // the page stays about:blank, so (0, 0) hovers nothing and a #fragment link stays on the page
 export const fontsOrigin = "http://ciderui.test/fonts/";
 
+export const fontStack =
+  '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
+
 // a url left unmoved would fail to load with no error, the text drawn in a fallback face
 function served(css: string, named: string, fonts: string): string {
   const moved = css.replaceAll("url(fonts/", `url(${fonts}`);

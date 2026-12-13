@@ -6,78 +6,18 @@ package func siteFindings(_ source: String) -> [SourceFinding] {
 
 private func literalFindings(_ literal: Token) -> [SourceFinding] {
   var findings: [SourceFinding] = []
-  let text = withoutEscapes(Array(literal.text), rawHashes: literal.rawHashes)
-  var start = 0
-  while start < text.count {
-    guard !isSeparator(text[start]) else {
-      start += 1
-      continue
-    }
-    var end = start
-    while end < text.count && !isSeparator(text[end]) { end += 1 }
-    let word = String(text[start..<end])
-    if let at = word.firstRange(of: "cui-") {
-      let line = literal.line + text[..<start].filter { $0 == "\n" }.count
-      let name = word[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" }
-      findings.append(
-        SourceFinding(line: line, problem: "\"\(word)\"", fix: fix(for: word, name: String(name))))
-    }
-    start = end
-  }
-  return findings
-}
-
-/// An interpolation is blanked: the lexer gives the strings inside one as tokens of their own.
-private func withoutEscapes(_ text: [Character], rawHashes: Int) -> [Character] {
-  var out = text
-  var at = 0
-  while at < text.count {
-    guard text[at] == "\\" else {
-      at += 1
-      continue
-    }
-    let afterHashes = at + 1 + rawHashes
-    guard afterHashes <= text.count,
-      (0..<rawHashes).allSatisfy({ text[at + 1 + $0] == "#" })
-    else {
-      at += 1
-      continue
-    }
-    var end = afterHashes + 1
-    if afterHashes < text.count && text[afterHashes] == "(" {
-      end = afterHashes + 1
-      var depth = 1
-      while end < text.count && depth > 0 {
-        switch text[end] {
-        case "\"":
-          end = skipString(in: text, from: end)
-          continue
-        case "(": depth += 1
-        case ")": depth -= 1
-        default: break
-        }
-        end += 1
+  for segment in literal.literalSegments() {
+    for raw in segment.text.split(whereSeparator: isSeparator) {
+      let word = String(raw)
+      if let at = word.firstRange(of: "cui-") {
+        let name = word[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" }
+        findings.append(
+          SourceFinding(
+            line: segment.line, problem: "\"\(word)\"", fix: fix(for: word, name: String(name))))
       }
     }
-    for index in at..<min(end, text.count) where text[index] != "\n" {
-      out[index] = " "
-    }
-    at = end
   }
-  return out
-}
-
-private func skipString(in text: [Character], from quote: Int) -> Int {
-  var at = quote + 1
-  while at < text.count {
-    if text[at] == "\\" {
-      at += 2
-      continue
-    }
-    if text[at] == "\"" { return at + 1 }
-    at += 1
-  }
-  return at
+  return findings
 }
 
 private func isSeparator(_ character: Character) -> Bool {
@@ -104,10 +44,26 @@ private func fix(for word: String, name: String) -> String {
 }
 
 private func slotUtility(_ word: String) -> String? {
-  guard let open = word.firstRange(of: "-(--cui-c-"),
-    let close = word[open.upperBound...].firstIndex(of: ")")
-  else { return nil }
-  var prefix = String(word[..<open.lowerBound])
+  let matched: (prefixEnd: String.Index, slot: Substring, after: String.Index)? =
+    if let open = word.firstRange(of: "-(--cui-c-"),
+      let close = word[open.upperBound...].firstIndex(of: ")")
+    {
+      (
+        open.lowerBound, word[word.index(open.lowerBound, offsetBy: 2)..<close],
+        word.index(after: close)
+      )
+    } else if let open = word.firstRange(of: "-[var(--cui-c-"),
+      let close = word[open.upperBound...].firstRange(of: ")]")
+    {
+      (
+        open.lowerBound, word[word.index(open.lowerBound, offsetBy: 6)..<close.lowerBound],
+        close.upperBound
+      )
+    } else {
+      nil
+    }
+  guard let matched else { return nil }
+  var prefix = String(word[..<matched.prefixEnd])
   var variants = ""
   if let colon = prefix.lastIndex(of: ":") {
     variants = String(prefix[...colon])
@@ -117,9 +73,8 @@ private func slotUtility(_ word: String) -> String? {
     variants += "!"
     prefix.removeFirst()
   }
-  let slot = word[word.index(open.lowerBound, offsetBy: 2)..<close]
-  guard let utility = slotUtilities["\(prefix)-(\(slot))"] else { return nil }
-  return variants + utility + word[word.index(after: close)...]
+  guard let utility = slotUtilities["\(prefix)-(\(matched.slot))"] else { return nil }
+  return variants + utility + word[matched.after...]
 }
 
 func parts(ofName name: String) -> [String]? {
