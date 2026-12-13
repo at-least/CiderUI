@@ -9,11 +9,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleButton label: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleButton label: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleButton label: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleButton label: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -24,11 +24,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleContent title: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleContent title: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleContent title: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleContent title: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -42,11 +42,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleSidebar wordmark: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleSidebar wordmark: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -59,16 +61,18 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          "ConsoleButton class \"cui-console-btn-icon\": the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's"
+        rule:
+          "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
+        value: "cui-console-btn-icon"
       )
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          "ConsoleButton class \"cui-console-btn-icon\": the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's"
+        rule:
+          "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
+        value: "cui-console-btn-icon"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -82,7 +86,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
       )
     }, "\(got.checked)")
@@ -90,7 +94,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
       )
     }, "\(got.rendered)")
@@ -105,7 +109,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;"
       )
     }, "\(got.checked)")
@@ -113,7 +117,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;"
       )
     }, "\(got.rendered)")
@@ -128,7 +132,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
       )
     }, "\(got.checked)")
@@ -136,7 +140,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
       )
     }, "\(got.rendered)")
@@ -149,11 +153,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "Tbody's hx gives swapOOB: .replace with no id")
+      $0.isAt(#fileID, line, rule: "Tbody's hx gives swapOOB: .replace with no id")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "Tbody's hx gives swapOOB: .replace with no id")
+      $0.isAt(#fileID, line, rule: "Tbody's hx gives swapOOB: .replace with no id")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -167,7 +171,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.checked)")
@@ -175,7 +179,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.rendered)")
@@ -189,11 +193,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleDialog title: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleDialog title: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -204,11 +208,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm detail: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm detail: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -219,11 +225,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm question: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm question: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm question: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm question: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -236,14 +244,14 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -255,11 +263,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleContent.Back href is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is empty: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleContent.Back href is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is empty: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -271,11 +279,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleDialog id: ID \"con firm\": an id is one token")
+      $0.isAt(#fileID, line, rule: "ConsoleDialog id: ID: an id is one token", value: "con firm")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleDialog id: ID \"con firm\": an id is one token")
+      $0.isAt(#fileID, line, rule: "ConsoleDialog id: ID: an id is one token", value: "con firm")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -286,11 +294,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleField id: ID \"\": an id is one token")
+      $0.isAt(#fileID, line, rule: "ConsoleField id: ID: an id is one token", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleField id: ID \"\": an id is one token")
+      $0.isAt(#fileID, line, rule: "ConsoleField id: ID: an id is one token", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -302,12 +310,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
+        #fileID, line, rule: "ConsolePage lang: LanguageTag: a language tag is BCP 47's", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
+        #fileID, line, rule: "ConsolePage lang: LanguageTag: a language tag is BCP 47's", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -324,13 +332,13 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
+        #fileID, line, rule: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
       )
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
+        #fileID, line, rule: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -341,10 +349,10 @@ import TypedHTML
   let part = owner(of: ConsoleSidebar.Item(label: "Jobs", href: "", icon: Lucide.bell()))
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar.Item href is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is empty") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar.Item href is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is empty") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -360,11 +368,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleTabs tabs 1 and 3 have one href")
+      $0.isAt(#fileID, line, rule: "ConsoleTabs tabs 1 and 3 have one href")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "ConsoleTabs tabs 1 and 3 have one href")
+      $0.isAt(#fileID, line, rule: "ConsoleTabs tabs 1 and 3 have one href")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -374,10 +382,10 @@ import TypedHTML
   let part = owner(of: ConsoleTabs.Tab(label: "Overview", href: ""))
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleTabs.Tab href is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is empty") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleTabs.Tab href is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is empty") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -391,13 +399,13 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+        rule: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+        rule: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -409,12 +417,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: #"ButtonCommand.custom("run"): a custom command begins with "--""#)
+        #fileID, line, rule: "ButtonCommand.custom: a custom command begins with", value: "run")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: #"ButtonCommand.custom("run"): a custom command begins with "--""#)
+        #fileID, line, rule: "ButtonCommand.custom: a custom command begins with", value: "run")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -425,11 +433,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleField error: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleField error: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleField error: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleField error: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -440,11 +448,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleButton .command(for:): ID "": an id is one token"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleButton .command(for:): ID: an id is one token", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleButton .command(for:): ID "": an id is one token"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleButton .command(for:): ID: an id is one token", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -455,11 +465,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm action: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm action: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleConfirm action: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleConfirm action: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -472,7 +484,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-detail\": data-confirm-detail is the button's own, set by confirm:;"
       )
     }, "\(got.checked)")
@@ -480,7 +492,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-detail\": data-confirm-detail is the button's own, set by confirm:;"
       )
     }, "\(got.rendered)")
@@ -495,7 +507,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-color\": data-confirm-color is the button's own, set by confirm:;"
       )
     }, "\(got.checked)")
@@ -503,7 +515,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "ConsoleButton.ScriptData name \"confirm-color\": data-confirm-color is the button's own, set by confirm:;"
       )
     }, "\(got.rendered)")
@@ -516,10 +528,11 @@ import TypedHTML
   let page = ConsolePage(
     lang: "en", content: ConsoleContent(title: "Jobs"), confirmDialog: dialog
   ).document
-  let held = #"ConsoleConfirmDialog cancel: Words " " are empty or whitespace"#
+  let held = "ConsoleConfirmDialog cancel: Words are empty or whitespace"
   let got = written(page)
-  #expect(got.checked.contains { $0.isAt(#fileID, line, holding: held) }, "\(got.checked)")
-  #expect(got.rendered.contains { $0.isAt(#fileID, line, holding: held) }, "\(got.rendered)")
+  #expect(got.checked.contains { $0.isAt(#fileID, line, rule: held, value: " ") }, "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, rule: held, value: " ") }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
 
@@ -529,11 +542,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleTableBody id: ID "": an id is one token"#)
+      $0.isAt(#fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleTableBody id: ID "": an id is one token"#)
+      $0.isAt(#fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -546,16 +559,18 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
+        rule:
+          "ConsoleTableBody class: the class is the kit's, written by its parts",
+        value: "cui-console-table"
       )
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
+        rule:
+          "ConsoleTableBody class: the class is the kit's, written by its parts",
+        value: "cui-console-table"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -572,15 +587,17 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"ConsoleForm class "cui-console-card": the class is the kit's, written by its parts"#)
+        rule:
+          "ConsoleForm class: the class is the kit's, written by its parts",
+        value: "cui-console-card")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"ConsoleForm class "cui-console-card": the class is the kit's, written by its parts"#)
+        rule:
+          "ConsoleForm class: the class is the kit's, written by its parts",
+        value: "cui-console-card")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -591,11 +608,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleSection title: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleSection title: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleSection title: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "ConsoleSection title: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -608,11 +625,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleChart peakLabel: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleChart peakLabel: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -626,12 +645,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
+        #fileID, line, rule: "ConsoleTableColumn label: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
+        #fileID, line, rule: "ConsoleTableColumn label: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -647,16 +666,18 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"Hx confirming("Delete job 12?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+        rule:
+          "Hx confirming: this Hx already asks a question: give the question once, and leave confirm: out of the Hx",
+        value: "Delete job 12?"
       )
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"Hx confirming("Delete job 12?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+        rule:
+          "Hx confirming: this Hx already asks a question: give the question once, and leave confirm: out of the Hx",
+        value: "Delete job 12?"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -669,10 +690,14 @@ import TypedHTML
     hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask, children: [])
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, holding: "this Hx already asks \"Sure?\"") },
+    got.checked.contains {
+      $0.isAt(#fileID, line, rule: "this Hx already asks a question", value: "Delete job 12?")
+    },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, holding: "this Hx already asks \"Sure?\"") },
+    got.rendered.contains {
+      $0.isAt(#fileID, line, rule: "this Hx already asks a question", value: "Delete job 12?")
+    },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -685,10 +710,10 @@ import TypedHTML
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar home is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is empty") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar home is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is empty") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -733,12 +758,16 @@ private func owner(of page: ConsolePage) -> Document {
     wordmark: "Console", home: "/",
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "", closeAriaLabel: "Close")
-  let refusal = #"ConsoleSidebar openAriaLabel: Words "" are empty or whitespace"#
+  let refusal = "ConsoleSidebar openAriaLabel: Words are empty or whitespace"
   let alone = written(sidebar)
-  #expect(alone.checked.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(alone.checked)")
-  #expect(alone.rendered.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(alone.rendered)")
+  #expect(
+    alone.checked.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(alone.checked)")
+  #expect(
+    alone.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") },
+    "\(alone.rendered)")
   let page = written(ConsoleContent(sidebar: sidebar, title: "Jobs"))
   #expect(
-    page.rendered.filter { $0.isAt(#fileID, line, holding: refusal) }.count == 1, "\(page.rendered)"
+    page.rendered.filter { $0.isAt(#fileID, line, rule: refusal, value: "") }.count == 1,
+    "\(page.rendered)"
   )
 }

@@ -31,8 +31,10 @@ import TypedHTML
   let line = #line + 1
   let footer = GlobalFooter(copyright: "Example Inc.", href: "#nowhere")
   let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [footer]))
+  let refusals = page.check()
   #expect(
-    page.check().map(\.description) == [
-      "AcceptanceTests/SitePageTests.swift:\(line): body > footer > div > div > p > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere"
+    refusals.map(\.description) == [
+      "AcceptanceTests/SitePageTests.swift:\(line): body > footer > div > div > p > a: href names an id no element has: give the element it means the id it names, percent-decoded, or link elsewhere"
     ])
+  #expect(refusals.map(\.value) == ["#nowhere"])
 }

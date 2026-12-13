@@ -59,7 +59,7 @@ public struct ConsoleButton: PhrasingPart {
   }
 
   /// A button another part writes, its words refused under that part's `parameter` (decision 135).
-  init(label: Words, named parameter: String, action: Action, site: CallSite) {
+  init(label: Words, named parameter: StaticString, action: Action, site: CallSite) {
     content = Self.content(
       label: label, action: action, icon: nil, variant: nil, size: nil, destructive: false,
       id: nil, class: [], aria: nil, hx: nil, confirm: nil, scriptData: [], site: site,
@@ -78,7 +78,7 @@ public struct ConsoleButton: PhrasingPart {
   private static func content(
     label: Words?, action: Action, icon: SVG?, variant: Variant?, size: Size?,
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, confirm: ConsoleConfirm?,
-    scriptData: [ScriptData], site: CallSite, labelParameter: String = "ConsoleButton label",
+    scriptData: [ScriptData], site: CallSite, labelParameter: StaticString = "ConsoleButton label",
     hidden: Bool = false
   ) -> [any Phrasing] {
     let label = label?.named(labelParameter, at: site)

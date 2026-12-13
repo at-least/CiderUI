@@ -13,7 +13,10 @@ func written(_ node: some Node) -> Written {
 }
 
 extension Refusal {
-  func isAt(_ fileID: String, _ line: Int, holding words: String) -> Bool {
-    self.fileID == fileID && Int(self.line) == line && description.contains(words)
+  /// TypedHTML decision 61: the rule is read in `description`, what a server logs, and the value it refused apart,
+  /// nil where it names none.
+  func isAt(_ fileID: String, _ line: Int, rule: String, value: String? = nil) -> Bool {
+    self.fileID == fileID && Int(self.line) == line && description.contains(rule)
+      && self.value == value
   }
 }

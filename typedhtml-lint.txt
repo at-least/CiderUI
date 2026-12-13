@@ -1,6 +1,0 @@
---unlinted CiderLintRules: reads a site's sources, builds no page
---unlinted ciderui-lint: reads a site's sources, builds no page
---unlinted generate: writes Swift source, no page
---unlinted CiderIconsTests: tests generate's Lucide writer, builds no page
---unlinted SourceRulesTests: reads this package's files, builds no page
---unlinted Repository: names the repository's root and reads files under it, builds no page

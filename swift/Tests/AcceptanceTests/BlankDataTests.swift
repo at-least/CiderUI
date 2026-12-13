@@ -34,7 +34,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
   let name: FormName = "\(record.slug)"
   let lang: LanguageTag = "\(record.lang)"
   let emptyURL = "is empty: give the URL it links to"
-  let emptyID = #"ID "": an id is one token"#
+  let emptyID = "ID: an id is one token"
   return [
     BlankPart(part: Accordion(items: [Accordion.Item(title: words, children: [])]), refused: []),
     BlankPart(
@@ -55,10 +55,12 @@ private func everyPart(of record: Record) -> [BlankPart] {
       part: OptionGroup(
         name: id, value: record.name,
         options: [OptionGroup.Option(value: record.name, title: words, detail: words)]),
-      refused: ["OptionGroup name: \(emptyID)", #"OptionGroup name: FormName """#]),
+      refused: [
+        "OptionGroup name: \(emptyID)", "OptionGroup name: FormName: a form control's name",
+      ]),
     BlankPart(
       part: Page(lang: lang, title: words, main: []).document,
-      refused: [#"Page lang: LanguageTag """#]),
+      refused: ["Page lang: LanguageTag: a language tag"]),
     BlankPart(
       part: PillButton(
         label: words, action: .link(href), id: id,
@@ -70,7 +72,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
       part: TextField(
         id: id, label: words, value: record.name, validity: .error(words), help: words,
         prefix: words),
-      refused: ["TextField id: \(emptyID)", #"TextField id: FormName """#]),
+      refused: ["TextField id: \(emptyID)", "TextField id: FormName: a form control's name"]),
     BlankPart(
       part: TextLink(href: href, id: id, children: [record.name]),
       refused: ["TextLink id: \(emptyID)"], pageRules: ["with no accessible name"]),
@@ -81,7 +83,7 @@ private func everyConsolePart(
   of record: Record, words: Words, href: URLValue, id: ID, name: FormName, lang: LanguageTag
 ) -> [BlankPart] {
   let emptyURL = "is empty: give the URL it links to"
-  let emptyID = #"ID "": an id is one token"#
+  let emptyID = "ID: an id is one token"
   let confirm = ConsoleConfirm(question: words, action: words, detail: words)
   let sidebar = ConsoleSidebar(
     wordmark: words, home: href,
@@ -110,7 +112,9 @@ private func everyConsolePart(
       refused: []),
     BlankPart(
       part: ConsoleCheckbox(label: record.name, name: name, value: record.name, id: id),
-      refused: [#"ConsoleCheckbox name: FormName """#, "ConsoleCheckbox id: \(emptyID)"]),
+      refused: [
+        "ConsoleCheckbox name: FormName: a form control's name", "ConsoleCheckbox id: \(emptyID)",
+      ]),
     BlankPart(
       part: ConsoleCode(
         id: id, scriptData: [ConsoleCode.ScriptData(name: "job", value: record.name)],
@@ -138,7 +142,9 @@ private func everyConsolePart(
     BlankPart(
       part: ConsoleField(
         label: words, error: words, id: id, control: .input(value: record.name), name: name),
-      refused: ["ConsoleField id: \(emptyID)", #"ConsoleField name: FormName """#]),
+      refused: [
+        "ConsoleField id: \(emptyID)", "ConsoleField name: FormName: a form control's name",
+      ]),
     BlankPart(
       part: ConsoleForm(hx: Hx(request: .post(href)), confirm: confirm, id: id, children: []),
       refused: ["ConsoleForm id: \(emptyID)"]),
@@ -156,7 +162,7 @@ private func everyConsolePart(
         lang: lang, content: ConsoleContent(title: words),
         confirmDialog: ConsoleConfirmDialog(cancel: words)
       ).document,
-      refused: [#"ConsolePage lang: LanguageTag """#]),
+      refused: ["ConsolePage lang: LanguageTag: a language tag"]),
     BlankPart(part: ConsoleProse(children: [P(children: [record.name])]), refused: []),
     BlankPart(
       part: ConsoleSection(title: words, detail: record.name, children: []), refused: []),
@@ -190,6 +196,12 @@ private func everyConsolePart(
       !(blank.refused + blank.pageRules).contains { refusal.description.contains($0) }
     }
     #expect(unwanted == [], "\(name)")
+    // TypedHTML decision 61: a refused value is the record's blank text, held apart from the words
+    for refusal in got.checked + got.rendered {
+      #expect(
+        refusal.value.map { $0.allSatisfy(\.isWhitespace) } ?? true,
+        "\(name): \(refusal.withValue)")
+    }
     #expect(!got.html.isEmpty, "\(name) wrote nothing")
   }
 }

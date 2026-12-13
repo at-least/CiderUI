@@ -46,7 +46,7 @@ public struct ConsoleTabs: FlowPart {
 extension CallSite {
   /// Decision 108: both would be marked current. An href refused (nil) is no page, so it repeats none.
   func refuseRepeated(
-    _ hrefs: [URLValue?], part: String, items: String, into refused: inout [KitRefusal]
+    _ hrefs: [URLValue?], part: StaticString, items: StaticString, into refused: inout [KitRefusal]
   ) {
     for (place, href) in hrefs.enumerated() where href != nil {
       if let first = hrefs[..<place].firstIndex(of: href) {

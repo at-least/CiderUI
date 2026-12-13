@@ -141,10 +141,12 @@ private func sidebar(
   let part = ConsoleField(label: "Name", id: "name", control: .input(), name: "")
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, holding: #"ConsoleField name: FormName """#) },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleField name: FormName", value: "") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, holding: #"ConsoleField name: FormName """#) },
+    got.rendered.contains {
+      $0.isAt(#fileID, line, rule: "ConsoleField name: FormName", value: "")
+    },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -228,11 +230,13 @@ private func sidebar(
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleChart.Axis start: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "ConsoleChart.Axis start: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }

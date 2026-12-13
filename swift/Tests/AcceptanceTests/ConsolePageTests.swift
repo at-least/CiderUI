@@ -40,8 +40,10 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
   let back = ConsoleContent.Back(label: "Jobs", href: "#nowhere")
   let content = ConsoleContent(back: back, title: "Job")
   let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [content]))
+  let refusals = page.check()
   #expect(
-    page.check().map(\.description) == [
-      "AcceptanceTests/ConsolePageTests.swift:\(line): body > div > main#main > header > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere"
+    refusals.map(\.description) == [
+      "AcceptanceTests/ConsolePageTests.swift:\(line): body > div > main > header > a: href names an id no element has: give the element it means the id it names, percent-decoded, or link elsewhere"
     ])
+  #expect(refusals.map(\.value) == ["#nowhere"])
 }

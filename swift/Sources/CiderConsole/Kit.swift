@@ -106,7 +106,7 @@ package enum Kit {
 
 extension CallSite {
   func pageClasses(
-    _ classes: [Class], named parameter: String, refusing refused: inout [KitRefusal]
+    _ classes: [Class], named parameter: StaticString, refusing refused: inout [KitRefusal]
   ) -> [Class] {
     pageClasses(
       classes, named: parameter, isKits: Kit.isKits, vocabulary: "ConsoleTypeStyle",

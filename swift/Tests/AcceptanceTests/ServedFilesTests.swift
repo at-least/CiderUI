@@ -63,11 +63,11 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Lucide class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "Lucide class: Class: a Class is one class name", value: "a b")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Lucide class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "Lucide class: Class: a Class is one class name", value: "a b")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }

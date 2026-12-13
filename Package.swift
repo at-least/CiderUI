@@ -27,7 +27,7 @@ let package = Package(
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.7.1")
+    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.8.0")
   ],
   targets: [
     .target(

@@ -73,11 +73,11 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "GlobalNav skipLabel: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "GlobalNav skipLabel: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }

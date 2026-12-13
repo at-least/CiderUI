@@ -8,11 +8,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"PillButton label: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "PillButton label: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"PillButton label: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "PillButton label: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -23,11 +23,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Page title: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "Page title: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Page title: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "Page title: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -38,11 +38,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"TextField id: ID "": an id is one token"#)
+      $0.isAt(#fileID, line, rule: "TextField id: ID: an id is one token", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"TextField id: ID "": an id is one token"#)
+      $0.isAt(#fileID, line, rule: "TextField id: ID: an id is one token", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -53,11 +53,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "TextField id: ID \"e mail\": an id is one token")
+      $0.isAt(#fileID, line, rule: "TextField id: ID: an id is one token", value: "e mail")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "TextField id: ID \"e mail\": an id is one token")
+      $0.isAt(#fileID, line, rule: "TextField id: ID: an id is one token", value: "e mail")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -68,11 +68,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"TextField help: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField help: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"TextField help: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField help: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -83,11 +83,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"TextField prefix: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField prefix: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"TextField prefix: Words " " are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField prefix: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -98,11 +98,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Page mainClass "cui-btn": the class is the kit's"#)
+      $0.isAt(#fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-btn")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Page mainClass "cui-btn": the class is the kit's"#)
+      $0.isAt(#fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-btn")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -115,11 +115,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "GlobalNav home is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "GlobalNav home is empty: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "GlobalNav home is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "GlobalNav home is empty: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -131,12 +131,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: "GlobalNav.Link action's URL is empty: give the URL it links to")
+        #fileID, line, rule: "GlobalNav.Link action's URL is empty: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: "GlobalNav.Link action's URL is empty: give the URL it links to")
+        #fileID, line, rule: "GlobalNav.Link action's URL is empty: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -148,11 +148,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "OptionGroup name: ID \"stor age\": an id is one token")
+      $0.isAt(#fileID, line, rule: "OptionGroup name: ID: an id is one token", value: "stor age")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "OptionGroup name: ID \"stor age\": an id is one token")
+      $0.isAt(#fileID, line, rule: "OptionGroup name: ID: an id is one token", value: "stor age")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -164,12 +164,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: #"OptionGroup.Option title: Words "" are empty or whitespace"#)
+        #fileID, line, rule: "OptionGroup.Option title: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: #"OptionGroup.Option title: Words "" are empty or whitespace"#)
+        #fileID, line, rule: "OptionGroup.Option title: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -181,12 +181,12 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: #"OptionGroup.Option detail: Words " " are empty or whitespace"#)
+        #fileID, line, rule: "OptionGroup.Option detail: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: #"OptionGroup.Option detail: Words " " are empty or whitespace"#)
+        #fileID, line, rule: "OptionGroup.Option detail: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -197,11 +197,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"TextField validity: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField validity: Words are empty or whitespace", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"TextField validity: Words "" are empty or whitespace"#)
+      $0.isAt(#fileID, line, rule: "TextField validity: Words are empty or whitespace", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -212,11 +212,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Page lang: LanguageTag "": a language tag is BCP 47's"#)
+      $0.isAt(#fileID, line, rule: "Page lang: LanguageTag: a language tag is BCP 47's", value: "")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Page lang: LanguageTag "": a language tag is BCP 47's"#)
+      $0.isAt(#fileID, line, rule: "Page lang: LanguageTag: a language tag is BCP 47's", value: "")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -229,15 +229,17 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#)
+        rule:
+          "PillButton class: the class is the kit's, written by its parts",
+        value: "cui-btn-full-width")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
-          #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#)
+        rule:
+          "PillButton class: the class is the kit's, written by its parts",
+        value: "cui-btn-full-width")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -248,11 +250,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"PillButton class: Class "a b": a Class is one class name"#)
+      $0.isAt(
+        #fileID, line, rule: "PillButton class: Class: a Class is one class name", value: "a b")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"PillButton class: Class "a b": a Class is one class name"#)
+      $0.isAt(
+        #fileID, line, rule: "PillButton class: Class: a Class is one class name", value: "a b")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -264,12 +268,14 @@ import TypedHTML
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, holding: #"DescriptionList class: Class "a b": a Class is one class name"#)
+        #fileID, line, rule: "DescriptionList class: Class: a Class is one class name", value: "a b"
+      )
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, holding: #"DescriptionList class: Class "a b": a Class is one class name"#)
+        #fileID, line, rule: "DescriptionList class: Class: a Class is one class name", value: "a b"
+      )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -280,11 +286,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"TextLink class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "TextLink class: Class: a Class is one class name", value: "a b")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"TextLink class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "TextLink class: Class: a Class is one class name", value: "a b")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -295,11 +301,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Message class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "Message class: Class: a Class is one class name", value: "a b")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Message class: Class "a b": a Class is one class name"#)
+      $0.isAt(#fileID, line, rule: "Message class: Class: a Class is one class name", value: "a b")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -312,7 +318,7 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant:; give the page's script a name of its own"
       )
     }, "\(got.checked)")
@@ -320,7 +326,7 @@ import TypedHTML
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding:
+        rule:
           "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant:; give the page's script a name of its own"
       )
     }, "\(got.rendered)")
@@ -335,13 +341,13 @@ import TypedHTML
     got.checked.contains {
       $0.isAt(
         #fileID, line,
-        holding: "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
+        rule: "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
         #fileID, line,
-        holding: "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
+        rule: "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -352,11 +358,13 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"Accordion.Item title: Words " " are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "Accordion.Item title: Words are empty or whitespace", value: " ")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"Accordion.Item title: Words " " are empty or whitespace"#)
+      $0.isAt(
+        #fileID, line, rule: "Accordion.Item title: Words are empty or whitespace", value: " ")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -367,11 +375,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, holding: "PillButton action's URL is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "PillButton action's URL is empty: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, holding: "PillButton action's URL is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "PillButton action's URL is empty: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -438,7 +446,37 @@ private func owner(of page: Page) -> Document {
   let line = #line + 1
   let part = OptionGroup(name: "", value: nil, options: [])
   let got = written(part)
-  let refusal = #"OptionGroup name: ID "": an id is one token"#
-  #expect(got.checked.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(got.checked)")
-  #expect(got.rendered.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(got.rendered)")
+  let refusal = "OptionGroup name: ID: an id is one token"
+  #expect(
+    got.checked.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.rendered)")
+}
+
+/// TypedHTML decision 61: a value refused under a part's parameter, by TypedHTML's rule (an id from a row of data) or
+/// by the kit's (a class of the kit's), is the refusal's value and not in its description, which a server logs.
+@Test func aRefusedValueIsKeptOutOfTheLoggedText() {
+  let email = "ana@example.com"
+  let id: ID = "\(email) x"
+  let line = #line + 1
+  let part = PillButton(label: "Buy", action: .button(), id: id, class: ["cui-ana"])
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(
+      refusals.contains {
+        $0.isAt(#fileID, line, rule: "PillButton class: the class is the kit's", value: "cui-ana")
+      }, "\(refusals.map(\.withValue))")
+    #expect(
+      refusals.contains {
+        $0.isAt(#fileID, line, rule: "PillButton id: ID: an id is one token", value: "\(email) x")
+      }, "\(refusals.map(\.withValue))")
+    #expect(
+      refusals.allSatisfy {
+        !$0.description.contains(email) && !$0.description.contains("cui-ana")
+      },
+      "\(refusals)")
+    #expect(
+      refusals.count == 2 && refusals.allSatisfy { $0.value.map($0.withValue.contains) == true },
+      "\(refusals.map(\.withValue))")
+  }
 }
