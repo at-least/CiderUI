@@ -26,7 +26,7 @@ is written for agents.
   Every gate run, passed or failed, appends a line to `~/Library/Caches/ciderui/gate.jsonl` (head,
   `tree`: the working tree's own, which the commit made of it has; status, `failed`: the failed steps, each
   step's seconds, `pw`: the browsers' output as `<container>:<directory>`, lost when the container
-  is made again): the run that covers a commit is
+  is made again; `outputs`: the directory beside it holding each failed step's output): the run that covers a commit is
   `grep "\"tree\":\"$(git rev-parse 'HEAD^{tree}')\",.*\"passed\"" ~/Library/Caches/ciderui/gate.jsonl`.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that

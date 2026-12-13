@@ -1,8 +1,18 @@
 // npm run gate (decision 106)
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, statfsSync } from "node:fs";
+import {
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statfsSync,
+} from "node:fs";
 import { availableParallelism, loadavg, tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { rewrote } from "./dist.ts";
@@ -100,6 +110,7 @@ interface GateRun {
   readonly failed: readonly string[];
   readonly seconds: number;
   readonly pwOutput: string | undefined;
+  readonly outputs: string | undefined;
 }
 
 export function gateLine(run: GateRun) {
@@ -111,7 +122,21 @@ export function gateLine(run: GateRun) {
     seconds: run.seconds,
     steps: Object.fromEntries(run.steps),
     ...(run.pwOutput === undefined ? {} : { pw: run.pwOutput }),
+    ...(run.outputs === undefined ? {} : { outputs: run.outputs }),
   };
+}
+
+// a failed step's output outlives the run: an intermittent failure is traced from the run it happened in
+function keepOutputs(scratch: string, failed: readonly string[], dir: string): string | undefined {
+  const outs = failed.filter((name) => existsSync(join(scratch, `${name}.out`)));
+  if (outs.length === 0) {
+    return undefined;
+  }
+  mkdirSync(dir, { recursive: true });
+  for (const name of outs) {
+    copyFileSync(join(scratch, `${name}.out`), join(dir, `${name}.out`));
+  }
+  return dir;
 }
 
 // a line cut short by a run killed while it wrote is no pass
@@ -149,6 +174,7 @@ export async function runGate(gate: Gate): Promise<number> {
   const failed: string[] = [];
   let pwOutput: string | undefined;
   let stopped = false;
+  let outputs: string | undefined;
   const scratch = mkdtempSync(join(tmpdir(), "ciderui-gate-"));
   try {
     for (const step of gate.steps.filter((one) => one.runs !== "beside")) {
@@ -186,6 +212,11 @@ export async function runGate(gate: Gate): Promise<number> {
       }
     }
   } finally {
+    outputs = keepOutputs(
+      scratch,
+      failed,
+      join(dirname(gate.record), "gate-runs", started.toISOString().replaceAll(":", "-")),
+    );
     rmSync(scratch, { recursive: true, force: true });
   }
   const after = gate.checkout();
@@ -203,6 +234,7 @@ export async function runGate(gate: Gate): Promise<number> {
     failed,
     seconds,
     pwOutput,
+    outputs,
   });
   const each = times.map(([name, time]) => `${name} ${time.toFixed(1)}s`).join(", ");
   console.log(

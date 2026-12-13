@@ -94,12 +94,12 @@ test("git's answer is its output trimmed, and a failure is refused naming who ra
 
 const checkout = { head: "c0ffee", tree: "7ee", changed: false };
 
-test("a gate run's line holds its commit, tree, each step's seconds and the browsers' output; a failed one every failed step", () => {
+test("a gate run's line holds its commit, tree, each step's seconds and the browsers' output; a failed one every failed step and where their output is kept", () => {
   const steps = [
     ["tsc", 4.2],
     ["unit", 31],
   ] as const;
-  const passed = { started: "2026-01-02T03:04:05.000Z", checkout, steps, seconds: 600.5 };
+  const passed = { started: "2026-01-02T03:04:05.000Z", checkout, steps, seconds: 600.5, outputs: undefined };
   assert.deepEqual(gateLine({ ...passed, steps: [...steps, ["pw", 565.3]], failed: [], pwOutput: "box:/tmp/run" }), {
     started: "2026-01-02T03:04:05.000Z",
     head: "c0ffee",
@@ -110,7 +110,7 @@ test("a gate run's line holds its commit, tree, each step's seconds and the brow
     steps: { tsc: 4.2, unit: 31, pw: 565.3 },
     pw: "box:/tmp/run",
   });
-  assert.deepEqual(gateLine({ ...passed, failed: ["swift", "pw"], pwOutput: undefined }), {
+  assert.deepEqual(gateLine({ ...passed, failed: ["swift", "pw"], pwOutput: undefined, outputs: "/kept" }), {
     started: "2026-01-02T03:04:05.000Z",
     head: "c0ffee",
     tree: "7ee",
@@ -119,7 +119,32 @@ test("a gate run's line holds its commit, tree, each step's seconds and the brow
     failed: ["swift", "pw"],
     seconds: 600.5,
     steps: { tsc: 4.2, unit: 31 },
+    outputs: "/kept",
   });
+});
+
+test("a failed step's output is kept beside the record, named in its run's line; a passed run keeps none", async (context) => {
+  const record = join(scratchDirectory(context, "ciderui-gate-"), "gate.jsonl");
+  const passing = () => Promise.resolve({ status: 0, output: "box:/tmp/run" });
+  const planted = step("one", "sh", "before", "-c", "echo planted fault; exit 1");
+  assert.equal(
+    await runGate({
+      steps: [planted, step("two", "true", "before")],
+      browsers: passing,
+      checkout: () => checkout,
+      record,
+    }),
+    1,
+  );
+  assert.equal(
+    await runGate({ steps: [step("two", "true", "before")], browsers: passing, checkout: () => checkout, record }),
+    0,
+  );
+  const [failed, passed] = linesOf(record);
+  assert.ok(typeof failed === "object" && failed !== null && "outputs" in failed && typeof failed.outputs === "string");
+  assert.deepEqual(readdirSync(failed.outputs), ["one.out"]);
+  assert.equal(readFileSync(join(failed.outputs, "one.out"), "utf8"), "planted fault\n");
+  assert.ok(typeof passed === "object" && passed !== null && !("outputs" in passed), "a passed run names no outputs");
 });
 
 test("a tree is covered by a passed gate run of it, committed yet or not, a line cut short no run", () => {
