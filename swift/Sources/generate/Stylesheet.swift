@@ -12,48 +12,71 @@ struct Stylesheet {
     // A raw string's delimiter is closed by `"` and an escape opened by `\`, each followed by as many `#`.
     var hashes = "#"
     while css.contains("\"" + hashes) || css.contains("\\" + hashes) { hashes += "#" }
-    let served = "a route sends file.response(acceptEncoding)"
-    let header =
-      "a response carries its headers: \(served).headers of each file in \(type).servedFiles"
-    let body =
-      "a response carries its body, gzip or plain by the request's Accept-Encoding: \(served).body of each file in \(type).servedFiles"
-    let refusals = [
-      ("contentType", "String", header), ("cacheControl", "String", header),
-      ("contentEncoding", "String", header), ("vary", "String", header),
-      ("gzipped", "[UInt8]", body), ("text", "String", body),
-    ].map { name, type, message in
-      """
-        @available(*, unavailable, message: "\(message)")
-        public static var \(name): \(type) { fatalError("unavailable") }
+    return servedTextSource(
+      type: type, from: distPath,
+      doc:
+        "Decision 130: the set's page links `path`, and a site's route sends each of `servedFiles`.",
+      path: "public static let path = \"/ciderui/\(set).\(fnv1a(css)).css\"",
+      contentType: "text/css; charset=utf-8", text: css)
+        + """
+          static let plain = Array(
+            \(hashes)\"\"\"
 
-      """
-    }.joined()
-    return """
-      \(generatedHeader(from: distPath))
-
-      import CiderKit
-
-      /// Decision 130: the set's page links `path`, and a site's route sends each of `servedFiles`.
-      public enum \(type): Sendable {
-        public static let path = "/ciderui/\(set).\(fnv1a(css)).css"
-        /// `response` takes the request's Accept-Encoding header, nil where it has none: every header to send, in order, and the body.
-        public static let servedFiles:
-          [(
-            path: String,
-            response: @Sendable (_ acceptEncoding: String?) -> (
-              headers: [(name: String, value: String)], body: [UInt8]
-            )
-          )] = [
-            (path, { stylesheetResponse(acceptEncoding: $0, plain: plain, gzip: gzip) })
-          ]
-      \(refusals)  static let gzip: [UInt8] = [
-      \(byteRows(gzip(css)))
-        ]
-        static let plain = Array(
-          \(hashes)\"\"\"
-
-      """ + css + "\n\"\"\"\(hashes).utf8)\n}\n"
+        """ + css + "\n\"\"\"\(hashes).utf8)\n}\n"
   }
+}
+
+/// Decision 130: a served text's type, from its header to its gzip; the caller writes its `plain` and the closing brace.
+/// Its loose members have no spelling, each naming `servedFiles`.
+func servedTextSource(
+  type: String, from distPath: String, doc: String, path: String, contentType: String,
+  text: String
+) -> String {
+  let served = "a route sends file.response(acceptEncoding)"
+  let header =
+    "a response carries its headers: \(served).headers of each file in \(type).servedFiles"
+  let body =
+    "a response carries its body, gzip or plain by the request's Accept-Encoding: \(served).body of each file in \(type).servedFiles"
+  let refusals = [
+    ("contentType", "String", header), ("cacheControl", "String", header),
+    ("contentEncoding", "String", header), ("vary", "String", header),
+    ("gzipped", "[UInt8]", body), ("text", "String", body),
+  ].map { name, type, message in
+    """
+      @available(*, unavailable, message: "\(message)")
+      public static var \(name): \(type) { fatalError("unavailable") }
+
+    """
+  }.joined()
+  return """
+    \(generatedHeader(from: distPath))
+
+    import CiderKit
+
+    /// \(doc)
+    public enum \(type): Sendable {
+      \(path)
+      /// `response` takes the request's Accept-Encoding header, nil where it has none: every header to send, in order, and the body.
+      public static let servedFiles:
+        [(
+          path: String,
+          response: @Sendable (_ acceptEncoding: String?) -> (
+            headers: [(name: String, value: String)], body: [UInt8]
+          )
+        )] = [
+          (
+            path,
+            {
+              textResponse(
+                contentType: "\(contentType)", acceptEncoding: $0, plain: plain, gzip: gzip)
+            }
+          )
+        ]
+    \(refusals)  static let gzip: [UInt8] = [
+    \(byteRows(gzip(text)))
+      ]
+
+    """
 }
 
 let stylesheets = [

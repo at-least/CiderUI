@@ -239,7 +239,7 @@ and the rest) are the tool's, not rules.
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
 | `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(label:href:)` |
-| `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` and `ConsoleDialog(scriptTitledID:…)` for a title the page's script writes |
+| `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` and `ConsolePage(confirmDialog: ConsoleConfirmDialog(cancel:))` for the confirm dialog the kit's script fills (decision 135) |
 | `ConsoleDisclosure`, `ConsoleDl`, `ConsoleEmpty` | `ConsoleDisclosure(title:children:)`, `ConsoleDescriptionList(items:)` and `.Item`, `ConsoleEmptyState(size:title:detail:)` and `.Size` |
 | `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:autofocus:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |

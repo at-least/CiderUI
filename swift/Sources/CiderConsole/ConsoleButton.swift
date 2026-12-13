@@ -58,12 +58,30 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
+  /// A button another part writes, its words refused under that part's `parameter` (decision 135).
+  init(label: Words, named parameter: String, action: Action, site: CallSite) {
+    content = Self.content(
+      label: label, action: action, icon: nil, variant: nil, size: nil, destructive: false,
+      id: nil, class: [], aria: nil, hx: nil, confirm: nil, scriptData: [], site: site,
+      labelParameter: parameter)
+  }
+
+  /// The confirm dialog's ok button: no words and hidden until the kit's script gives it the asking
+  /// element's action, so the dialog never shows a nameless button (decision 135).
+  init(scriptNamedSubmit value: String, id: ID, site: CallSite) {
+    content = Self.content(
+      label: nil, action: .submit(value: value), icon: nil, variant: .filled, size: nil,
+      destructive: false, id: id, class: [], aria: nil, hx: nil, confirm: nil, scriptData: [],
+      site: site, hidden: true)
+  }
+
   private static func content(
     label: Words?, action: Action, icon: SVG?, variant: Variant?, size: Size?,
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, confirm: ConsoleConfirm?,
-    scriptData: [ScriptData], site: CallSite
+    scriptData: [ScriptData], site: CallSite, labelParameter: String = "ConsoleButton label",
+    hidden: Bool = false
   ) -> [any Phrasing] {
-    let label = label?.named("ConsoleButton label", at: site)
+    let label = label?.named(labelParameter, at: site)
     let id = id?.named("ConsoleButton id", at: site)
     var refused: [KitRefusal] = []
     let `class` = site.pageClasses(`class`, named: "ConsoleButton class", refusing: &refused)
@@ -71,7 +89,8 @@ public struct ConsoleButton: PhrasingPart {
     let children = ([icon, label] as [(any Phrasing)?]).compactMap { $0 }
     var dataset: [DataAttribute] = []
     if destructive {
-      dataset.append(DataAttribute(name: OwnData.color, value: "error", fileID: fileID, line: line))
+      dataset.append(
+        DataAttribute(name: OwnData.color, value: OwnData.destructive, fileID: fileID, line: line))
     }
     if let variant {
       dataset.append(
@@ -102,8 +121,9 @@ public struct ConsoleButton: PhrasingPart {
     case .submit(let disabled, let value):
       return [
         Button(
-          disabled: disabled, type: .submit, value: value, id: id, class: classes, aria: aria,
-          hx: hx, dataset: dataset, children: children, fileID: fileID, line: line),
+          disabled: disabled, type: .submit, value: value, id: id, class: classes,
+          hidden: hidden, aria: aria, hx: hx, dataset: dataset, children: children, fileID: fileID,
+          line: line),
         refused,
       ]
     case .command(let command, let target, let disabled):
@@ -149,8 +169,10 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
-  enum OwnData {
-    static let color: StaticString = "color"
+  package enum OwnData {
+    package static let color: StaticString = "color"
+    /// `color`'s value on a destructive button, which a destructive confirm's action takes (decision 135).
+    package static let destructive = "error"
     static let variant: StaticString = "variant"
     static let size: StaticString = "size"
     static let setters = [

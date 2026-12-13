@@ -168,7 +168,7 @@ import TypedHTML
       $0.isAt(
         #fileID, line,
         holding:
-          "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
+          "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.checked)")
   #expect(
@@ -176,7 +176,7 @@ import TypedHTML
       $0.isAt(
         #fileID, line,
         holding:
-          "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
+          "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
@@ -510,19 +510,16 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aScriptTitledDialogOfAnEmptyIDIsRefusedNamingScriptTitledID() {
+@Test func aConfirmDialogOfABlankCancelIsRefusedNamingItsParameter() {
   let line = #line + 1
-  let part = ConsoleDialog(
-    scriptTitledID: "", action: ConsoleButton(label: "OK", action: .submit()))
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleDialog scriptTitledID: ID "": an id is one token"#)
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(#fileID, line, holding: #"ConsoleDialog scriptTitledID: ID "": an id is one token"#)
-    }, "\(got.rendered)")
+  let dialog = ConsoleConfirmDialog(cancel: " ")
+  let page = ConsolePage(
+    lang: "en", content: ConsoleContent(title: "Jobs"), confirmDialog: dialog
+  ).document
+  let held = #"ConsoleConfirmDialog cancel: Words " " are empty or whitespace"#
+  let got = written(page)
+  #expect(got.checked.contains { $0.isAt(#fileID, line, holding: held) }, "\(got.checked)")
+  #expect(got.rendered.contains { $0.isAt(#fileID, line, holding: held) }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
 

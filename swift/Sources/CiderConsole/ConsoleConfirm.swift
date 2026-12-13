@@ -19,7 +19,10 @@ public struct ConsoleConfirm: Sendable {
       attributes.append(DataAttribute(name: Self.detail, value: detail, fileID: fileID, line: line))
     }
     if destructive {
-      attributes.append(DataAttribute(name: Self.color, value: "error", fileID: fileID, line: line))
+      attributes.append(
+        DataAttribute(
+          name: Self.color, value: "\(ConsoleButton.OwnData.destructive)", fileID: fileID,
+          line: line))
     }
     self.question = question
     self.attributes = attributes
@@ -29,7 +32,7 @@ public struct ConsoleConfirm: Sendable {
     hx.confirming(question, fileID: fileID, line: line)
   }
 
-  static let action: StaticString = "confirm-action"
-  static let detail: StaticString = "confirm-detail"
-  static let color: StaticString = "confirm-color"
+  package static let action: StaticString = "confirm-action"
+  package static let detail: StaticString = "confirm-detail"
+  package static let color: StaticString = "confirm-color"
 }

@@ -329,3 +329,19 @@ extension ConsoleChart {
     }
   }
 }
+
+extension ConsoleDialog {
+  /// Decision 135: the confirm dialog is the kit's, written with the script that fills it.
+  @available(
+    *, unavailable,
+    message:
+      "the confirm dialog and its script are the kit's: ConsolePage(confirmDialog: ConsoleConfirmDialog(cancel:)) writes both"
+  )
+  public init(
+    scriptTitledID id: ID, children: [any Flow] = [], action: any Phrasing,
+    otherActions: [any Phrasing] = [], class: [Class] = [], hx: Hx? = nil,
+    fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}

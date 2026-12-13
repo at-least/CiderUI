@@ -17,12 +17,14 @@ swift/scripts/swift-format.sh lint || {
 timed format
 swift build --build-tests
 timed build
-# Decision 78: the examples, written again into a directory of the gate's own so the tree is left as it is, match it.
+# Decisions 78 and 135: the examples and the confirm script, written again into a directory of the gate's own so the
+# tree is left as it is, match it.
 snapshot=$(mktemp -d)
 trap 'rm -rf "$snapshot"' EXIT
 copy_examples() {
   mkdir -p "$snapshot/$1"
-  find components -path '*/examples/*.html' -print0 | tar -cf - --null -T - | tar -C "$snapshot/$1" -xf -
+  { find components -path '*/examples/*.html' -print0; printf 'dist/console-confirm.js\0'; } |
+    tar -cf - --null -T - | tar -C "$snapshot/$1" -xf -
 }
 copy_examples tree
 copy_examples written
@@ -37,7 +39,7 @@ step() {
 examples() {
   swift run --skip-build examples "$snapshot/written" >/dev/null || return 1
   (cd "$snapshot" && git diff --no-index --exit-code tree written) || {
-    echo "swift gate: the examples above are not what the parts write: swift run examples writes them; look at the change and keep it with the part's, or fix the part" >&2
+    echo "swift gate: the examples or the confirm script above are not what the parts write: swift run examples writes them; look at the change and keep it with the part's, or fix the part" >&2
     return 1
   }
 }

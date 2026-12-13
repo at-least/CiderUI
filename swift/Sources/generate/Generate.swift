@@ -21,6 +21,12 @@ enum Generate {
     }
     outputs.append(
       (
+        ConfirmScript.generatedPath,
+        ConfirmScript.source(js: try repositoryFile(ConfirmScript.distPath)),
+        "wrote \(ConfirmScript.generatedPath) from \(ConfirmScript.distPath)"
+      ))
+    outputs.append(
+      (
         fontsPath, try fontsSource(faces: try readFonts()),
         "wrote \(fontsPath) from fonts/"
       ))

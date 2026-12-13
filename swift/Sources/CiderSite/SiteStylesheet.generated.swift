@@ -13,7 +13,13 @@ public enum SiteStylesheet: Sendable {
         headers: [(name: String, value: String)], body: [UInt8]
       )
     )] = [
-      (path, { stylesheetResponse(acceptEncoding: $0, plain: plain, gzip: gzip) })
+      (
+        path,
+        {
+          textResponse(
+            contentType: "text/css; charset=utf-8", acceptEncoding: $0, plain: plain, gzip: gzip)
+        }
+      )
     ]
   @available(*, unavailable, message: "a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in SiteStylesheet.servedFiles")
   public static var contentType: String { fatalError("unavailable") }

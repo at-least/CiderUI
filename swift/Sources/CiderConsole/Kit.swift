@@ -94,6 +94,10 @@ package enum Kit {
   ]
 
   static let sidebarID: ID = "cui-console-sidebar"
+  /// Decision 135: the page's one confirm dialog and what the kit's script fills in it.
+  package static let confirm = "cui-console-confirm"
+  package static let confirmDetail = "cui-console-confirm-detail"
+  package static let confirmAction = "cui-console-confirm-action"
 
   static func isKits(_ name: Class) -> Bool {
     name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.map(\.class).contains(name)

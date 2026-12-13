@@ -161,19 +161,6 @@ private func sidebar(
     ), "got: \(got)")
 }
 
-/// Decision 126.
-@Test func aDialogItsScriptTitlesHasAnEmptyHeadingThatNamesIt() {
-  let got = ConsoleDialog(
-    scriptTitledID: "confirm", children: [P(id: "confirm-detail", children: [])],
-    action: ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")
-  )
-  .render().html
-  #expect(
-    got
-      == #"<dialog id="confirm" class="cui-console-dialog" aria-describedby="confirm-body" aria-labelledby="confirm-title"><h2 id="confirm-title" class="cui-console-dialog-title"></h2><div id="confirm-body"><p id="confirm-detail"></p></div><form method="dialog" class="cui-console-dialog-actions"><button type="submit" value="ok" id="confirm-ok" class="cui-console-btn" data-variant="filled"></button></form></dialog>"#,
-    "got: \(got)")
-}
-
 @Test func aTableWritesItsHeadersScopeFiguresLabelsAndEmptyCells() {
   let table = ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") {

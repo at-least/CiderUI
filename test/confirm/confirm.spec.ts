@@ -1,0 +1,131 @@
+// decision 135: the kit's confirm script, between a confirming button and the page's confirm dialog, under real htmx
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Browser, Page, Request } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { readShipped, sweepDocument } from "../harness/document.ts";
+import { readExamples, root } from "../harness/parts.ts";
+
+const origin = "http://ciderui.test";
+const example = readExamples().find(({ part, id }) => part === "console-dialog" && id === "confirm");
+if (example === undefined) {
+  throw new Error("no console-dialog example confirm: swift run examples writes it (ConsoleExamples.swift)");
+}
+// a request no confirm asks about, sent after the dialog closed: a request the dialog sent would come before it; and an
+// element that asks with no data of the kit's, which the script leaves to the browser's own confirm
+const after = `<button id="after" hx-post="/after">After</button><button id="bare" hx-post="/bare" hx-confirm="Bare?">Bare</button>`;
+const files: Readonly<Record<string, string>> = {
+  "/": sweepDocument(
+    readShipped("console"),
+    `<div class="cui-console-page">${example.markup}${after}</div><script src="/htmx.js"></script><script src="/console-confirm.js" defer></script>`,
+  ),
+  "/htmx.js": readFileSync(join(root, "node_modules", "htmx.org", "dist", "htmx.min.js"), "utf8"),
+  "/console-confirm.js": readFileSync(join(root, "dist", "console-confirm.js"), "utf8"),
+};
+
+async function open(browser: Browser): Promise<{ page: Page; posts: string[]; ownConfirms: string[] }> {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  const posts: string[] = [];
+  await context.route(`${origin}/**`, async (route) => {
+    const request: Request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST") {
+      posts.push(path);
+      await route.fulfill({ status: 200, contentType: "text/html", body: "" });
+      return;
+    }
+    const body = files[path];
+    if (body === undefined) {
+      await route.fulfill({ status: 404, body: "" });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: path.endsWith(".js") ? "text/javascript" : "text/html", body });
+  });
+  // the browser's own confirm is what htmx asks through without the kit's script: dismissed, it fails ask()
+  const page = await context.newPage();
+  const ownConfirms: string[] = [];
+  page.on("dialog", (dialog) => {
+    ownConfirms.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goto(`${origin}/`);
+  await page.waitForFunction(() => "htmx" in window);
+  return { page, posts, ownConfirms };
+}
+
+async function ask(page: Page, name = "Delete job 12") {
+  await page.getByRole("button", { name }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog, "the kit's dialog asks, not the browser's own confirm").toBeVisible();
+  return dialog;
+}
+
+test("the kit's script fills the confirm dialog from the asking button and sends its request on the action", async ({
+  browser,
+}) => {
+  const { page, posts } = await open(browser);
+  const dialog = await ask(page);
+  await expect(dialog.getByRole("heading")).toHaveText("Delete job 12?");
+  await expect(dialog).toHaveAccessibleName("Delete job 12?");
+  await expect(dialog.getByText("Its runs go too.")).toBeVisible();
+  const action = dialog.getByRole("button", { name: "Delete", exact: true });
+  await expect(action).toHaveAttribute("data-color", "error");
+  expect(posts, "nothing is sent while the dialog asks").toEqual([]);
+  await action.click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => posts).toEqual(["/jobs/12/delete"]);
+  await page.context().close();
+});
+
+test("a confirm with no detail and no color clears what the last one left in the dialog", async ({ browser }) => {
+  const { page, posts } = await open(browser);
+  const dialog = await ask(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await ask(page, "Run job 12");
+  await expect(dialog.getByRole("heading")).toHaveText("Run job 12 now?");
+  await expect(dialog.locator("p")).toBeHidden();
+  const action = dialog.getByRole("button", { name: "Run", exact: true });
+  await expect(action).not.toHaveAttribute("data-color");
+  await action.click();
+  await expect.poll(() => posts).toEqual(["/jobs/12/run"]);
+  await page.context().close();
+});
+
+test("a form that asks sends its request once its dialog's action is chosen", async ({ browser }) => {
+  const { page, posts } = await open(browser);
+  const dialog = await ask(page, "Archive job 12");
+  await expect(dialog.getByRole("heading")).toHaveText("Archive job 12?");
+  expect(posts).toEqual([]);
+  await dialog.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect.poll(() => posts).toEqual(["/jobs/12/archive"]);
+  await page.context().close();
+});
+
+test("an element that asks with none of the kit's data is left to the browser's own confirm", async ({ browser }) => {
+  const { page, ownConfirms } = await open(browser);
+  await page.locator("#bare").click();
+  await expect.poll(() => ownConfirms).toEqual(["Bare?"]);
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.context().close();
+});
+
+test("the confirm dialog's cancel sends nothing", async ({ browser }) => {
+  const { page, posts } = await open(browser);
+  const dialog = await ask(page);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await page.locator("#after").click();
+  await expect.poll(() => posts).toEqual(["/after"]);
+  await page.context().close();
+});
+
+test("Escape closes the confirm dialog and sends nothing", async ({ browser }) => {
+  const { page, posts } = await open(browser);
+  const dialog = await ask(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.locator("#after").click();
+  await expect.poll(() => posts).toEqual(["/after"]);
+  await page.context().close();
+});

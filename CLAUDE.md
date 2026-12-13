@@ -65,10 +65,12 @@ is written for agents.
   and the SDK it names); `swift run generate` rewrites
   `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
   `swift/Sources/*/*Stylesheet.generated.swift` from `dist/`,
+  `swift/Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,
   `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
   `Autocomplete.generated.swift` from `swift/Sources/generate/Autocomplete.swift` and each set's
   `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
-  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78), `swift run examples <directory>`
+  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78) and `dist/console-confirm.js`
+  from `ConsoleConfirmDialog.script` (decision 135), `swift run examples <directory>`
   the same paths under the directory.
 
 ## Working here

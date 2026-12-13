@@ -715,6 +715,17 @@ extension ConsoleConfirm {
   }
 }
 
+extension ConsoleConfirmDialog {
+  @available(*, unavailable, message: "cancel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  public init(
+    cancel: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
 extension ConsoleContent {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
@@ -801,48 +812,6 @@ extension ConsoleDialog {
   public init(
     id: ID,
     title: Words,
-    children: [any Flow] = [],
-    otherActions: [any Phrasing] = [],
-    class: [Class] = [],
-    hx: Hx? = nil,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-}
-
-extension ConsoleDialog {
-  @available(*, unavailable, message: "scriptTitledID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
-  public init(
-    scriptTitledID: String,
-    children: [any Flow] = [],
-    action: any Phrasing,
-    otherActions: [any Phrasing] = [],
-    class: [Class] = [],
-    hx: Hx? = nil,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleDialog takes action: the first and otherActions: the rest, so it has one at least")
-  public init(
-    scriptTitledID: ID,
-    children: [any Flow] = [],
-    actions: [any Phrasing],
-    class: [Class] = [],
-    hx: Hx? = nil,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleDialog requires action: the first ConsoleButton(label:action:), otherActions: the rest")
-  public init(
-    scriptTitledID: ID,
     children: [any Flow] = [],
     otherActions: [any Phrasing] = [],
     class: [Class] = [],
@@ -1211,6 +1180,7 @@ extension ConsolePage {
     scheme: ConsoleScheme? = nil,
     content: ConsoleContent,
     overlays: [any Flow] = [],
+    confirmDialog: ConsoleConfirmDialog? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1223,6 +1193,7 @@ extension ConsolePage {
     head: [any Metadata] = [],
     scheme: ConsoleScheme? = nil,
     overlays: [any Flow] = [],
+    confirmDialog: ConsoleConfirmDialog? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1237,6 +1208,7 @@ extension ConsolePage {
     title: Words,
     children: [any Flow],
     overlays: [any Flow] = [],
+    confirmDialog: ConsoleConfirmDialog? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1250,6 +1222,7 @@ extension ConsolePage {
     scheme: ConsoleScheme? = nil,
     content: [any Flow],
     overlays: [any Flow] = [],
+    confirmDialog: ConsoleConfirmDialog? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {

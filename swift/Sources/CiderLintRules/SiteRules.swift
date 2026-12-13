@@ -121,6 +121,7 @@ let partsOfPrefix: [String: [String]] = [
   "cui-console-chart": ["ConsoleChart"],
   "cui-console-checkbox": ["ConsoleCheckbox"],
   "cui-console-code": ["ConsoleCode"],
+  "cui-console-confirm": ["ConsoleConfirmDialog"],
   "cui-console-content": ["ConsoleContent"],
   "cui-console-dialog": ["ConsoleDialog"],
   "cui-console-disclosure": ["ConsoleDisclosure"],

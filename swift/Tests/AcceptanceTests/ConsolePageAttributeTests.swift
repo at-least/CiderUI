@@ -114,7 +114,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 @Test func aConsoleSubmitButtonWritesItsValue() {
   let dialog = ConsoleDialog(
-    scriptTitledID: "confirm",
+    id: "confirm", title: "Delete job 12?",
     action: ConsoleButton(label: "Cancel", action: .submit(value: "cancel")),
     otherActions: [ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")])
   #expect(

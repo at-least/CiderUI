@@ -1,10 +1,10 @@
-/// Decision 130.
-package func stylesheetResponse(acceptEncoding: String?, plain: [UInt8], gzip: [UInt8]) -> (
-  headers: [(name: String, value: String)], body: [UInt8]
-) {
+/// Decisions 130 and 135: a stylesheet's and the confirm script's.
+package func textResponse(
+  contentType: String, acceptEncoding: String?, plain: [UInt8], gzip: [UInt8]
+) -> (headers: [(name: String, value: String)], body: [UInt8]) {
   let headers = [
-    (name: "Content-Type", value: "text/css; charset=utf-8"),
-    // For good: the stylesheet's path changes with its text.
+    (name: "Content-Type", value: contentType),
+    // For good: the file's path changes with its text.
     (name: "Cache-Control", value: "public, max-age=31536000, immutable"),
     (name: "Vary", value: "Accept-Encoding"),
   ]

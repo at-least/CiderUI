@@ -355,6 +355,29 @@ let consoleExamples: [Example] = [
         otherActions: [ConsoleButton(label: "Ignore", action: .submit(), variant: .filled)]),
     ]
   },
+  // decision 135: each asks through the page's confirm dialog, which the kit's script fills from the asking
+  // element's data: a destructive button with a detail, a plain one without, and a form
+  Example(console: "dialog", id: "confirm") {
+    [
+      Div(
+        class: ["flex", "gap-3"],
+        children: [
+          ConsoleButton(
+            label: "Delete job 12", action: .button(), destructive: true,
+            hx: Hx(request: .post("/jobs/12/delete")),
+            confirm: ConsoleConfirm(
+              question: "Delete job 12?", action: "Delete", detail: "Its runs go too.",
+              destructive: true)),
+          ConsoleButton(
+            label: "Run job 12", action: .button(), hx: Hx(request: .post("/jobs/12/run")),
+            confirm: ConsoleConfirm(question: "Run job 12 now?", action: "Run")),
+          ConsoleForm(
+            hx: Hx(request: .post("/jobs/12/archive")),
+            confirm: ConsoleConfirm(question: "Archive job 12?", action: "Archive"),
+            children: [ConsoleButton(label: "Archive job 12", action: .submit())]),
+        ])
+    ] + ConsoleConfirmDialog(cancel: "Cancel").content
+  },
   Example(console: "disclosure", id: "disclosure") {
     [
       Div(

@@ -132,10 +132,6 @@ private func everyConsolePart(
       part: ConsoleDialog(
         id: id, title: words, action: ConsoleButton(label: words, action: .submit())),
       refused: ["ConsoleDialog id: \(emptyID)"]),
-    BlankPart(
-      part: ConsoleDialog(
-        scriptTitledID: id, action: ConsoleButton(label: words, action: .submit())),
-      refused: ["ConsoleDialog scriptTitledID: \(emptyID)"]),
     BlankPart(part: ConsoleDisclosure(title: words, children: []), refused: []),
     BlankPart(
       part: ConsoleEmptyState(size: .small, title: words, detail: record.name), refused: []),
@@ -156,7 +152,10 @@ private func everyConsolePart(
       part: ConsoleMessage(content: .line([record.name]), preservedID: id),
       refused: ["ConsoleMessage preservedID: \(emptyID)"]),
     BlankPart(
-      part: ConsolePage(lang: lang, content: ConsoleContent(title: words)).document,
+      part: ConsolePage(
+        lang: lang, content: ConsoleContent(title: words),
+        confirmDialog: ConsoleConfirmDialog(cancel: words)
+      ).document,
       refused: [#"ConsolePage lang: LanguageTag """#]),
     BlankPart(part: ConsoleProse(children: [P(children: [record.name])]), refused: []),
     BlankPart(

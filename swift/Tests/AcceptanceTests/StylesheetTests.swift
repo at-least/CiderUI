@@ -93,7 +93,7 @@ struct GzipRefused: Error, CustomStringConvertible {
   var description: String { "gzip -dc exited \(status): the bytes are no gzip it reads" }
 }
 
-private func gunzipped(_ bytes: [UInt8]) throws -> [UInt8] {
+func gunzipped(_ bytes: [UInt8]) throws -> [UInt8] {
   let file = FileManager.default.temporaryDirectory.appending(
     path: "ciderui-\(UUID().uuidString).gz")
   try Data(bytes).write(to: file)

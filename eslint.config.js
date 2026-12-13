@@ -37,6 +37,12 @@ export default defineConfig(
     },
   },
   { files: ["eslint.config.js"], extends: [tseslint.configs.disableTypeChecked] },
+  // the console's confirm script (decision 135): a page's script, which no tsconfig types
+  {
+    files: ["dist/*.js"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { sourceType: "script", globals: { document: "readonly" } },
+  },
   // Playwright and ESLint read these as a module's default export
   {
     files: ["playwright.config.ts", "test/harness/reporter.ts", "test/harness/setup.ts", "eslint.config.js"],

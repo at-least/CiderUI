@@ -4,7 +4,7 @@ Agents write ciderui entirely, and it is fully optimized for agent vibe coding, 
 
 ## What it is
 
-apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-btn`, `cui-globalnav`, `cui-field`, …), Inter where the system font is not SF, and a Swift package that writes the parts' markup, each part a typed value on [TypedHTML](https://github.com/newlix/TypedHTML), carries the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon; and a [Zola](https://www.getzola.org) theme in the same look. It has no JavaScript: behavior comes from HTML's own elements. Its values are measured on Apple's own pages; where one departs, its test says why.
+apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-btn`, `cui-globalnav`, `cui-field`, …), Inter where the system font is not SF, and a Swift package that writes the parts' markup, each part a typed value on [TypedHTML](https://github.com/newlix/TypedHTML), carries the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon; and a [Zola](https://www.getzola.org) theme in the same look. No part needs JavaScript: behavior comes from HTML's own elements. The one script it ships fills the console's confirm dialog, and a console page loads it only when it has that dialog. Its values are measured on Apple's own pages; where one departs, its test says why.
 
 ## How it fits together
 
@@ -20,7 +20,8 @@ dist/site.css, dist/console.css — generated into the Swift package
         │  Page, ConsolePage link them; the site serves each set's and Font's servedFiles;
         │  CiderSite, CiderConsole write the markup, CiderIcons the icons
         ▼
-a site: its pages in Swift (swift/), or a Zola site on zola/, no JavaScript of ciderui's
+a site: its pages in Swift (swift/), or a Zola site on zola/; no script of ciderui's but
+        │  the console's confirm dialog's, ConsoleConfirmScript.servedFiles
         │
         ▼
 npm run gate: every part, in headless Chromium and WebKit, against reference/'s values;
@@ -60,16 +61,18 @@ let html = page.document.render().html
 
 The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`: a literal, or `Words(text) ?? "…"` for text made at run time, which is `nil` when the text is blank. A mistake the compiler cannot see (empty words, an id that is not one token, an empty URL where a part draws a way to another page) never stops the server: the page is still written, and `page.document.render().refusals` lists each refusal at the line where the part was written, for the server to log. A site's test calls `page.document.check()`, which returns the same refusals and the page's own rules.
 
-### Serving the stylesheets and fonts
+### Serving the stylesheets, fonts and the confirm script
 
-The page links its set's stylesheet itself, at `SiteStylesheet.path` (or `ConsoleStylesheet.path`), which changes with the stylesheet. The site serves the files: each set's `servedFiles`, and `CiderFonts`'s `Font.servedFiles`, the faces the stylesheets name. A served file is the `path` to route and a `response` function. The function takes the request's `Accept-Encoding` header, or `nil` when the request has none, and gives everything to send: the headers, in order, and the body. A route sends them as they are.
+The page links its set's stylesheet itself, at `SiteStylesheet.path` (or `ConsoleStylesheet.path`), which changes with the stylesheet. The site serves the files: each set's `servedFiles`, `CiderFonts`'s `Font.servedFiles`, the faces the stylesheets name, and, on a console that asks before a request, `ConsoleConfirmScript.servedFiles`, the script of its confirm dialog. A served file is the `path` to route and a `response` function. The function takes the request's `Accept-Encoding` header, or `nil` when the request has none, and gives everything to send: the headers, in order, and the body. A route sends them as they are.
 
 ```swift
 import CiderConsole
 import CiderFonts
 import CiderSite
 
-let servedFiles = SiteStylesheet.servedFiles + ConsoleStylesheet.servedFiles + Font.servedFiles
+let servedFiles =
+  SiteStylesheet.servedFiles + ConsoleStylesheet.servedFiles + ConsoleConfirmScript.servedFiles
+  + Font.servedFiles
 
 func response(path: String, acceptEncoding: String?) -> (
   headers: [(name: String, value: String)], body: [UInt8]
@@ -78,7 +81,7 @@ func response(path: String, acceptEncoding: String?) -> (
 }
 ```
 
-Call `response(path:acceptEncoding:)` from your server's handler, or register one route per file in a loop over `servedFiles`; leave out the set your site does not use. A stylesheet's response is gzip when the request accepts it and plain otherwise, cached for a year because its path carries a hash, and it always says `Vary: Accept-Encoding`. A font's response is cached for a day, because its path carries no hash.
+Call `response(path:acceptEncoding:)` from your server's handler, or register one route per file in a loop over `servedFiles`; leave out the set your site does not use. A stylesheet's or the script's response is gzip when the request accepts it and plain otherwise, cached for a year because its path carries a hash, and it always says `Vary: Accept-Encoding`. A font's response is cached for a day, because its path carries no hash.
 
 ### A console page
 
@@ -106,7 +109,7 @@ let jobsHTML = jobsPage.document.render().html
 
 The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.servedFiles`, as above.
 
-A button or a form that asks before it sends its request takes a `ConsoleConfirm`, the question and the words of the page's confirm dialog: `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)`, or `ConsoleForm(hx:confirm:id:class:children:)` around the form's fields. Both write the question for htmx and the dialog's words for the page's script together, so neither can be left out.
+A button or a form that asks before it sends its request takes a `ConsoleConfirm`, the question and the words of the page's confirm dialog: `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)`, or `ConsoleForm(hx:confirm:id:class:children:)` around the form's fields. Both write the question for htmx and the dialog's words together, so neither can be left out. The page's confirm dialog is the kit's: `ConsolePage(lang: "en", content: jobs, confirmDialog: ConsoleConfirmDialog(cancel: "Cancel"))` writes it after the content and, in the head, the `<script defer>` of ciderui's script, which fills the dialog from the asking element and sends the request only when its action is chosen; the site serves `ConsoleConfirmScript.servedFiles`, as above, and loads htmx itself. A site that wrote its own confirm script and dialog deletes both and serves the kit's.
 
 ### Your own utilities
 

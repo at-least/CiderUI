@@ -61,6 +61,10 @@ function whyNoFocus(index: number): string {
   if (e.matches(":disabled")) {
     return "disabled";
   }
+  // HTML's hidden says the page keeps it out until a script shows it (the confirm dialog's action, decision 135)
+  if (e.closest("[hidden]") !== null) {
+    return "hidden";
+  }
   if (e.getClientRects().length === 0 || !e.checkVisibility({ visibilityProperty: true })) {
     return "not drawn";
   }
@@ -156,5 +160,5 @@ export async function walk(
   };
 }
 
-// a disabled stop's focus is never drawn
-export const neverFocused = (unread: Unread): boolean => unread.why === "disabled";
+// a disabled stop's focus is never drawn, nor a hidden one's
+export const neverFocused = (unread: Unread): boolean => unread.why === "disabled" || unread.why === "hidden";

@@ -1,3 +1,4 @@
+import CiderConsole
 import Foundation
 import Repository
 import TypedHTML
@@ -12,16 +13,22 @@ enum WriteExamples {
     }
     let directory = arguments.first.map { URL(fileURLWithPath: $0) } ?? repositoryRoot
     // Every example is made before any is written, so a throw leaves the directory as it was.
-    let markups = try everyExample.map { (path: $0.path, text: try $0.markup()) }
+    let markups =
+      try everyExample.map { (path: $0.path, text: try $0.markup()) } + [confirmScript]
     for markup in markups {
       let file = directory.appending(path: markup.path)
       try FileManager.default.createDirectory(
         at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
       try markup.text.write(to: file, atomically: true, encoding: .utf8)
     }
-    print("wrote \(everyExample.count) examples under \(directory.path)/components/")
+    print(
+      "wrote \(everyExample.count) examples under \(directory.path)/components/ and \(confirmScript.path)"
+    )
   }
 }
+
+/// Decision 135: the console's confirm script, which `swift run generate` serves and the browser test loads.
+let confirmScript = (path: "dist/console-confirm.js", text: ConsoleConfirmDialog.script)
 
 let everyExample = siteExamples + consoleExamples
 

@@ -46,8 +46,8 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 }
 
 @Test func readmesRouteSendsEachServedFileAndNoOtherPath() throws {
-  #expect(servedFiles.count == 8)
-  #expect(Set(servedFiles.map(\.path)).count == 8, "two files of one path")
+  #expect(servedFiles.count == 9)
+  #expect(Set(servedFiles.map(\.path)).count == 9, "two files of one path")
   for file in servedFiles {
     let sent = try #require(response(path: file.path, acceptEncoding: "gzip"), "\(file.path)")
     let own = file.response("gzip")
