@@ -3,7 +3,6 @@ import { spawn, spawnSync } from "node:child_process";
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, statfsSync } from "node:fs";
 import { availableParallelism, loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
-import { environment, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { rewrote } from "./dist.ts";
@@ -258,13 +257,12 @@ function readMachine(): string {
 if (import.meta.main) {
   try {
     console.log(readMachine());
-    const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     process.exit(
       await runGate({
         steps,
         browsers: async (checkout) => {
           const testSite = await buildTestSite();
-          return playwright({ caller: "gate", args: [], firefox, testSite }, checkout, new Date());
+          return playwright({ caller: "gate", args: [], firefox: true, testSite }, checkout, new Date());
         },
         checkout: () => readCheckout("gate"),
         record: gateRecord,

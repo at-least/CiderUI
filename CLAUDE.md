@@ -9,7 +9,7 @@ is written for agents.
 - `npm run gate` — the gate (decisions 102, 106): tsc, eslint, prettier, `dist/` (`npm run dist`,
   Tailwind; it fails where a committed generated file was stale), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
   `npm audit` (it needs the network), then `swift/scripts/gate.sh` beside every look table and sweep in
-  Playwright's image, Chromium and WebKit. Run once, at integration, for a stack of finished
+  Playwright's image, Chromium, WebKit and Firefox. Run once, at integration, for a stack of finished
   changes; whoever writes a change runs what it touched (its format, build, rule checks, its own tests and
   their neighbours) and names in `Gate:` the tests that ran and their count (a `swift test --filter` that
   matches nothing passes too). `npm ci` first in a new
@@ -17,7 +17,7 @@ is written for agents.
   a part's look table `npm run pw -- --part=<name> --project=chromium` (repeatable; a name of no
   part is refused; a failure prints the command that reruns its case alone) or a sweep's
   `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
-  `CIDERUI_FIREFOX=1` adds Firefox, at integration. Playwright is launched by `npm run pw` alone:
+  `CIDERUI_FIREFOX=1` adds Firefox to an `npm run pw` run. Playwright is launched by `npm run pw` alone:
   `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did
   not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
   A failed tsc, eslint, prettier or dist step ends the gate there; past them every test step runs
