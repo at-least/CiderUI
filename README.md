@@ -1,6 +1,6 @@
 # ciderui
 
-Agents write ciderui entirely, and it is fully optimized for agent vibe coding, debugging, and RSI (recursive self-improvement). This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
+Agents write ciderui entirely, and it is fully optimized for agent vibe coding and debugging. This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
 
 ## What it is
 
