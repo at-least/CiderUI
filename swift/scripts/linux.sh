@@ -45,15 +45,19 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
   mkdir -p /work/ciderui/node_modules/lucide-static
   cp /src/ciderui/node_modules/lucide-static/package.json /src/ciderui/node_modules/lucide-static/icon-nodes.json /work/ciderui/node_modules/lucide-static/
   cd /work/ciderui
-  swift test 2>&1 || exit 10
-  swift/scripts/plugin.sh 2>&1 || exit 11' 2>&1) || {
+  # each runs whatever the other found: 10 plus 1 for swift test, plus 2 for the plugin
+  failed=0
+  swift test 2>&1 || failed=$((failed + 1))
+  swift/scripts/plugin.sh 2>&1 || failed=$((failed + 2))
+  [ "$failed" = 0 ] || exit $((10 + failed))' 2>&1) || {
   status=$?
   swift/scripts/test-failures.sh <<<"$out" >&2
-  case $status in
-  10) echo "linux: swift test failed in $image: the failures are above" >&2 ;;
-  11) echo "linux: swift/scripts/plugin.sh failed in $image, after swift test passed there: its lines are above" >&2 ;;
-  *) echo "linux: docker run $image exited $status before swift test ran, at Docker or the copy of the checkout: its output is above" >&2 ;;
-  esac
+  if [ "$status" -ge 11 ] && [ "$status" -le 13 ]; then
+    if (((status - 10) & 1)); then echo "linux: swift test failed in $image: the failures are above" >&2; fi
+    if (((status - 10) & 2)); then echo "linux: swift/scripts/plugin.sh failed in $image: its lines are above" >&2; fi
+  else
+    echo "linux: docker run $image exited $status before swift test ran, at Docker or the copy of the checkout: its output is above" >&2
+  fi
   exit 1
 }
 tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print s}' <<<"$out")

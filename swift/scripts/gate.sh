@@ -26,36 +26,52 @@ copy_examples() {
 }
 copy_examples tree
 copy_examples written
-swift run --skip-build examples "$snapshot/written" >/dev/null
-if ! (cd "$snapshot" && git diff --no-index --exit-code tree written); then
-  echo "swift gate: the examples above are not what the parts write: swift run examples writes them; look at the change and keep it with the part's, or fix the part" >&2
+# Past the format and the build each test step runs whatever another found, so one run names every failure.
+failed=()
+step() {
+  local name=$1
+  shift
+  "$@" || failed+=("$name")
+  timed "$name"
+}
+examples() {
+  swift run --skip-build examples "$snapshot/written" >/dev/null || return 1
+  (cd "$snapshot" && git diff --no-index --exit-code tree written) || {
+    echo "swift gate: the examples above are not what the parts write: swift run examples writes them; look at the change and keep it with the part's, or fix the part" >&2
+    return 1
+  }
+}
+host_tests() {
+  local out tests
+  out=$(swift test --skip-build 2>&1) || {
+    swift/scripts/test-failures.sh <<<"$out" >&2
+    echo "swift gate: swift test failed on the host: the failures are above" >&2
+    return 1
+  }
+  tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print s}' <<<"$out")
+  [ -n "$tests" ] || {
+    echo "swift gate: swift test passed and printed no line \"✔ Test run with <n> tests\": the count's form changed; read swift test's output and match its new form here" >&2
+    return 1
+  }
+  echo "swift gate: $tests tests passed on the host"
+}
+linux_tests() {
+  swift/scripts/linux.sh | tee "$snapshot/linux.out" || return 1
+  linux=$(sed -n 's/^linux: steps //p' "$snapshot/linux.out")
+  [ -n "$linux" ] || {
+    echo "swift gate: linux.sh printed no 'linux: steps ' line: its last echo names each step's seconds" >&2
+    return 1
+  }
+}
+step examples examples
+step test host_tests
+step compile-fail swift/scripts/compile-fail.sh
+step release-trap swift/scripts/release-trap.sh
+step plugin swift/scripts/plugin.sh
+step linux linux_tests
+total=$(awk -v a="$started" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.1f", b - a }')
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "swift gate: failed at $(IFS=,; sed 's/,/, /g' <<<"${failed[*]}") in ${total}s: each one's output is above" >&2
   exit 1
 fi
-timed examples
-out=$(swift test --skip-build 2>&1) || {
-  swift/scripts/test-failures.sh <<<"$out" >&2
-  echo "swift gate: swift test failed on the host: the failures are above" >&2
-  exit 1
-}
-tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print s}' <<<"$out")
-[ -n "$tests" ] || {
-  echo "swift gate: swift test passed and printed no line \"✔ Test run with <n> tests\": the count's form changed; read swift test's output and match its new form here" >&2
-  exit 1
-}
-echo "swift gate: $tests tests passed on the host"
-timed test
-swift/scripts/compile-fail.sh
-timed compile-fail
-swift/scripts/release-trap.sh
-timed release-trap
-swift/scripts/plugin.sh
-timed plugin
-swift/scripts/linux.sh | tee "$snapshot/linux.out"
-timed linux
-linux=$(sed -n 's/^linux: steps //p' "$snapshot/linux.out")
-[ -n "$linux" ] || {
-  echo "swift gate: linux.sh printed no 'linux: steps ' line: its last echo names each step's seconds" >&2
-  exit 1
-}
-total=$(awk -v a="$started" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.1f", b - a }')
 echo "GATE PASS in ${total}s: $(IFS=,; sed 's/,/, /g' <<<"${times[*]}") ($linux)"

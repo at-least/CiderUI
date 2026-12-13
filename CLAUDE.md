@@ -17,8 +17,9 @@ is written for agents.
   `CIDERUI_FIREFOX=1` adds Firefox, at integration. Playwright is launched by `npm run pw` alone:
   `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did
   not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
-  A failed tsc, eslint, prettier, dist or unit step ends the gate there; after a failed audit or
-  Swift step the browsers still run, and the last line names every failed step.
+  A failed tsc, eslint, prettier or dist step ends the gate there; past them every test step runs
+  whatever another found (the unit tests, the audit, the Swift kit's gate, whose own test steps run
+  on past a failure the same way, and the browsers), and the last line names every failed step.
   Every gate run, passed or failed, appends a line to `~/Library/Caches/ciderui/gate.jsonl` (head,
   `tree`: the working tree's own, which the commit made of it has; status, `failed`: the failed steps, each
   step's seconds, `pw`: the browsers' output as `<container>:<directory>`, lost when the container

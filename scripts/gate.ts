@@ -15,7 +15,8 @@ interface Step {
   readonly name: string;
   readonly command: readonly [string, ...string[]];
   readonly mend: string;
-  // stops: a failure leaves a tree later steps would misread; beside: runs with the browsers, writing nothing they read
+  // stops: a format, build or rule check, whose failure leaves what later steps would misread; a test step stops nothing
+  // beside: runs with the browsers, writing nothing they read
   readonly runs: "stops" | "before" | "beside";
   readonly passes?: (output: string) => boolean;
   readonly times?: (output: string) => string | undefined;
@@ -36,7 +37,7 @@ export const steps: readonly Step[] = [
     name: "unit",
     command: ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
     mend: "fix what the failing test names",
-    runs: "stops",
+    runs: "before",
   },
   {
     name: "audit",

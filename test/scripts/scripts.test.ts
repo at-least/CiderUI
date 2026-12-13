@@ -24,7 +24,7 @@ import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts
 // before any test reads the checkout
 const indexAtStart = git(["write-tree"], "test");
 
-test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first five stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {
+test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in that order, a failure of the first four stopping it, then the Swift kit's gate beside the browsers (decision 106)", () => {
   assert.deepEqual(
     steps.map((step) => [step.name, step.command.join(" "), step.runs]),
     [
@@ -32,7 +32,7 @@ test("the gate runs tsc, eslint, prettier, dist, the unit tests and the audit in
       ["eslint", "npx eslint --max-warnings=0 .", "stops"],
       ["prettier", "npx prettier --check .", "stops"],
       ["dist", "node scripts/dist.ts", "stops"],
-      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts", "stops"],
+      ["unit", "node --test test/**/*.test.ts reference/**/*.test.ts", "before"],
       ["audit", "npm audit", "before"],
       ["swift", "swift/scripts/gate.sh", "beside"],
     ],
