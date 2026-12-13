@@ -69,10 +69,8 @@ private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
   var entries = [repositoryRoot.appending(path: folder)]
   for _ in 0...depth {
     entries = try entries.flatMap { url -> [URL] in
-      var isFolder: ObjCBool = false
-      guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder),
-        isFolder.boolValue
-      else { return [] }
+      let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+      guard attributes?[.type] as? FileAttributeType == .typeDirectory else { return [] }
       return try FileManager.default.contentsOfDirectory(atPath: url.path).map {
         url.appendingPathComponent($0)
       }

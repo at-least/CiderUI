@@ -1,5 +1,6 @@
 import CiderConsole
 import CiderIcons
+import Foundation
 import Testing
 import TypedHTML
 

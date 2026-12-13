@@ -28,6 +28,7 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
 @Test(
   arguments: [
     ("import Foundation", "1: import Foundation"),
+    ("public import Foundation", "1: import Foundation"),
     ("let c: Class = \"cui-btn\"", "1: a cui- string outside Kit.swift"),
     ("let x = Div(class: [\"cui-dl\", \"wide\"])", "1: a cui- string outside Kit.swift"),
     ("let id: ID = \"cui-globalnav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
@@ -42,6 +43,7 @@ func aPlantedLineIsRefused(source: String, want: String) {
   arguments: [
     "import TypedHTML\nimport CiderKit\nimport CiderIcons",
     "@_spi(Raw) import TypedHTML",
+    "public import TypedHTML\npackage import CiderKit",
     "/// writes `cui-btn` itself\nlet x = 0",
     "// cui-dl\nlet x = \"dl\"",
     "let x = Kit.btn",

@@ -10,9 +10,9 @@ struct MissingFolder: Error, CustomStringConvertible {
 func files(under folder: URL, suffix: String) throws -> [URL] {
   let skipped: Set<String> = [".build", "node_modules", ".git", ".claude"]
   var found: [URL] = []
-  var isFolder: ObjCBool = false
-  guard FileManager.default.fileExists(atPath: folder.path, isDirectory: &isFolder),
-    isFolder.boolValue,
+  // attributesOfItem, not fileExists(atPath:isDirectory:), whose pointer argument is unsafe (decision 134).
+  let attributes = try? FileManager.default.attributesOfItem(atPath: folder.path)
+  guard attributes?[.type] as? FileAttributeType == .typeDirectory,
     let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
   else { throw MissingFolder(folder: folder) }
   while let url = walk.nextObject() as? URL {

@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct Prose: FlowPart {
   public let content: [any Flow]

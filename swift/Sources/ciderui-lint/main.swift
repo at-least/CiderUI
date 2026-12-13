@@ -1,5 +1,6 @@
 import CiderLintRules
 import Foundation
+import SourceRules
 
 // Every file is read before any is judged, so an unreadable one stops the run with its error alone.
 var sources: [(path: String, text: String)] = []

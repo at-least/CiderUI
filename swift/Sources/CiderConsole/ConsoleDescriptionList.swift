@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct ConsoleDescriptionList: FlowPart {
   public let content: [any Flow]

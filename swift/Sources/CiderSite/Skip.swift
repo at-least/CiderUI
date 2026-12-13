@@ -1,5 +1,5 @@
-import CiderKit
-import TypedHTML
+package import CiderKit
+package import TypedHTML
 
 package struct Skip: PhrasingPart {
   package let content: [any Phrasing]

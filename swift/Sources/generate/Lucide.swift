@@ -9,7 +9,7 @@ struct LucideSpec {
     var out = """
       \(generatedHeader(from: "npm's lucide-static \(version)"))
 
-      import TypedHTML
+      public import TypedHTML
 
       extension Lucide {
 

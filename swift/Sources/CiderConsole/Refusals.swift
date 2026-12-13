@@ -1,4 +1,4 @@
-import TypedHTML
+public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 

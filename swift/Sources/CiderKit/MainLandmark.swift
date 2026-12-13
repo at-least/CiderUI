@@ -1,4 +1,4 @@
-import TypedHTML
+package import TypedHTML
 
 /// Decision 111.
 package enum MainLandmark {

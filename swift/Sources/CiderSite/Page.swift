@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// Decision 111. The page's own head comes after the set's stylesheet, so the page's own sheet wins over a part.
 public struct Page: Sendable {

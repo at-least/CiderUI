@@ -1,6 +1,6 @@
 import CiderIcons
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct ConsoleBanner: FlowPart {
   public let content: [any Flow]

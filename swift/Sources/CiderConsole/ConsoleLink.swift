@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct ConsoleLink: PhrasingPart {
   public let content: [any Phrasing]

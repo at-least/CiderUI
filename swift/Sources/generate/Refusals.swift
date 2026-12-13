@@ -5,7 +5,6 @@ import Repository
 /// compiler ranks it below the part's own init and takes it only for a call that makes its mistake.
 struct Refusals: Sendable {
   let module: String
-  let imports: [String]
   let requiredPhrases: [String: String]
   let substitutions: [Substitution]
 
@@ -44,7 +43,7 @@ struct Refusals: Sendable {
     return """
       \(generatedHeader(from: "\(sourcesPath)'s parts"))
 
-      \(imports.map { "import \($0)" }.joined(separator: "\n"))
+      public import TypedHTML
 
 
       """ + blocks.joined(separator: "\n")
@@ -158,7 +157,6 @@ private let iconIsAGlyph =
 let refusals = [
   Refusals(
     module: "CiderSite",
-    imports: ["TypedHTML"],
     requiredPhrases: [
       "PillButton.action": ".link(\"/path\"), .button() or .submit()",
       "GlobalNav.link": "the first GlobalNav.Link(label:action:), otherLinks: the rest",
@@ -225,7 +223,6 @@ let refusals = [
     ]),
   Refusals(
     module: "CiderConsole",
-    imports: ["CiderIcons", "TypedHTML"],
     requiredPhrases: [
       "ConsoleButton.action":
         ".link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)",

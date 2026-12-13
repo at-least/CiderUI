@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// Its content may be none: a `role="status"` message is announced when a script writes it.
 public struct Message: FlowPart {

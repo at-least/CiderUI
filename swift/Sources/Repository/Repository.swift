@@ -1,4 +1,4 @@
-import Foundation
+package import Foundation
 
 /// From this file's place, not the working directory, so the tools and tests run from any directory.
 package let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

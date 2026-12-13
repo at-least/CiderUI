@@ -1,6 +1,6 @@
 import CiderIcons
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct ConsoleCheckbox: PhrasingPart {
   public let content: [any Phrasing]

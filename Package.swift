@@ -1,11 +1,18 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+// Decision 134: every check the compiler has that no target needs to be without (TypedHTML decision 54).
+let strict: [SwiftSetting] = [
+  .treatAllWarnings(as: .error), .enableUpcomingFeature("ExistentialAny"),
+  .enableUpcomingFeature("MemberImportVisibility"),
+  .enableUpcomingFeature("InternalImportsByDefault"),
+  .strictMemorySafety(),
+]
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 // TypedHTML decision 40, on the targets no product holds: a package used by URL refuses unsafe flags.
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
 let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "TypedHTML")
+let sourceRules: Target.Dependency = .product(name: "SourceRules", package: "TypedHTML")
 let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]
 
 let package = Package(
@@ -39,11 +46,11 @@ let package = Package(
       name: "CiderFonts", path: "swift/Sources/CiderFonts", swiftSettings: library, plugins: lint),
     .target(
       name: "CiderLintRules",
-      dependencies: [.product(name: "SourceRules", package: "TypedHTML")],
+      dependencies: [sourceRules],
       path: "swift/Sources/CiderLintRules", swiftSettings: strict),
     .executableTarget(
-      name: "ciderui-lint", dependencies: ["CiderLintRules"], path: "swift/Sources/ciderui-lint",
-      swiftSettings: strict),
+      name: "ciderui-lint", dependencies: ["CiderLintRules", sourceRules],
+      path: "swift/Sources/ciderui-lint", swiftSettings: strict),
     .plugin(
       name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"],
       path: "swift/Plugins/CiderLint"),
@@ -80,7 +87,7 @@ let package = Package(
     .testTarget(
       name: "SourceRulesTests",
       dependencies: [
-        "CiderLintRules", "Repository", .product(name: "SourceRules", package: "TypedHTML"),
+        "CiderLintRules", "Repository", sourceRules,
       ],
       path: "swift/Tests/SourceRulesTests", swiftSettings: gated),
   ]

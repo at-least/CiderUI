@@ -1,4 +1,4 @@
-import TypedHTML
+package import TypedHTML
 
 package struct CallSite: Sendable {
   package let fileID: StaticString

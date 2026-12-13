@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 package enum Kit {
   static let badge: Class = "cui-console-badge"

@@ -1,6 +1,7 @@
 import CiderConsole
 import CiderIcons
 import CiderKit
+import Foundation
 @_spi(Raw) import TypedHTML
 
 private func button(

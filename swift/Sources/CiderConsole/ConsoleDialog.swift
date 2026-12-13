@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// No `open` parameter: an open dialog shows no backdrop and Escape does not close it. `showModal()` or
 /// `.command(.showModal, for: id)` opens it.

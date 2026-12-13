@@ -1,13 +1,13 @@
 import CiderIcons
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 public struct ConsoleContent: FlowPart {
   public let content: [any Flow]
   let pageTitle: Words
 
-  /// - Parameter title: The page's `<h1>` and its `<title>`, which with a `sidebar:` of another `wordmark:` is
-  ///   "title - wordmark".
+  /// `title:` is the page's `<h1>` and its `<title>`, which with a `sidebar:` of another `wordmark:` is
+  /// "title - wordmark".
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,

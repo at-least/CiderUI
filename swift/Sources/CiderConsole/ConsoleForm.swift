@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// Decision 132: a form that asks before its request, the question and the dialog's data written together.
 public struct ConsoleForm: FlowPart {

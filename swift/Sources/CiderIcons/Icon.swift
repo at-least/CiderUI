@@ -1,4 +1,4 @@
-import TypedHTML
+public import TypedHTML
 
 /// In a line of text a page adds `class: ["inline"]`: Tailwind's preflight makes an `<svg>` a block.
 public enum Lucide: Sendable {

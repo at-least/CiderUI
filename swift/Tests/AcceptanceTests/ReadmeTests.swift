@@ -1,6 +1,8 @@
 import CiderConsole
+import CiderSite
 import Foundation
 import Testing
+import TypedHTML
 
 @Test func readmesExampleWritesWhatItSays() {
   #expect(

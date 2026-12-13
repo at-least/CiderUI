@@ -1,4 +1,4 @@
-import SourceRules
+package import SourceRules
 
 package func siteFindings(_ source: String) -> [SourceFinding] {
   lex(source).filter { $0.kind == .string }.flatMap(literalFindings)

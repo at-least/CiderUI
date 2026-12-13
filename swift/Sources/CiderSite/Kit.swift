@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 enum Kit {
   static let accordionItem: Class = "cui-accordion-item"

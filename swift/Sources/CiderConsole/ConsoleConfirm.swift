@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// Decision 125: `ConsoleButton(hx:confirm:)` and `ConsoleForm(hx:confirm:children:)` take it.
 public struct ConsoleConfirm: Sendable {

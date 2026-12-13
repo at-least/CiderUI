@@ -4,6 +4,7 @@ import CiderIcons
 import CiderSite
 import Foundation
 import Testing
+import TypedHTML
 
 private func fontURLs(in text: String) -> [String] {
   text.components(separatedBy: "url(").dropFirst().map { $0.prefix { $0 != ")" } }

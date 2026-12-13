@@ -1,5 +1,5 @@
 import CiderKit
-import TypedHTML
+public import TypedHTML
 
 /// The scale and the axis are hidden from assistive technology, so `ariaLabel` says what the chart shows ("Events: 96,
 /// peak 24 in one day").
