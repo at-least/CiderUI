@@ -63,18 +63,10 @@ public struct ConsoleButton: PhrasingPart {
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, confirm: ConsoleConfirm?,
     scriptData: [ScriptData], site: CallSite
   ) -> [any Phrasing] {
-    site.check(label, named: "ConsoleButton label")
-    site.check(id, named: "ConsoleButton id")
-    if case .command(let command, let target, _) = action {
-      site.check(target, named: "ConsoleButton .command(for:)")
-      if case .custom(let name) = command {
-        site.require(
-          name.hasPrefix("--"),
-          "ConsoleButton .custom(\"\(name)\"): a custom command starts with \"--\" (HTML's button element): write .custom(\"--\(name)\")"
-        )
-      }
-    }
-    site.requirePageClasses(`class`, named: "ConsoleButton class")
+    let label = label?.named("ConsoleButton label", at: site)
+    let id = id?.named("ConsoleButton id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleButton class", refusing: &refused)
     let (fileID, line) = (site.fileID, site.line)
     let children = ([icon, label] as [(any Phrasing)?]).compactMap { $0 }
     var dataset: [DataAttribute] = []
@@ -89,33 +81,39 @@ public struct ConsoleButton: PhrasingPart {
       dataset.append(
         DataAttribute(name: OwnData.size, value: size.value, fileID: fileID, line: line))
     }
-    dataset += (confirm?.attributes ?? []) + scriptData.map(\.attribute)
+    dataset += (confirm?.attributes ?? []) + scriptData.compactMap(\.attribute)
+    refused += scriptData.flatMap(\.refused)
     let classes = [Kit.btn] + `class`
     switch action {
     case .link(let href):
       return [
         A(
           href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,
-          children: children, fileID: fileID, line: line)
+          children: children, fileID: fileID, line: line),
+        refused,
       ]
     case .button(let disabled):
       return [
         Button(
           disabled: disabled, type: .button, id: id, class: classes, aria: aria, hx: hx,
-          dataset: dataset, children: children, fileID: fileID, line: line)
+          dataset: dataset, children: children, fileID: fileID, line: line),
+        refused,
       ]
     case .submit(let disabled, let value):
       return [
         Button(
           disabled: disabled, type: .submit, value: value, id: id, class: classes, aria: aria,
-          hx: hx, dataset: dataset, children: children, fileID: fileID, line: line)
+          hx: hx, dataset: dataset, children: children, fileID: fileID, line: line),
+        refused,
       ]
     case .command(let command, let target, let disabled):
       return [
         Button(
-          command: command.keyword, commandfor: target, disabled: disabled, type: .button, id: id,
+          command: command, commandfor: target.named("ConsoleButton .command(for:)", at: site),
+          disabled: disabled, type: .button, id: id,
           class: classes, aria: aria, hx: hx, dataset: dataset, children: children,
-          fileID: fileID, line: line)
+          fileID: fileID, line: line),
+        refused,
       ]
     }
   }
@@ -124,24 +122,7 @@ public struct ConsoleButton: PhrasingPart {
     case link(URLValue)
     case button(disabled: Bool = false)
     case submit(disabled: Bool = false, value: String? = nil)
-    case command(Command, for: ID, disabled: Bool = false)
-  }
-
-  /// The popover keywords come with a part that writes a popover.
-  public enum Command: Sendable {
-    case showModal
-    case close
-    case requestClose
-    case custom(String)
-
-    var keyword: String {
-      switch self {
-      case .showModal: "show-modal"
-      case .close: "close"
-      case .requestClose: "request-close"
-      case .custom(let name): name
-      }
-    }
+    case command(ButtonCommand, for: ID, disabled: Bool = false)
   }
 
   public enum Variant: Sendable {
@@ -180,14 +161,17 @@ public struct ConsoleButton: PhrasingPart {
   }
 
   public struct ScriptData: Sendable {
-    let attribute: DataAttribute
+    let attribute: DataAttribute?
+    let refused: [KitRefusal]
 
     public init(
       name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
     ) {
+      var refused: [KitRefusal] = []
       attribute = CallSite(fileID: fileID, line: line).scriptData(
         name: name, value: value, typeName: "ConsoleButton.ScriptData", owner: "the button",
-        setters: OwnData.setters)
+        setters: OwnData.setters, refusing: &refused)
+      self.refused = refused
     }
   }
 }

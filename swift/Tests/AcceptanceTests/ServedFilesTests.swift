@@ -56,13 +56,17 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   #expect(response(path: "/ciderui/site.css", acceptEncoding: nil) == nil)
 }
 
-@Test func anIconsClassOfTwoNamesTrapsNamingLucide() async {
+@Test func anIconsClassOfTwoNamesIsRefusedNamingLucide() {
   let line = #line + 1
-  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Lucide.check(class: ["a b"])
-  }
-  let stderr = standardError(of: result)
-  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  let part = Lucide.check(class: ["a b"])
+  let got = written(part)
   #expect(
-    stderr.contains(#"Lucide class: Class "a b": a Class is one class name"#), "stderr: \(stderr)")
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"Lucide class: Class "a b": a Class is one class name"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"Lucide class: Class "a b": a Class is one class name"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
 }

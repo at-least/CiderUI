@@ -319,13 +319,13 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
   return counts
 }
 
-@Test func theComparisonsTrapSitesAreTheLibrarysCalls() throws {
+@Test func theComparisonsRefusalSitesAreTheLibrarysCalls() throws {
   let comparison = try read(repositoryRoot.appendingPathComponent("swift/docs/comparison.md"))
   let sources = try ["swift/Sources/CiderSite", "swift/Sources/CiderConsole"].flatMap {
     try files(under: repositoryRoot.appendingPathComponent($0), suffix: ".swift")
       .filter { $0.lastPathComponent != "Kit.swift" }.map(read)
   }
-  let written = try table(in: comparison, after: "Trap sites").reduce(into: [String: Int]()) {
+  let written = try table(in: comparison, after: "Refusal sites").reduce(into: [String: Int]()) {
     let call = $1.key.trimmingCharacters(in: CharacterSet(charactersIn: "`"))
     $0[call] = $1.value[0]
   }
@@ -335,19 +335,18 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
 
 @Test func aPlantedCallSiteIsCounted() {
   let source = """
-    func requireURL(_ url: URLValue) {}
+    func linkTarget(_ url: URLValue) {}
     extension CallSite {
-      func requireURL(_ url: URLValue) { require(true, "") }
+      func linkTarget(_ url: URLValue) { refuse("", into: &refused) }
     }
     struct A {
       init(site: CallSite) {
-        site.requireURL("")
-        site.require(true, "x")
+        let href = site.linkTarget("", named: "A href", refusing: &refused)
+        site.refuse("x", into: &refused)
       }
     }
     """
-  #expect(
-    callSites(in: [source], of: ["requireURL", "require"]) == ["requireURL": 1, "require": 1])
+  #expect(callSites(in: [source], of: ["linkTarget", "refuse"]) == ["linkTarget": 1, "refuse": 1])
 }
 
 @Test func theMarkupRulesCountsAreItsRows() throws {

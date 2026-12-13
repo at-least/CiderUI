@@ -52,7 +52,7 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
     want: #"<p class="cui-message" role="status"></p>"#),
 ])
 func dataRendersWhateverItIs(_ data: DataCase) {
-  let got = data.node.render()
+  let got = data.node.render().html
   if data.want.isEmpty {
     #expect(got == "")
   } else {
@@ -61,7 +61,7 @@ func dataRendersWhateverItIs(_ data: DataCase) {
 }
 
 @Test func anInvalidTextFieldWritesNoErrorLine() {
-  let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render()
+  let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render().html
   #expect(
     got
       == #"<div class="cui-field"><input name="email" placeholder=" " type="email" id="email" class="cui-field-input" aria-invalid="true"><label for="email" class="cui-field-label">Email</label></div>"#,

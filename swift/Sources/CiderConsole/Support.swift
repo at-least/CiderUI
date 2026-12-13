@@ -13,7 +13,7 @@ extension CallSite {
     return [Span(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
-  func pageLink(_ kit: Class, href: URLValue, current: Bool, children: [any Phrasing]) -> A {
+  func pageLink(_ kit: Class, href: URLValue?, current: Bool, children: [any Phrasing]) -> A {
     A(
       href: href, class: [kit],
       aria: current ? ARIA(current: .page, fileID: fileID, line: line) : nil,

@@ -124,7 +124,7 @@ struct Refusals: Sendable {
     switch parameter.type.replacing("?", with: "") {
     case "Words":
       return
-        "\(label) takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty"
+        "\(label) takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\""
     case "ID":
       return
         "\(label) takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token"

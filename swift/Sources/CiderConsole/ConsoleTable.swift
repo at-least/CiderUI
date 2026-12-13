@@ -30,7 +30,8 @@ public struct ConsoleTable<Row>: FlowPart {
       Table(
         class: [Kit.table],
         dataset: [DataAttribute(name: "stack", value: "", fileID: fileID, line: line)],
-        head: head, rows: .bodies([tbody]), fileID: fileID, line: line)
+        head: head, rows: .bodies([tbody]), fileID: fileID, line: line),
+      body.refused,
     ]
     self.tbody = tbody
     self.columns = columns
@@ -68,7 +69,7 @@ public struct ConsoleTableColumn<Row>: Sendable {
     cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(label, named: "ConsoleTableColumn label")
+    let label = label.named("ConsoleTableColumn label", at: site)
     self.label = label
     self.isFigure = isFigure
     self.cell = cell
@@ -85,18 +86,20 @@ public struct ConsoleTableBody: Sendable {
   let `class`: [Class]
   let hx: Hx?
   let site: CallSite
+  /// Decision 131: the table writes them in its content.
+  let refused: [KitRefusal]
 
   public init(
     id: ID? = nil, class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "ConsoleTableBody id")
-    site.requirePageClasses(`class`, named: "ConsoleTableBody class")
-    self.id = id
-    self.class = `class`
+    var refused: [KitRefusal] = []
+    self.id = id?.named("ConsoleTableBody id", at: site)
+    self.class = site.pageClasses(`class`, named: "ConsoleTableBody class", refusing: &refused)
     self.hx = hx
     self.site = site
+    self.refused = refused
   }
 }
 

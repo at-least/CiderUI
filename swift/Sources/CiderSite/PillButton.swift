@@ -11,9 +11,10 @@ public struct PillButton: PhrasingPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(label, named: "PillButton label")
-    site.check(id, named: "PillButton id")
-    site.requirePageClasses(`class`, named: "PillButton class")
+    var refused: [KitRefusal] = []
+    let label = label.named("PillButton label", at: site)
+    let id = id?.named("PillButton id", at: site)
+    let `class` = site.pageClasses(`class`, named: "PillButton class", refusing: &refused)
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {
@@ -24,21 +25,24 @@ public struct PillButton: PhrasingPart {
       dataset.append(
         DataAttribute(name: OwnData.variant, value: variant.value, fileID: fileID, line: line))
     }
-    dataset += scriptData.map(\.attribute)
+    dataset += scriptData.compactMap(\.attribute)
+    refused += scriptData.flatMap(\.refused)
     let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + `class`
     switch action {
     case .link(let href):
-      site.requireURL(href, named: "PillButton action's URL")
+      let href = site.linkTarget(href, named: "PillButton action's URL", refusing: &refused)
       content = [
         A(
           href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,
-          children: children, fileID: fileID, line: line)
+          children: children, fileID: fileID, line: line),
+        refused,
       ]
     case .button(let disabled), .submit(let disabled):
       content = [
         Button(
           disabled: disabled, type: action.buttonType, id: id, class: classes, aria: aria, hx: hx,
-          dataset: dataset, children: children, fileID: fileID, line: line)
+          dataset: dataset, children: children, fileID: fileID, line: line),
+        refused,
       ]
     }
   }
@@ -82,14 +86,17 @@ public struct PillButton: PhrasingPart {
   }
 
   public struct ScriptData: Sendable {
-    let attribute: DataAttribute
+    let attribute: DataAttribute?
+    let refused: [KitRefusal]
 
     public init(
       name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
     ) {
+      var refused: [KitRefusal] = []
       attribute = CallSite(fileID: fileID, line: line).scriptData(
         name: name, value: value, typeName: "PillButton.ScriptData", owner: "the pill",
-        setters: OwnData.setters)
+        setters: OwnData.setters, refusing: &refused)
+      self.refused = refused
     }
   }
 }

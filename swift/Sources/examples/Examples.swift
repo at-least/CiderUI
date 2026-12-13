@@ -48,7 +48,7 @@ struct Example: Sendable, CustomStringConvertible {
 
   /// The file's text: each node's markup on its own line, so the space between two inline nodes is kept.
   func markup() throws -> String {
-    try nodes().map { $0.render() + "\n" }.joined()
+    try nodes().map { $0.render().html + "\n" }.joined()
   }
 }
 

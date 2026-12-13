@@ -10,12 +10,14 @@ public struct ConsoleForm: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "ConsoleForm id")
-    site.requirePageClasses(`class`, named: "ConsoleForm class")
+    let id = id?.named("ConsoleForm id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleForm class", refusing: &refused)
     content = [
       Form(
         id: id, class: `class`, hx: confirm.asking(hx, fileID: fileID, line: line),
-        dataset: confirm.attributes, children: children, fileID: fileID, line: line)
+        dataset: confirm.attributes, children: children, fileID: fileID, line: line),
+      refused,
     ]
   }
 }

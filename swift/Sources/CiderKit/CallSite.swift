@@ -9,58 +9,81 @@ package struct CallSite: Sendable {
     self.line = line
   }
 
-  /// Decision 131: `fatalError`, as an optimized build's `precondition` prints no message.
-  package func require(_ condition: Bool, _ message: @autoclosure () -> String) {
-    if !condition {
-      fatalError(message(), file: fileID, line: line)
-    }
+  /// Decision 131: a kit's rule refused (decision 108) is a `KitRefusal` the part writes in its content, at the site's
+  /// line: it writes nothing, and `check()` and `render().refusals` return it.
+  package func refuse(_ message: String, into refused: inout [KitRefusal]) {
+    refused.append(KitRefusal(message, fileID: fileID, line: line))
   }
 
-  package func requireURL(_ url: URLValue, named parameter: String) {
-    require(url != "", "\(parameter) is empty: give the URL it links to")
-  }
-
-  /// Decision 94: checked before the part builds its element, so the trap names the label a caller writes.
-  package func check(_ words: Words?, named parameter: String) {
-    words?.check(named: parameter, fileID: fileID, line: line)
-  }
-
-  package func check(_ id: ID?, named parameter: String) {
-    id?.check(named: parameter, fileID: fileID, line: line)
-  }
-
-  package func check(_ name: FormName?, named parameter: String) {
-    name?.check(named: parameter, fileID: fileID, line: line)
-  }
-
-  package func check(_ tag: LanguageTag, named parameter: String) {
-    tag.check(named: parameter, fileID: fileID, line: line)
+  /// Decision 131: nil where the URL is empty, so the part writes no link to the page it is on.
+  package func linkTarget(
+    _ url: URLValue, named parameter: String, refusing refused: inout [KitRefusal]
+  ) -> URLValue? {
+    guard url == "" else { return url }
+    refuse("\(parameter) is empty: give the URL it links to", into: &refused)
+    return nil
   }
 
   /// Decision 96: a name the part writes is refused even where it does not write it this time, as its stylesheet would
-  /// draw it; the refusal names its setter (decision 115).
+  /// draw it; the refusal names its setter (decision 115). Nil where refused, so the part's own attribute stands alone.
   package func scriptData(
-    name: StaticString, value: String, typeName: String, owner: String, setters: [String: String]
-  ) -> DataAttribute {
+    name: StaticString, value: String, typeName: String, owner: String, setters: [String: String],
+    refusing refused: inout [KitRefusal]
+  ) -> DataAttribute? {
     let text = name.description
-    let setter = setters[text]
-    require(
-      setter == nil,
-      "\(typeName) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setter ?? ""); give the page's script a name of its own"
-    )
+    if let setter = setters[text] {
+      refuse(
+        "\(typeName) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setter); give the page's script a name of its own",
+        into: &refused)
+      return nil
+    }
     return DataAttribute(name: name, value: value, fileID: fileID, line: line)
   }
 
-  /// Decision 80.
-  package func requirePageClasses(
-    _ classes: [Class], named parameter: String, isKits: (Class) -> Bool, vocabulary: String
-  ) {
-    for name in classes {
-      name.check(named: parameter, fileID: fileID, line: line)
-      require(
-        !isKits(name),
-        "\(parameter) \"\(name.name)\": the class is the kit's, written by its parts: give a class of the page's own, or \(vocabulary)'s"
-      )
+  /// Decision 80: the page's classes, each named for TypedHTML's refusal, without the kit's, which are refused.
+  package func pageClasses(
+    _ classes: [Class], named parameter: String, isKits: (Class) -> Bool, vocabulary: String,
+    refusing refused: inout [KitRefusal]
+  ) -> [Class] {
+    classes.compactMap { name in
+      guard isKits(name) else { return name.named(parameter, at: self) }
+      refuse(
+        "\(parameter) \"\(name.name)\": the class is the kit's, written by its parts: give a class of the page's own, or \(vocabulary)'s",
+        into: &refused)
+      return nil
     }
+  }
+}
+
+// Decision 94: a value a page gives a part carries the part's parameter and the site's line to the element taking it,
+// where TypedHTML refuses it.
+
+extension Words {
+  package func named(_ parameter: String, at site: CallSite) -> Words {
+    named(parameter, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension ID {
+  package func named(_ parameter: String, at site: CallSite) -> ID {
+    named(parameter, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension FormName {
+  package func named(_ parameter: String, at site: CallSite) -> FormName {
+    named(parameter, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension LanguageTag {
+  package func named(_ parameter: String, at site: CallSite) -> LanguageTag {
+    named(parameter, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension Class {
+  package func named(_ parameter: String, at site: CallSite) -> Class {
+    named(parameter, fileID: site.fileID, line: site.line)
   }
 }

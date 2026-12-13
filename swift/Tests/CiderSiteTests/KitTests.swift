@@ -12,7 +12,7 @@ import TypedHTML
     guard line.hasPrefix("@utility cui-") else { return nil }
     return String(line.dropFirst("@utility ".count).prefix { $0 != " " && $0 != "{" })
   }
-  let got = TypeStyle.allCases.map { Span(class: [$0.class]).render() }
+  let got = TypeStyle.allCases.map { Span(class: [$0.class]).render().html }
   #expect(got == want.map { #"<span class="\#($0)"></span>"# })
 }
 
@@ -24,7 +24,7 @@ import TypedHTML
     let sheet = repositoryRoot.appendingPathComponent("components/site/\(part)/\(part).css")
     css += (try? String(contentsOf: sheet, encoding: .utf8)) ?? ""
   }
-  let classes = (Kit.classes + Scheme.allCases.map(\.class)).map { Span(class: [$0]).render() }
+  let classes = (Kit.classes + Scheme.allCases.map(\.class)).map { Span(class: [$0]).render().html }
   let missing = classes.map {
     String($0.dropFirst(#"<span class=""#.count).dropLast(#""></span>"#.count))
   }

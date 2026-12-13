@@ -10,8 +10,9 @@ public struct Message: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "Message id")
-    site.requirePageClasses(`class`, named: "Message class")
+    let id = id?.named("Message id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "Message class", refusing: &refused)
     let dataset =
       isError ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
     let classes = [Kit.message] + `class`
@@ -21,13 +22,15 @@ public struct Message: FlowPart {
       self.content = [
         P(
           id: id, class: classes, role: role, dataset: dataset, children: children,
-          fileID: fileID, line: line)
+          fileID: fileID, line: line),
+        refused,
       ]
     case .blocks(let children):
       self.content = [
         Div(
           id: id, class: classes, role: role, dataset: dataset, children: children,
-          fileID: fileID, line: line)
+          fileID: fileID, line: line),
+        refused,
       ]
     }
   }

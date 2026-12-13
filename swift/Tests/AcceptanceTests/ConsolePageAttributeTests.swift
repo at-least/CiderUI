@@ -47,7 +47,7 @@ private let pageClass: [Class] = ["page-class"]
     want: #"<tbody id="jobs" class="page-class"></tbody>"#),
 ])
 func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
-  let got = part.node.render()
+  let got = part.node.render().html
   #expect(got.contains(part.want), "got: \(got)")
 }
 
@@ -57,7 +57,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     hx: Hx(request: .post("/save")),
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
-    button.render()
+    button.render().html
       == #"<button type="button" id="confirm" class="cui-console-btn" aria-expanded="false" hx-post="/save" data-variant="filled" data-row="12"></button>"#
   )
 }
@@ -71,22 +71,22 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     hx: Hx(request: .post("/jobs/12/delete")), confirm: ask,
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
-    button.render()
+    button.render().html
       == #"<button type="button" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-color="error" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error" data-row="12">Delete</button>"#,
-    "got: \(button.render())")
+    "got: \(button.render().html)")
   let iconOnly = ConsoleButton(
     action: .button(), id: "delete-12", hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)
   #expect(
-    iconOnly.render()
+    iconOnly.render().html
       == #"<button type="button" id="delete-12" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
-    "got: \(iconOnly.render())")
+    "got: \(iconOnly.render().html)")
   let form = ConsoleForm(
     hx: Hx(request: .post("/jobs/12/delete")), confirm: ask, id: "delete-12",
     children: [ConsoleButton(label: "Delete", action: .submit())])
   #expect(
-    form.render()
+    form.render().html
       == #"<form id="delete-12" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"><button type="submit" class="cui-console-btn">Delete</button></form>"#,
-    "got: \(form.render())")
+    "got: \(form.render().html)")
 }
 
 @Test func aConsoleFormWritesThePagesClass() {
@@ -94,7 +94,8 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     hx: Hx(request: .post("/jobs/12/delete")),
     confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"), class: ["danger-zone"],
     children: [])
-  #expect(form.render().hasPrefix(#"<form class="danger-zone" "#), "got: \(form.render())")
+  #expect(
+    form.render().html.hasPrefix(#"<form class="danger-zone" "#), "got: \(form.render().html)")
 }
 
 @Test func aConsoleSubmitButtonWritesItsValue() {
@@ -103,17 +104,17 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     action: ConsoleButton(label: "Cancel", action: .submit(value: "cancel")),
     otherActions: [ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")])
   #expect(
-    dialog.render().contains(
+    dialog.render().html.contains(
       #"<button type="submit" value="cancel" class="cui-console-btn">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-btn" data-variant="filled"></button>"#
-    ), "got: \(dialog.render())")
+    ), "got: \(dialog.render().html)")
 }
 
 @Test func aConsoleFieldOfAnErrorWiresItsLine() {
   let field = ConsoleField(
     label: "Invoice", error: "Too short.", id: "invoice", control: .input())
   #expect(
-    field.render().contains(#"aria-describedby="invoice-error" aria-invalid="true""#),
-    "got: \(field.render())")
+    field.render().html.contains(#"aria-describedby="invoice-error" aria-invalid="true""#),
+    "got: \(field.render().html)")
 }
 
 @Test func aConsoleFieldWritesTheControlItsChoiceNames() {
@@ -122,15 +123,15 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let note = ConsoleField(
     label: "Note", id: "note", control: .textarea(text: "Hi", rows: 2), required: true)
   #expect(
-    email.render().contains(
+    email.render().html.contains(
       #"<input autocomplete="email" name="email" type="email" id="email" class="cui-console-field-input">"#
     ),
-    "got: \(email.render())")
+    "got: \(email.render().html)")
   #expect(
-    note.render().contains(
+    note.render().html.contains(
       #"<textarea name="note" required rows="2" id="note" class="cui-console-field-input">Hi</textarea>"#
     ),
-    "got: \(note.render())")
+    "got: \(note.render().html)")
 }
 
 @Test func aConsoleDialogNamesItsTitleAndBody() {
@@ -138,16 +139,16 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     id: "ignore", title: "Ignore 3 issues?", children: [P(children: ["They come back."])],
     action: ConsoleButton(label: "OK", action: .submit()))
   #expect(
-    dialog.render().contains(
+    dialog.render().html.contains(
       #"<dialog id="ignore" class="cui-console-dialog" aria-describedby="ignore-body" aria-labelledby="ignore-title">"#
     ),
-    "got: \(dialog.render())")
+    "got: \(dialog.render().html)")
 }
 
 @Test func aCardOfATitleAloneHeadsIt() {
   let card = ConsoleCard(title: [ConsoleLink(href: "/orders/A1", children: ["A1"])])
   #expect(
-    card.render()
+    card.render().html
       == #"<div class="cui-console-card"><div class="cui-console-card-header"><p class="cui-console-card-title"><a href="/orders/A1" class="cui-console-link">A1</a></p></div></div>"#
   )
 }
@@ -156,8 +157,8 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let button = ConsoleButton(
     label: "Open", action: .link("/open"), class: [ConsoleTypeStyle.small.class])
   #expect(
-    button.render().contains(#"class="cui-console-btn cui-console-small""#),
-    "got: \(button.render())")
+    button.render().html.contains(#"class="cui-console-btn cui-console-small""#),
+    "got: \(button.render().html)")
 }
 
 /// Decision 109.
@@ -167,7 +168,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     children: [Path(d: "M0 0h18v18H0z", fill: .color("#4285F4"))])
   let button = ConsoleButton(label: "Sign in", action: .button(), icon: mark, size: .large)
   #expect(
-    button.render()
+    button.render().html
       == ##"<button type="button" class="cui-console-btn" data-size="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
@@ -182,7 +183,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
       ConsoleCode.ScriptData(name: "variant", value: "x"),
     ], children: ["B20261211"])
   #expect(
-    P(children: [code]).render()
+    P(children: [code]).render().html
       == #"<p><code id="batch_preview" class="cui-console-code" data-date="20261211" data-pending="Choose a course" data-variant="x">B20261211</code></p>"#
   )
 }
@@ -195,12 +196,13 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let unbounded = ConsoleField(label: "Any", id: "a", control: .input(type: .number))
   let suffix = ConsoleField(
     label: "Suffix", id: "suffix", control: .input(pattern: "[A-Za-z0-9]{1,40}"))
-  #expect(count.render().contains(#"<input max="1000" min="1" name="n" type="number" value="100""#))
-  #expect(floor.render().contains(#"<input min="1" name="v" type="number""#))
-  #expect(ceiling.render().contains(#"<input max="9" name="l" type="number""#))
-  #expect(unbounded.render().contains(#"<input name="a" type="number" id="a""#))
   #expect(
-    suffix.render().contains(#"<input name="suffix" pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
+    count.render().html.contains(#"<input max="1000" min="1" name="n" type="number" value="100""#))
+  #expect(floor.render().html.contains(#"<input min="1" name="v" type="number""#))
+  #expect(ceiling.render().html.contains(#"<input max="9" name="l" type="number""#))
+  #expect(unbounded.render().html.contains(#"<input name="a" type="number" id="a""#))
+  #expect(
+    suffix.render().html.contains(#"<input name="suffix" pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
 }
 
 @Test func aConsoleFieldWritesAutofocusOnEachControl() {
@@ -210,14 +212,14 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let pick = ConsoleField(
     label: "Course", id: "course", control: .select(options: []), autofocus: true)
   for field in [search, note, pick] {
-    #expect(field.render().contains(" autofocus"), "got: \(field.render())")
+    #expect(field.render().html.contains(" autofocus"), "got: \(field.render().html)")
   }
 }
 
 @Test func aConsoleLinkWritesItsDownloadName() {
   let link = ConsoleLink(href: "/batches/B1", download: "B1.txt", children: ["Download"])
   #expect(
-    P(children: [link]).render()
+    P(children: [link]).render().html
       == #"<p><a href="/batches/B1" download="B1.txt" class="cui-console-link">Download</a></p>"#)
 }
 
@@ -225,10 +227,10 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let line = ConsoleMessage(content: .line([]), preservedID: "grant_result")
   let blocks = ConsoleMessage(content: .blocks([]), preservedID: "phone_result")
   #expect(
-    line.render()
+    line.render().html
       == #"<p id="grant_result" class="cui-console-message" role="status" hx-preserve="true"></p>"#)
   #expect(
-    blocks.render()
+    blocks.render().html
       == #"<div id="phone_result" class="cui-console-message" role="status" hx-preserve="true"></div>"#
   )
 }
@@ -237,11 +239,12 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 @Test func aConsoleFieldOfNoNameIsNamedItsID() {
   let field = ConsoleField(label: "Invoice", id: "invoice", control: .input())
   #expect(
-    field.render().contains(
+    field.render().html.contains(
       #"<input name="invoice" id="invoice" class="cui-console-field-input">"#),
-    "got: \(field.render())")
+    "got: \(field.render().html)")
   let named = ConsoleField(
     label: "Plan", id: "plan", control: .select(options: []),
     name: "tier")
-  #expect(named.render().contains(#"<select name="tier" id="plan""#), "got: \(named.render())")
+  #expect(
+    named.render().html.contains(#"<select name="tier" id="plan""#), "got: \(named.render().html)")
 }

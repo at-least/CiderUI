@@ -10,7 +10,7 @@ public struct ConsoleMessage: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "ConsoleMessage id")
+    let id = id?.named("ConsoleMessage id", at: site)
     content = Self.content(
       message, isError: isError, id: id, preserve: false, class: `class`, site: site)
   }
@@ -20,7 +20,7 @@ public struct ConsoleMessage: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(preservedID, named: "ConsoleMessage preservedID")
+    let preservedID = preservedID.named("ConsoleMessage preservedID", at: site)
     content = Self.content(
       message, isError: isError, id: preservedID, preserve: true, class: `class`, site: site)
   }
@@ -28,7 +28,8 @@ public struct ConsoleMessage: FlowPart {
   private static func content(
     _ message: Content, isError: Bool, id: ID?, preserve: Bool, class: [Class], site: CallSite
   ) -> [any Flow] {
-    site.requirePageClasses(`class`, named: "ConsoleMessage class")
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleMessage class", refusing: &refused)
     let (fileID, line) = (site.fileID, site.line)
     let state =
       isError ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
@@ -42,13 +43,15 @@ public struct ConsoleMessage: FlowPart {
       return [
         P(
           id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line)
+          children: children, fileID: fileID, line: line),
+        refused,
       ]
     case .blocks(let children):
       return [
         Div(
           id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line)
+          children: children, fileID: fileID, line: line),
+        refused,
       ]
     }
   }

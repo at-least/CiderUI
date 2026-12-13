@@ -1,4 +1,4 @@
-// error: error takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty
+// error: error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"
 import CiderConsole
 
 let error = "Enter a URL that starts with https://."

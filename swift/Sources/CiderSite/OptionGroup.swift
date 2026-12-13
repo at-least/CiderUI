@@ -10,12 +10,13 @@ public struct OptionGroup: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(name, named: "OptionGroup name")
-    site.check(FormName(name), named: "OptionGroup name")
-    site.requirePageClasses(`class`, named: "OptionGroup class")
+    let name = name.named("OptionGroup name", at: site)
+    let formName = FormName(name).named("OptionGroup name", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "OptionGroup class", refusing: &refused)
     // Decision 74: a value no option has checks none; of two options of one value, the first.
     let checked = value.flatMap { value in options.firstIndex { $0.value == value } }
-    content = options.enumerated().map { place, option in
+    let radios: [any Flow] = options.enumerated().map { place, option in
       let id = name.extended(by: "-\(place)", fileID: fileID, line: line)
       var title: [any Phrasing] = [option.title]
       if let detail = option.detail {
@@ -26,7 +27,7 @@ public struct OptionGroup: FlowPart {
         class: [Kit.option],
         children: [
           Input(
-            checked: place == checked, disabled: disabled, name: FormName(name),
+            checked: place == checked, disabled: disabled, name: formName,
             required: required,
             type: .radio, value: option.value, id: id, class: [Kit.optionInput] + `class`, hx: hx,
             fileID: fileID, line: line),
@@ -37,6 +38,7 @@ public struct OptionGroup: FlowPart {
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     }
+    content = radios + [refused]
   }
 
   public struct Option: Sendable {
@@ -49,11 +51,9 @@ public struct OptionGroup: FlowPart {
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
-      site.check(title, named: "OptionGroup.Option title")
-      site.check(detail, named: "OptionGroup.Option detail")
       self.value = value
-      self.title = title
-      self.detail = detail
+      self.title = title.named("OptionGroup.Option title", at: site)
+      self.detail = detail?.named("OptionGroup.Option detail", at: site)
     }
   }
 }

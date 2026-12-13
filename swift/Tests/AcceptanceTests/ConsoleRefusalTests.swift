@@ -1,0 +1,731 @@
+import CiderConsole
+import CiderIcons
+import Testing
+import TypedHTML
+
+@Test func aButtonOfEmptyWordsIsRefused() {
+  let line = #line + 1
+  let part = ConsoleButton(label: "", action: .button())
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleButton label: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleButton label: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aContentOfNoTitleIsRefused() {
+  let line = #line + 1
+  let part = ConsoleContent(title: "")
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleContent title: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleContent title: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aSidebarOfNoWordmarkIsRefused() {
+  let line = #line + 1
+  let part = ConsoleSidebar(
+    wordmark: "", home: "/",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonGivenAKitClassIsRefused() {
+  let line = #line + 1
+  let part = ConsoleButton(label: "Save", action: .submit(), class: ["cui-console-btn-icon"])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton class \"cui-console-btn-icon\": the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton class \"cui-console-btn-icon\": the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfTheButtonsOwnNameIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "variant", value: "x"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfItsColorIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "color", value: "x"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfTheConfirmDialogsIsRefusedNamingConfirm() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "confirm-action", value: "Delete"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aTablesBodyOutOfBandWithNoIDIsRefusedOnItsLine() {
+  let line = #line + 1
+  let part = owner(of: ConsoleTableBody(hx: Hx(swapOOB: .replace)))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: "Tbody's hx gives swapOOB: .replace with no id")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: "Tbody's hx gives swapOOB: .replace with no id")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aDialogOfAnEmptyTitleIsRefusedNamingTheScriptsSpelling() {
+  let line = #line + 1
+  let part = ConsoleDialog(
+    id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit()))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aDialogOfABlankTitleIsRefusedNamingItsParameter() {
+  let line = #line + 1
+  let part = ConsoleDialog(
+    id: "d", title: " ", action: ConsoleButton(label: "OK", action: .submit()))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConfirmOfEmptyWordsIsRefusedNamingItsParameter() {
+  let line = #line + 1
+  let part = owner(of: ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: " "))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConfirmOfAnEmptyQuestionIsRefusedOnItsLine() {
+  let line = #line + 1
+  let part = owner(of: ConsoleConfirm(question: "", action: "Delete"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm question: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm question: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfItsSizeIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "size", value: "x"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aBackOfNoHrefIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleContent.Back(label: "Jobs", href: ""))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleContent.Back href is empty: give the URL it links to")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleContent.Back href is empty: give the URL it links to")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aDialogIDWithASpaceIsRefused() {
+  let line = #line + 1
+  let part = ConsoleDialog(
+    id: "con firm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleDialog id: ID \"con firm\": an id is one token")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleDialog id: ID \"con firm\": an id is one token")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aFieldOfAnEmptyIDIsRefused() {
+  let line = #line + 1
+  let part = ConsoleField(label: "Name", id: "", control: .input())
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleField id: ID \"\": an id is one token")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleField id: ID \"\": an id is one token")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConsolePageOfNoLangIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsolePage(lang: "", content: ConsoleContent(title: "Jobs")))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line, holding: "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line, holding: "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aSidebarOfTwoItemsOfOneHrefIsRefused() {
+  let line = #line + 1
+  let part = ConsoleSidebar(
+    wordmark: "Acme", home: "/",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+    otherSections: [
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "All Jobs", href: "/jobs"))
+    ], ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line, holding: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line, holding: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aSidebarItemOfNoHrefIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleSidebar.Item(label: "Jobs", href: "", icon: Lucide.bell()))
+  let got = written(part)
+  #expect(
+    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar.Item href is empty") },
+    "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar.Item href is empty") },
+    "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func tabsOfTwoTabsOfOneHrefIsRefused() {
+  let line = #line + 1
+  let part = ConsoleTabs(
+    ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "/"),
+    otherTabs: [
+      ConsoleTabs.Tab(label: "Issues", href: "/issues"),
+      ConsoleTabs.Tab(label: "Home", href: "/"),
+    ])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleTabs tabs 1 and 3 have one href")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: "ConsoleTabs tabs 1 and 3 have one href")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aTabOfNoHrefIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleTabs.Tab(label: "Overview", href: ""))
+  let got = written(part)
+  #expect(
+    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleTabs.Tab href is empty") },
+    "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleTabs.Tab href is empty") },
+    "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aNumberFieldGivenAPatternIsRefused() {
+  let line = #line + 1
+  let part = ConsoleField(
+    label: "Count", id: "n", control: .input(type: .number, pattern: "[0-9]+"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aCustomCommandWithoutDashesIsRefused() {
+  let line = #line + 1
+  let part = ConsoleButton(label: "Run", action: .command(.custom("run"), for: "job"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line, holding: #"ButtonCommand.custom("run"): a custom command begins with "--""#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line, holding: #"ButtonCommand.custom("run"): a custom command begins with "--""#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aFieldOfAnEmptyErrorIsRefused() {
+  let line = #line + 1
+  let part = ConsoleField(label: "Name", error: "", id: "name", control: .input())
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleField error: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleField error: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aCommandForAnEmptyTargetIsRefusedNamingCommandFor() {
+  let line = #line + 1
+  let part = ConsoleButton(label: "Close", action: .command(.close, for: ""))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleButton .command(for:): ID "": an id is one token"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleButton .command(for:): ID "": an id is one token"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConfirmOfAnEmptyActionIsRefusedNamingAction() {
+  let line = #line + 1
+  let part = owner(of: ConsoleConfirm(question: "Delete job 12?", action: ""))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm action: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleConfirm action: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfTheConfirmDialogsDetailIsRefusedNamingConfirm() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "confirm-detail", value: "Gone for good."))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-detail\": data-confirm-detail is the button's own, set by confirm:;"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-detail\": data-confirm-detail is the button's own, set by confirm:;"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aButtonsScriptDataOfTheConfirmDialogsColorIsRefusedNamingConfirm() {
+  let line = #line + 1
+  let part = owner(of: ConsoleButton.ScriptData(name: "confirm-color", value: "error"))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-color\": data-confirm-color is the button's own, set by confirm:;"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleButton.ScriptData name \"confirm-color\": data-confirm-color is the button's own, set by confirm:;"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aScriptTitledDialogOfAnEmptyIDIsRefusedNamingScriptTitledID() {
+  let line = #line + 1
+  let part = ConsoleDialog(
+    scriptTitledID: "", action: ConsoleButton(label: "OK", action: .submit()))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleDialog scriptTitledID: ID "": an id is one token"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleDialog scriptTitledID: ID "": an id is one token"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aTablesBodyOfAnEmptyIDIsRefusedNamingItsID() {
+  let line = #line + 1
+  let part = owner(of: ConsoleTableBody(id: ""))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleTableBody id: ID "": an id is one token"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleTableBody id: ID "": an id is one token"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aTablesBodyGivenAKitClassIsRefused() {
+  let line = #line + 1
+  let part = owner(of: ConsoleTableBody(class: ["cui-console-table"]))
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          "ConsoleTableBody class \"cui-console-table\": the class is the kit's, written by its parts"
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConsoleFormOfAKitClassIsRefused() {
+  let line = #line + 1
+  let part = ConsoleForm(
+    hx: Hx(request: .post("/jobs/12/delete")),
+    confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"),
+    class: [ConsoleTypeStyle.body.class, "cui-console-card"], children: [])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          #"ConsoleForm class "cui-console-card": the class is the kit's, written by its parts"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          #"ConsoleForm class "cui-console-card": the class is the kit's, written by its parts"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConsoleSectionOfAnEmptyTitleIsRefused() {
+  let line = #line + 1
+  let part = ConsoleSection(title: "", children: [])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleSection title: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleSection title: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aChartsEmptyPeakLabelIsRefusedOnTheChartsLine() {
+  let line = #line + 1
+  let part = ConsoleChart(
+    ariaLabel: "Events", peakLabel: { _ in "" }, axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
+    bars: [ConsoleChart.Bar(title: "Mon: 1", value: 1)])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aTableColumnOfNoLabelIsRefusedOnItsLine() {
+  let job = ConsoleTableColumn<String>(label: "Job") { $0 }
+  let line = #line + 1
+  let empty = ConsoleTableColumn<String>(label: "") { $0 }
+  let part = ConsoleTable(column: job, otherColumns: [empty], rows: [])
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line, holding: #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line, holding: #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConfirmingButtonWhoseHxAlsoAsksIsRefusedOnTheButtonsLine() {
+  let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
+  let line = #line + 1
+  let part = ConsoleButton(
+    label: "Delete", action: .button(),
+    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask)
+  let got = written(part)
+  #expect(
+    got.checked.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          #"Hx confirming("Delete job 12?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+      )
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(
+        #fileID, line,
+        holding:
+          #"Hx confirming("Delete job 12?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+      )
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aConsoleFormWhoseHxAlsoAsksIsRefusedOnTheFormsLine() {
+  let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")
+  let line = #line + 1
+  let part = ConsoleForm(
+    hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask, children: [])
+  let got = written(part)
+  #expect(
+    got.checked.contains { $0.isAt(#fileID, line, holding: "this Hx already asks \"Sure?\"") },
+    "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, holding: "this Hx already asks \"Sure?\"") },
+    "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+@Test func aSidebarOfNoHomeIsRefused() {
+  let line = #line + 1
+  let part = ConsoleSidebar(
+    wordmark: "Acme", home: "",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let got = written(part)
+  #expect(
+    got.checked.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar home is empty") },
+    "\(got.checked)")
+  #expect(
+    got.rendered.contains { $0.isAt(#fileID, line, holding: "ConsoleSidebar home is empty") },
+    "\(got.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
+// A value of a part's (a link, a tab, script data, a confirm, a table's body) is refused on its own line, in the part
+// that writes it.
+
+private func owner(of data: ConsoleButton.ScriptData) -> ConsoleButton {
+  ConsoleButton(label: "Run", action: .button(), scriptData: [data])
+}
+
+private func owner(of confirm: ConsoleConfirm) -> ConsoleButton {
+  ConsoleButton(
+    label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete")), confirm: confirm)
+}
+
+private func owner(of back: ConsoleContent.Back) -> ConsoleContent {
+  ConsoleContent(back: back, title: "Job 12")
+}
+
+private func owner(of item: ConsoleSidebar.Item) -> ConsoleSidebar {
+  ConsoleSidebar(
+    wordmark: "Acme", home: "/", section: ConsoleSidebar.Section(item: item),
+    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+}
+
+private func owner(of tab: ConsoleTabs.Tab) -> ConsoleTabs {
+  ConsoleTabs(ariaLabel: "Job", tab: tab)
+}
+
+private func owner(of body: ConsoleTableBody) -> ConsoleTable<String> {
+  ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["backup"], body: body)
+}
+
+private func owner(of page: ConsolePage) -> Document {
+  page.document
+}

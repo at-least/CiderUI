@@ -42,7 +42,7 @@ private let pageClass: [Class] = ["page-class"]
     want: #"class="cui-dl page-class""#),
 ])
 func thePagesClassFollowsTheKits(_ part: ClassCase) {
-  let got = part.node.render()
+  let got = part.node.render().html
   #expect(got.contains(part.want), "got: \(got)")
 }
 
@@ -51,7 +51,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     label: "Save", action: .submit(), id: "save", aria: ARIA(expanded: false),
     hx: Hx(request: .post("/save")))
   #expect(
-    pill.render()
+    pill.render().html
       == #"<button type="submit" id="save" class="cui-btn" aria-expanded="false" hx-post="/save">Save</button>"#
   )
 }
@@ -62,9 +62,9 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     pattern: "[0-9]{5}",
     inputmode: .numeric, hx: Hx(request: .get("/zip")))
   #expect(
-    field.render().contains(
+    field.render().html.contains(
       #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required value="10001" id="zip" class="cui-field-input" inputmode="numeric" hx-get="/zip">"#
-    ), "got: \(field.render())")
+    ), "got: \(field.render().html)")
 }
 
 @Test func aFieldKeepsThePagesSpellingAttributes() {
@@ -72,9 +72,9 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     id: "sn", label: "Serial Number", autocomplete: .off, required: true,
     spellcheck: false, autocapitalize: .off, autocorrect: false)
   #expect(
-    field.render().contains(
+    field.render().html.contains(
       #"<input autocomplete="off" name="sn" placeholder=" " required id="sn" class="cui-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
-    ), "got: \(field.render())")
+    ), "got: \(field.render().html)")
 }
 
 @Test func aTextFieldWiresItsLines() {
@@ -82,15 +82,17 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     id: "invoice", label: "Invoice", validity: .error("Too short."),
     help: "On the receipt.")
   #expect(
-    field.render().contains(
+    field.render().html.contains(
       #"aria-describedby="invoice-help invoice-error" aria-invalid="true""#),
-    "got: \(field.render())")
+    "got: \(field.render().html)")
 }
 
 @Test func aPartTakesTheTypeLadderAndASchemeAsThePagesClass() {
   let pill = PillButton(
     label: "Buy", action: .link("/buy"), class: [Scheme.dark.class, TypeStyle.caption.class])
-  #expect(pill.render().contains(#"class="cui-btn cui-dark cui-caption""#), "got: \(pill.render())")
+  #expect(
+    pill.render().html.contains(#"class="cui-btn cui-dark cui-caption""#),
+    "got: \(pill.render().html)")
 }
 
 /// Decision 109.
@@ -100,7 +102,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     children: [Path(d: "M0 0h18v18H0z", fill: .color("#4285F4"))])
   let pill = PillButton(label: "Sign in", action: .button(), icon: mark)
   #expect(
-    pill.render()
+    pill.render().html
       == ##"<button type="button" class="cui-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
@@ -111,7 +113,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     aria: ARIA(live: .polite),
     scriptData: [PillButton.ScriptData(name: "copy", value: "https://example.com/redeem#L1")])
   #expect(
-    pill.render()
+    pill.render().html
       == #"<button type="button" class="cui-btn" aria-live="polite" data-variant="secondary-neutral" data-copy="https://example.com/redeem#L1">Copy link</button>"#
   )
 }
@@ -126,12 +128,14 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     hx: Hx(
       request: .post("/invoice"), target: .id("invoice"), swap: HxSwap(.outerHTML),
       trigger: [HxTrigger(.change)]))
-  let got = group.render()
+  let got = group.render().html
   let htmx = ##"hx-post="/invoice" hx-target="#invoice" hx-swap="outerHTML" hx-trigger="change""##
   #expect(got.components(separatedBy: htmx).count == 3, "got: \(got)")
 }
 
 @Test func anAutofillTokenIsWrittenAsTheTokenItNames() {
   let field = TextField(id: "password", label: "Password", autocomplete: .currentPassword)
-  #expect(field.render().contains(#"autocomplete="current-password""#), "got: \(field.render())")
+  #expect(
+    field.render().html.contains(#"autocomplete="current-password""#), "got: \(field.render().html)"
+  )
 }

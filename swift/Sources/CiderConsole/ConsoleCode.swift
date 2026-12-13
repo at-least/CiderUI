@@ -9,12 +9,14 @@ public struct ConsoleCode: PhrasingPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "ConsoleCode id")
-    site.requirePageClasses(`class`, named: "ConsoleCode class")
+    let id = id?.named("ConsoleCode id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleCode class", refusing: &refused)
     content = [
       Code(
         id: id, class: [Kit.code] + `class`, dataset: scriptData.map(\.attribute),
-        children: children, fileID: fileID, line: line)
+        children: children, fileID: fileID, line: line),
+      refused,
     ]
   }
 

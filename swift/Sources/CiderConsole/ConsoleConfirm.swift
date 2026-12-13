@@ -11,9 +11,9 @@ public struct ConsoleConfirm: Sendable {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(question, named: "ConsoleConfirm question")
-    site.check(action, named: "ConsoleConfirm action")
-    site.check(detail, named: "ConsoleConfirm detail")
+    let question = question.named("ConsoleConfirm question", at: site)
+    let action = action.named("ConsoleConfirm action", at: site)
+    let detail = detail?.named("ConsoleConfirm detail", at: site)
     var attributes = [DataAttribute(name: Self.action, value: action, fileID: fileID, line: line)]
     if let detail {
       attributes.append(DataAttribute(name: Self.detail, value: detail, fileID: fileID, line: line))

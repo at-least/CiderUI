@@ -11,13 +11,12 @@ public struct ConsoleChart: FlowPart {
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(ariaLabel, named: "ConsoleChart ariaLabel")
+    let ariaLabel = ariaLabel.named("ConsoleChart ariaLabel", at: site)
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     let peak = bars.map(\.value).max() ?? 0
     var inside: [any Flow] = []
     if let peakLabel, peak > 0 {
-      let peakWords = peakLabel(peak)
-      site.check(peakWords, named: "ConsoleChart peakLabel")
+      let peakWords = peakLabel(peak).named("ConsoleChart peakLabel", at: site)
       inside += [
         Self.grid(site),
         Span(
@@ -115,8 +114,8 @@ public struct ConsoleChart: FlowPart {
 
     public init(start: Words, end: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       site = CallSite(fileID: fileID, line: line)
-      site.check(start, named: "ConsoleChart.Axis start")
-      site.check(end, named: "ConsoleChart.Axis end")
+      let start = start.named("ConsoleChart.Axis start", at: site)
+      let end = end.named("ConsoleChart.Axis end", at: site)
       self.start = start
       self.end = end
     }
@@ -129,7 +128,7 @@ public struct ConsoleChart: FlowPart {
 
     public init(title: Words, value: Int, fileID: StaticString = #fileID, line: UInt = #line) {
       site = CallSite(fileID: fileID, line: line)
-      site.check(title, named: "ConsoleChart.Bar title")
+      let title = title.named("ConsoleChart.Bar title", at: site)
       self.title = title
       self.value = value
     }

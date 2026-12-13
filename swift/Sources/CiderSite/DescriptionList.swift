@@ -10,8 +10,9 @@ public struct DescriptionList: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "DescriptionList id")
-    site.requirePageClasses(`class`, named: "DescriptionList class")
+    let id = id?.named("DescriptionList id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "DescriptionList class", refusing: &refused)
     let rows = items.map { item in
       DlDiv(
         group: DlGroup(
@@ -20,7 +21,8 @@ public struct DescriptionList: FlowPart {
         fileID: fileID, line: line)
     }
     content = [
-      Dl(id: id, class: [Kit.dl] + `class`, groups: .divs(rows), fileID: fileID, line: line)
+      Dl(id: id, class: [Kit.dl] + `class`, groups: .divs(rows), fileID: fileID, line: line),
+      refused,
     ]
   }
 

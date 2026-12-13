@@ -61,9 +61,12 @@ enum Kit {
 }
 
 extension CallSite {
-  func requirePageClasses(_ classes: [Class], named parameter: String) {
-    requirePageClasses(
-      classes, named: parameter, isKits: Kit.isKits, vocabulary: "TypeStyle's or Scheme")
+  func pageClasses(
+    _ classes: [Class], named parameter: String, refusing refused: inout [KitRefusal]
+  ) -> [Class] {
+    pageClasses(
+      classes, named: parameter, isKits: Kit.isKits, vocabulary: "TypeStyle's or Scheme",
+      refusing: &refused)
   }
 }
 

@@ -66,7 +66,6 @@ linux_tests() {
 step examples examples
 step test host_tests
 step compile-fail swift/scripts/compile-fail.sh
-step release-trap swift/scripts/release-trap.sh
 step plugin swift/scripts/plugin.sh
 step linux linux_tests
 total=$(awk -v a="$started" -v b="$EPOCHREALTIME" 'BEGIN { printf "%.1f", b - a }')

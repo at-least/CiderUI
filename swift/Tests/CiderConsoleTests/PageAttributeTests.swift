@@ -7,5 +7,5 @@ import TypedHTML
 @Test func aRowWrittenAloneIsTheTablesRow() throws {
   let table = jobsTable()
   let job = try #require(jobs.last, "the examples' jobs are empty")
-  #expect(table.render().contains(table.row(job).render()))
+  #expect(table.render().html.contains(table.row(job).render().html))
 }

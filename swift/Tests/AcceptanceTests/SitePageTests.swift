@@ -9,7 +9,7 @@ import TypedHTML
     beforeMain: [Ribbon(children: ["Before"])], main: [Ribbon(children: ["Hi"])],
     mainClass: ["pt-10"], afterMain: [Script(src: "/after.js")])
   #expect(
-    page.document.render()
+    page.document.render().html
       == #"<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(SiteStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Before</p></div></div><main id="main" class="pt-10" tabindex="-1"><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Hi</p></div></div></main><script src="/after.js"></script></body></html>"#
   )
   #expect(page.document.check() == [])

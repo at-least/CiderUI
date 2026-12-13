@@ -11,14 +11,24 @@ public struct ConsoleField: FlowPart {
     class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(label, named: "ConsoleField label")
-    site.check(error, named: "ConsoleField error")
-    site.check(id, named: "ConsoleField id")
-    site.check(name, named: "ConsoleField name")
-    site.requirePageClasses(`class`, named: "ConsoleField class")
+    let label = label.named("ConsoleField label", at: site)
+    let id = id.named("ConsoleField id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleField class", refusing: &refused)
     // decision 86: the id spells the name, as TextField's
-    let name = name ?? FormName(id)
-    let error = error.map { (words: $0, id: id.extended(by: "-error", fileID: fileID, line: line)) }
+    let name =
+      name?.named("ConsoleField name", at: site) ?? FormName(id).named("ConsoleField id", at: site)
+    if case .input(let type, _, _, _, .some) = control, type?.inputType == .number {
+      site.refuse(
+        "ConsoleField pattern: a number input ignores pattern (HTML's input element): bound it by .number(1...10), or take digits as text with the pattern",
+        into: &refused)
+    }
+    let error = error.map {
+      (
+        words: $0.named("ConsoleField error", at: site),
+        id: id.extended(by: "-error", fileID: fileID, line: line)
+      )
+    }
     let aria = error.map {
       ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)
     }
@@ -56,7 +66,7 @@ public struct ConsoleField: FlowPart {
           id: error.id, class: [Kit.fieldError], children: [error.words], fileID: fileID,
           line: line))
     }
-    content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line)]
+    content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line), refused]
   }
 
   private static func input(
@@ -64,11 +74,7 @@ public struct ConsoleField: FlowPart {
     pattern: String?, disabled: Bool, name: FormName, required: Bool, autofocus: Bool, id: ID,
     class: [Class], aria: ARIA?, hx: Hx?, site: CallSite
   ) -> Input {
-    site.require(
-      pattern == nil || type?.inputType != .number,
-      "ConsoleField pattern: a number input ignores pattern (HTML's input element): bound it by .number(1...10), or take digits as text with the pattern"
-    )
-    return Input(
+    Input(
       autocomplete: autocomplete?.token, disabled: disabled, max: type?.max.map(String.init),
       min: type?.min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
       required: required, type: type?.inputType, value: value, id: id, class: `class`,

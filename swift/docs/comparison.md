@@ -10,8 +10,9 @@ Where a check went:
 - **compile**: the compiler refuses the wrong call; a `swift/Tests/CompileFail` snippet holds the refusal (named in the row).
 - **by construction**: the wrong state has no spelling, so there is nothing to refuse (no parameter, no list to
   miscount).
-- **runtime**: the part's init traps on the site's line (decision 85); an exit test in
-  `swift/Tests/AcceptanceTests/{Site,Console}PreconditionTests.swift` holds each rule. "Words", "ID" and "lang" are TypedHTML's
+- **runtime**: the part's init refuses it on the site's line, the page still written and the refusal returned by
+  `check()` and `render().refusals` (decisions 85 and 131); a test in
+  `swift/Tests/AcceptanceTests/{Site,Console}RefusalTests.swift` holds each rule. "Words", "ID" and "lang" are TypedHTML's
   rules (`Words`; `ID` and `FormName`; `LanguageTag`), checked by the element a part builds, with the part's line
   (decisions 86 and 94); "URL", "kit class", "two hrefs" and "script data" are the kit's.
 - **check()**: TypedHTML's page check, in a site's test.
@@ -37,29 +38,29 @@ The runtime rows by rule (a test derives this table and the one above from the r
 | script data | 2 |
 | lang | 2 |
 
-Trap sites, the parts' calls of each rule of the kit's (outside the support that defines it, `extension CallSite`,
+Refusal sites, the parts' calls of each rule of the kit's (outside the support that defines it, `extension CallSite`,
 and the sets' Kit.swift), and of TypedHTML's `ID.extended(by:)`; TypedHTML's `Words`, `FormName` and `LanguageTag`
-trap in each element a part builds of them, not counted:
+are refused in each element a part builds of them, not counted:
 
 | call | rule | sites |
 |---|---|---|
-| `requireURL` | an empty URL | 7 |
-| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:`, decision 111; none on the chart's plot and bars, decision 117) | 16 |
-| `requireDistinct` | two items of one href | 2 |
+| `linkTarget` | an empty URL | 8 |
+| `pageClasses` | a page's class of the kit's (`Page`'s `mainClass:`, decision 111; none on the chart's plot and bars, decision 117) | 16 |
+| `refuseRepeated` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
-| `require` | a pattern on a number input, in `ConsoleField`'s (decision 110); a custom command without `--`, in `ConsoleButton`'s (decision 122); an empty title, in `ConsoleDialog`'s (decision 126) | 3 |
+| `refuse` | a pattern on a number input, in `ConsoleField`'s (decision 110); an empty title, in `ConsoleDialog`'s (decision 126) | 2 |
 | `extended` | TypedHTML's id rule, on an id a part derives | 7 |
 
 ## The site set's checks
 
 | # | Go | Swift | Where |
 |---|---|---|---|
-| 1 | `need.Field("site.Btn", "a Label")` | `PillButton(label: Words)`; `""` traps; a `String` variable does not compile (`words-from-string`) | runtime (Words) |
+| 1 | `need.Field("site.Btn", "a Label")` | `PillButton(label: Words)`; `""` is refused; a `String` variable does not compile (`words-from-string`) | runtime (Words) |
 | 2 | `need.Unset` `Btn[thtml.A]` `Element.Children` | no `children:`: the pill builds its `<a>` (`pill-link-children`) | compile |
 | 3 | `need.Unset` `Btn[thtml.Button]` `Element.Children` | the same for its `<button>` (`pill-button-children`) | compile |
 | 4 | `attr.Dataset("site.Btn", …)` on the page's `data-variant`, `data-size` | no `dataset:`; `PillButton.Variant?`, `.Size?` (`pill-dataset`, `pill-primary-variant`, `pill-medium-size`) | compile |
 | 5 | `need.Unset("site.Dl", "Element", "Children")` | `DescriptionList(items:)` builds its rows (`description-list-children`) | compile |
-| 6 | `need.Field("site.Field.Input", "a Name")` | `TextField(id: ID)` required, the input's id and, as `FormName(id)`, its name; `""` traps in TypedHTML's `FormName` rule, whitespace in its `ID` rule, where the input takes it | runtime (ID) |
+| 6 | `need.Field("site.Field.Input", "a Name")` | `TextField(id: ID)` required, the input's id and, as `FormName(id)`, its name; `""` is refused in TypedHTML's `FormName` rule, whitespace in its `ID` rule, where the input takes it | runtime (ID) |
 | 7 | `need.Field("site.Field", "a Label")` | `label: Words` | runtime (Words) |
 | 8 | `need.Unset` Field `Input.Type` | `type: TextField.Kind?`, nil a text input (`text-field-type`, `text-field-type-text`) | compile |
 | 9 | `need.Unset` Field `Input.ID` | the field's `id:` is the input's id and name, so no `name:` apart (`text-field-name`) | compile |
@@ -67,28 +68,28 @@ trap in each element a part builds of them, not counted:
 | 11 | `need.Unset` Field `Input.ARIA.Describedby` | no `aria:` (decision 95; `text-field-aria`) | compile |
 | 12 | `need.Unset` Field `Input.ARIA.Invalid` | the same; `validity: TextField.Validity?` writes it (`text-field-error-and-invalid`) | compile |
 | 13 | `need.Field("site.Footer", "a Copyright")` | `GlobalFooter(copyright: Words)` | runtime (Words) |
-| 14 | `need.Field("site.GlobalNav", "a Home")` | `home: URLValue`; `""` traps | runtime (URL) |
+| 14 | `need.Field("site.GlobalNav", "a Home")` | `home: URLValue`; `""` is refused | runtime (URL) |
 | 15 | `need.Field("site.GlobalNav", "a Wordmark")` | `wordmark: Words` | runtime (Words) |
 | 16 | `need.Some("site.GlobalNav", "Links")` | `link:` required, `otherLinks:` the rest (`globalnav-without-links`) | compile |
 | 17 | `need.Field("site.GlobalNav", "an AriaLabel")` | `ariaLabel: Words` | runtime (Words) |
 | 18 | `need.Field("site.GlobalNav", "a SkipLabel")` | `skipLabel: Words` | runtime (Words) |
 | 19 | `need.Field("site.GlobalNav", "an OpenAriaLabel")` | `openAriaLabel: Words` | runtime (Words) |
 | 20 | `need.Field("site.GlobalNav", "a CloseAriaLabel")` | `closeAriaLabel: Words` | runtime (Words) |
-| 21 | `need.Field("site.GlobalNav.Links[i]", "a Label")` | `GlobalNav.Link(label: Words)`, trapping on the link's own line | runtime (Words) |
-| 22 | `need.Field("site.GlobalNav.Links[i]", "an Href")` | `action: .link(_:)` or `.post(_:)`; `""` traps on the link's line | runtime (URL) |
+| 21 | `need.Field("site.GlobalNav.Links[i]", "a Label")` | `GlobalNav.Link(label: Words)`, refused on the link's own line | runtime (Words) |
+| 22 | `need.Field("site.GlobalNav.Links[i]", "an Href")` | `action: .link(_:)` or `.post(_:)`; `""` is refused on the link's line | runtime (URL) |
 | 23 | `need.Unset("site.Message", "Element", "Role")`, a line | no `role:`: `isError:` decides it (`message-role`) | compile |
 | 24 | the same, blocks | the same init, `.blocks(_:)` | compile |
 | 25 | `attr.Dataset("site.Message", …)` on the page's `data-state` | no `dataset:` (`message-dataset`) | compile |
-| 26 | `need.Field("site.OptionGroup.Input", "a Name")` | `OptionGroup(name: ID)`; the radios' name is `FormName(name)` and their ids extend it by `ID.extended(by:)`, trapping on the group's line | runtime (ID) |
+| 26 | `need.Field("site.OptionGroup.Input", "a Name")` | `OptionGroup(name: ID)`; the radios' name is `FormName(name)` and their ids extend it by `ID.extended(by:)`, refused on the group's line | runtime (ID) |
 | 27 | `need.Unset` OptionGroup `Input.Type` | no `type:` (`option-type`) | compile |
 | 28 | `need.Unset` OptionGroup `Input.ID` | no `id:` (`option-id`) | compile |
 | 29 | `need.Unset` OptionGroup `Input.Value` | a radio's value is its `OptionGroup.Option(value:)`; no parameter for the input's | by construction |
 | 30 | `need.Unset` OptionGroup `Input.Checked` | no `checked:`: `value:` decides it (`option-checked`) | compile |
-| 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang: LanguageTag)`: a `String` does not compile (`page-lang-from-string`); `""` traps where `Document` takes it | runtime (lang) |
+| 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang: LanguageTag)`: a `String` does not compile (`page-lang-from-string`); `""` is refused where `Document` takes it | runtime (lang) |
 | 32 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `SiteStylesheet.path` (decision 90) | by construction |
 | 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; every example is checked as a fragment | check() |
 | 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` not public, `kit-class`; its classes held to ciderui's stylesheets); rule by rule under "The markup checks' rules" | gone |
-| 35 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `TypeStyle`'s, `Scheme`'s) traps; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
+| 35 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `TypeStyle`'s, `Scheme`'s) is refused; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
 
 ## The console set's checks
 
@@ -97,14 +98,14 @@ trap in each element a part builds of them, not counted:
 | 1 | `ConsoleBanner` panics on no color | `color: ConsoleColor`, not optional (`console-banner-neutral`) | compile |
 | 2 | `ConsoleStatus` panics on no color | the same (`console-status-neutral`) | compile |
 | 3 | `need.Unset` Checkbox `Input.Type` | no `type:` (`console-checkbox-type`) | compile |
-| 4 | `ConsoleBtn` panics on no Label and no Element ID | `ConsoleButton(label: Words, …)`, or, for a script's words, the init with no `label:` and a required `id: ID` (`console-button-without-label-or-id`); `""` traps by the Words rule | compile |
+| 4 | `ConsoleBtn` panics on no Label and no Element ID | `ConsoleButton(label: Words, …)`, or, for a script's words, the init with no `label:` and a required `id: ID` (`console-button-without-label-or-id`); `""` is refused by the Words rule | compile |
 | 5 | `need.Unset` Btn `thtml.A` `Element.Children` | no `children:` (`console-button-children`) | compile |
 | 6 | `need.Unset` Btn `thtml.Button` `Element.Children` | the same | compile |
-| 7 | `attr.Dataset` on the page's `data-variant`, `data-color`, `data-size`, a link | no `dataset:` (`console-button-dataset`); a script's data is `ConsoleButton.ScriptData`, whose init traps on its own line on `variant`, `color` or `size` (decision 96) | runtime (script data) |
+| 7 | `attr.Dataset` on the page's `data-variant`, `data-color`, `data-size`, a link | no `dataset:` (`console-button-dataset`); a script's data is `ConsoleButton.ScriptData`, whose init refuses, on its own line, `variant`, `color` or `size` (decision 96) | runtime (script data) |
 | 8 | the same, a button | the same | runtime (script data) |
-| 9 | `need.Field` Content.Back "an Href" | `ConsoleContent.Back(href:)`; `""` traps on the back's line | runtime (URL) |
+| 9 | `need.Field` Content.Back "an Href" | `ConsoleContent.Back(href:)`; `""` is refused on the back's line | runtime (URL) |
 | 10 | `need.Field` Content.Back "a Label" | `label: Words` (`console-back-without-label`) | runtime (Words) |
-| 11 | `need.Field` Dialog `Element` "an ID" | `ConsoleDialog(id: ID)` required (`console-dialog-without-id`, `console-dialog-id-from-string`); `""` or whitespace traps in `ID.extended(by:)` | runtime (ID) |
+| 11 | `need.Field` Dialog `Element` "an ID" | `ConsoleDialog(id: ID)` required (`console-dialog-without-id`, `console-dialog-id-from-string`); `""` or whitespace is refused in `ID.extended(by:)` | runtime (ID) |
 | 12 | `need.Some` Dialog `Actions` | `action:` required (`console-dialog-without-action`) | compile |
 | 13 | `need.Unset` Dialog `ARIA.Labelledby` | no `aria:` (decision 95; `console-dialog-aria`) | compile |
 | 14 | `need.Unset` Dialog `ARIA.Describedby` | the same | compile |
@@ -120,7 +121,7 @@ trap in each element a part builds of them, not counted:
 | 24–30 | `need.Unset` Chart.Bars[i] `Mark.FillOpacity`, `Stroke`, `StrokeWidth`, `StrokeOpacity`, `Opacity`, `VectorEffect`, `Style` | no such parameter: the paint is console-chart.css's | by construction (7) |
 | 31 | `need.Field` Disclosure "a Title" | `title: Words` | runtime (Words) |
 | 32 | `need.Field` Field "a Label" | `label: Words` | runtime (Words) |
-| 33 | `need.Field` Field.Control "an ID" | `ConsoleField(id: ID)` required; `""` traps in TypedHTML's `ID` rule; `control: ConsoleField.Control` (`console-field-without-control`) | runtime (ID) |
+| 33 | `need.Field` Field.Control "an ID" | `ConsoleField(id: ID)` required; `""` is refused in TypedHTML's `ID` rule; `control: ConsoleField.Control` (`console-field-without-control`) | runtime (ID) |
 | 34 | `need.Unset` Field `Control.ARIA.Describedby` | no `aria:` (`console-field-aria`) | compile |
 | 35 | `need.Unset` Field `Control.ARIA.Invalid` | the same; `error:` implies it (`console-field-invalid`) | compile |
 | 36 | `need.Field` Empty "a Size" | `size: ConsoleEmptyState.Size` (`console-empty-state-without-size`) | compile |
@@ -130,30 +131,30 @@ trap in each element a part builds of them, not counted:
 | 40 | `attr.Dataset` Message on the page's `data-state`, blocks | no `dataset:` (`console-message-dataset`) | compile |
 | 41 | the same, a line | the same | compile |
 | 42 | `need.Field` Sidebar "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
-| 43 | `need.Field` Sidebar "a Home" | `home: URLValue`; `""` traps | runtime (URL) |
+| 43 | `need.Field` Sidebar "a Home" | `home: URLValue`; `""` is refused | runtime (URL) |
 | 44 | `need.Field` Sidebar "a Wordmark" | `wordmark: Words` | runtime (Words) |
 | 45 | `need.Field` Sidebar "a SkipLabel" | `skipLabel: Words` | runtime (Words) |
 | 46 | `need.Field` Sidebar "an OpenAriaLabel" | `openAriaLabel: Words` | runtime (Words) |
 | 47 | `need.Field` Sidebar "a CloseAriaLabel" | `closeAriaLabel: Words` | runtime (Words) |
 | 48 | `need.Some` Sidebar `Sections` | `section:` required (`console-sidebar-without-section`) | compile |
 | 49 | `need.Some` Sidebar.Sections[i] `Items` | `ConsoleSidebar.Section(item:)` required (`console-sidebar-section-without-item`) | compile |
-| 50 | `need.Field` Sidebar item "an Href" | `ConsoleSidebar.Item(href:)`; `""` traps on the item's line | runtime (URL) |
+| 50 | `need.Field` Sidebar item "an Href" | `ConsoleSidebar.Item(href:)`; `""` is refused on the item's line | runtime (URL) |
 | 51 | `need.Field` Sidebar item "a Label" | `label: Words` | runtime (Words) |
-| 52 | `ConsoleSidebar` panics on two items of one href | traps naming both places (a keyed shape weighed, decision 93) | runtime (two hrefs) |
+| 52 | `ConsoleSidebar` panics on two items of one href | refused naming both places (a keyed shape weighed, decision 93) | runtime (two hrefs) |
 | 53 | `need.Some` Table `Columns` | `column:` required (`console-table-without-column`) | compile |
 | 54 | `need.Unset` Table `Body.Children` | `ConsoleTableBody` has no rows (`console-table-body-children`) | compile |
-| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: Words)`, trapping on the column's line | runtime (Words) |
+| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: Words)`, refused on the column's line | runtime (Words) |
 | 56 | `ConsoleTable` panics on a row of another number of cells | each column writes its cell of a record (decision 97): no row holds cells to miscount; a column of another record does not compile (`console-table-column-of-another-row`) | by construction |
 | 57 | `need.Field` Tabs "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 58 | `need.Some` Tabs `Tabs` | `tab:` required (`console-tabs-without-tab`) | compile |
 | 59 | `need.Field` Tabs[i] "a Label" | `ConsoleTabs.Tab(label: Words)` | runtime (Words) |
-| 60 | `need.Field` Tabs[i] "an Href" | `href: URLValue`; `""` traps on the tab's line | runtime (URL) |
-| 61 | `ConsoleTabs` panics on two tabs of one href | traps naming both places | runtime (two hrefs) |
-| 62 | `need.Field(document.Page Owner, "a Lang")` | `ConsolePage(lang: LanguageTag)` (`console-page-lang-from-string`); `""` traps | runtime (lang) |
+| 60 | `need.Field` Tabs[i] "an Href" | `href: URLValue`; `""` is refused on the tab's line | runtime (URL) |
+| 61 | `ConsoleTabs` panics on two tabs of one href | refused naming both places | runtime (two hrefs) |
+| 62 | `need.Field(document.Page Owner, "a Lang")` | `ConsolePage(lang: LanguageTag)` (`console-page-lang-from-string`); `""` is refused | runtime (lang) |
 | 63 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `ConsoleStylesheet.path` (decision 90) | by construction |
 | 64 | `ConsolePage` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | `page.document.check()`; every example checked as a fragment | check() |
 | 65 | the same on `CheckMarkup`'s kit rules | gone, as the site set's row 34 (`console-kit-class`, `console-scheme-class`); rule by rule under "The markup checks' rules" | gone |
-| 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` (a plot's, a bar's, a table body's) holding the kit's class (but `ConsoleTypeStyle`'s) traps; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
+| 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` (a plot's, a bar's, a table body's) holding the kit's class (but `ConsoleTypeStyle`'s) is refused; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
 
 ## The markup checks' rules
 
@@ -163,7 +164,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 
 - **impossible**: no call compiles that breaks it; the row names the type or the missing parameter, and the
   `swift/Tests/CompileFail` snippet (this repository's, or TypedHTML's where the row says so) that holds the refusal.
-- **ported**: a Swift test, a TypedHTML trap where the value is made, TypedHTML's `check()`, a TypeScript test of
+- **ported**: a Swift test, a TypedHTML refusal where the value is made, TypedHTML's `check()`, a TypeScript test of
   this repository over the built stylesheets (decision 102), or CiderLint over a site's own sources at build (decision
   104) refuses it; the tests this kit adds were each seen failing on a planted break.
 - **dropped**: nothing refuses it, and the row says why. Go's `CheckMarkup` read the whole page, including the elements a
@@ -177,7 +178,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | # | Go | Swift | Where |
 |---|---|---|---|
 | 1 | a `cui-` class the page's set lacks, with the nearest named (`TestCheckMarkupRefusesAClassTheKitLacks`), written by a part | a part writes only its set's `Kit` constants, each held to the stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`, `theConsoleSheetsClassesAreTheClassesTheConsoleWrites`), and each class an example writes is one of its set's (`eachKitClassAnExampleWritesIsOneOfItsSets`) | ported |
-| 2 | the same, on a site's own element (`Div(class: ["cui-btn"])`) | CiderLint refuses the `cui-` string in a site's sources at build, naming the part or the style to use (`siteFindings`; swift/scripts/plugin.sh's fixture); a kit class given to a part traps (the site set's row 35, the console set's row 66) | ported |
+| 2 | the same, on a site's own element (`Div(class: ["cui-btn"])`) | CiderLint refuses the `cui-` string in a site's sources at build, naming the part or the style to use (`siteFindings`; swift/scripts/plugin.sh's fixture); a kit class given to a part is refused (the site set's row 35, the console set's row 66) | ported |
 | 3 | a class of the other set, written by a part | `eachKitClassAnExampleWritesIsOneOfItsSets` reads each set's classes from its parts' stylesheets | ported |
 | 4 | the same, by a site: a site part in a console page | `ConsoleContent(children:)` takes any `Flow`, a `PillButton` too, and no site made the mistake: crashcart's history and ciderui's from 2026-12-04 (searched 2026-12-11) put no site part in a console page | dropped |
 | 5 | a class named by both sets' parts (`TestTheSetsOfClassesAreThoseOfThePartsFolders`) | `noClassIsNamedByBothSetsParts` | ported |
@@ -186,7 +187,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 8 | a class of no default without its attribute (`TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute`) | `ConsoleBanner(color:)`, `ConsoleEmptyState(size:)` take no `nil` and no default (`console-banner-neutral`, `console-empty-state-without-size`) | impossible |
 | 9 | a `data-*` value no rule of the element's classes selects: beyond its values, an attribute its classes do not take, either side of a child rule (`TestCheckMarkupRefusesADataValueNoRuleSelects`, `TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses`), naming what the class takes in order (`TestCheckMarkupNamesTheAttributesAClassTakesInOrder`) | the values are the parts' enums (`console-banner-color-of-no-rule`), and `eachDataValueOnAKitClassIsOneThatClassSelects` holds each the examples write to a rule of that class, its failure naming the example, the element and the value, not what the class takes | ported |
 | 10 | the same, set by a site on a part | no part takes a dataset (`pill-dataset`, `console-button-dataset`, `message-dataset`) | impossible |
-| 11 | the same, a site's data on a console button | `ConsoleButton.ScriptData` traps on the button's own names, as `PillButton.ScriptData` on the pill's (the `scriptData` calls above) | ported |
+| 11 | the same, a site's data on a console button | `ConsoleButton.ScriptData` refuses the button's own names, as `PillButton.ScriptData` the pill's (the `scriptData` calls above) | ported |
 | 12 | an `aria-*` state value outside its list (`TestCheckMarkupRefusesAnAriaStateValueARIALacks`) | TypedHTML's `ARIA` takes each state's own type (`aria-state-from-string`) | impossible |
 | 13 | a console page's second `h1` (`TestCheckMarkupHoldsOnlyAConsolePageToOneH1`), by a part | `onlyConsoleContentWritesAnH1` | ported |
 | 14 | the same, by a site | `ConsoleContent(children:)` takes an `H1`, and no site made the mistake: crashcart's pages write no `h1` of their own since they took `ConsoleContent`, and ciderui's from 2026-12-04 none in a console page (searched 2026-12-11) | dropped |
@@ -206,8 +207,8 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 28 | thtml: a class or a value of a closed type the code computes from any string | `class:` takes `[Class]`, not `[String]` (TypedHTML's `class-from-string-variable`), but `Class(stringLiteral:)` called with a variable compiles | dropped |
 | 29 | thtml: `thtml.Raw` written without its listing and a reason | `Raw` needs `@_spi(Raw) import TypedHTML` (TypedHTML's `raw-without-spi`); no reason is asked | impossible |
 | 30 | thtml: an `Attr` whose name is no constant, or that has no name | TypedHTML's `Attribute(name: StaticString)` (TypedHTML's `attribute-with-computed-name`) | impossible |
-| 31 | thtml: one class of several words | TypedHTML's `Class` traps where it is made | ported |
-| 32 | thtml: an `Attr` the element has a field or a group for: `role`, `aria-*`, `hx-*`, `data-*`, `charset`, one written twice | TypedHTML's `attributes:` traps where the element is made (TypedHTML decision 28); `aria:` on an element of none does not compile (TypedHTML's `aria-on-meta`) | ported |
+| 31 | thtml: one class of several words | TypedHTML refuses `Class` where an element takes it | ported |
+| 32 | thtml: an `Attr` the element has a field or a group for: `role`, `aria-*`, `hx-*`, `data-*`, `charset`, one written twice | TypedHTML's `attributes:` refuses them where the element is made (TypedHTML decision 28); `aria:` on an element of none does not compile (TypedHTML's `aria-on-meta`) | ported |
 | 33 | thtml: a `role` or `aria-*` on an element ARIA in HTML gives none | TypedHTML's `check()` | ported |
 | 34 | thtml: Go's shapes: a literal without field names, `new`, a pointer, a part declared by embedding, a pointer receiver, an `HTML` method missing, a `Render` never called, a `FlowPart` used as a value, a `Group` that only adds a level | Go's; a Swift part is a struct of TypedHTML's part protocols, which the compiler holds | dropped |
 

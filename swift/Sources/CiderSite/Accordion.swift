@@ -27,8 +27,7 @@ public struct Accordion: FlowPart {
     public init(
       title: Words, children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line
     ) {
-      CallSite(fileID: fileID, line: line).check(title, named: "Accordion.Item title")
-      self.title = title
+      self.title = title.named("Accordion.Item title", at: CallSite(fileID: fileID, line: line))
       self.children = children
     }
   }

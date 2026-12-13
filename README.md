@@ -55,10 +55,10 @@ let page = Page(
       ])
   ])
 
-let html = page.document.render()
+let html = page.document.render().html
 ```
 
-The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`.
+The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`: a literal, or `Words(text) ?? "…"` for text made at run time, which is `nil` when the text is blank. A mistake the compiler cannot see (empty words, an id that is not one token, an empty URL where a part draws a way to another page) never stops the server: the page is still written, and `page.document.render().refusals` lists each refusal at the line where the part was written, for the server to log. A site's test calls `page.document.check()`, which returns the same refusals and the page's own rules.
 
 ### Serving the stylesheets and fonts
 
@@ -101,7 +101,7 @@ let jobsPage = ConsolePage(
       ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["Backup", "Report"])
     ]))
 
-let jobsHTML = jobsPage.document.render()
+let jobsHTML = jobsPage.document.render().html
 ```
 
 The content writes the sidebar first, then the `<main id="main">` that the sidebar's skip link goes to, with the title as its heading and the table under it. The page's `<title>` is the content's title followed by the sidebar's wordmark. The page links `ConsoleStylesheet.path` itself, and the site serves `ConsoleStylesheet.servedFiles`, as above.

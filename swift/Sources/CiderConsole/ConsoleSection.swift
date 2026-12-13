@@ -9,7 +9,7 @@ public struct ConsoleSection: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(title, named: "ConsoleSection title")
+    let title = title.named("ConsoleSection title", at: site)
     let heading = H2(
       class: [ConsoleTypeStyle.h4Emph.class], children: [title], fileID: fileID, line: line)
     content = [

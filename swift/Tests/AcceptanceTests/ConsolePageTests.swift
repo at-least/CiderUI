@@ -20,7 +20,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     head: [Link(href: "/site.css", rel: "stylesheet")],
     content: ConsoleContent(title: "Jobs"))
   #expect(
-    page.document.render()
+    page.document.render().html
       == #"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Jobs</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(ConsoleStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body class="cui-console-page"><div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1"><header class="cui-console-header"><h1 class="cui-console-h2">Jobs</h1></header></main></div></body></html>"#
   )
   #expect(page.document.check() == [])
@@ -31,8 +31,8 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     lang: "en", content: content(title: "Jobs", wordmark: "Acme"))
   let home = ConsolePage(
     lang: "en", content: content(title: "Acme", wordmark: "Acme"))
-  #expect(jobs.document.render().contains("<title>Jobs - Acme</title>"))
-  #expect(home.document.render().contains("<title>Acme</title>"))
+  #expect(jobs.document.render().html.contains("<title>Jobs - Acme</title>"))
+  #expect(home.document.render().html.contains("<title>Acme</title>"))
 }
 
 @Test func aRefusalInsideAConsolePartNamesTheSitesLine() {

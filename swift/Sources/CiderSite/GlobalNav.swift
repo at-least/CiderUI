@@ -10,12 +10,13 @@ public struct GlobalNav: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(wordmark, named: "GlobalNav wordmark")
-    site.requireURL(home, named: "GlobalNav home")
-    site.check(ariaLabel, named: "GlobalNav ariaLabel")
-    site.check(skipLabel, named: "GlobalNav skipLabel")
-    site.check(openAriaLabel, named: "GlobalNav openAriaLabel")
-    site.check(closeAriaLabel, named: "GlobalNav closeAriaLabel")
+    var refused: [KitRefusal] = []
+    let wordmark = wordmark.named("GlobalNav wordmark", at: site)
+    let home = site.linkTarget(home, named: "GlobalNav home", refusing: &refused)
+    let ariaLabel = ariaLabel.named("GlobalNav ariaLabel", at: site)
+    let skipLabel = skipLabel.named("GlobalNav skipLabel", at: site)
+    let openAriaLabel = openAriaLabel.named("GlobalNav openAriaLabel", at: site)
+    let closeAriaLabel = closeAriaLabel.named("GlobalNav closeAriaLabel", at: site)
     var items = [
       Li(
         children: [
@@ -36,31 +37,34 @@ public struct GlobalNav: FlowPart {
     ]
     var postForms: [any Flow] = []
     for (place, link) in ([link] + otherLinks).enumerated() {
-      switch link.action {
-      case .link(let href):
+      refused += link.refused
+      if !link.posts {
         items.append(
           Li(
             children: [
               A(
-                href: href, class: [Kit.globalNavLink], children: [link.label],
+                href: link.url, class: [Kit.globalNavLink], children: [link.label],
                 fileID: link.site.fileID,
                 line: link.site.line)
             ], fileID: link.site.fileID, line: link.site.line))
-      case .post(let action):
+      } else {
         // a button and a hidden form apart, not the <li> wrapping a <form>: the rows are
         // li:has(> .cui-globalnav-link), and a form between drew the item full size in a closed phone bar
-        let form = Kit.globalNavPostForm(number: place + 1)
+        let form = link.url.map { _ in Kit.globalNavPostForm(number: place + 1) }
         items.append(
           Li(
             children: [
               Button(
-                form: form, type: .submit, class: [Kit.globalNavLink], children: [link.label],
+                form: form, type: form == nil ? .button : .submit, class: [Kit.globalNavLink],
+                children: [link.label],
                 fileID: link.site.fileID, line: link.site.line)
             ], fileID: link.site.fileID, line: link.site.line))
-        postForms.append(
-          Form(
-            action: action, method: .post, id: form, hidden: true, fileID: link.site.fileID,
-            line: link.site.line))
+        if let action = link.url, let form {
+          postForms.append(
+            Form(
+              action: action, method: .post, id: form, hidden: true, fileID: link.site.fileID,
+              line: link.site.line))
+        }
       }
     }
     let navContent: [any Flow] =
@@ -84,24 +88,32 @@ public struct GlobalNav: FlowPart {
             class: [Kit.globalNavContent], children: navContent, fileID: site.fileID,
             line: site.line)
         ], fileID: site.fileID, line: site.line),
+      refused,
     ]
   }
 
   public struct Link: Sendable {
     let label: Words
-    let action: Action
+    let posts: Bool
+    /// Decision 131: nil where the action's URL is refused, and the item goes nowhere.
+    let url: URLValue?
     let site: CallSite
+    let refused: [KitRefusal]
 
     public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      site.check(label, named: "GlobalNav.Link label")
-      self.label = label
+      var refused: [KitRefusal] = []
+      self.label = label.named("GlobalNav.Link label", at: site)
       switch action {
-      case .link(let href), .post(let href):
-        site.requireURL(href, named: "GlobalNav.Link action's URL")
+      case .link(let href):
+        posts = false
+        url = site.linkTarget(href, named: "GlobalNav.Link action's URL", refusing: &refused)
+      case .post(let href):
+        posts = true
+        url = site.linkTarget(href, named: "GlobalNav.Link action's URL", refusing: &refused)
       }
-      self.action = action
       self.site = site
+      self.refused = refused
     }
   }
 

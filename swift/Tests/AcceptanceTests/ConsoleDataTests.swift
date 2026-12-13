@@ -53,7 +53,7 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     want: #"<p class="cui-console-message" role="status"></p>"#),
 ])
 func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
-  let got = data.node.render()
+  let got = data.node.render().html
   if data.want.isEmpty {
     #expect(got == "")
   } else {
@@ -65,7 +65,7 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
   let got = ConsoleDialog(
     id: "d", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit())
   )
-  .render()
+  .render().html
   #expect(
     got
       == #"<dialog id="d" class="cui-console-dialog" aria-labelledby="d-title"><h2 id="d-title" class="cui-console-dialog-title">Delete?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn">OK</button></form></dialog>"#,
@@ -77,14 +77,14 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
     ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Issues", href: "/issues"),
     current: "/issues?page=2"
   )
-  .render()
+  .render().html
   let sidebar = ConsoleSidebar(
     wordmark: "Acme", home: "/",
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
     closeAriaLabel: "Close", current: "/jobs/1"
   )
-  .render()
+  .render().html
   #expect(!tabs.contains("aria-current"), "got: \(tabs)")
   #expect(!sidebar.contains("aria-current"), "got: \(sidebar)")
 }
@@ -94,7 +94,7 @@ private func chart(_ values: [Int]) -> String {
     ariaLabel: "Events", peakLabel: { "peak \($0)" }, axis: ConsoleChart.Axis(start: "a", end: "b"),
     bars: values.map { ConsoleChart.Bar(title: "\($0)", value: $0) }
   )
-  .render()
+  .render().html
 }
 
 @Test func aChartOfNoBarsOrNoneAboveZeroWritesNoScaleAndFlatBars() {

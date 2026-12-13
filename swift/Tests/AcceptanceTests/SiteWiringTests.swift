@@ -7,20 +7,21 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
     wordmark: "Cider", home: "/", link: link, otherLinks: otherLinks, ariaLabel: "Global",
     skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close"
   )
-  .render()
+  .render().html
 }
 
 @Test func aPillWritesItsVariantAndSizeAsTheStylesheetNamesThem() {
-  let secondary = PillButton(label: "Buy", action: .button(), variant: .secondary).render()
+  let secondary = PillButton(label: "Buy", action: .button(), variant: .secondary).render().html
   let neutral = PillButton(label: "Buy", action: .button(), variant: .secondaryNeutral).render()
-  let large = PillButton(label: "Buy", action: .link("/buy"), size: .large).render()
+    .html
+  let large = PillButton(label: "Buy", action: .link("/buy"), size: .large).render().html
   #expect(secondary.contains(#"data-variant="secondary">"#), "got: \(secondary)")
   #expect(neutral.contains(#"data-variant="secondary-neutral">"#), "got: \(neutral)")
   #expect(large == #"<a href="/buy" class="cui-btn" data-size="lg">Buy</a>"#, "got: \(large)")
 }
 
 @Test func aDisabledPillIsADisabledButton() {
-  let pill = PillButton(label: "Buy", action: .submit(disabled: true)).render()
+  let pill = PillButton(label: "Buy", action: .submit(disabled: true)).render().html
   #expect(pill == #"<button disabled type="submit" class="cui-btn">Buy</button>"#, "got: \(pill)")
 }
 
@@ -64,24 +65,28 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
     "got: \(got)")
 }
 
-@Test func aGlobalNavOfAnEmptySkipLabelTraps() async {
+@Test func aGlobalNavOfAnEmptySkipLabelIsRefused() {
   let line = #line + 1
-  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = GlobalNav(
-      wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
-      ariaLabel: "Global", skipLabel: "", openAriaLabel: "Menu", closeAriaLabel: "Close")
-  }
-  let stderr = standardError(of: result)
-  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  let part = GlobalNav(
+    wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
+    ariaLabel: "Global", skipLabel: "", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let got = written(part)
   #expect(
-    stderr.contains(#"GlobalNav skipLabel: Words "" are empty or whitespace"#), "stderr: \(stderr)")
+    got.checked.contains {
+      $0.isAt(#fileID, line, holding: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+    }, "\(got.checked)")
+  #expect(
+    got.rendered.contains {
+      $0.isAt(#fileID, line, holding: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+    }, "\(got.rendered)")
+  #expect(!got.html.isEmpty)
 }
 
 @Test func aTextFieldWiresItsPrefixAndHelpByID() {
   let got = TextField(
     id: "amount", type: .tel, label: "Amount", help: "In dollars.", prefix: "$", disabled: true
   )
-  .render()
+  .render().html
   #expect(
     got
       == #"<div class="cui-field"><input disabled name="amount" placeholder=" " type="tel" id="amount" class="cui-field-input" aria-describedby="amount-prefix amount-help"><label for="amount" class="cui-field-label">Amount</label><span id="amount-prefix" class="cui-field-prefix">$</span></div><p id="amount-help" class="cui-field-help">In dollars.</p>"#,
@@ -89,7 +94,7 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 }
 
 @Test func aTextFieldsErrorLineDrawsTheAlertGlyphBeforeItsWords() {
-  let got = TextField(id: "email", label: "Email", validity: .error("Wrong.")).render()
+  let got = TextField(id: "email", label: "Email", validity: .error("Wrong.")).render().html
   #expect(
     got.contains(#"<p id="email-error" class="cui-field-error"><svg"#)
       && got.contains(#"aria-hidden="true""#) && got.hasSuffix("</svg>Wrong.</p>"),
@@ -104,7 +109,7 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
       OptionGroup.Option(value: "512", title: "512GB", detail: "Most chosen"),
     ], disabled: true, required: true
   )
-  .render()
+  .render().html
   #expect(
     got
       == #"<div class="cui-option"><input disabled name="storage" required type="radio" value="256" id="storage-0" class="cui-option-input"><label for="storage-0" class="cui-option-label"><span class="cui-option-title">256GB</span></label></div><div class="cui-option"><input checked disabled name="storage" required type="radio" value="512" id="storage-1" class="cui-option-input"><label for="storage-1" class="cui-option-label"><span class="cui-option-title">512GB<span class="cui-option-detail">Most chosen</span></span></label></div>"#,
@@ -113,6 +118,7 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 
 @Test func anAccordionItemIsADetailsOfItsTitleGlyphAndAnswer() {
   let got = Accordion(items: [Accordion.Item(title: "Q", children: [P(children: ["A"])])]).render()
+    .html
   #expect(
     got.hasPrefix(
       #"<details class="cui-accordion-item"><summary class="cui-accordion-title">Q<svg"#),
@@ -123,7 +129,7 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 }
 
 @Test func aFooterWritesItsCopyrightAsALink() {
-  let got = GlobalFooter(copyright: "Example Inc.", href: "/legal").render()
+  let got = GlobalFooter(copyright: "Example Inc.", href: "/legal").render().html
   #expect(
     got
       == #"<footer class="cui-footer"><div class="cui-footer-content"><div class="cui-footer-legal"><p class="cui-footer-copyright"><a href="/legal">Example Inc.</a></p></div></div></footer>"#,
@@ -131,19 +137,19 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 }
 
 @Test func anErrorMessageIsAnAlertTheStylesheetDrawsRed() {
-  let got = Message(content: .line(["Failed."]), isError: true).render()
+  let got = Message(content: .line(["Failed."]), isError: true).render().html
   #expect(
     got == #"<p class="cui-message" role="alert" data-state="error">Failed.</p>"#, "got: \(got)")
 }
 
 @Test func aRibbonAndProseWriteTheirClasses() {
   #expect(
-    Ribbon(children: ["New"]).render()
+    Ribbon(children: ["New"]).render().html
       == #"<div class="cui-ribbon"><div class="cui-ribbon-content"><p>New</p></div></div>"#)
-  #expect(Prose(children: []).render() == #"<div class="cui-prose"></div>"#)
+  #expect(Prose(children: []).render().html == #"<div class="cui-prose"></div>"#)
 }
 
 @Test func theDarkSchemeIsThePagesClassOnAnyPart() {
-  let got = DescriptionList(items: [], class: [Scheme.dark.class, Scheme.light.class]).render()
+  let got = DescriptionList(items: [], class: [Scheme.dark.class, Scheme.light.class]).render().html
   #expect(got == #"<dl class="cui-dl cui-dark cui-light"></dl>"#, "got: \(got)")
 }

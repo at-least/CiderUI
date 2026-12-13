@@ -15,24 +15,31 @@ public struct TextField: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "TextField id")
-    site.check(FormName(id), named: "TextField id")
-    site.check(label, named: "TextField label")
-    site.check(help, named: "TextField help")
-    site.check(prefix, named: "TextField prefix")
-    site.requirePageClasses(`class`, named: "TextField class")
+    let id = id.named("TextField id", at: site)
+    let name = FormName(id).named("TextField id", at: site)
+    let label = label.named("TextField label", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "TextField class", refusing: &refused)
     let prefix = prefix.map {
-      (words: $0, id: id.extended(by: "-prefix", fileID: fileID, line: line))
+      (
+        words: $0.named("TextField prefix", at: site),
+        id: id.extended(by: "-prefix", fileID: fileID, line: line)
+      )
     }
-    let help = help.map { (words: $0, id: id.extended(by: "-help", fileID: fileID, line: line)) }
+    let help = help.map {
+      (
+        words: $0.named("TextField help", at: site),
+        id: id.extended(by: "-help", fileID: fileID, line: line)
+      )
+    }
     var error: (words: Words, id: ID)?
     if case .error(let words) = validity {
-      site.check(words, named: "TextField validity")
+      let words = words.named("TextField validity", at: site)
       error = (words, id.extended(by: "-error", fileID: fileID, line: line))
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
-      autocomplete: autocomplete?.token, disabled: disabled, name: FormName(id),
+      autocomplete: autocomplete?.token, disabled: disabled, name: name,
       pattern: pattern, placeholder: " ", required: required, type: type?.inputType, value: value,
       id: id,
       class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, autocorrect: autocorrect,
@@ -66,7 +73,7 @@ public struct TextField: FlowPart {
           id: error.id, class: [Kit.fieldError], children: [Glyph.alert(site), error.words],
           fileID: fileID, line: line))
     }
-    content = pieces
+    content = pieces + [refused]
   }
 
   /// The text fields apple.com draws but text, which is `type` left out.

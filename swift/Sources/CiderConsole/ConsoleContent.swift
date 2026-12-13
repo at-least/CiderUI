@@ -14,7 +14,7 @@ public struct ConsoleContent: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(title, named: "ConsoleContent title")
+    let title = title.named("ConsoleContent title", at: site)
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -37,7 +37,10 @@ public struct ConsoleContent: FlowPart {
       Main(
         id: MainLandmark.id, class: [Kit.contentMain], tabindex: -1, children: main + children,
         fileID: fileID, line: line))
-    content = [Div(class: [Kit.content], children: outside, fileID: fileID, line: line)]
+    content = [
+      Div(class: [Kit.content], children: outside, fileID: fileID, line: line),
+      back?.refused ?? [],
+    ]
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {
         title
@@ -45,17 +48,19 @@ public struct ConsoleContent: FlowPart {
   }
 
   public struct Back: Sendable {
-    let href: URLValue
+    /// Decision 131: nil where refused, and the back links nowhere.
+    let href: URLValue?
     let label: Words
     let site: CallSite
+    let refused: [KitRefusal]
 
     public init(label: Words, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      site.requireURL(href, named: "ConsoleContent.Back href")
-      site.check(label, named: "ConsoleContent.Back label")
-      self.label = label
-      self.href = href
+      var refused: [KitRefusal] = []
+      self.href = site.linkTarget(href, named: "ConsoleContent.Back href", refusing: &refused)
+      self.label = label.named("ConsoleContent.Back label", at: site)
       self.site = site
+      self.refused = refused
     }
   }
 }

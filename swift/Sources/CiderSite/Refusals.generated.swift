@@ -3,7 +3,7 @@
 import TypedHTML
 
 extension Accordion.Item {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     title: String,
     children: [any Flow],
@@ -28,7 +28,7 @@ extension DescriptionList {
 }
 
 extension GlobalFooter {
-  @available(*, unavailable, message: "copyright takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     copyright: String,
     href: URLValue?,
@@ -59,7 +59,7 @@ extension GlobalFooter {
 }
 
 extension GlobalNav {
-  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     wordmark: String,
     home: URLValue,
@@ -91,7 +91,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -107,7 +107,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "skipLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "skipLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -123,7 +123,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -139,7 +139,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -187,7 +187,7 @@ extension GlobalNav {
 }
 
 extension GlobalNav.Link {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     label: String,
     action: GlobalNav.Action,
@@ -298,7 +298,7 @@ extension OptionGroup {
 }
 
 extension OptionGroup.Option {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     value: String,
     title: String,
@@ -309,7 +309,7 @@ extension OptionGroup.Option {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "detail takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "detail takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     value: String,
     title: Words,
@@ -337,7 +337,7 @@ extension Page {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     lang: LanguageTag,
     title: String,
@@ -399,7 +399,7 @@ extension Page {
 }
 
 extension PillButton {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     label: String,
     action: Action,
@@ -558,7 +558,7 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     id: ID,
     type: Kind? = nil,
@@ -583,7 +583,7 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "help takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "help takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     id: ID,
     type: Kind? = nil,
@@ -608,7 +608,7 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "prefix takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "prefix takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     id: ID,
     type: Kind? = nil,

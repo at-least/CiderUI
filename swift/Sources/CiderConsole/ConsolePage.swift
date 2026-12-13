@@ -11,7 +11,7 @@ public struct ConsolePage: Sendable {
     content: ConsoleContent, overlays: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).check(lang, named: "ConsolePage lang")
+    let lang = lang.named("ConsolePage lang", at: CallSite(fileID: fileID, line: line))
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line

@@ -308,7 +308,7 @@ private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: 
   return spans
 }
 
-let standardLibrary: Set<String> = ["fatalError", "precondition"]
+let standardLibrary: Set<String> = ["fatalError"]
 
 /// A span ending in one of these is a path, which test/docs/pointers.test.ts holds.
 private let pathExtensions: Set<String> = [

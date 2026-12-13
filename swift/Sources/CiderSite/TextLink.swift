@@ -9,12 +9,14 @@ public struct TextLink: PhrasingPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(id, named: "TextLink id")
-    site.requirePageClasses(`class`, named: "TextLink class")
+    let id = id?.named("TextLink id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "TextLink class", refusing: &refused)
     content = [
       A(
         href: href, id: id, class: [Kit.link] + `class`, children: children, fileID: fileID,
-        line: line)
+        line: line),
+      refused,
     ]
   }
 }

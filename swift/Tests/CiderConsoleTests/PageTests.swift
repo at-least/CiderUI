@@ -39,6 +39,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
         id: "delete", title: "Delete the job?",
         action: ConsoleButton(label: "Delete", action: .submit()))
     ])
-  #expect(page.document.render().hasPrefix(#"<!DOCTYPE html><html class="cui-light" lang="en">"#))
+  #expect(
+    page.document.render().html.hasPrefix(#"<!DOCTYPE html><html class="cui-light" lang="en">"#))
   #expect(page.document.check() == [])
 }

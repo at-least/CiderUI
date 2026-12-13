@@ -14,15 +14,18 @@ public struct ConsoleSidebar: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(wordmark, named: "ConsoleSidebar wordmark")
-    site.requireURL(home, named: "ConsoleSidebar home")
-    site.check(ariaLabel, named: "ConsoleSidebar ariaLabel")
-    site.check(skipLabel, named: "ConsoleSidebar skipLabel")
-    site.check(openAriaLabel, named: "ConsoleSidebar openAriaLabel")
-    site.check(closeAriaLabel, named: "ConsoleSidebar closeAriaLabel")
+    let wordmark = wordmark.named("ConsoleSidebar wordmark", at: site)
+    var refused: [KitRefusal] = []
+    let home = site.linkTarget(home, named: "ConsoleSidebar home", refusing: &refused)
+    let ariaLabel = ariaLabel.named("ConsoleSidebar ariaLabel", at: site)
+    let skipLabel = skipLabel.named("ConsoleSidebar skipLabel", at: site)
+    let openAriaLabel = openAriaLabel.named("ConsoleSidebar openAriaLabel", at: site)
+    let closeAriaLabel = closeAriaLabel.named("ConsoleSidebar closeAriaLabel", at: site)
     let sections = [section] + otherSections
-    site.requireDistinct(
-      sections.flatMap { $0.items.map(\.href) }, part: "ConsoleSidebar", items: "items")
+    let items = sections.flatMap(\.items)
+    refused += items.flatMap(\.refused)
+    site.refuseRepeated(
+      items.map(\.href), part: "ConsoleSidebar", items: "items", into: &refused)
     var menu: [any Flow] = []
     for (place, section) in sections.enumerated() {
       if let title = section.title {
@@ -42,7 +45,8 @@ public struct ConsoleSidebar: FlowPart {
             line: item.site.line))
         menu.append(
           item.site.pageLink(
-            Kit.menuItem, href: item.href, current: item.href == current, children: words))
+            Kit.menuItem, href: item.href, current: item.href != nil && item.href == current,
+            children: words))
       }
     }
     content = [
@@ -67,6 +71,7 @@ public struct ConsoleSidebar: FlowPart {
           Div(class: [Kit.sidebarBody, Kit.menu], children: menu, fileID: fileID, line: line),
           Div(class: [Kit.sidebarFooter], children: footer, fileID: fileID, line: line),
         ], fileID: fileID, line: line),
+      refused,
     ]
     self.wordmark = wordmark
     self.openAriaLabel = openAriaLabel
@@ -83,22 +88,24 @@ public struct ConsoleSidebar: FlowPart {
   }
 
   public struct Item: Sendable {
-    let href: URLValue
+    /// Decision 131: nil where refused, and the item links nowhere.
+    let href: URLValue?
     let label: Words
     let icon: SVG?
     let site: CallSite
+    let refused: [KitRefusal]
 
     public init(
       label: Words, href: URLValue, icon: SVG? = nil, fileID: StaticString = #fileID,
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
-      site.requireURL(href, named: "ConsoleSidebar.Item href")
-      site.check(label, named: "ConsoleSidebar.Item label")
-      self.label = label
-      self.href = href
+      var refused: [KitRefusal] = []
+      self.href = site.linkTarget(href, named: "ConsoleSidebar.Item href", refusing: &refused)
+      self.label = label.named("ConsoleSidebar.Item label", at: site)
       self.icon = icon
       self.site = site
+      self.refused = refused
     }
   }
 }

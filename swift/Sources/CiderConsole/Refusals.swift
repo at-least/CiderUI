@@ -38,6 +38,12 @@ extension ConsoleButton.Action: ExpressibleByStringLiteral {
   }
 }
 
+extension ConsoleButton {
+  /// Decision 107: TypedHTML's `ButtonCommand` holds HTML's keywords and refuses a custom command (its decision 55).
+  @available(*, unavailable, renamed: "ButtonCommand")
+  public typealias Command = ButtonCommand
+}
+
 extension ConsoleButton.Action {
   @available(
     *, unavailable,
@@ -54,7 +60,7 @@ extension ConsoleButton.Action {
       "command's for takes an ID, not a String: pass along the dialog's ID, or write \"\\(text)\" for a String known to be one token"
   )
   public static func command(
-    _ command: ConsoleButton.Command, for target: String, disabled: Bool = false
+    _ command: ButtonCommand, for target: String, disabled: Bool = false
   ) -> Self {
     fatalError("unavailable")
   }
@@ -62,7 +68,7 @@ extension ConsoleButton.Action {
   @available(
     *, unavailable,
     message:
-      "a command is a ConsoleButton.Command, HTML's keyword: .command(.showModal, for: id), .close or .requestClose, or .custom(\"--name\") for the page's script"
+      "a command is TypedHTML's ButtonCommand, HTML's keyword: .command(.showModal, for: id), .close or .requestClose, or .custom(\"--name\") for the page's script"
   )
   public static func command<Target>(
     _ command: String, for target: Target, disabled: Bool = false
@@ -197,8 +203,8 @@ extension ConsoleScheme {
 }
 
 extension ConsolePage {
-  @available(*, unavailable, message: "a ConsolePage's markup is page.document.render()")
-  public func render() -> String {
+  @available(*, unavailable, message: "a ConsolePage's markup is page.document.render().html")
+  public func render() -> Rendered {
     fatalError("unavailable")
   }
 

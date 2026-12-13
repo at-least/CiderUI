@@ -14,4 +14,4 @@ let jobsPage = ConsolePage(
       ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["Backup", "Report"])
     ]))
 
-let jobsHTML = jobsPage.document.render()
+let jobsHTML = jobsPage.document.render().html

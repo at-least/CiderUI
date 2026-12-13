@@ -134,7 +134,7 @@ extension TextField.Validity {
   @available(
     *, unavailable,
     message:
-      "error takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty"
+      "error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\""
   )
   public static func error(_ text: String) -> Self {
     fatalError("unavailable")
@@ -159,8 +159,8 @@ extension OptionGroup.Option {
 }
 
 extension Page {
-  @available(*, unavailable, message: "a Page's markup is page.document.render()")
-  public func render() -> String {
+  @available(*, unavailable, message: "a Page's markup is page.document.render().html")
+  public func render() -> Rendered {
     fatalError("unavailable")
   }
 

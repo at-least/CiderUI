@@ -11,9 +11,10 @@ public struct ConsoleCheckbox: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.check(name, named: "ConsoleCheckbox name")
-    site.check(id, named: "ConsoleCheckbox id")
-    site.requirePageClasses(`class`, named: "ConsoleCheckbox class")
+    let name = name.named("ConsoleCheckbox name", at: site)
+    let id = id?.named("ConsoleCheckbox id", at: site)
+    var refused: [KitRefusal] = []
+    let `class` = site.pageClasses(`class`, named: "ConsoleCheckbox class", refusing: &refused)
     content = [
       Label(
         class: [Kit.checkbox],
@@ -28,7 +29,8 @@ public struct ConsoleCheckbox: PhrasingPart {
               Lucide.check(fileID: fileID, line: line), Lucide.minus(fileID: fileID, line: line),
             ], fileID: fileID, line: line),
           label,
-        ], fileID: fileID, line: line)
+        ], fileID: fileID, line: line),
+      refused,
     ]
   }
 }

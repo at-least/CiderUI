@@ -31,7 +31,7 @@ private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
 }
 
 private func header(of part: any Flow, prefix before: String, suffix after: String) throws -> Raw {
-  let got = part.render()
+  let got = part.render().html
   guard got.hasPrefix(before), got.hasSuffix(after) else {
     throw HeaderNotFound(got: got)
   }
@@ -47,7 +47,7 @@ private struct HeaderNotFound: Error {
 private func piece(of part: any Flow, tag: String, holding marker: String, inside: Bool = false)
   throws -> Raw
 {
-  let got = part.render()
+  let got = part.render().html
   let notFound = PieceNotFound(tag: tag, marker: marker, got: got)
   guard let at = got.range(of: marker),
     let start = got.range(
@@ -695,7 +695,7 @@ let consoleExamples: [Example] = [
               row.isOwn
                 ? ConsoleCheckbox(
                   label: "", name: "project", value: row.id, checked: true,
-                  aria: ARIA(label: "Select \(row.name)")) : nil
+                  aria: ARIA(label: "Select \(Words(row.name) ?? "the project")")) : nil
             },
             otherColumns: [
               ConsoleTableColumn(label: "Project") { $0.name },
@@ -707,7 +707,7 @@ let consoleExamples: [Example] = [
                       label: "Edit…", action: .command(.showModal, for: "edit-\(row.id)"),
                       variant: .plain),
                     ConsoleDialog(
-                      id: "edit-\(row.id)", title: "Edit \(row.name)",
+                      id: "edit-\(row.id)", title: "Edit \(Words(row.name) ?? "the project")",
                       children: [
                         ConsoleCheckbox(label: "ops", name: "team", value: "ops", checked: true)
                       ], action: ConsoleButton(label: "Save", action: .submit(), variant: .filled)),
@@ -763,7 +763,7 @@ let consoleExamples: [Example] = [
         column: ConsoleTableColumn(label: "Select") { (issue: Issue) in
           ConsoleCheckbox(
             label: "", name: "issue", value: issue.value, checked: issue.isSelected,
-            aria: ARIA(label: "Select \(issue.name)"))
+            aria: ARIA(label: "Select \(Words(issue.name) ?? "the issue")"))
         },
         otherColumns: [
           ConsoleTableColumn(label: "Issue") {
