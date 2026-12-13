@@ -39,7 +39,7 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    dialog's or the button's names the script reads, decision 135) also runs
    `npm run pw -- test/confirm --project=chromium`, the script under htmx.
 4. A new or changed example has no value yet: its look table's is written in it, with its reason
-   or its record; its pictures are compared at integration by `npm run pictures` (CLAUDE.md).
+   or its record; its pictures are compared at integration by `npm run pictures` (AGENTS.md).
 5. `npm run gate`, then one commit for the step (rule 14).
 
 ## Pitfalls

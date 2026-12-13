@@ -12,7 +12,7 @@ whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stan
 before an unavailable init's message.
 
 Named the fix: 61 of 236 before, 228 of 236 now. The 8 left cannot be improved, each for the reason in its row. A new
-mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
+mistake gets a fixture and a row here, its refusal added before the code that makes it (AGENTS.md).
 
 | Mistake | Code | Before | Now | Named |
 |---|---|---|---|---|

@@ -55,7 +55,7 @@ private func readOtherNames() throws -> OtherNames {
 }
 
 func documents() throws -> [String] {
-  try ["DESIGN.md", "README.md", "CLAUDE.md", "swift/docs/comparison.md"]
+  try ["DESIGN.md", "README.md", "AGENTS.md", "swift/docs/comparison.md"]
     + files(under: repositoryRoot.appendingPathComponent(".claude/rules"), suffix: ".md").map {
       String($0.path.dropFirst(repositoryRoot.path.count + 1))
     }

@@ -9,6 +9,6 @@ go=$(mktemp)
 trap 'rm -f "$go"' EXIT
 git log go-last --format= -p -- '*.go' | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' |
   grep -oE '[A-Za-z0-9_]+' | sort -u >"$go"
-cat DESIGN.md README.md CLAUDE.md swift/docs/comparison.md .claude/rules/*.md |
+cat DESIGN.md README.md AGENTS.md swift/docs/comparison.md .claude/rules/*.md |
   grep -oE '[A-Za-z0-9_]+' | sort -u | comm -12 "$go" - >swift/docs/go-last-names.txt
 echo "go-last-names: $(wc -l <swift/docs/go-last-names.txt | tr -d ' ') names written to swift/docs/go-last-names.txt"
