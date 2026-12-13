@@ -433,3 +433,12 @@ private func owner(of page: Page) -> Document {
     got == #"<button type="button" class="cui-btn" data-variant="secondary">Buy</button>"#,
     "got: \(got)")
 }
+
+@Test func anOptionGroupOfNoOptionsRefusesABadName() {
+  let line = #line + 1
+  let part = OptionGroup(name: "", value: nil, options: [])
+  let got = written(part)
+  let refusal = #"OptionGroup name: ID "": an id is one token"#
+  #expect(got.checked.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(got.checked)")
+  #expect(got.rendered.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(got.rendered)")
+}

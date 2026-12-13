@@ -18,7 +18,7 @@ public struct ConsoleContent: FlowPart {
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
-      outside = sidebar.content
+      outside = sidebar.inPage
       main.append(
         site.sidebarButton(Lucide.menu, ariaLabel: sidebar.openAriaLabel, kit: Kit.sidebarOpen))
     }

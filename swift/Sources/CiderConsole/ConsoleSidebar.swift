@@ -4,6 +4,8 @@ import TypedHTML
 
 public struct ConsoleSidebar: FlowPart {
   public let content: [any Flow]
+  // ConsoleContent's open button takes openAriaLabel there and refuses it itself
+  let inPage: [any Flow]
   let wordmark: Words
   let openAriaLabel: Words
 
@@ -49,7 +51,7 @@ public struct ConsoleSidebar: FlowPart {
             children: words))
       }
     }
-    content = [
+    inPage = [
       A(
         href: MainLandmark.href, class: [Kit.btn, Kit.skip],
         dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
@@ -73,6 +75,7 @@ public struct ConsoleSidebar: FlowPart {
         ], fileID: fileID, line: line),
       refused,
     ]
+    content = inPage + [KitRefusal(refusing: openAriaLabel)]
     self.wordmark = wordmark
     self.openAriaLabel = openAriaLabel
   }

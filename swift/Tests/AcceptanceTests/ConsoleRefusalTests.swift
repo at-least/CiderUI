@@ -729,3 +729,19 @@ private func owner(of body: ConsoleTableBody) -> ConsoleTable<String> {
 private func owner(of page: ConsolePage) -> Document {
   page.document
 }
+
+@Test func aSidebarWrittenAloneRefusesABlankOpenLabelAndAPageListsItOnce() {
+  let line = #line + 1
+  let sidebar = ConsoleSidebar(
+    wordmark: "Console", home: "/",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "", closeAriaLabel: "Close")
+  let refusal = #"ConsoleSidebar openAriaLabel: Words "" are empty or whitespace"#
+  let alone = written(sidebar)
+  #expect(alone.checked.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(alone.checked)")
+  #expect(alone.rendered.contains { $0.isAt(#fileID, line, holding: refusal) }, "\(alone.rendered)")
+  let page = written(ConsoleContent(sidebar: sidebar, title: "Jobs"))
+  #expect(
+    page.rendered.filter { $0.isAt(#fileID, line, holding: refusal) }.count == 1, "\(page.rendered)"
+  )
+}

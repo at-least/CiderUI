@@ -38,7 +38,9 @@ public struct OptionGroup: FlowPart {
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     }
-    content = radios + [refused]
+    // with no option, no input takes the name to refuse it
+    let unused: [any Flow] = options.isEmpty ? [KitRefusal(refusing: name)] : []
+    content = radios + [refused] + unused
   }
 
   public struct Option: Sendable {
