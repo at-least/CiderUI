@@ -89,6 +89,20 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(form.render().html)")
 }
 
+/// A row's button that asks for one job and not another is one call.
+@Test func aButtonGivenNoConfirmAsksNothing() {
+  let asks: ConsoleConfirm? = nil
+  let button = ConsoleButton(
+    label: "Run", action: .button(), hx: Hx(request: .post("/jobs/12/run")), confirm: asks)
+  let plain = ConsoleButton(label: "Run", action: .button(), hx: Hx(request: .post("/jobs/12/run")))
+  #expect(button.render().html == plain.render().html, "got: \(button.render().html)")
+  let iconOnly = ConsoleButton(
+    action: .button(), id: "run-12", hx: Hx(request: .post("/jobs/12/run")), confirm: asks)
+  let plainIcon = ConsoleButton(
+    action: .button(), id: "run-12", hx: Hx(request: .post("/jobs/12/run")))
+  #expect(iconOnly.render().html == plainIcon.render().html, "got: \(iconOnly.render().html)")
+}
+
 @Test func aConsoleFormWritesThePagesClass() {
   let form = ConsoleForm(
     hx: Hx(request: .post("/jobs/12/delete")),

@@ -174,7 +174,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -194,7 +194,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -213,7 +213,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -232,7 +232,7 @@ extension ConsoleButton {
     id: ID? = nil,
     class: [Class] = [],
     aria: ARIA? = nil,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -252,7 +252,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -272,7 +272,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -292,7 +292,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -312,7 +312,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -424,7 +424,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -442,7 +442,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -460,7 +460,7 @@ extension ConsoleButton {
     id: ID,
     class: [Class] = [],
     aria: ARIA? = nil,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -479,7 +479,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -498,7 +498,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -517,7 +517,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
-    confirm: ConsoleConfirm,
+    confirm: ConsoleConfirm?,
     dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line

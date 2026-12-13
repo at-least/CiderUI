@@ -17,17 +17,17 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
-  /// Decision 125.
+  /// Decision 125; a nil `confirm` asks nothing.
   public init(
     label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
-    aria: ARIA? = nil, hx: Hx, confirm: ConsoleConfirm, scriptData: [ScriptData] = [],
+    aria: ARIA? = nil, hx: Hx, confirm: ConsoleConfirm?, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: confirm.asking(hx, fileID: fileID, line: line), confirm: confirm,
+      hx: confirm?.asking(hx, fileID: fileID, line: line) ?? hx, confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
@@ -47,13 +47,13 @@ public struct ConsoleButton: PhrasingPart {
   public init(
     action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx,
-    confirm: ConsoleConfirm, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
+    confirm: ConsoleConfirm?, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     content = Self.content(
       label: nil, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: confirm.asking(hx, fileID: fileID, line: line), confirm: confirm,
+      hx: confirm?.asking(hx, fileID: fileID, line: line) ?? hx, confirm: confirm,
       scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
