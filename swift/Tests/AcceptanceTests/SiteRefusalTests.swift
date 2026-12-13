@@ -453,18 +453,24 @@ private func owner(of page: Page) -> Document {
     got.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.rendered)")
 }
 
-@Test func anOptionGroupOfNoOptionsRefusesAReservedFormNameAndABadClass() {
+@Test func anOptionGroupOfNoOptionsRefusesAReservedFormNameABadClassAndABadHx() {
+  let hxLine = #line + 1
+  let hx = Hx(target: .inherit)
   let line = #line + 1
-  let part = OptionGroup(name: "isindex", value: nil, options: [], class: ["a b"])
+  let part = OptionGroup(name: "isindex", value: nil, options: [], class: ["a b"], hx: hx)
   let got = written(part)
   let formRefusal = "OptionGroup name: FormName: a form control's name"
   let classRefusal = "OptionGroup class: Class: a Class is one class name"
+  let hxRefusal = "Hx: .inherit names what an ancestor's list names"
   for refusals in [got.checked, got.rendered] {
     #expect(
       refusals.contains { $0.isAt(#fileID, line, rule: formRefusal, value: "isindex") },
       "\(refusals.map(\.withValue))")
     #expect(
       refusals.contains { $0.isAt(#fileID, line, rule: classRefusal, value: "a b") },
+      "\(refusals.map(\.withValue))")
+    #expect(
+      refusals.contains { $0.isAt(#fileID, hxLine, rule: hxRefusal) },
       "\(refusals.map(\.withValue))")
   }
 }

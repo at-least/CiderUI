@@ -6,7 +6,7 @@ package func siteFindings(_ source: String) -> [SourceFinding] {
 
 private func literalFindings(_ literal: Token) -> [SourceFinding] {
   var findings: [SourceFinding] = []
-  let text = withoutEscapes(Array(literal.text))
+  let text = withoutEscapes(Array(literal.text), rawHashes: literal.rawHashes)
   var start = 0
   while start < text.count {
     guard !isSeparator(text[start]) else {
@@ -28,7 +28,7 @@ private func literalFindings(_ literal: Token) -> [SourceFinding] {
 }
 
 /// An interpolation is blanked: the lexer gives the strings inside one as tokens of their own.
-private func withoutEscapes(_ text: [Character]) -> [Character] {
+private func withoutEscapes(_ text: [Character], rawHashes: Int) -> [Character] {
   var out = text
   var at = 0
   while at < text.count {
@@ -36,8 +36,13 @@ private func withoutEscapes(_ text: [Character]) -> [Character] {
       at += 1
       continue
     }
-    var afterHashes = at + 1
-    while afterHashes < text.count && text[afterHashes] == "#" { afterHashes += 1 }
+    let afterHashes = at + 1 + rawHashes
+    guard afterHashes <= text.count,
+      (0..<rawHashes).allSatisfy({ text[at + 1 + $0] == "#" })
+    else {
+      at += 1
+      continue
+    }
     var end = afterHashes + 1
     if afterHashes < text.count && text[afterHashes] == "(" {
       end = afterHashes + 1

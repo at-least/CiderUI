@@ -84,6 +84,14 @@ import Testing
       "1: \"bg-(--cui-c-bg)\": reads ciderui's color variable directly: write bg-page"
     ),
     (
+      "let c = #\"foo \\cui-btn\"#",
+      "1: \"\\cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = #\"foo \\(cui-btn)\"#",
+      "1: \"\\(cui-btn)\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
       "let c = \"prefix \\(f(\"(\")) cui-btn\"",
       "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
