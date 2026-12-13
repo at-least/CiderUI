@@ -19,5 +19,13 @@ let package = Package(
       dependencies: [.product(name: "CiderSite", package: "ciderui")],
       swiftSettings: [.treatAllWarnings(as: .error)],
       plugins: [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]),
+    .testTarget(
+      name: "SiteTests",
+      dependencies: [.product(name: "CiderSite", package: "ciderui")],
+      swiftSettings: [.treatAllWarnings(as: .error)],
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "TypedHTML"),
+        .plugin(name: "CiderLint", package: "ciderui"),
+      ]),
   ]
 )
