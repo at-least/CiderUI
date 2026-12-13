@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { readExamples } from "../harness/parts.ts";
+import { openEverything } from "../rules/walk.ts";
 
 const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 
@@ -18,21 +19,7 @@ async function found(browser: Browser, markup: string): Promise<string[]> {
     await page.setContent(
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>audit</title></head><body>${markup}</body></html>`,
     );
-    await page.evaluate(() => {
-      for (const shown of document.querySelectorAll<HTMLElement>("[popover]")) {
-        shown.popover = "manual";
-        shown.showPopover();
-      }
-      for (const dialog of document.querySelectorAll("dialog")) {
-        if (!dialog.open) {
-          dialog.show();
-        }
-      }
-      for (const details of document.querySelectorAll("details")) {
-        details.removeAttribute("name");
-        details.open = true;
-      }
-    });
+    await page.evaluate(openEverything);
     const { violations } = await new AxeBuilder({ page }).withRules(rules).analyze();
     return violations.flatMap((violation) =>
       violation.nodes.map(

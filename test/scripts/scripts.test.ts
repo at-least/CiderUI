@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../harness/parts.ts";
 import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
-import { busyOn, gateLine, machineLine, passedOn, runGate, steps } from "../../scripts/gate.ts";
+import { busyOn, gateLine, machineLine, runGate, steps } from "../../scripts/gate.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, gateRecord, safariRecord } from "../../scripts/records.ts";
 
@@ -145,16 +145,6 @@ test("a failed step's output is kept beside the record, named in its run's line;
   assert.deepEqual(readdirSync(failed.outputs), ["one.out"]);
   assert.equal(readFileSync(join(failed.outputs, "one.out"), "utf8"), "planted fault\n");
   assert.ok(typeof passed === "object" && passed !== null && !("outputs" in passed), "a passed run names no outputs");
-});
-
-test("a tree is covered by a passed gate run of it, committed yet or not, a line cut short no run", () => {
-  const line = (tree: string, changed: boolean, status: string): string => JSON.stringify({ tree, changed, status });
-  assert.equal(passedOn([line("a", false, "failed"), line("a", false, "passed")], "a"), true);
-  assert.equal(passedOn([line("a", false, "failed")], "a"), false);
-  assert.equal(passedOn([line("a", true, "passed")], "a"), true, "a run before its commit holds that commit's tree");
-  assert.equal(passedOn([line("b", false, "passed")], "a"), false);
-  assert.equal(passedOn([line("a", false, "passed").slice(0, -3), "", "null"], "a"), false);
-  assert.equal(passedOn([], "a"), false);
 });
 
 const step = (name: string, command: string, runs: "stops" | "before" | "beside" = "stops", ...args: string[]) => ({

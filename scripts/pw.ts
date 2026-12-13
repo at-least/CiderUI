@@ -128,10 +128,14 @@ export function openContainer(): Container {
     },
     write(path, text) {
       const dir = path.slice(0, path.lastIndexOf("/"));
-      const result = spawnSync("docker", ["exec", "-i", container, "sh", "-c", `mkdir -p ${dir} && cat > ${path}`], {
-        input: text,
-        encoding: "utf8",
-      });
+      const result = spawnSync(
+        "docker",
+        ["exec", "-i", container, "sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path],
+        {
+          input: text,
+          encoding: "utf8",
+        },
+      );
       return result.status === 0 ? undefined : result.stderr;
     },
   };

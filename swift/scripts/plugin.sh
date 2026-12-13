@@ -34,7 +34,7 @@ for line in "${want[@]}"; do
     exit 1
   }
 done
-others=$(grep -F ': error: ' <<<"$out" | grep -vxF -f <(printf "$PWD/%s\n" "${want[@]}") | grep -v '^error: ' || true)
+others=$(grep -F ': error: ' <<<"$out" | grep -vxF -f <(for line in "${want[@]}"; do printf '%s/%s\n' "$PWD" "$line"; done) | grep -v '^error: ' || true)
 if [ -n "$others" ]; then
   echo "$others" >&2
   echo "plugin: the fixture's build failed on more than Planted.swift's two lines and Page's missing CiderLint" >&2

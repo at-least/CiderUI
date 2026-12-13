@@ -38,8 +38,12 @@ public struct OptionGroup: FlowPart {
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     }
-    // with no option, no input takes the name to refuse it
-    let unused: [any Flow] = options.isEmpty ? [KitRefusal(refusing: name)] : []
+    // with no option, no input takes the name, form name or classes to refuse them
+    let unused: [any Flow] =
+      options.isEmpty
+      ? [KitRefusal(refusing: name), KitRefusal(refusing: formName)]
+        + `class`.map { KitRefusal(refusing: $0) }
+      : []
     content = radios + [refused] + unused
   }
 

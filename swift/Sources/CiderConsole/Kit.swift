@@ -100,7 +100,7 @@ package enum Kit {
   package static let confirmAction = "cui-console-confirm-action"
 
   static func isKits(_ name: Class) -> Bool {
-    name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.map(\.class).contains(name)
+    name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.contains { $0.class == name }
   }
 }
 

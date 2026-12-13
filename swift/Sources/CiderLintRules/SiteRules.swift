@@ -36,12 +36,21 @@ private func withoutEscapes(_ text: [Character]) -> [Character] {
       at += 1
       continue
     }
-    var end = at + 2
-    if at + 1 < text.count && text[at + 1] == "(" {
+    var afterHashes = at + 1
+    while afterHashes < text.count && text[afterHashes] == "#" { afterHashes += 1 }
+    var end = afterHashes + 1
+    if afterHashes < text.count && text[afterHashes] == "(" {
+      end = afterHashes + 1
       var depth = 1
       while end < text.count && depth > 0 {
-        if text[end] == "(" { depth += 1 }
-        if text[end] == ")" { depth -= 1 }
+        switch text[end] {
+        case "\"":
+          end = skipString(in: text, from: end)
+          continue
+        case "(": depth += 1
+        case ")": depth -= 1
+        default: break
+        }
         end += 1
       }
     }
@@ -51,6 +60,19 @@ private func withoutEscapes(_ text: [Character]) -> [Character] {
     at = end
   }
   return out
+}
+
+private func skipString(in text: [Character], from quote: Int) -> Int {
+  var at = quote + 1
+  while at < text.count {
+    if text[at] == "\\" {
+      at += 2
+      continue
+    }
+    if text[at] == "\"" { return at + 1 }
+    at += 1
+  }
+  return at
 }
 
 private func isSeparator(_ character: Character) -> Bool {

@@ -21,7 +21,7 @@ public struct ConsoleConfirm: Sendable {
     if destructive {
       attributes.append(
         DataAttribute(
-          name: Self.color, value: "\(ConsoleButton.OwnData.destructive)", fileID: fileID,
+          name: Self.color, value: ConsoleButton.OwnData.destructive, fileID: fileID,
           line: line))
     }
     self.question = question

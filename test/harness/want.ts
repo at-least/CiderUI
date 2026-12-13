@@ -8,26 +8,11 @@ export interface Want {
 
 // apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (apple.com's 735 and 834; the console's 640, 735,
 // 1023 and 1024; App Store Connect's older look's 1068), App Store Connect's windows (1920, 1440), a small phone's (375)
-export type Width =
-  | 1920
-  | 1600
-  | 1440
-  | 1200
-  | 1069
-  | 1068
-  | 1025
-  | 1024
-  | 1023
-  | 900
-  | 834
-  | 833
-  | 736
-  | 735
-  | 734
-  | 641
-  | 640
-  | 390
-  | 375;
+const allWidths = [
+  1920, 1600, 1440, 1200, 1069, 1068, 1025, 1024, 1023, 900, 834, 833, 736, 735, 734, 641, 640, 390, 375,
+] as const;
+
+export type Width = (typeof allWidths)[number];
 
 // not 1600: a case names it where the window's max-width reads otherwise there
 export const widths: readonly Width[] = [1200, 900, 390];
@@ -131,10 +116,6 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   const length = lengths[prop];
   return length === undefined ? undefined : `${String(length)}px`;
 }
-
-const allWidths: readonly Width[] = [
-  1920, 1600, 1440, 1200, 1025, 1024, 1023, 900, 834, 833, 736, 735, 734, 641, 640, 390, 375,
-];
 
 function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] {
   return allWidths.filter((width) => width in byWidth);

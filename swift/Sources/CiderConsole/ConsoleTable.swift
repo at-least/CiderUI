@@ -114,7 +114,7 @@ public struct ConsoleTableCell: PhrasingPart {
     var words: [any Phrasing] = []
     if let href {
       // Decision 74: a blank name still links, its words the table's mark for none (decision 97).
-      let text = label.allSatisfy(\.isWhitespace) ? "—" : label
+      let text: Words = Words(label) ?? "—"
       words.append(
         A(href: href, class: [Kit.tableLink], children: [text], fileID: fileID, line: line))
     } else if !label.isEmpty {

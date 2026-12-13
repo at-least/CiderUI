@@ -1,4 +1,4 @@
-// error: 'command(_:for:disabled:)' is unavailable: a command is TypedHTML's ButtonCommand, HTML's keyword: .command(.showModal, for: id), .close or .requestClose, or .custom("--name") for the page's script
+// error: 'init(stringLiteral:)' is unavailable: a ButtonCommand is a case, as .showModal or .togglePopover, or .custom("--…") for a custom command
 import CiderConsole
 
 let button = ConsoleButton(label: "Delete", action: .command("show-modal", for: "confirm"))

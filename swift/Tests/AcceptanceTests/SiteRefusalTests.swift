@@ -453,6 +453,22 @@ private func owner(of page: Page) -> Document {
     got.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.rendered)")
 }
 
+@Test func anOptionGroupOfNoOptionsRefusesAReservedFormNameAndABadClass() {
+  let line = #line + 1
+  let part = OptionGroup(name: "isindex", value: nil, options: [], class: ["a b"])
+  let got = written(part)
+  let formRefusal = "OptionGroup name: FormName: a form control's name"
+  let classRefusal = "OptionGroup class: Class: a Class is one class name"
+  for refusals in [got.checked, got.rendered] {
+    #expect(
+      refusals.contains { $0.isAt(#fileID, line, rule: formRefusal, value: "isindex") },
+      "\(refusals.map(\.withValue))")
+    #expect(
+      refusals.contains { $0.isAt(#fileID, line, rule: classRefusal, value: "a b") },
+      "\(refusals.map(\.withValue))")
+  }
+}
+
 /// TypedHTML decision 61: a value refused under a part's parameter, by TypedHTML's rule (an id from a row of data) or
 /// by the kit's (a class of the kit's), is the refusal's value and not in its description, which a server logs.
 @Test func aRefusedValueIsKeptOutOfTheLoggedText() {

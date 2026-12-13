@@ -49,8 +49,8 @@ enum Kit {
   ]
 
   static func isKits(_ name: Class) -> Bool {
-    name.name.hasPrefix("cui-") && !TypeStyle.allCases.map(\.class).contains(name)
-      && !Scheme.allCases.map(\.class).contains(name)
+    name.name.hasPrefix("cui-") && !TypeStyle.allCases.contains { $0.class == name }
+      && !Scheme.allCases.contains { $0.class == name }
   }
 
   static let globalNavMenu: ID = "cui-globalnav-menu"

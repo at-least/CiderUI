@@ -24,7 +24,7 @@ a site: its pages in Swift (swift/), or a Zola site on zola/; no script of cider
         │  the console's confirm dialog's, ConsoleConfirmScript.servedFiles
         │
         ▼
-npm run gate: every part, in headless Chromium and WebKit, against reference/'s values;
+npm run gate: every part, in headless Chromium, WebKit and Firefox, against reference/'s values;
               the Swift parts against the same examples, on the Mac and in Linux
 ```
 

@@ -139,26 +139,6 @@ function keepOutputs(scratch: string, failed: readonly string[], dir: string): s
   return dir;
 }
 
-// a line cut short by a run killed while it wrote is no pass
-export function passedOn(lines: readonly string[], tree: string): boolean {
-  return lines.some((line) => {
-    let read: unknown;
-    try {
-      read = JSON.parse(line);
-    } catch {
-      return false;
-    }
-    return (
-      typeof read === "object" &&
-      read !== null &&
-      "tree" in read &&
-      read.tree === tree &&
-      "status" in read &&
-      read.status === "passed"
-    );
-  });
-}
-
 interface Gate {
   readonly steps: readonly Step[];
   readonly browsers: (checkout: Checkout) => Promise<{ readonly status: number; readonly output: string }>;

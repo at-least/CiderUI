@@ -75,6 +75,26 @@ import Testing
       "let s = \"color: var(--cui-c-text)\"",
       "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
     ),
+    (
+      "let c = #\"a \\#(\"cui-btn\") b\"#",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = #\"x\\#tbg-(--cui-c-bg)\"#",
+      "1: \"bg-(--cui-c-bg)\": reads ciderui's color variable directly: write bg-page"
+    ),
+    (
+      "let c = \"prefix \\(f(\"(\")) cui-btn\"",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = \"\\(f(\"))\", \"cui-btn\"))\"",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = \"cui-dark\"",
+      "1: \"cui-dark\": ciderui's class: write Scheme.dark.class"
+    ),
   ])
 func ciderLintRefusesAPlantedLine(source: String, want: String) {
   #expect(siteFindings(source).map(\.description) == [want])
@@ -108,11 +128,22 @@ private func kitStrings(ofModule module: String) throws -> [(
     let isCase =
       index >= 4 && tokens[index - 4].text == "case" && tokens[index - 3].text == "."
       && tokens[index - 1].text == ":"
-    let isConstant = index >= 5 && tokens[index - 5].text == "let" && tokens[index - 1].text == "="
+    let typedConstant =
+      index >= 5 && tokens[index - 5].text == "let" && tokens[index - 1].text == "="
+    let untypedConstant =
+      index >= 3 && tokens[index - 3].text == "let" && tokens[index - 1].text == "="
+    let constant: String? =
+      if typedConstant {
+        tokens[index - 4].text
+      } else if untypedConstant {
+        tokens[index - 2].text
+      } else {
+        nil
+      }
     found.append(
       (
         token.text, owner, isCase ? tokens[index - 2].text : nil,
-        isConstant ? tokens[index - 4].text : nil
+        constant
       ))
   }
   return found
@@ -149,10 +180,16 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   let types = try publicTypes(ofModule: "CiderSite").union(publicTypes(ofModule: "CiderConsole"))
   var unnamed: [String] = []
   var wrong: [String] = []
+  var usedKeys: Set<String> = []
   for module in ["CiderSite", "CiderConsole"] {
     let writers = try writers(ofModule: module, publicTypes: types)
     for string in try kitStrings(ofModule: module)
     where string.caseName == nil && string.text != "cui-" {
+      if let key = partsOfPrefix.keys.filter({
+        string.text == $0 || string.text.hasPrefix($0 + "-")
+      }).max(by: { $0.count < $1.count }) {
+        usedKeys.insert(key)
+      }
       guard let parts = parts(ofName: string.text) else {
         unnamed.append("\(module): \(string.text)")
         continue
@@ -167,6 +204,8 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   #expect(wrong == [], "partsOfPrefix names a part that does not write the name")
   #expect(
     unnamed == [], "add the block to partsOfPrefix in swift/Sources/CiderLintRules/SiteRules.swift")
+  let unused = Set(partsOfPrefix.keys).subtracting(usedKeys).sorted()
+  #expect(unused == [], "partsOfPrefix holds a prefix no Kit.swift writes")
   let missing = Set(partsOfPrefix.values.joined()).subtracting(types)
   #expect(missing == [], "partsOfPrefix names a part no set declares public")
 }

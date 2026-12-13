@@ -81,6 +81,6 @@ is written for agents.
   (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A worktree
   iterates narrow with what is named for its checkout: its Playwright container, its Linux build
   volume, its simulator device. The full gate runs once, at integration: its Swift builds (macOS
-  and two Linux architectures) and every look table in two engines share the one machine's CPU
+  and two Linux architectures) and every look table in three engines share the one machine's CPU
   with whatever else runs. Remove a worktree only after its commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.

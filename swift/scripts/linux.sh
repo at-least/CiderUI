@@ -40,7 +40,7 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
   -v "$volume":/work/ciderui/.build "$image" bash -c '
   set -euo pipefail
   mkdir -p /work/ciderui
-  tar -C /src/ciderui --exclude=./.build --exclude=./.git --exclude=./.claude/worktrees --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
+  tar -C /src/ciderui --exclude=./.build --exclude=./swift/Tests/LintFixture/.build --exclude=./swift/Tests/LintFixture/Package.resolved --exclude=./.git --exclude=./.claude/worktrees --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
   # Lucide, from npm (decision 88): the one package the Swift tests read.
   mkdir -p /work/ciderui/node_modules/lucide-static
   cp /src/ciderui/node_modules/lucide-static/package.json /src/ciderui/node_modules/lucide-static/icon-nodes.json /work/ciderui/node_modules/lucide-static/

@@ -1,4 +1,3 @@
-import CiderKit
 public import TypedHTML
 
 public struct ConsoleProse: FlowPart {

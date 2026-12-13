@@ -1,4 +1,3 @@
-import CiderKit
 public import TypedHTML
 
 public struct Ribbon: FlowPart {
