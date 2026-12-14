@@ -13,9 +13,15 @@ export function newsroomArticle(): Page {
     widths: [1600, 1200, 1069, 1068, 900, 735, 734, 390],
     probes: [
       { name: "page.body", select: "body", props: pageProps },
-      { name: "column.header", select: ".article-header .component-content", props: column, box: true },
+      { name: "column.header", select: ".article-header .component-content", props: column, box: true, position: true },
       { name: "column.copy", select: ".pagebody .component-content", props: column, box: true },
-      { name: "column.text", select: ".pagebody .component-content > .pagebody-copy", props: column, box: true },
+      {
+        name: "column.text",
+        select: ".pagebody .component-content > .pagebody-copy",
+        props: column,
+        box: true,
+        position: true,
+      },
       { name: "column.figure", select: ".pagebody", props: column, box: true },
       { name: "localnav", select: "#ac-localnav", props: ["height", "position", "top", "z-index"], box: true },
       {

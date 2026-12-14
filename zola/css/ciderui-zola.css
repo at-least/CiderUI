@@ -36,10 +36,22 @@
     color: var(--cui-c-text-2);
   }
 
-  /* the markdown's measure, 692px, is guessed (apple.com's article
-     width at 735px); its elements are cui-prose's (decision 48) */
-  .cz-prose {
-    max-width: 692px;
+  /* a page's header and markdown: the Newsroom article's text column,
+     centered in the band (newsroom-article:column.header, column.text):
+     87.5% of a band of 414px at most, 576px from 735px, 653px from 1069px;
+     the band is the window less the column's 16px each side there. The
+     markdown's elements are cui-prose's (decision 48) */
+  .cz-article {
+    width: calc(min(100% + 32px, 414px) * 0.875);
+    margin-inline: auto;
+
+    @media (width >= 735px) {
+      width: 576px;
+    }
+
+    @media (width >= 1069px) {
+      width: 653px;
+    }
   }
 
   .cz-pages-heading {
