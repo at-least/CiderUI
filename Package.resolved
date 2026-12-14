@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/newlix/TypedHTML.git",
       "state" : {
-        "revision" : "0dcbc8155e062de5551931ddf43149c7bcd32fdd",
-        "version" : "0.11.0"
+        "revision" : "1ba5c5ef8dfdd36cd8e44bdc3c319c33aaa8e8f2",
+        "version" : "0.11.1"
       }
     }
   ],
