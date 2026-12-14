@@ -7,7 +7,7 @@ let package = Package(
   platforms: [.macOS(.v13)],
   dependencies: [
     .package(name: "ciderui", path: "../../.."),
-    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.8.3"),
+    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.9.1"),
   ],
   targets: [
     .target(
