@@ -84,6 +84,6 @@ is written for agents.
   and two Linux architectures) and every look table in three engines share the one machine's CPU
   with whatever else runs. Remove a worktree only after its commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.
-- A commit is one change. Its subject says what now holds, as a sentence (`ConsoleButton: a nil confirm
-  asks nothing`, `Decision 135: the kit ships the confirm dialog's script`); its body says why and what
+- A commit is one change. Its subject says what now holds, as a sentence ("ConsoleButton: a nil confirm
+  asks nothing", "Decision 135: the kit ships the confirm dialog's script"); its body says why and what
   was weighed, not which files were edited.
