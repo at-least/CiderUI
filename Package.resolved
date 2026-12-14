@@ -1,13 +1,13 @@
 {
-  "originHash" : "83b0aaf20779ad4bac86b1cd34424712af1a8795b5a758cfef2a2a61d9db356e",
+  "originHash" : "ec1ea405233ee268be46e82b239a47b4a103dba4dfec7e606aee4eec1bcd2a98",
   "pins" : [
     {
       "identity" : "typedhtml",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/newlix/TypedHTML.git",
       "state" : {
-        "revision" : "a0968d81b7e9ea4813d974e68d9aa8a5a13afc9a",
-        "version" : "0.9.1"
+        "revision" : "e50a900fcdea3d03af3dfa10a3a3345beb2d7606",
+        "version" : "0.10.0"
       }
     }
   ],

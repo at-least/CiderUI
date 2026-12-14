@@ -27,7 +27,7 @@ let package = Package(
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.9.1")
+    .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.10.0")
   ],
   targets: [
     .target(
@@ -56,7 +56,7 @@ let package = Package(
       path: "swift/Plugins/CiderLint"),
     .target(name: "Repository", path: "swift/Sources/Repository", swiftSettings: strict),
     .executableTarget(
-      name: "generate", dependencies: ["Repository"], path: "swift/Sources/generate",
+      name: "generate", dependencies: ["Repository", sourceRules], path: "swift/Sources/generate",
       swiftSettings: gated),
     .executableTarget(
       name: "examples",
@@ -68,6 +68,7 @@ let package = Package(
       name: "CiderSiteTests",
       dependencies: [
         "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", "Repository", typedHTML,
+        sourceRules,
       ],
       path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
     .testTarget(

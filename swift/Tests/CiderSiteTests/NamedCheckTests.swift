@@ -1,5 +1,6 @@
 import Foundation
 import Repository
+import SourceRules
 import Testing
 
 @testable import generate
@@ -12,24 +13,45 @@ private let checkedTypes: Set<String> = [
 func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [(
   label: String, name: String, type: String
 )] {
-  let lines = file.text.split(separator: "\n", omittingEmptySubsequences: false)
-  var text = partInit.text
-  for call in partInit.text.matches(of: #/Self\.(\w+)\(/#) {
-    let opener = "static func \(call.output.1)("
-    if let place = lines.firstIndex(where: { $0.contains(opener) }) {
-      text += "\n" + (try declaration(in: lines, at: place, path: file.path))
-    }
+  let fileTokens = lex(file.text)
+  let initTokens = lex(partInit.declaration)
+  // the strings of the init and of each `Self.helper(` it calls
+  var strings = initTokens
+  for index in initTokens.indices.dropLast(3)
+  where initTokens[index].text == "Self" && initTokens[index + 1].text == "."
+    && initTokens[index + 3].text == "("
+  {
+    strings += body(ofFunction: initTokens[index + 2].text, in: fileTokens)
   }
+  let named = Set(strings.filter { $0.kind == .string }.map(\.text))
   return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
-    let signature = partInit.text.firstMatch(
+    let signature = partInit.declaration.firstMatch(
       of: try Regex(
         "\\b\(parameter.label) (\\w+): \(NSRegularExpression.escapedPattern(for: parameter.type))"))
     let name = signature.flatMap { $0.output[1].substring.map(String.init) } ?? parameter.label
     let written = name == "class" ? "`class`" : name
     // the parameter's name, as `.named(_:at:)` and `pageClasses(_:named:refusing:)` take it
-    let checked = text.contains("\"\(partInit.type) \(parameter.label)\"")
-    return checked ? nil : (parameter.label, written, parameter.type)
+    return named.contains("\(partInit.type) \(parameter.label)")
+      ? nil : (parameter.label, written, parameter.type)
   }
+}
+
+/// The tokens of `func <name>(` through its body's closing brace, matched by SourceRules' lexer: a default in its
+/// signature counts.
+private func body(ofFunction name: String, in tokens: [Token]) -> ArraySlice<Token> {
+  guard
+    let start = tokens.indices.dropLast().first(where: {
+      tokens[$0].text == "func" && tokens[$0 + 1].text == name
+    }),
+    let open = tokens[start...].firstIndex(where: { $0.text == "{" })
+  else { return [] }
+  var depth = 0
+  for index in open..<tokens.count {
+    if tokens[index].text == "{" { depth += 1 }
+    if tokens[index].text == "}" { depth -= 1 }
+    if depth == 0 { return tokens[start...index] }
+  }
+  return tokens[start...]
 }
 
 @Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])

@@ -53,6 +53,31 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   #expect(inits.dropFirst().first?.parameters.map(\.type) == ["URLValue", "[Class: (Int, Int)]"])
 }
 
+@Test func aClosureARawStringAndACommentInAnInitAreReadAsSwiftReadsThem() throws {
+  var types: Set<String> = []
+  let inits = try partInits(
+    in: SourceFile(
+      path: "Part.swift",
+      text: ##"""
+        public struct Part: FlowPart {
+          public init(
+            order: @Sendable (Row, Row) -> Bool = { a, b in a.rank < b.rank },  // by rank, then name
+            label: Words = #"a "b", (c"#,
+            map: Dictionary<String, [Int] > = [:]
+          ) {
+          }
+        }
+        """##), types: &types)
+  #expect(
+    inits.first?.parameters == [
+      Parameter(
+        label: "order", type: "@Sendable (Row, Row) -> Bool",
+        defaultText: " = { a, b in a.rank < b.rank }"),
+      Parameter(label: "label", type: "Words", defaultText: ##" = #"a "b", (c"#"##),
+      Parameter(label: "map", type: "Dictionary<String, [Int] >", defaultText: " = [:]"),
+    ])
+}
+
 @Test func aNestedTypesBareNameOfAnOuterTypeIsWrittenWhole() {
   let types: Set<String> = [
     "GlobalNav", "GlobalNav.Action", "GlobalNav.Link", "GlobalNav.Link.Kind",
@@ -94,23 +119,30 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
 
 @Test func anInitOutsideATypeStopsTheGenerator() {
   var types: Set<String> = []
-  #expect(throws: SpecError(description: "an init outside a type: public init(label: Words) {")) {
+  #expect(throws: SpecError(description: "Part.swift:1: an init outside a type")) {
     try partInits(
       in: SourceFile(path: "Part.swift", text: "public init(label: Words) {\n}"), types: &types)
   }
 }
 
-@Test(arguments: ["public init<T>(label: T) {", "public init?(label: Words) {"])
-func anInitTheReaderCannotReadStopsTheGenerator(line: String) {
+@Test(arguments: [
+  ("  public init<T>(label: T) {\n  }", 2, "it has generic parameters"),
+  ("  public init?(label: Words) {\n  }", 2, "it is failable (init?)"),
+  (
+    "  #if os(Linux)\n    public init(label: Words) {\n    }\n  #endif", 3,
+    "it is declared under #if"
+  ),
+])
+func anInitTheReaderCannotReadStopsTheGenerator(declaration: String, line: Int, reason: String) {
   var types: Set<String> = []
   #expect(
     throws: SpecError(
       description:
-        "Part.swift:2: a part's public init is read as `public init(` on one line, so its refusals are written: give it no generic parameters and no `?`, or make it not public"
+        "Part.swift:\(line): a part's public init is not read, as \(reason), so its refusals would go unwritten: give it no generic parameters, no `?` and no #if, or make it not public"
     )
   ) {
     try partInits(
-      in: SourceFile(path: "Part.swift", text: "public struct Part {\n  \(line)\n  }\n}"),
+      in: SourceFile(path: "Part.swift", text: "public struct Part {\n\(declaration)\n}"),
       types: &types)
   }
 }
@@ -130,29 +162,11 @@ func anInitTheReaderCannotReadStopsTheGenerator(line: String) {
   #expect(inits.map(\.type) == ["Table"])
 }
 
-@Test func aDeclarationWithNoClosingBraceAtItsIndentationIsRefused() {
-  let file = SourceFile(
-    path: "Part.swift",
-    text: """
-      public struct Part: FlowPart {
-        public init(label: Words) {
-          self.label = label
-      }
-      """)
-  var types: Set<String> = []
-  #expect(
-    throws: SpecError(
-      description:
-        "Part.swift:2: the declaration has no closing brace at its indentation, a line of its own that is }, as swift-format writes it: run swift/scripts/swift-format.sh format"
-    )
-  ) { try partInits(in: file, types: &types) }
-}
-
 private let pillRules = Refusals(
   module: "Kit", requiredPhrases: ["Pill.action": ".link(\"/path\")"],
   substitutions: [
     Substitution(
-      type: "Pill", label: "action", written: ["href: URLValue"],
+      type: "Pill", label: "action", written: [Parameter(label: "href", type: "URLValue")],
       message: "a pill links by action: .link(\"/path\")")
   ])
 
@@ -302,7 +316,9 @@ func eachValueMadeFromALiteralHasAStringTwinNamingItsType(type: String, message:
   let substitution = Refusals(
     module: "Kit", requiredPhrases: pillRules.requiredPhrases,
     substitutions: pillRules.substitutions + [
-      Substitution(type: "Pill", label: "icon", written: ["icon: any Phrasing"], message: "")
+      Substitution(
+        type: "Pill", label: "icon", written: [Parameter(label: "icon", type: "any Phrasing")],
+        message: "")
     ])
   #expect(throws: SpecError(description: "Kit's substitutions name no parameter: [\"Pill.icon\"]"))
   {
@@ -314,7 +330,9 @@ func eachValueMadeFromALiteralHasAStringTwinNamingItsType(type: String, message:
   let rules = Refusals(
     module: "Kit", requiredPhrases: pillRules.requiredPhrases,
     substitutions: pillRules.substitutions + [
-      Substitution(type: "Badge", label: "label", written: ["text: String"], message: "")
+      Substitution(
+        type: "Badge", label: "label", written: [Parameter(label: "text", type: "String")],
+        message: "")
     ])
   #expect(
     throws: SpecError(description: "Kit's substitutions name no parameter: [\"Badge.label\"]")
