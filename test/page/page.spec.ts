@@ -21,8 +21,6 @@ const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bo
 <style>@keyframes cui-test { to { opacity: 0.5; } }</style><p id="animated" style="animation: cui-test 1s infinite">animated</p><div id="smooth" style="scroll-behavior: smooth">smooth</div>
 <div id="fixed" style="background-attachment: fixed">fixed</div><style>#pseudo::before { content: ""; transition: color 1s 0.5s; animation: cui-test 1s infinite; }</style><p id="pseudo">pseudo</p>`;
 
-const stack = fontStack;
-
 const desktop: PageOptions = {
   width: 1200,
   height: defaultHeight,
@@ -71,8 +69,8 @@ test("the body draws apple.com's text in the kit's stack", async ({ browser, bro
     Math.abs(Number.parseFloat(body["letter-spacing"] ?? "") - 17 * 0.0029),
     "body letter-spacing is the 17px fitted value",
   ).toBeLessThanOrEqual(0.001);
-  wanted("font-family", stack, body["font-family"] ?? "", "body font-family is the stack");
-  wanted("font-family", stack, await one(page, "#sans", "font-family"), "font-sans is the stack, not Tailwind's");
+  wanted("font-family", fontStack, body["font-family"] ?? "", "body font-family is the stack");
+  wanted("font-family", fontStack, await one(page, "#sans", "font-family"), "font-sans is the stack, not Tailwind's");
   await page.context().close();
 });
 

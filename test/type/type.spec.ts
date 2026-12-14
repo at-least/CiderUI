@@ -12,8 +12,6 @@ import { record, widths } from "../harness/want.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { fontStack, sweepDocument } from "../harness/document.ts";
 
-const stack = fontStack;
-
 const storeProps = ["font-size", "line-height", "font-weight"];
 const twProps = ["font-size", "line-height", "letter-spacing"];
 
@@ -158,7 +156,7 @@ test("every rung is apple.com's at each width, in the kit's stack, stepping at m
         size * (fitted?.em ?? 0),
         0.001,
       );
-      checks.equal(`${name} font-family at ${String(width)}px`, "font-family", got["font-family"] ?? "", stack);
+      checks.equal(`${name} font-family at ${String(width)}px`, "font-family", got["font-family"] ?? "", fontStack);
     }
   }
   for (const [at, step] of [
