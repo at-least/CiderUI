@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { manifestPath, readBuilds, readBuiltHash, readSources } from "../browser/harness/built.ts";
+import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browser/harness/lint.ts";
 import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
@@ -32,8 +33,8 @@ function slotTable(themeCSS: string, setSheets: readonly { readonly name: string
 }
 
 // a sheet is built to a temporary file first, so a failed build leaves the last one whole; the entries sit under
-// node_modules, where their @import "tailwindcss" resolves; the slot table is written only where it changed, so
-// CiderLint's sources are not touched by a run that changed nothing
+// node_modules, where their @import "tailwindcss" resolves; CiderLint's two tables (the slots', the kit's names) are each
+// written only where they changed, so CiderLint's sources are not touched by a run that changed nothing
 export function runDist(): void {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
@@ -66,19 +67,27 @@ export function runDist(): void {
       built.map(({ build, sources }) => [build.output, { sheet: readBuiltHash(build.output), sources }]),
     );
     writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 1)}\n`);
-    const table = slotTable(
-      readFileSync(join(root, "styles", "theme.css"), "utf8"),
-      sets.map((set) => {
-        const sheet = built.find(({ build }) => build.output === `dist/${set}.css`);
-        if (sheet === undefined) {
-          throw new Error(`dist: no build writes dist/${set}.css (browser/harness/built.ts's builds)`);
-        }
-        return { name: `${set}.css`, css: sheet.css };
-      }),
-    );
+    const setSheets = sets.map((set) => {
+      const sheet = built.find(({ build }) => build.output === `dist/${set}.css`);
+      if (sheet === undefined) {
+        throw new Error(`dist: no build writes dist/${set}.css (browser/harness/built.ts's builds)`);
+      }
+      return { name: `${set}.css`, css: sheet.css };
+    });
+    const table = slotTable(readFileSync(join(root, "styles", "theme.css"), "utf8"), setSheets);
     if (table !== read(join(root, slotTablePath))) {
       writeFileSync(join(root, slotTablePath), table);
       changed.push(slotTablePath);
+    }
+    const names = kitNamesSwift(
+      kitNames(
+        setSheets.map(({ css }) => css),
+        readKitSources(),
+      ),
+    );
+    if (names !== read(join(root, kitNamesPath))) {
+      writeFileSync(join(root, kitNamesPath), names);
+      changed.push(kitNamesPath);
     }
     for (const path of changed) {
       console.log(`${rewrote}${path}`);

@@ -40,5 +40,9 @@ let package = Package(
         .plugin(name: "TypedHTMLLint", package: "TypedHTML"),
         .plugin(name: "CiderLint", package: "ciderui"),
       ]),
+    .testTarget(
+      name: "StaleTests",
+      swiftSettings: strict,
+      plugins: [.plugin(name: "CiderLint", package: "ciderui")]),
   ]
 )

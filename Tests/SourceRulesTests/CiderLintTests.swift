@@ -122,6 +122,72 @@ func ciderLintPassesACleanSource(source: String) {
   #expect(siteFindings(source).map(\.description) == [])
 }
 
+@Test(
+  arguments: [
+    (
+      "#expect(!footer.contains(\"cui-global-footer-links\"))",
+      "1: \"cui-global-footer-links\": the kit writes no such class or id: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
+      "let c = \"cui-btn-full-width\"",
+      "1: \"cui-btn-full-width\": the kit renamed cui-btn cui-pill-button (0.10.0): write cui-pill-button-full-width"
+    ),
+    (
+      "let c = \"cui-console-menu\"",
+      "1: \"cui-console-menu\": the kit renamed cui-console-menu cui-console-sidebar-menu (0.10.0): write cui-console-sidebar-menu"
+    ),
+    (
+      "let c = \"cui-btn-nonesuch\"",
+      "1: \"cui-btn-nonesuch\": the kit renamed cui-btn cui-pill-button (0.10.0) and writes no cui-pill-button-nonesuch: it writes cui-pill-button, cui-pill-button-full-width under cui-pill-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
+      "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)",
+      "1: \"cui-console-button-ico\": the kit writes no such class or id: it writes cui-console-button, cui-console-button-icon under cui-console-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
+      "let c = \"cui-nonesuch // ciderui-lint: planted\"",
+      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
+      "let c = \"\"\"\n  <a class=\"cui-nonesuch\"> // ciderui-lint: planted\n  \"\"\"",
+      "2: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
+      "let c = \"cui-nonesuch\"  // ciderui-lint: planted, said nobody",
+      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+  ])
+func ciderLintRefusesInATestANameTheKitDoesNotWrite(source: String, want: String) {
+  #expect(testFindings(source).map(\.description) == [want])
+}
+
+@Test func ciderLintTellsANameUnderARenamedPartsNewNameNoRename() {
+  let fix = testFindings("let c = \"cui-option-group-nonesuch\"").map(\.fix)
+  #expect(fix.allSatisfy { !$0.contains("renamed") }, "\(fix)")
+}
+
+@Test(arguments: renamedPrefixes.sorted { $0.key < $1.key })
+func ciderLintRenamesToANameTheKitWrites(old: String, new: String) {
+  #expect(
+    isKits(new),
+    "\(old) renamed to \(new), which the kit does not write: renamedPrefixes's row is wrong")
+}
+
+@Test(
+  arguments: [
+    "#expect(html.contains(\"cui-pill-button\"))",
+    "#expect(html.contains(\"class=\\\"cui-console-button cui-console-button-icon\\\"\"))",
+    "#expect(html.contains(\"cui-pill-button-\"))",
+    "#expect(html.contains(\"cui-global-nav-post-checkout\"))",
+    "#expect(html.contains(\"var(--cui-c-text)\"))",
+    "#expect(html.contains(\"cui-dark\") && html.contains(\"cui-headline\"))",
+    "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)  // ciderui-lint: planted",
+    "// cui-nonesuch\nlet c = 1",
+  ])
+func ciderLintPassesInATestTheKitsNames(source: String) {
+  #expect(testFindings(source).map(\.description) == [])
+}
+
 private func kitStrings(ofModule module: String) throws -> [(
   text: String, owner: String, caseName: String?, constant: String?
 )] {

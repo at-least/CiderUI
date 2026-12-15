@@ -4,7 +4,7 @@ import OneGate
 /// scripts/dist.ts's line for each committed file it found stale and wrote again.
 let distRewrote = "dist: rewrote "
 
-/// dist/, the Zola theme's sheet and CiderLint's slot table, built from the tree: one it wrote again was stale.
+/// dist/, the Zola theme's sheet and CiderLint's tables of slots and kit names, built from the tree: one it wrote again was stale.
 func refuseAStaleDist() throws {
   let output = try passing(
     ["node", "scripts/dist.ts"], fix: "npm run dist failed: mend the error above")

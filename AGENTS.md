@@ -36,7 +36,7 @@ is written for agents.
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
 - `npm run generate` — every generated file, after changing a part: `swift run examples`, then
-  `dist/`, the Zola theme's sheet and CiderLint's slot table (`npm run dist`, decision 104), then
+  `dist/`, the Zola theme's sheet and CiderLint's tables of slots and kit names (`npm run dist`, decision 104), then
   `swift run generate`; read the diff of what it wrote.
 - `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on this Mac's
   host, then on the iOS simulator's iPhone (the checkout's own device), at integration on `main`;

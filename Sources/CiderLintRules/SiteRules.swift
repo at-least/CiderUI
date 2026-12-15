@@ -160,3 +160,93 @@ func kebab(_ name: String) -> String {
     }
   }
 }
+
+/// Decision 104, in a test target: a `cui-` name the kit does not write, which a test asserting a class absent would
+/// pass with silently. A line that ends with `plantedMarker` as a comment names one on purpose.
+package func testFindings(_ source: String) -> [SourceFinding] {
+  let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
+  let segments = lex(source).filter { $0.kind == .string }.flatMap { $0.literalSegments() }
+  let marked = Set(
+    lines.indices.filter { index in
+      lines[index].reversed().drop(while: \.isWhitespace).starts(with: plantedMarker.reversed())
+        && !segments.contains { $0.line == index + 1 && $0.text.contains(plantedMarker) }
+    }.map { $0 + 1 })
+  return segments.filter { !marked.contains($0.line) }.flatMap { segment in
+    unknownNames(in: segment.text).map {
+      SourceFinding(line: segment.line, problem: "\"\($0)\"", fix: unknownFix(for: $0))
+    }
+  }
+}
+
+/// What a test writes at the end of a line that names a `cui-` name the kit does not write on purpose.
+package let plantedMarker = "// ciderui-lint: planted"
+
+/// Each `cui-` name in the text that is no name the kit writes, nor under a prefix it writes; a `--cui-` variable is
+/// not a name, and a name ending in - is a prefix, which passes where the kit writes a name under it.
+func unknownNames(in text: String) -> [String] {
+  var found: [String] = []
+  var rest = text[...]
+  while let at = rest.firstRange(of: "cui-") {
+    let name = String(rest[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" })
+    let variable = rest[..<at.lowerBound].hasSuffix("--")
+    rest = rest[at.upperBound...]
+    if variable || isKits(name) { continue }
+    found.append(name)
+  }
+  return found
+}
+
+func isKits(_ name: String) -> Bool {
+  if name.hasSuffix("-") {
+    return kitNames.contains { $0.hasPrefix(name) }
+  }
+  return kitNames.contains(name) || kitNames.contains { $0.hasSuffix("-") && name.hasPrefix($0) }
+}
+
+private func unknownFix(for name: String) -> String {
+  let planted = "or, where the test names it on purpose, end its line with \(plantedMarker)"
+  if let (old, new) = renamed(name) {
+    let renamed = new + name.dropFirst(old.count)
+    return isKits(renamed)
+      ? "the kit renamed \(old) \(new) (0.10.0): write \(renamed)"
+      : "the kit renamed \(old) \(new) (0.10.0) and writes no \(renamed): \(written(under: renamed))\(planted)"
+  }
+  return "the kit writes no such class or id: \(written(under: name))\(planted)"
+}
+
+/// The rename a name falls under, unless it is under the new name already (cui-option-group under cui-option).
+func renamed(_ name: String) -> (old: String, new: String)? {
+  func under(_ prefix: String) -> Bool { name == prefix || name.hasPrefix(prefix + "-") }
+  return renamedPrefixes.filter { under($0.key) && !under($0.value) }.max {
+    $0.key.count < $1.key.count
+  }
+  .map { ($0.key, $0.value) }
+}
+
+/// The names the kit writes under the part whose prefix the name holds, as the ones a test can name instead.
+private func written(under name: String) -> String {
+  guard
+    let prefix = partsOfPrefix.keys.filter({ name == $0 || name.hasPrefix($0 + "-") }).max(by: {
+      $0.count < $1.count
+    })
+  else { return "name a class or id it writes, " }
+  let names = kitNames.filter { $0 == prefix || $0.hasPrefix(prefix + "-") }.sorted()
+  return "it writes \(names.joined(separator: ", ")) under \(prefix): name one of them, "
+}
+
+/// The `cui-` names a release renamed, each to the one that took its place, so a test naming the old one is told the
+/// new; a prefix stands for itself and every name under it.
+let renamedPrefixes: [String: String] = [
+  "cui-btn": "cui-pill-button",
+  "cui-dl": "cui-description-list",
+  "cui-field": "cui-text-field",
+  "cui-footer": "cui-global-footer",
+  "cui-globalnav": "cui-global-nav",
+  "cui-link": "cui-text-link",
+  "cui-option": "cui-option-group",
+  "cui-console-btn": "cui-console-button",
+  "cui-console-dl": "cui-console-description-list",
+  "cui-console-empty": "cui-console-empty-state",
+  "cui-console-menu": "cui-console-sidebar-menu",
+  "cui-console-skip": "cui-console-sidebar-skip",
+]

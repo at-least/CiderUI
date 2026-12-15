@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { root, sets } from "../harness/parts.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
@@ -242,5 +243,27 @@ test("CiderLint's table of each slot's utility is the one the built sheets give"
     read(slotTablePath),
     slotTableSwift(utilities),
     `${slotTablePath} is not the sets' table: npm run dist writes it`,
+  );
+});
+
+test("the kit's names are each class a sheet draws and each cui- name a Kit.swift writes, an interpolated one as its prefix", () => {
+  const names = kitNames(
+    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}"],
+    ['static let a = "cui-x"', 'static func b(_ p: String) -> String { "cui-y-\\(p)" }'],
+  );
+  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-x", "cui-y-"]);
+  assert.match(kitNamesSwift(names), /^ {2}"cui-y-",$/m, "a prefix is a row of the table");
+});
+
+test("CiderLint's table of the kit's names is the one the built sheets and Kit.swift give", () => {
+  assert.equal(
+    read(kitNamesPath),
+    kitNamesSwift(
+      kitNames(
+        sets.map((set) => read(`dist/${set}.css`)),
+        readKitSources(),
+      ),
+    ),
+    `${kitNamesPath} is not the kit's names: npm run dist writes it`,
   );
 });

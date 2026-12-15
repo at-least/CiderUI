@@ -2,9 +2,12 @@ import CiderLintRules
 import Foundation
 import SourceRules
 
-let arguments = Array(CommandLine.arguments.dropFirst())
+// --tests: a test target's sources, read for a cui- name the kit does not write alone (decision 104)
+var arguments = Array(CommandLine.arguments.dropFirst())
+let tests = arguments.first == "--tests"
+if tests { arguments.removeFirst() }
 if arguments.isEmpty || arguments.contains(where: { $0.hasPrefix("-") }) {
-  FileHandle.standardError.write(Data("usage: ciderui-lint <path>...\n".utf8))
+  FileHandle.standardError.write(Data("usage: ciderui-lint [--tests] <path>...\n".utf8))
   exit(2)
 }
 // Every file is read before any is judged, so an unreadable one stops the run with its error alone.
@@ -18,7 +21,9 @@ for path in arguments {
   }
 }
 let lines = sources.flatMap { source in
-  siteFindings(source.text).map { "\(source.path):\($0.line): error: \($0.problem): \($0.fix)\n" }
+  (tests ? testFindings(source.text) : siteFindings(source.text)).map {
+    "\(source.path):\($0.line): error: \($0.problem): \($0.fix)\n"
+  }
 }
 FileHandle.standardError.write(Data(lines.joined().utf8))
 exit(lines.isEmpty ? 0 : 1)
