@@ -25,7 +25,7 @@ public struct ConsoleEmptyState: FlowPart {
     ]
   }
 
-  public enum Size: Sendable {
+  public enum Size: Sendable, CaseIterable {
     case small
     case large
 

@@ -33,3 +33,18 @@ import TypedHTML
   }
   #expect(missing == [])
 }
+
+/// Each case of a part's data-* enum is written by an example, which the browser test reads against its rule.
+@Test func eachCaseOfAPartsDataEnumIsInAnExample() throws {
+  let written = try dataValuesTheExamplesWrite()
+  let cases =
+    PillButton.Variant.allCases.map { ("PillButton.Variant.\($0)", "data-variant", $0.value) }
+    + PillButton.Size.allCases.map { ("PillButton.Size.\($0)", "data-size", $0.value) }
+  let unshown = cases.filter { !written.contains("\(Kit.pillButton.name) \($0.1)=\($0.2)") }.map {
+    "\($0.0): \(Kit.pillButton.name) \($0.1)=\"\($0.2)\""
+  }
+  #expect(
+    unshown == [],
+    "a case no example writes, whose rule no browser test reads: add an example of it in Sources/examples, then swift run examples"
+  )
+}

@@ -145,7 +145,7 @@ public struct ConsoleButton: PhrasingPart {
     case command(ButtonCommand, for: ID, disabled: Bool = false)
   }
 
-  public enum Variant: Sendable {
+  public enum Variant: Sendable, CaseIterable {
     case filled
     case plain
 
@@ -157,7 +157,7 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
-  public enum Size: Sendable {
+  public enum Size: Sendable, CaseIterable {
     case small
     case large
 

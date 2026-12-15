@@ -32,6 +32,24 @@ let confirmScript = (path: "dist/console-confirm.js", text: ConsoleConfirmDialog
 
 let everyExample = siteExamples + consoleExamples
 
+/// Each data-* value an example writes on a `cui-` class, as `<class> <attribute>=<value>`: a part's case no example
+/// writes is read by no browser test, so a rule it lacks goes unseen.
+func dataValuesTheExamplesWrite() throws -> Set<String> {
+  var written: Set<String> = []
+  for example in everyExample {
+    for tag in try example.markup().matches(of: /<[a-z][^>]*>/) {
+      let classes =
+        tag.output.firstMatch(of: /\sclass="([^"]*)"/)?.output.1.split(separator: " ") ?? []
+      for attribute in tag.output.matches(of: /\s(data-[a-z-]+)="([^"]*)"/) {
+        for name in classes where name.hasPrefix("cui-") {
+          written.insert("\(name) \(attribute.output.1)=\(attribute.output.2)")
+        }
+      }
+    }
+  }
+  return written
+}
+
 /// Decision 47: no Swift part writes the Zola theme's footer directory.
 let handWritten: Set = ["components/site/global-footer/examples/directory.html"]
 

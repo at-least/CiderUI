@@ -58,7 +58,7 @@ public struct PillButton: PhrasingPart {
     }
   }
 
-  public enum Variant: Sendable {
+  public enum Variant: Sendable, CaseIterable {
     case secondary
     case secondaryNeutral
 
@@ -70,7 +70,7 @@ public struct PillButton: PhrasingPart {
     }
   }
 
-  public enum Size: Sendable {
+  public enum Size: Sendable, CaseIterable {
     case large
 
     var value: String {

@@ -1,4 +1,4 @@
-public enum ConsoleColor: Sendable {
+public enum ConsoleColor: Sendable, CaseIterable {
   case info
   case success
   case warning

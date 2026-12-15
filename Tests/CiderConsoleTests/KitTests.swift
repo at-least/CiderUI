@@ -46,3 +46,29 @@ import TypedHTML
     writers == ["CiderConsole/ConsoleContent.swift"],
     "write a heading below the page's title as an H2 or lower")
 }
+
+/// Each case of a part's data-* enum is written by an example on each part that takes it, which the browser test reads
+/// against its rule.
+@Test func eachCaseOfAPartsDataEnumIsInAnExample() throws {
+  let written = try dataValuesTheExamplesWrite()
+  let colors = [Kit.badge, Kit.banner, Kit.status].flatMap { part in
+    ConsoleColor.allCases.map { (part, "ConsoleColor.\($0)", "data-color", $0.value) }
+  }
+  let cases =
+    ConsoleButton.Variant.allCases.map {
+      (Kit.button, "ConsoleButton.Variant.\($0)", "data-variant", $0.value)
+    }
+    + ConsoleButton.Size.allCases.map {
+      (Kit.button, "ConsoleButton.Size.\($0)", "data-size", $0.value)
+    }
+    + ConsoleEmptyState.Size.allCases.map {
+      (Kit.emptyState, "ConsoleEmptyState.Size.\($0)", "data-size", $0.value)
+    } + colors
+  let unshown = cases.filter { !written.contains("\($0.0.name) \($0.2)=\($0.3)") }.map {
+    "\($0.1): \($0.0.name) \($0.2)=\"\($0.3)\""
+  }
+  #expect(
+    unshown == [],
+    "a case no example writes, whose rule no browser test reads: add an example of it in Sources/examples, then swift run examples"
+  )
+}
