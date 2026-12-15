@@ -39,7 +39,7 @@ is written for agents.
   `dist/`, the Zola theme's sheet and CiderLint's tables of slots and kit names (`npm run dist`, decision 104), then
   `swift run generate`; read the diff of what it wrote.
 - `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on this Mac's
-  host, then on the iOS simulator's iPhone (the checkout's own device), at integration on `main`;
+  host, then on an iOS simulator's iPhone that `gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
   Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
@@ -79,7 +79,7 @@ is written for agents.
   the pointers test and the Linux copy skip
   (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A worktree
   iterates narrow with what is named for its checkout: its Playwright container, its Linux build
-  volume, its simulator device. The full gate runs once, at integration: its Swift builds (macOS
+  volume. The full gate runs once, at integration: its Swift builds (macOS
   and two Linux architectures) and every look table in three engines share the one machine's CPU
   with whatever else runs. Remove a worktree only after its commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.

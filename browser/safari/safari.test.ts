@@ -8,21 +8,17 @@ import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import {
   type Appearance,
-  bootsDevice,
-  chooseDevice,
-  deviceName,
-  holdDevice,
+  deviceFlag,
   holdLight,
   holdLock,
   lockedScreen,
   onScreen,
   parseArguments,
-  parseSimctl,
   recordTarget,
   restoreLeft,
-  type SimRuntime,
   safariLine,
   screenLockPath,
+  simulatorWords,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
@@ -42,81 +38,6 @@ test("a function is sent as its source called on its argument's JSON, which a pa
   assert.match(sent, /\)\(\{"a":"b"\}\)$/);
   assert.equal(runInNewContext(sent), "b!");
   assert.equal(runInNewContext(call(() => 1, undefined)), 1);
-});
-
-test("the simulator's device is this checkout's own, named for its folder", () => {
-  assert.equal(deviceName("/Volumes/projects/CiderUI"), "ciderui-CiderUI");
-  assert.equal(deviceName("/Volumes/projects/CiderUI/.claude/worktrees/tables"), "ciderui-tables");
-});
-
-const simctl = {
-  devices: {
-    "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
-      { name: "ciderui-CiderUI", udid: "OLD", state: "Shutdown", isAvailable: true },
-    ],
-    "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [
-      { name: "ciderui-CiderUI", udid: "NEW", state: "Booted", isAvailable: true },
-      { name: "ciderui-other", udid: "GONE", state: "Shutdown", isAvailable: false },
-    ],
-    "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [
-      { name: "ciderui-other", udid: "REMOVED", state: "Shutdown", isAvailable: true },
-    ],
-  },
-  runtimes: [
-    { identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2", platform: "iOS", version: "27.2", isAvailable: true },
-    { identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-0", platform: "iOS", version: "27.0", isAvailable: true },
-    { identifier: "com.apple.CoreSimulator.SimRuntime.iOS-26-5", platform: "iOS", version: "26.5", isAvailable: false },
-    {
-      identifier: "com.apple.CoreSimulator.SimRuntime.watchOS-27-2",
-      platform: "watchOS",
-      version: "28.0",
-      isAvailable: true,
-    },
-  ],
-};
-
-test("the checkout's device is the newest iOS runtime's of its name, available, else one is created there", () => {
-  const listed = parseSimctl(simctl);
-  assert.deepEqual(chooseDevice(listed, "ciderui-CiderUI"), {
-    device: { name: "ciderui-CiderUI", udid: "NEW", state: "Booted", isAvailable: true },
-  });
-  assert.deepEqual(chooseDevice(listed, "ciderui-other"), { create: "com.apple.CoreSimulator.SimRuntime.iOS-27-2" });
-  assert.throws(() => parseSimctl({ devices: {} }), /wrote no devices and runtimes/);
-  assert.throws(() => parseSimctl({ devices: { x: [{ name: "a" }] }, runtimes: [] }), /wrote no udid/);
-  assert.throws(() => chooseDevice(parseSimctl({ devices: {}, runtimes: [] }), "a"), /no iOS simulator runtime/);
-});
-
-test("simctl's list is read field by field: a list or a field of another shape is refused, a device of no list none", () => {
-  for (const json of [null, "devices", { devices: null, runtimes: [] }, { devices: {}, runtimes: {} }]) {
-    assert.throws(() => parseSimctl(json), /^Error: safari: xcrun simctl list --json wrote no devices and runtimes$/);
-  }
-  assert.throws(
-    () => parseSimctl({ devices: {}, runtimes: [{ identifier: "r", platform: "iOS", version: 27 }] }),
-    /^Error: safari: xcrun simctl list --json wrote no version where a device or a runtime has one$/,
-  );
-  const listed = parseSimctl({
-    devices: { r: "not a list", s: [{ name: "a", udid: "U", state: "Shutdown" }] },
-    runtimes: [{ identifier: "r", platform: "iOS", version: "27.2" }],
-  });
-  assert.deepEqual(listed.devices.get("r"), []);
-  assert.deepEqual(listed.devices.get("s"), [{ name: "a", udid: "U", state: "Shutdown", isAvailable: false }]);
-  assert.deepEqual(listed.runtimes, [{ identifier: "r", platform: "iOS", version: "27.2", isAvailable: false }]);
-});
-
-test("the newest runtime is the highest version read as numbers, and one of no devices is passed over", () => {
-  const runtime = (version: string): SimRuntime => ({
-    identifier: `iOS-${version}`,
-    platform: "iOS",
-    version,
-    isAvailable: true,
-  });
-  const device = { name: "ciderui-CiderUI", udid: "OLD", state: "Shutdown", isAvailable: true };
-  const listed = {
-    devices: new Map([["iOS-27.9", [device]]]),
-    runtimes: [runtime("27.9"), runtime("27.10")],
-  };
-  assert.deepEqual(chooseDevice(listed, "ciderui-CiderUI"), { device });
-  assert.deepEqual(chooseDevice(listed, "ciderui-other"), { create: "iOS-27.10" });
 });
 
 // an appearance a file holds, so no test switches the Mac's own
@@ -343,6 +264,29 @@ test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, an
   assert.throws(() => parseArguments(["--iphone", "-v"]), /^Error: safari: no option --iphone, -v: /);
 });
 
+test("a run on the iPhone gate simulator gave is the iPhone's alone, and no other names a device", () => {
+  assert.deepEqual(parseArguments([`${deviceFlag}U-1`, "pill-button"]), {
+    targets: ["ios"],
+    parts: ["pill-button"],
+    device: "U-1",
+  });
+  assert.throws(() => parseArguments(["--mac", `${deviceFlag}U-1`]), /names the iPhone of an --ios run/);
+  assert.throws(() => parseArguments([deviceFlag]), /names the iPhone of an --ios run/);
+});
+
+test("an --ios run without an iPhone runs again under gate simulator, which makes the iPhone and hands its id", () => {
+  assert.deepEqual(simulatorWords("/node", "/s.ts", ["pill-button"]), [
+    "simulator",
+    "iPhone 17e",
+    "newest",
+    "--",
+    "/node",
+    "/s.ts",
+    `${deviceFlag}{udid}`,
+    "pill-button",
+  ]);
+});
+
 test("a target's line holds its commit, its tree and its tally with each skip's count, or the refusal or the error that ended it", () => {
   const run = {
     started: "2026-01-02T03:04:05.000Z",
@@ -434,33 +378,4 @@ test("a target whose record cannot be written is refused naming the file, the er
     recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })),
     /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
   );
-});
-
-test("a run boots the device unless it was booted before, which it leaves on", () => {
-  const device = { name: "ciderui-CiderUI", udid: "U", isAvailable: true };
-  assert.equal(bootsDevice({ device: { ...device, state: "Booted" } }), false, "a device booted before is someone's");
-  assert.equal(bootsDevice({ device: { ...device, state: "Shutdown" } }), true, "a device shut down is booted");
-  assert.equal(bootsDevice({ create: "iOS-27-2" }), true, "a device created is booted");
-});
-
-test("the device is given back however the work ended: done, failed, or stopped by a signal's process.exit", async () => {
-  const listeners = process.listenerCount("exit");
-  const given: string[] = [];
-  const giveBack = (udid: string) => (): void => {
-    given.push(udid);
-  };
-  assert.equal(await holdDevice("A", giveBack("A"), async () => Promise.resolve(1)), 1);
-  await assert.rejects(
-    holdDevice("B", giveBack("B"), async () => Promise.reject(new Error("failed"))),
-    /failed/,
-  );
-  await holdDevice("C", giveBack("C"), async () => {
-    // what process.exit runs, which onScreen's signal handler calls before any finally could
-    const onExit = process.listeners("exit").at(-1);
-    assert.ok(onExit !== undefined, "an exit listener gives the device back while the work runs");
-    onExit.call(process, 1);
-    return Promise.resolve(1);
-  });
-  assert.deepEqual(given, ["A", "B", "C", "C"], "each work's device, a failed one's too, and on exit");
-  assert.equal(process.listenerCount("exit"), listeners, "no exit listener is left behind");
 });

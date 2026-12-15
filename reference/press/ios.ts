@@ -1,5 +1,6 @@
 // node reference/press/ios.ts [--write]: whether apple.com draws a pressed look under a held finger in Safari on the
-// iOS simulator's iPhone, run on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs.
+// iOS simulator's iPhone, run on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs: on an
+// iPhone gate simulator makes for the run, the script starting itself again under it.
 // Safari on iOS draws :active only on a page that listens for touches, and a listener added by addEventListener is not
 // visible to the page, so the press's :active is that evidence; the control pages check the instrument. --write writes
 // reference/press/ios-records.ts.
@@ -9,11 +10,13 @@ import { root } from "../../browser/harness/parts.ts";
 import { type Browser, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceRuntime,
+  givenDevice,
   lockedScreen,
   macScreen,
   macScreenLocked,
-  onDevice,
+  onNewSimulator,
   onScreen,
+  prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { isObject } from "../asc/asc.ts";
@@ -266,7 +269,7 @@ async function readPage(browser: Browser, spec: Spec): Promise<PageReading> {
   };
 }
 
-async function main(write: boolean): Promise<void> {
+async function main(write: boolean, udid: string): Promise<void> {
   const server = createServer((request, response) => {
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end(control(request.url === "/listening"));
@@ -283,26 +286,25 @@ async function main(write: boolean): Promise<void> {
     if (macScreenLocked()) {
       return undefined;
     }
-    return onDevice(root, async (udid) => {
-      const runtime = deviceRuntime(udid);
-      const browser = await openSafari(held, { target: "ios", device: udid });
-      try {
-        const pages: Record<string, PageReading> = {};
-        for (const spec of specs(address.port)) {
-          pages[spec.name] = await readPage(browser, spec);
-        }
-        return {
-          browser: `Safari ${String(browser.capabilities.browserVersion)} on the iOS ${runtime} simulator's iPhone`,
-          date: new Date().toISOString(),
-          pages,
-        };
-      } finally {
-        // a session the simulator ended already is no failure of its own: the error that ended it is the run's
-        await browser.deleteSession().catch((error: unknown) => {
-          console.error("ios: ending the session:", error instanceof Error ? error.message : String(error));
-        });
+    prepareDevice(udid);
+    const runtime = deviceRuntime(udid);
+    const browser = await openSafari(held, { target: "ios", device: udid });
+    try {
+      const pages: Record<string, PageReading> = {};
+      for (const spec of specs(address.port)) {
+        pages[spec.name] = await readPage(browser, spec);
       }
-    });
+      return {
+        browser: `Safari ${String(browser.capabilities.browserVersion)} on the iOS ${runtime} simulator's iPhone`,
+        date: new Date().toISOString(),
+        pages,
+      };
+    } finally {
+      // a session the simulator ended already is no failure of its own: the error that ended it is the run's
+      await browser.deleteSession().catch((error: unknown) => {
+        console.error("ios: ending the session:", error instanceof Error ? error.message : String(error));
+      });
+    }
   });
   server.close();
   if (result === undefined) {
@@ -321,7 +323,12 @@ async function main(write: boolean): Promise<void> {
 
 if (import.meta.main) {
   try {
-    await main(process.argv.includes("--write"));
+    const args = process.argv.slice(2);
+    const udid = givenDevice(args);
+    if (udid === undefined) {
+      process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
+    }
+    await main(args.includes("--write"), udid);
     process.exit(0);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

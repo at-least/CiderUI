@@ -15,7 +15,16 @@ import { chromium, firefox } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { openSafari } from "../../browser/safari/safari.ts";
-import { lockedScreen, macScreen, macScreenLocked, onDevice, onScreen, stopSignals } from "../../scripts/safari.ts";
+import {
+  givenDevice,
+  lockedScreen,
+  macScreen,
+  macScreenLocked,
+  onNewSimulator,
+  onScreen,
+  prepareDevice,
+  stopSignals,
+} from "../../scripts/safari.ts";
 import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
@@ -123,9 +132,14 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
         await browser.deleteSession();
       }
     };
-    return name === "safari"
-      ? read({ target: "mac" })
-      : onDevice(root, async (device) => read({ target: "ios", device }));
+    if (name === "safari") {
+      return read({ target: "mac" });
+    }
+    if (iosDevice === undefined) {
+      throw new Error("tracking: ios runs on the iPhone gate simulator gives: run it without --ios-device=");
+    }
+    prepareDevice(iosDevice);
+    return read({ target: "ios", device: iosDevice });
   });
 }
 
@@ -197,8 +211,15 @@ async function main(step: string | undefined, browser: string | undefined, mode:
   }
 }
 
+// ios's iPhone, which gate simulator makes for the run: a run without one starts itself again under it
+const iosDevice = givenDevice(process.argv.slice(2));
+
 if (import.meta.main) {
-  const [step, browser, mode] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
+  if (step === "run" && browser === "ios" && iosDevice === undefined) {
+    process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
+  }
   try {
     process.exit((await main(step, browser, mode)) ? 0 : 1);
   } catch (error) {

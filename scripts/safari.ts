@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { refuseStale } from "../browser/harness/built.ts";
 import { root } from "../browser/harness/parts.ts";
 import type { PlannedLook } from "../browser/harness/plan.ts";
@@ -12,14 +12,6 @@ import { runDist } from "./dist.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
-// a device of this checkout's own: one another checkout boots or erases would be taken from under a run
-export function deviceName(checkout: string): string {
-  return `ciderui-${basename(checkout)}`;
-}
-
-// an iPhone that lays out 390px wide, apple.com's phone width
-const deviceType = "com.apple.CoreSimulator.SimDeviceType.iPhone-17e";
-
 function run(command: string, args: readonly string[]): string {
   const result = spawnSync(command, args, { encoding: "utf8" });
   if (result.status !== 0) {
@@ -28,160 +20,46 @@ function run(command: string, args: readonly string[]): string {
   return result.stdout;
 }
 
-interface SimDevice {
-  readonly name: string;
-  readonly udid: string;
-  readonly state: string;
-  readonly isAvailable: boolean;
+// an iPhone that lays out 390px wide, apple.com's phone width
+export const simulatorDevice = "iPhone 17e";
+
+// the simulator's id a run on the iPhone is given: OneGate's `gate simulator` makes the device for that run alone and
+// deletes it after, however the run ended
+export const deviceFlag = "--ios-device=";
+
+// the script again under `gate simulator`, which hands it the new iPhone's id: whether that run passed
+// the iPhone `gate simulator` gave this run, if it was given one
+export function givenDevice(args: readonly string[]): string | undefined {
+  return args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
 }
 
-export interface SimRuntime {
-  readonly identifier: string;
-  readonly platform: string;
-  readonly version: string;
-  readonly isAvailable: boolean;
+export function simulatorWords(node: string, script: string, args: readonly string[]): string[] {
+  return ["simulator", simulatorDevice, "newest", "--", node, script, `${deviceFlag}{udid}`, ...args];
 }
 
-interface Simctl {
-  readonly devices: ReadonlyMap<string, readonly SimDevice[]>;
-  readonly runtimes: readonly SimRuntime[];
-}
-
-function field(value: unknown, key: string): unknown {
-  if (typeof value !== "object" || value === null) {
-    return undefined;
+export function onNewSimulator(script: string, args: readonly string[]): boolean {
+  const result = spawnSync("gate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
+  if (result.error !== undefined) {
+    throw new Error(`safari: gate simulator did not start (${result.error.message}): install OneGate's gate on PATH`);
   }
-  const read: unknown = Reflect.get(value, key);
-  return read;
+  return result.status === 0;
 }
 
-function text(value: unknown, key: string): string {
-  const read = field(value, key);
-  if (typeof read !== "string") {
-    throw new Error(`safari: xcrun simctl list --json wrote no ${key} where a device or a runtime has one`);
-  }
-  return read;
-}
-
-export function parseSimctl(json: unknown): Simctl {
-  const devices = field(json, "devices");
-  const runtimes = field(json, "runtimes");
-  if (typeof devices !== "object" || devices === null || !Array.isArray(runtimes)) {
-    throw new Error("safari: xcrun simctl list --json wrote no devices and runtimes");
-  }
-  const lists: [string, unknown][] = Object.entries(devices);
-  const listed: unknown[] = runtimes;
-  return {
-    devices: new Map(
-      lists.map(([runtime, list]) => [
-        runtime,
-        items(list).map(
-          (one): SimDevice => ({
-            name: text(one, "name"),
-            udid: text(one, "udid"),
-            state: text(one, "state"),
-            isAvailable: field(one, "isAvailable") === true,
-          }),
-        ),
-      ]),
-    ),
-    runtimes: listed.map(
-      (one): SimRuntime => ({
-        identifier: text(one, "identifier"),
-        platform: text(one, "platform"),
-        version: text(one, "version"),
-        isAvailable: field(one, "isAvailable") === true,
-      }),
-    ),
-  };
-}
-
-function items(list: unknown): unknown[] {
-  return Array.isArray(list) ? list : [];
-}
-
-function newer(a: SimRuntime, b: SimRuntime): number {
-  return b.version.localeCompare(a.version, "en", { numeric: true });
-}
-
-// a device of a removed runtime is not available
-export function chooseDevice(
-  listed: Simctl,
-  name: string,
-): { readonly device: SimDevice } | { readonly create: string } {
-  const runtimes = listed.runtimes.filter((one) => one.platform === "iOS" && one.isAvailable).toSorted(newer);
-  for (const runtime of runtimes) {
-    const device = listed.devices.get(runtime.identifier)?.find((one) => one.name === name && one.isAvailable);
-    if (device !== undefined) {
-      return { device };
-    }
-  }
-  const newest = runtimes[0];
-  if (newest === undefined) {
-    throw new Error("safari: no iOS simulator runtime is installed (Xcode's Settings, Components)");
-  }
-  return { create: newest.identifier };
-}
-
-// a run that boots the device shuts it down when it ends, however it ended; one booted before it is left on, as
-// someone else's
-export function bootsDevice(chosen: ReturnType<typeof chooseDevice>): boolean {
-  return !("device" in chosen) || chosen.device.state !== "Booted";
-}
-
-// the work runs on the device, then what the device was given back is given back: one this run booted is shut down,
-// failed or stopped by a signal (whose handler's process.exit runs the exit listener), a SIGKILL alone leaving it on
-export async function holdDevice<T>(
-  udid: string,
-  giveBack: () => void,
-  work: (udid: string) => Promise<T>,
-): Promise<T> {
-  process.once("exit", giveBack);
-  try {
-    return await work(udid);
-  } finally {
-    process.off("exit", giveBack);
-    giveBack();
-  }
-}
-
-// the checkout's iPhone, booted and set for Safari's automation, light for the work's length (decision 35)
-export async function onDevice<T>(checkout: string, work: (udid: string) => Promise<T>): Promise<T> {
-  const name = deviceName(checkout);
-  const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
-  const chosen = chooseDevice(parseSimctl(listed), name);
-  const udid =
-    "device" in chosen
-      ? chosen.device.udid
-      : run("xcrun", ["simctl", "create", name, deviceType, chosen.create]).trim();
-  const bootedHere = bootsDevice(chosen);
-  if (bootedHere) {
-    run("xcrun", ["simctl", "boot", udid]);
-  }
-  const appearance = bootedHere ? "light" : run("xcrun", ["simctl", "ui", udid, "appearance"]).trim();
-  return holdDevice(
+// a case reads a light page, as Playwright's are (the console follows the system's appearance, decision 35), in a
+// Safari that takes automation
+export function prepareDevice(udid: string): void {
+  run("xcrun", ["simctl", "ui", udid, "appearance", "light"]);
+  run("xcrun", [
+    "simctl",
+    "spawn",
     udid,
-    () => {
-      giveBackDevice(udid, bootedHere ? { shutDown: true } : { appearance });
-    },
-    async () => {
-      run("xcrun", ["simctl", "ui", udid, "appearance", "light"]);
-      const automation = ["com.apple.mobilesafari", "RemoteAutomationEnabled", "-bool", "true"];
-      run("xcrun", ["simctl", "spawn", udid, "defaults", "write", ...automation]);
-      return work(udid);
-    },
-  );
-}
-
-// logged, not thrown, so the error that ended the run stays the one it reports
-function giveBackDevice(udid: string, back: { readonly shutDown: true } | { readonly appearance: string }): void {
-  const args = "shutDown" in back ? ["shutdown", udid] : ["ui", udid, "appearance", back.appearance];
-  const result = spawnSync("xcrun", ["simctl", ...args], { encoding: "utf8" });
-  if (result.status !== 0) {
-    console.error(
-      `safari: xcrun simctl ${args.join(" ")} failed, so the simulator is left as the run set it: ${result.stderr.trim()}`,
-    );
-  }
+    "defaults",
+    "write",
+    "com.apple.mobilesafari",
+    "RemoteAutomationEnabled",
+    "-bool",
+    "true",
+  ]);
 }
 
 const appearanceScript = 'tell application "System Events" to tell appearance preferences to';
@@ -333,23 +211,31 @@ export const lockedScreen =
   "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown";
 
 interface Arguments {
+  readonly device?: string;
   readonly targets: readonly Target[];
   readonly parts: Parts;
 }
 
 export function parseArguments(args: readonly string[]): Arguments {
   const flags = args.filter((arg) => arg.startsWith("-"));
-  const unknown = flags.filter((flag) => flag !== "--mac" && flag !== "--ios");
+  const device = givenDevice(flags);
+  const unknown = flags.filter((flag) => flag !== "--mac" && flag !== "--ios" && !flag.startsWith(deviceFlag));
   if (unknown.length > 0) {
     throw new Error(`safari: no option ${unknown.join(", ")}: write --mac, --ios or neither (both, the Mac first)`);
   }
   if (flags.includes("--mac") && flags.includes("--ios")) {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
-  const only = (["mac", "ios"] as const).filter((target) => flags.includes(`--${target}`));
+  if (device !== undefined && (device === "" || flags.includes("--mac"))) {
+    throw new Error(`safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which gate simulator gives it`);
+  }
+  // the iPhone given is an --ios run's
+  const only: Target[] =
+    device === undefined ? (["mac", "ios"] as const).filter((target) => flags.includes(`--${target}`)) : ["ios"];
   const targets: Target[] = only.length === 0 ? ["mac", "ios"] : [...only];
   const [first, ...rest] = args.filter((arg) => !arg.startsWith("-"));
-  return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
+  const parts: Parts = first === undefined ? "every part" : [first, ...rest];
+  return device === undefined ? { targets, parts } : { targets, parts, device };
 }
 
 type Ran = { readonly tally: Tally } | { readonly refused: string };
@@ -427,37 +313,55 @@ export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>)
   return "tally" in outcome && outcome.tally.failed === 0;
 }
 
-async function runTarget(target: Target, looks: readonly PlannedLook[], checkout: Checkout): Promise<boolean> {
+async function runTarget(
+  target: Target,
+  device: string | undefined,
+  looks: readonly PlannedLook[],
+  checkout: Checkout,
+): Promise<boolean> {
   const screen = macScreen(
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
   return recordTarget({ record: safariRecord, target, checkout }, async () =>
-    onScreen(screen, stopSignals, async (held) =>
-      macScreenLocked()
-        ? { refused: lockedScreen }
-        : {
-            tally:
-              target === "mac"
-                ? await runSafari(held, { target }, looks)
-                : await onDevice(root, async (device) => runSafari(held, { target, device }, looks)),
-          },
-    ),
+    onScreen(screen, stopSignals, async (held) => {
+      if (macScreenLocked()) {
+        return { refused: lockedScreen };
+      }
+      if (device === undefined) {
+        return { tally: await runSafari(held, { target: "mac" }, looks) };
+      }
+      prepareDevice(device);
+      return { tally: await runSafari(held, { target: "ios", device }, looks) };
+    }),
   );
 }
 
 if (import.meta.main) {
   try {
-    const { targets, parts } = parseArguments(process.argv.slice(2));
-    const looks = await tables(parts).catch((error: unknown) => {
-      throw new Error(`safari: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
-    });
-    runDist();
-    refuseStale();
+    const args = process.argv.slice(2);
+    const { targets, parts, device } = parseArguments(args);
+    const here = targets.includes("mac") || device !== undefined;
+    const looks = here
+      ? await tables(parts).catch((error: unknown) => {
+          throw new Error(`safari: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        })
+      : [];
+    if (here) {
+      runDist();
+      refuseStale();
+    }
     const checkout = readCheckout("safari");
     let passed = true;
     for (const target of targets) {
-      passed = (await runTarget(target, looks, checkout)) && passed;
+      const ran =
+        target === "ios" && device === undefined
+          ? onNewSimulator(
+              import.meta.filename,
+              args.filter((arg) => arg !== "--ios"),
+            )
+          : await runTarget(target, device, looks, checkout);
+      passed = ran && passed;
     }
     process.exit(passed ? 0 : 1);
   } catch (error) {
