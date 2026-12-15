@@ -15,11 +15,11 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
 @Test(arguments: [
   DataCase(
     testDescription: "a dl of no items", node: DescriptionList(items: [], id: "facts"),
-    want: #"<dl id="facts" class="cui-dl"></dl>"#),
+    want: #"<dl id="facts" class="cui-description-list"></dl>"#),
   DataCase(
     testDescription: "a dl item of no term",
     node: DescriptionList(items: [DescriptionList.Item(term: "", details: ["v"])]),
-    want: #"<dl class="cui-dl"><div><dt></dt><dd>v</dd></div></dl>"#),
+    want: #"<dl class="cui-description-list"><div><dt></dt><dd>v</dd></div></dl>"#),
   DataCase(testDescription: "an accordion of no items", node: Accordion(items: []), want: ""),
   DataCase(
     testDescription: "an option group of no options", node: storage(value: nil, options: []),
@@ -28,13 +28,13 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
     testDescription: "an option of no value",
     node: storage(value: "", options: [OptionGroup.Option(value: "", title: "Any")]),
     want:
-      #"<input checked name="storage" type="radio" value="" id="storage-0" class="cui-option-input">"#
+      #"<input checked name="storage" type="radio" value="" id="storage-0" class="cui-option-group-input">"#
   ),
   DataCase(
     testDescription: "a value no option has, checking none",
     node: storage(value: "1TB", options: [OptionGroup.Option(value: "256", title: "256GB")]),
     want:
-      #"<input name="storage" type="radio" value="256" id="storage-0" class="cui-option-input">"#
+      #"<input name="storage" type="radio" value="256" id="storage-0" class="cui-option-group-input">"#
   ),
   DataCase(
     testDescription: "two options of one value, the first checked",
@@ -45,7 +45,7 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
         OptionGroup.Option(value: "256", title: "256 GB"),
       ]),
     want:
-      #"<input checked name="storage" type="radio" value="256" id="storage-0" class="cui-option-input"><label for="storage-0" class="cui-option-label"><span class="cui-option-title">256GB</span></label></div><div class="cui-option"><input name="storage" type="radio" value="256" id="storage-1" class="cui-option-input">"#
+      #"<input checked name="storage" type="radio" value="256" id="storage-0" class="cui-option-group-input"><label for="storage-0" class="cui-option-group-label"><span class="cui-option-group-title">256GB</span></label></div><div class="cui-option-group"><input name="storage" type="radio" value="256" id="storage-1" class="cui-option-group-input">"#
   ),
   DataCase(
     testDescription: "an empty message, for a script to fill", node: Message(content: .line([])),
@@ -64,6 +64,6 @@ func dataRendersWhateverItIs(_ data: DataCase) {
   let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render().html
   #expect(
     got
-      == #"<div class="cui-field"><input name="email" placeholder=" " type="email" id="email" class="cui-field-input" aria-invalid="true"><label for="email" class="cui-field-label">Email</label></div>"#,
+      == #"<div class="cui-text-field"><input name="email" placeholder=" " type="email" id="email" class="cui-text-field-input" aria-invalid="true"><label for="email" class="cui-text-field-label">Email</label></div>"#,
     "got: \(got)")
 }

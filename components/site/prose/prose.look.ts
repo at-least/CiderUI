@@ -132,7 +132,7 @@ export const table = look(import.meta.dirname, [
     widths: [1200],
     checks: [
       {
-        target: `${prose} .cui-btn`,
+        target: `${prose} .cui-pill-button`,
         want: kit(
           "a button in the text keeps its own white and no underline: the text's link rule leaves a part's link alone",
           { color: "rgb(255, 255, 255)", "text-decoration-line": "none" },

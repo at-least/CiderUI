@@ -94,15 +94,17 @@ import TypedHTML
 
 @Test func aPagesMainClassOfTheKitsIsRefused() {
   let line = #line + 1
-  let part = owner(of: Page(lang: "en", title: "Store", main: [], mainClass: ["cui-btn"]))
+  let part = owner(of: Page(lang: "en", title: "Store", main: [], mainClass: ["cui-pill-button"]))
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-btn")
+      $0.isAt(
+        #fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-pill-button")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-btn")
+      $0.isAt(
+        #fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-pill-button")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -223,7 +225,7 @@ import TypedHTML
 
 @Test func aPartGivenAKitClassIsRefused() {
   let line = #line + 1
-  let part = PillButton(label: "Buy", action: .button(), class: ["cui-btn-full-width"])
+  let part = PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])
   let got = written(part)
   #expect(
     got.checked.contains {
@@ -231,7 +233,7 @@ import TypedHTML
         #fileID, line,
         rule:
           "PillButton class: the class is the kit's, written by its parts",
-        value: "cui-btn-full-width")
+        value: "cui-pill-button-full-width")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
@@ -239,7 +241,7 @@ import TypedHTML
         #fileID, line,
         rule:
           "PillButton class: the class is the kit's, written by its parts",
-        value: "cui-btn-full-width")
+        value: "cui-pill-button-full-width")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -412,7 +414,7 @@ private func owner(of page: Page) -> Document {
 
 @Test func aLinkOfAnEmptyURLIsWrittenWithNoHref() {
   let got = PillButton(label: "Buy", action: .link("")).render().html
-  #expect(got == #"<a class="cui-btn">Buy</a>"#, "got: \(got)")
+  #expect(got == #"<a class="cui-pill-button">Buy</a>"#, "got: \(got)")
 }
 
 @Test func aPostOfAnEmptyURLIsWrittenWithNoForm() {
@@ -421,15 +423,17 @@ private func owner(of page: Page) -> Document {
     ariaLabel: "Global", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"
   ).render().html
   #expect(
-    got.contains(#"<li><button type="button" class="cui-globalnav-link">Sign Out</button></li>"#),
+    got.contains(#"<li><button type="button" class="cui-global-nav-link">Sign Out</button></li>"#),
     "got: \(got)")
   #expect(!got.contains("<form"), "got: \(got)")
 }
 
 @Test func aClassOfTheKitsIsLeftOutAndThePagesKept() {
-  let got = PillButton(label: "Buy", action: .button(), class: ["cui-btn-full-width", "buy"])
-    .render().html
-  #expect(got == #"<button type="button" class="cui-btn buy">Buy</button>"#, "got: \(got)")
+  let got = PillButton(
+    label: "Buy", action: .button(), class: ["cui-pill-button-full-width", "buy"]
+  )
+  .render().html
+  #expect(got == #"<button type="button" class="cui-pill-button buy">Buy</button>"#, "got: \(got)")
 }
 
 @Test func scriptDataOfThePartsOwnNameIsLeftOut() {
@@ -438,7 +442,7 @@ private func owner(of page: Page) -> Document {
     scriptData: [PillButton.ScriptData(name: "variant", value: "x")]
   ).render().html
   #expect(
-    got == #"<button type="button" class="cui-btn" data-variant="secondary">Buy</button>"#,
+    got == #"<button type="button" class="cui-pill-button" data-variant="secondary">Buy</button>"#,
     "got: \(got)")
 }
 

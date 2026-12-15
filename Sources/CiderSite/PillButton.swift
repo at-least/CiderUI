@@ -27,7 +27,8 @@ public struct PillButton: PhrasingPart {
     }
     dataset += scriptData.compactMap(\.attribute)
     refused += scriptData.flatMap(\.refused)
-    let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + `class`
+    let classes =
+      (fullWidth ? [Kit.pillButton, Kit.pillButtonFullWidth] : [Kit.pillButton]) + `class`
     switch action {
     case .link(let href):
       let href = site.linkTarget(href, named: "PillButton action's URL", refusing: &refused)

@@ -161,7 +161,7 @@ let consoleExamples: [Example] = [
         })
     ]
   },
-  Example(console: "btn", id: "variants") {
+  Example(console: "button", id: "variants") {
     [
       row([
         button("Compare"), button("Resolve", variant: .filled), button("See All", variant: .plain),
@@ -171,10 +171,10 @@ let consoleExamples: [Example] = [
       ])
     ]
   },
-  Example(console: "btn", id: "sizes") {
+  Example(console: "button", id: "sizes") {
     [row([button("Small", size: .small), button("Medium"), button("Large", size: .large)])]
   },
-  Example(console: "btn", id: "disabled") {
+  Example(console: "button", id: "disabled") {
     [
       row([
         button("Compare", disabled: true), button("Resolve", variant: .filled, disabled: true),
@@ -184,17 +184,17 @@ let consoleExamples: [Example] = [
     ]
   },
   // an icon button is the kit's classes on a button (decision 55), which only the kit can write
-  Example(console: "btn", id: "icon") {
+  Example(console: "button", id: "icon") {
     [
       Button(
-        type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
+        type: .button, class: [Kit.button, Kit.buttonIcon], aria: ARIA(label: "Copy"),
         children: [Lucide.copy()])
     ]
   },
-  Example(console: "btn", id: "alone") {
+  Example(console: "button", id: "alone") {
     [P(children: [button("Compare")])]
   },
-  Example(console: "btn", id: "row") {
+  Example(console: "button", id: "row") {
     [
       Div(
         class: ["flex", "w-[300px]"],
@@ -204,22 +204,22 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  Example(console: "btn", id: "aria-disabled") {
+  Example(console: "button", id: "aria-disabled") {
     [
       ConsoleButton(
         label: "See All", action: .link("#all"), aria: ARIA(disabled: true))
     ]
   },
-  Example(console: "btn", id: "icon-sizes") {
+  Example(console: "button", id: "icon-sizes") {
     [
       Div(
         class: ["flex", "gap-3"],
         children: [
           Button(
-            type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
+            type: .button, class: [Kit.button, Kit.buttonIcon], aria: ARIA(label: "Copy"),
             dataset: [DataAttribute(name: "size", value: "sm")], children: [Lucide.copy()]),
           Button(
-            type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
+            type: .button, class: [Kit.button, Kit.buttonIcon], aria: ARIA(label: "Copy"),
             dataset: [DataAttribute(name: "size", value: "lg")], children: [Lucide.copy()]),
         ])
     ]
@@ -391,7 +391,7 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  Example(console: "dl", id: "dl") {
+  Example(console: "description-list", id: "dl") {
     [
       ConsoleDescriptionList(items: [
         ConsoleDescriptionList.Item(term: "Release", details: ["2.4.1"]),
@@ -402,13 +402,13 @@ let consoleExamples: [Example] = [
       ])
     ]
   },
-  Example(console: "empty", id: "small") {
+  Example(console: "empty-state", id: "small") {
     [
       ConsoleEmptyState(
         size: .small, title: "No Data", detail: "Nothing was reported in this period.")
     ]
   },
-  Example(console: "empty", id: "large") {
+  Example(console: "empty-state", id: "large") {
     [
       ConsoleEmptyState(
         size: .large, title: "No Projects", detail: "Create a project to get a DSN for your app.")
@@ -515,10 +515,10 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  Example(console: "menu", id: "menu") {
+  Example(console: "sidebar", id: "menu") {
     [
       Div(
-        class: [Kit.menu],
+        class: [Kit.sidebarMenu],
         children: [
           try piece(
             of: crashCartSidebar(), tag: "div", holding: "cui-console-sidebar-body", inside: true)
@@ -526,13 +526,13 @@ let consoleExamples: [Example] = [
       )
     ]
   },
-  Example(console: "menu", id: "long") {
+  Example(console: "sidebar", id: "long") {
     [
       Div(
         class: ["w-48"],
         children: [
           Div(
-            class: [Kit.menu],
+            class: [Kit.sidebarMenu],
             children: [
               try piece(
                 of: ConsoleSidebar(
@@ -678,9 +678,9 @@ let consoleExamples: [Example] = [
   Example(console: "sidebar", id: "sidebar") {
     [Div(class: [Kit.page], children: [crashCartSidebar()])]
   },
-  Example(console: "skip", id: "skip") {
+  Example(console: "sidebar", id: "skip") {
     [
-      try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
+      try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-sidebar-skip"),
       Div(
         class: [Kit.page],
         children: [Main(id: MainLandmark.id, tabindex: -1, children: ["The page"])]),

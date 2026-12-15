@@ -124,8 +124,11 @@ const examples = readExamples();
 // the control: a sweep that reads no control passes every example having held nothing
 test("the sweep reads a button's target", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
-  const button = examples.find((example) => example.part === "btn" && example.id === "default");
-  expect(button, "components/site/btn/examples/default.html is gone: name another example with a button").toBeDefined();
+  const button = examples.find((example) => example.part === "pill-button" && example.id === "default");
+  expect(
+    button,
+    "components/site/pill-button/examples/default.html is gone: name another example with a button",
+  ).toBeDefined();
   if (button !== undefined) {
     expect(await controlsOf(browser, button)).not.toEqual([]);
   }

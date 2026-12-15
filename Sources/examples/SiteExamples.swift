@@ -34,27 +34,27 @@ let siteExamples: [Example] = [
       ])
     ]
   },
-  Example(site: "btn", id: "default") { [buy()] },
-  Example(site: "btn", id: "full-width") {
+  Example(site: "pill-button", id: "default") { [buy()] },
+  Example(site: "pill-button", id: "full-width") {
     [PillButton(label: "Buy", action: .link("#buy"), fullWidth: true)]
   },
-  Example(site: "btn", id: "full-width-button") {
+  Example(site: "pill-button", id: "full-width-button") {
     [PillButton(label: "Buy", action: .button(), fullWidth: true)]
   },
-  Example(site: "btn", id: "icon") {
+  Example(site: "pill-button", id: "icon") {
     [PillButton(label: "Added", action: .button(), icon: Lucide.check())]
   },
-  Example(site: "btn", id: "sizes") { [buy(), buy(size: .large)] },
-  Example(site: "btn", id: "variants") {
+  Example(site: "pill-button", id: "sizes") { [buy(), buy(size: .large)] },
+  Example(site: "pill-button", id: "variants") {
     [buy(), buy(variant: .secondary), buy(variant: .secondaryNeutral)]
   },
-  Example(site: "btn", id: "disabled") {
+  Example(site: "pill-button", id: "disabled") {
     [
       PillButton(label: "Buy", action: .button(disabled: true)),
       PillButton(label: "Buy", action: .button(disabled: true), variant: .secondary),
     ]
   },
-  Example(site: "btn", id: "dark") {
+  Example(site: "pill-button", id: "dark") {
     [
       Section(
         class: [Scheme.dark.class],
@@ -64,13 +64,13 @@ let siteExamples: [Example] = [
         ])
     ]
   },
-  Example(site: "btn", id: "dark-neutral") {
+  Example(site: "pill-button", id: "dark-neutral") {
     [Section(class: [Scheme.dark.class], children: [buy(variant: .secondaryNeutral)])]
   },
-  Example(site: "field", id: "field") {
+  Example(site: "text-field", id: "field") {
     [TextField(id: "email", type: .email, label: "Email", autocomplete: .email)]
   },
-  Example(site: "field", id: "long") {
+  Example(site: "text-field", id: "long") {
     [
       TextField(
         id: "email", type: .email,
@@ -78,51 +78,51 @@ let siteExamples: [Example] = [
         autocomplete: .email)
     ]
   },
-  Example(site: "field", id: "filled") {
+  Example(site: "text-field", id: "filled") {
     [
       TextField(
         id: "zip", label: "ZIP Code", value: "10001", autocomplete: .postalCode)
     ]
   },
-  Example(site: "field", id: "error") {
+  Example(site: "text-field", id: "error") {
     [
       TextField(
         id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: .email,
         validity: .error("Please enter a valid email address."))
     ]
   },
-  Example(site: "field", id: "disabled") {
+  Example(site: "text-field", id: "disabled") {
     [
       TextField(
         id: "sender", label: "Sender Name", autocomplete: .name, disabled: true)
     ]
   },
-  Example(site: "field", id: "prefix") {
+  Example(site: "text-field", id: "prefix") {
     [TextField(id: "amount", label: "Other Amount", prefix: "$")]
   },
-  Example(site: "field", id: "help") {
+  Example(site: "text-field", id: "help") {
     [
       TextField(
         id: "account", type: .email, label: "Account Email", autocomplete: .email,
         help: "The same one you use in the app.")
     ]
   },
-  Example(site: "footer", id: "footer") {
+  Example(site: "global-footer", id: "footer") {
     [GlobalFooter(copyright: "Example Inc.", href: "/company/")]
   },
-  Example(site: "globalnav", id: "globalnav") {
+  Example(site: "global-nav", id: "globalnav") {
     [nav(GlobalNav.Link(label: "Support", action: .link("/support")))]
   },
-  Example(site: "globalnav", id: "post") {
+  Example(site: "global-nav", id: "post") {
     [nav(GlobalNav.Link(label: "Sign Out", action: .post("/signout")))]
   },
-  Example(site: "globalnav", id: "after") {
+  Example(site: "global-nav", id: "after") {
     [
       nav(GlobalNav.Link(label: "Support", action: .link("/support"))),
       A(href: "#after", class: ["after"], children: ["After"]),
     ]
   },
-  Example(site: "globalnav", id: "scrolled") {
+  Example(site: "global-nav", id: "scrolled") {
     [
       nav(GlobalNav.Link(label: "Support", action: .link("/support"))),
       Div(class: ["h-[2000px]"], children: []),
@@ -131,13 +131,13 @@ let siteExamples: [Example] = [
       A(href: "#target", class: ["to"], children: ["To"]),
     ]
   },
-  Example(site: "option", id: "option") {
+  Example(site: "option-group", id: "option") {
     [
       OptionGroup(
         name: "storage", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")])
     ]
   },
-  Example(site: "option", id: "checked") {
+  Example(site: "option-group", id: "checked") {
     [
       OptionGroup(
         name: "model", value: "pro",
@@ -146,14 +146,14 @@ let siteExamples: [Example] = [
         ])
     ]
   },
-  Example(site: "option", id: "disabled") {
+  Example(site: "option-group", id: "disabled") {
     [
       OptionGroup(
         name: "storage", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")],
         disabled: true)
     ]
   },
-  Example(site: "option", id: "disabled-checked") {
+  Example(site: "option-group", id: "disabled-checked") {
     [
       OptionGroup(
         name: "model", value: "pro",
@@ -162,7 +162,7 @@ let siteExamples: [Example] = [
         ], disabled: true)
     ]
   },
-  Example(site: "link", id: "inline") {
+  Example(site: "text-link", id: "inline") {
     [
       P(children: [
         "Read the ", TextLink(href: "#guide", children: ["guide"]), " first.",
@@ -191,7 +191,7 @@ let siteExamples: [Example] = [
         ])
     ]
   },
-  Example(site: "dl", id: "dl") {
+  Example(site: "description-list", id: "dl") {
     [
       DescriptionList(
         items: [

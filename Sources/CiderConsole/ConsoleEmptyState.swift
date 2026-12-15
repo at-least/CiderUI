@@ -13,13 +13,13 @@ public struct ConsoleEmptyState: FlowPart {
     let title = title.named("ConsoleEmptyState title", at: site)
     var inside: [any Flow] = []
     if size == .large {
-      inside.append(Lucide.inbox(class: [Kit.emptyIcon], fileID: fileID, line: line))
+      inside.append(Lucide.inbox(class: [Kit.emptyStateIcon], fileID: fileID, line: line))
     }
-    inside.append(P(class: [Kit.emptyTitle], children: [title], fileID: fileID, line: line))
-    inside += site.optionalP(Kit.emptyDetail, words: detail)
+    inside.append(P(class: [Kit.emptyStateTitle], children: [title], fileID: fileID, line: line))
+    inside += site.optionalP(Kit.emptyStateDetail, words: detail)
     content = [
       Div(
-        class: [Kit.empty],
+        class: [Kit.emptyState],
         dataset: [DataAttribute(name: "size", value: size.value, fileID: fileID, line: line)],
         children: inside, fileID: fileID, line: line)
     ]

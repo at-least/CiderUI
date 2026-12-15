@@ -8,9 +8,9 @@ package enum Kit {
   static let bannerBody: Class = "cui-console-banner-body"
   static let bannerActions: Class = "cui-console-banner-actions"
   static let bannerIcon: Class = "cui-console-banner-icon"
-  package static let btn: Class = "cui-console-btn"
-  package static let btnIcon: Class = "cui-console-btn-icon"
-  static let skip: Class = "cui-console-skip"
+  package static let button: Class = "cui-console-button"
+  package static let buttonIcon: Class = "cui-console-button-icon"
+  static let sidebarSkip: Class = "cui-console-sidebar-skip"
   static let card: Class = "cui-console-card"
   static let cardTitle: Class = "cui-console-card-title"
   static let cardHeader: Class = "cui-console-card-header"
@@ -37,11 +37,11 @@ package enum Kit {
   static let disclosure: Class = "cui-console-disclosure"
   static let disclosureSummary: Class = "cui-console-disclosure-summary"
   static let disclosureChevron: Class = "cui-console-disclosure-chevron"
-  static let dl: Class = "cui-console-dl"
-  static let empty: Class = "cui-console-empty"
-  static let emptyIcon: Class = "cui-console-empty-icon"
-  static let emptyTitle: Class = "cui-console-empty-title"
-  static let emptyDetail: Class = "cui-console-empty-detail"
+  static let descriptionList: Class = "cui-console-description-list"
+  static let emptyState: Class = "cui-console-empty-state"
+  static let emptyStateIcon: Class = "cui-console-empty-state-icon"
+  static let emptyStateTitle: Class = "cui-console-empty-state-title"
+  static let emptyStateDetail: Class = "cui-console-empty-state-detail"
   static let field: Class = "cui-console-field"
   static let fieldLabel: Class = "cui-console-field-label"
   static let fieldInput: Class = "cui-console-field-input"
@@ -65,11 +65,11 @@ package enum Kit {
   static let sidebarBody: Class = "cui-console-sidebar-body"
   static let sidebarFooter: Class = "cui-console-sidebar-footer"
   static let sidebarOpen: Class = "cui-console-sidebar-open"
-  package static let menu: Class = "cui-console-menu"
-  static let menuTitle: Class = "cui-console-menu-title"
-  static let menuRule: Class = "cui-console-menu-rule"
-  static let menuItem: Class = "cui-console-menu-item"
-  static let menuLabel: Class = "cui-console-menu-label"
+  package static let sidebarMenu: Class = "cui-console-sidebar-menu"
+  static let sidebarMenuTitle: Class = "cui-console-sidebar-menu-title"
+  static let sidebarMenuRule: Class = "cui-console-sidebar-menu-rule"
+  static let sidebarMenuItem: Class = "cui-console-sidebar-menu-item"
+  static let sidebarMenuLabel: Class = "cui-console-sidebar-menu-label"
   static let status: Class = "cui-console-status"
   static let statusMark: Class = "cui-console-status-mark"
   static let statusDetail: Class = "cui-console-status-detail"
@@ -81,15 +81,19 @@ package enum Kit {
   static let tab: Class = "cui-console-tab"
 
   static let classes: [Class] = [
-    badge, banner, bannerTitle, bannerBody, bannerActions, bannerIcon, btn, btnIcon, skip, card,
+    badge, banner, bannerTitle, bannerBody, bannerActions, bannerIcon, button, buttonIcon,
+    sidebarSkip, card,
     cardTitle, cardHeader, chart, chartGrid, chartScale, chartEmpty, chartSVG, chartMark, chartBar,
     chartPlot, chartAxis, checkbox, checkboxInput, checkboxBox, code, link, linkBack, content,
     contentMain, dialog, dialogTitle, dialogActions, disclosure, disclosureSummary,
-    disclosureChevron, dl, empty, emptyIcon, emptyTitle, emptyDetail, field, fieldLabel, fieldInput,
+    disclosureChevron, descriptionList, emptyState, emptyStateIcon, emptyStateTitle,
+    emptyStateDetail, field, fieldLabel, fieldInput,
     fieldError, select, selectChevron, header, headerDetail, list, listRow, listTitle, listDetail,
     message, page, prose, section, sidebar, sidebarHeader, sidebarWordmark, sidebarClose,
-    sidebarBody, sidebarFooter, sidebarOpen, menu, menuTitle, menuRule, menuItem,
-    menuLabel, status, statusMark, statusDetail, table, tableLink, tableDetail, tableFigure, tabs,
+    sidebarBody, sidebarFooter, sidebarOpen, sidebarMenu, sidebarMenuTitle, sidebarMenuRule,
+    sidebarMenuItem,
+    sidebarMenuLabel, status, statusMark, statusDetail, table, tableLink, tableDetail, tableFigure,
+    tabs,
     tab,
   ]
 

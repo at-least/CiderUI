@@ -68,7 +68,7 @@ for (const width of [320, 390, 834, 1600]) {
               ? Math.round(main.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(main).paddingLeft))
               : null;
           })(),
-          footer: left(document.querySelector(".cui-footer-copyright")),
+          footer: left(document.querySelector(".cui-global-footer-copyright")),
         };
       });
       expect(got.sheets, `/${path}: dist/site.css and the theme's read`).toBe(2);

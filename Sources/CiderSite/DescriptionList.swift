@@ -1,7 +1,7 @@
 import CiderKit
 public import TypedHTML
 
-/// Each term and its value in a `<div>`: dl.css selects `dl > div > dt`.
+/// Each term and its value in a `<div>`: description-list.css selects `dl > div > dt`.
 public struct DescriptionList: FlowPart {
   public let content: [any Flow]
 
@@ -21,7 +21,9 @@ public struct DescriptionList: FlowPart {
         fileID: fileID, line: line)
     }
     content = [
-      Dl(id: id, class: [Kit.dl] + `class`, groups: .divs(rows), fileID: fileID, line: line),
+      Dl(
+        id: id, class: [Kit.descriptionList] + `class`, groups: .divs(rows), fileID: fileID,
+        line: line),
       refused,
     ]
   }

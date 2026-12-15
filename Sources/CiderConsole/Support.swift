@@ -20,13 +20,6 @@ extension CallSite {
       children: children, fileID: fileID, line: line)
   }
 
-  func header(_ heading: [any Flow], detail: String?) -> Header {
-    Header(
-      class: [Kit.header], children: heading + optionalP(Kit.headerDetail, words: detail),
-      fileID: fileID,
-      line: line)
-  }
-
   func sidebarButton(
     _ icon: Lucide.Icon, ariaLabel: Words, kit: Class,
     popovertargetaction: Popovertargetaction? = nil,
@@ -34,7 +27,7 @@ extension CallSite {
   ) -> Button {
     Button(
       popovertarget: Kit.sidebarID, popovertargetaction: popovertargetaction, type: .button,
-      class: [Kit.btn, Kit.btnIcon, kit], autofocus: autofocus,
+      class: [Kit.button, Kit.buttonIcon, kit], autofocus: autofocus,
       aria: ARIA(label: ariaLabel, fileID: fileID, line: line),
       dataset: [DataAttribute(name: "variant", value: "plain", fileID: fileID, line: line)],
       children: [icon([], fileID, line)], fileID: fileID, line: line)

@@ -49,7 +49,7 @@ public struct GlobalNav: FlowPart {
             ], fileID: link.site.fileID, line: link.site.line))
       } else {
         // a button and a hidden form apart, not the <li> wrapping a <form>: the rows are
-        // li:has(> .cui-globalnav-link), and a form between drew the item full size in a closed phone bar
+        // li:has(> .cui-global-nav-link), and a form between drew the item full size in a closed phone bar
         let form = link.url.map { _ in Kit.globalNavPostForm(number: place + 1) }
         items.append(
           Li(

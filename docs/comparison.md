@@ -178,7 +178,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | # | Go | Swift | Where |
 |---|---|---|---|
 | 1 | a `cui-` class the page's set lacks, with the nearest named (`TestCheckMarkupRefusesAClassTheKitLacks`), written by a part | a part writes only its set's `Kit` constants, each held to the stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`, `theConsoleSheetsClassesAreTheClassesTheConsoleWrites`), and each class an example writes is one of its set's (`eachKitClassAnExampleWritesIsOneOfItsSets`) | ported |
-| 2 | the same, on a site's own element (`Div(class: ["cui-btn"])`) | CiderLint refuses the `cui-` string in a site's sources at build, naming the part or the style to use (`siteFindings`; scripts/plugin.sh's fixture); a kit class given to a part is refused (the site set's row 35, the console set's row 66) | ported |
+| 2 | the same, on a site's own element (`Div(class: ["cui-pill-button"])`) | CiderLint refuses the `cui-` string in a site's sources at build, naming the part or the style to use (`siteFindings`; scripts/plugin.sh's fixture); a kit class given to a part is refused (the site set's row 35, the console set's row 66) | ported |
 | 3 | a class of the other set, written by a part | `eachKitClassAnExampleWritesIsOneOfItsSets` reads each set's classes from its parts' stylesheets | ported |
 | 4 | the same, by a site: a site part in a console page | `ConsoleContent(children:)` takes any `Flow`, a `PillButton` too, and no site made the mistake: crashcart's history and ciderui's from 2026-12-04 (searched 2026-12-11) put no site part in a console page | dropped |
 | 5 | a class named by both sets' parts (`TestTheSetsOfClassesAreThoseOfThePartsFolders`) | `noClassIsNamedByBothSetsParts` | ported |

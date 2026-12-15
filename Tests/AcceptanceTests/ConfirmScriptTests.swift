@@ -14,7 +14,7 @@ import TypedHTML
     html.contains(#"<script src="\#(path)" defer></script></head>"#), "got: \(html)")
   #expect(
     html.contains(
-      #"<dialog id="cui-console-confirm" class="cui-console-dialog" aria-describedby="cui-console-confirm-body" aria-labelledby="cui-console-confirm-title"><h2 id="cui-console-confirm-title" class="cui-console-dialog-title"></h2><div id="cui-console-confirm-body"><p id="cui-console-confirm-detail"></p></div><form method="dialog" class="cui-console-dialog-actions"><button type="submit" value="cancel" class="cui-console-btn">Cancel</button><button type="submit" value="ok" id="cui-console-confirm-action" class="cui-console-btn" hidden data-variant="filled"></button></form></dialog></body>"#
+      #"<dialog id="cui-console-confirm" class="cui-console-dialog" aria-describedby="cui-console-confirm-body" aria-labelledby="cui-console-confirm-title"><h2 id="cui-console-confirm-title" class="cui-console-dialog-title"></h2><div id="cui-console-confirm-body"><p id="cui-console-confirm-detail"></p></div><form method="dialog" class="cui-console-dialog-actions"><button type="submit" value="cancel" class="cui-console-button">Cancel</button><button type="submit" value="ok" id="cui-console-confirm-action" class="cui-console-button" hidden data-variant="filled"></button></form></dialog></body>"#
     ), "got: \(html)")
 }
 

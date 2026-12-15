@@ -1,5 +1,4 @@
 import Foundation
-import OneGate
 import Testing
 
 @testable import CiderGate
@@ -33,7 +32,8 @@ import Testing
     #expect(sourceRuleFindings(in: file, text: planted[0]).isEmpty, "\(file)")
   }
   for file in [
-    "scripts/pw.ts", "components/site/btn/btn.look.ts", "browser/zola/list/list.look.ts",
+    "scripts/pw.ts", "components/site/pill-button/pill-button.look.ts",
+    "browser/zola/list/list.look.ts",
   ] {
     #expect(sourceRuleFindings(in: file, text: planted[0]).count == 1, "\(file)")
   }
@@ -45,9 +45,10 @@ import Testing
 }
 
 @Test func aPatternsStarIsOneName() {
-  #expect(matches("components/site/btn/btn.look.ts", pattern: "components/*/*/*.look.ts"))
+  #expect(
+    matches("components/site/pill-button/pill-button.look.ts", pattern: "components/*/*/*.look.ts"))
   // joined, so the repository's pointers test reads no path of a file that is not there
-  let deeper = ["components", "site", "btn", "x", "btn.look.ts"].joined(separator: "/")
+  let deeper = ["components", "site", "btn", "x", "pill-button.look.ts"].joined(separator: "/")
   #expect(!matches(deeper, pattern: "components/*/*/*.look.ts"))
   #expect(
     !matches(
@@ -99,12 +100,26 @@ import Testing
     .why == "1 errors outside any test")
 }
 
-@Test func aBrowserRefusalKeepsEachFailureItsRerunAndTheTally() {
-  let output =
-    "··F\n\n✘ [webkit] a (f.spec.ts)\nwhy\nrerun: npm run pw -- f\n\npw: 1 failed, 2 passed"
+@Test func aBrowserRefusalSaysEachFailuresPlaceItsMessagesAndItsRerun() throws {
+  let failures = try JSONDecoder().decode(
+    [BrowserFailure].self,
+    from: Data(
+      #"""
+      [{"place":"browser/look/look.spec.ts:40","title":"[webkit] pill-button default","messages":["a wrong color\nwant red"],
+        "rerun":"npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'"},
+       {"place":"outside any test","title":"","messages":["a setup failed"],"rerun":"npm run pw"}]
+      """#.utf8))
   #expect(
-    why(output, marks: browserMarks)
-      == "✘ [webkit] a (f.spec.ts)\nrerun: npm run pw -- f\npw: 1 failed, 2 passed")
+    failureLines(failures)
+      == """
+      ✘ [webkit] pill-button default (browser/look/look.spec.ts:40)
+        a wrong color
+        want red
+        rerun: npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'
+      ✘ outside any test
+        a setup failed
+        rerun: npm run pw
+      """)
 }
 
 @Test func theExamplesDifferWhereTheTreeLacksOrHoldsOtherwise() throws {

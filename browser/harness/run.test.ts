@@ -163,10 +163,10 @@ test("focus presses Tab from a mark at the page's start until the target has it,
 test("a pointer at rest hovering a kit part is refused, unless the driver's hover sticks", async () => {
   const driver = new LoggedDriver();
   driver.standIn(bareCorner, () => [3, 797]);
-  driver.standIn(hoveredParts, () => ["div.cui-console-page", "a.cui-btn"]);
+  driver.standIn(hoveredParts, () => ["div.cui-console-page", "a.cui-pill-button"]);
   await assert.rejects(
     rest(driver),
-    /^Error: the pointer at rest \(3, 797\) hovers div\.cui-console-page > a\.cui-btn: a later check would read it hovered$/,
+    /^Error: the pointer at rest \(3, 797\) hovers div\.cui-console-page > a\.cui-pill-button: a later check would read it hovered$/,
   );
   driver.stickyHover = true;
   driver.log.length = 0;
@@ -216,11 +216,11 @@ test("a token's want is the value the page computes for it beside the target, it
   ]);
   driver.standIn(readValues, () => ({ color: "red", "padding-top": "16px" }));
   driver.standIn(computeTokens, () => ["16px"]);
-  const checked = { label: "x", target: ".cui-btn", pseudo: "::before", wants, css: "btn.css" };
+  const checked = { label: "x", target: ".cui-pill-button", pseudo: "::before", wants, css: "pill-button.css" };
   assert.deepEqual(await judge(driver, checked), { pass: true, message: "x: every property is its want" });
   assert.deepEqual(driver.log, [
-    'readValues {"selector":".cui-btn","pseudo":"::before","props":["color","padding-top"]}',
-    'computeTokens {"selector":".cui-btn","pairs":[["padding-top","1rem"]]}',
+    'readValues {"selector":".cui-pill-button","pseudo":"::before","props":["color","padding-top"]}',
+    'computeTokens {"selector":".cui-pill-button","pairs":[["padding-top","1rem"]]}',
   ]);
   driver.standIn(computeTokens, () => ["15px"]);
   const failed = await judge(driver, checked);

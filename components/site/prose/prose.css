@@ -141,7 +141,7 @@
       font-weight: 600;
     }
 
-    /* a part's link (cui-btn, cui-link) keeps its own look: at the same weight as
+    /* a part's link (cui-pill-button, cui-text-link) keeps its own look: at the same weight as
        this rule, which comes later, it would take the prose link's color */
     & :where(a:not([class*="cui-"])) {
       color: var(--cui-c-link);

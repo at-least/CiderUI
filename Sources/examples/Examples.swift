@@ -33,7 +33,7 @@ let confirmScript = (path: "dist/console-confirm.js", text: ConsoleConfirmDialog
 let everyExample = siteExamples + consoleExamples
 
 /// Decision 47: no Swift part writes the Zola theme's footer directory.
-let handWritten: Set = ["components/site/footer/examples/directory.html"]
+let handWritten: Set = ["components/site/global-footer/examples/directory.html"]
 
 struct Example: Sendable, CustomStringConvertible {
   let path: String

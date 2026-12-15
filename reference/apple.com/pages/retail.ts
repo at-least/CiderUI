@@ -59,9 +59,9 @@ export function retailProbes(): Probe[] {
       '><option value="">Select</option></select><span class="form-dropdown-chevron" aria-hidden="true"></span></div>'
     );
   };
-  const plainField = field({ id: "cui-field", labelClass: "", inputClass: "" });
+  const plainField = field({ id: "cui-text-field", labelClass: "", inputClass: "" });
   const floatedField = field({
-    id: "cui-field",
+    id: "cui-text-field",
     labelClass: " form-textbox-eyebrow-label",
     inputClass: " form-textbox-entered",
   });

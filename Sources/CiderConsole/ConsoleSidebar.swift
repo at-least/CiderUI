@@ -32,9 +32,9 @@ public struct ConsoleSidebar: FlowPart {
     for (place, section) in sections.enumerated() {
       if let title = section.title {
         menu.append(
-          P(class: [Kit.menuTitle], children: [title], fileID: fileID, line: line))
+          P(class: [Kit.sidebarMenuTitle], children: [title], fileID: fileID, line: line))
       } else if place > 0 {
-        menu.append(Hr(class: [Kit.menuRule], fileID: fileID, line: line))
+        menu.append(Hr(class: [Kit.sidebarMenuRule], fileID: fileID, line: line))
       }
       for item in section.items {
         var words: [any Phrasing] = []
@@ -43,17 +43,17 @@ public struct ConsoleSidebar: FlowPart {
         }
         words.append(
           Span(
-            class: [Kit.menuLabel], children: [item.label], fileID: item.site.fileID,
+            class: [Kit.sidebarMenuLabel], children: [item.label], fileID: item.site.fileID,
             line: item.site.line))
         menu.append(
           item.site.pageLink(
-            Kit.menuItem, href: item.href, current: item.href != nil && item.href == current,
+            Kit.sidebarMenuItem, href: item.href, current: item.href != nil && item.href == current,
             children: words))
       }
     }
     inPage = [
       A(
-        href: MainLandmark.href, class: [Kit.btn, Kit.skip],
+        href: MainLandmark.href, class: [Kit.button, Kit.sidebarSkip],
         dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
         children: [skipLabel], fileID: fileID, line: line),
       Nav(
@@ -70,7 +70,8 @@ public struct ConsoleSidebar: FlowPart {
                 Lucide.x, ariaLabel: closeAriaLabel, kit: Kit.sidebarClose,
                 popovertargetaction: .hide, autofocus: true),
             ], fileID: fileID, line: line),
-          Div(class: [Kit.sidebarBody, Kit.menu], children: menu, fileID: fileID, line: line),
+          Div(
+            class: [Kit.sidebarBody, Kit.sidebarMenu], children: menu, fileID: fileID, line: line),
           Div(class: [Kit.sidebarFooter], children: footer, fileID: fileID, line: line),
         ], fileID: fileID, line: line),
       refused,

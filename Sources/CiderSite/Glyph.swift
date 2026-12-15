@@ -4,7 +4,7 @@ import TypedHTML
 // Inline, so a strict Content-Security-Policy draws them; their numbers are apple.com's glyphs'.
 
 enum Glyph {
-  /// Two lines, which globalnav.css turns into the close button's X.
+  /// Two lines, which global-nav.css turns into the close button's X.
   static func menu(_ site: CallSite) -> SVG {
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18), width: .number(18),

@@ -157,8 +157,8 @@ test("a cite of a decision or rule DESIGN.md does not hold, or of one withdrawn 
 test("a class the kit does not hold is found, a name ending * any class it starts, a line saying withdrawn passed", () => {
   assert.deepEqual(
     staleClasses(
-      "`cui-btn` `cui-btn-*` `--cui-gone` `cui-tile` `cui-docs-*`\n`cui-gone` withdrawn\n",
-      new Set(["cui-btn", "cui-btn-icon"]),
+      "`cui-pill-button` `cui-pill-button-*` `--cui-gone` `cui-tile` `cui-docs-*`\n`cui-gone` withdrawn\n",
+      new Set(["cui-pill-button", "cui-pill-button-icon"]),
     ),
     ["cui-tile", "cui-docs-*"],
   );

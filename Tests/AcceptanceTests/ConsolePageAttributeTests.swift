@@ -14,7 +14,7 @@ private let pageClass: [Class] = ["page-class"]
   ConsoleClassCase(
     testDescription: "a link button",
     node: ConsoleButton(label: "Open", action: .link("/open"), class: pageClass),
-    want: #"class="cui-console-btn page-class""#),
+    want: #"class="cui-console-button page-class""#),
   ConsoleClassCase(
     testDescription: "a checkbox",
     node: ConsoleCheckbox(label: "Mute", name: "mute", class: pageClass),
@@ -58,7 +58,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
     button.render().html
-      == #"<button type="button" id="confirm" class="cui-console-btn" aria-expanded="false" hx-post="/save" data-variant="filled" data-row="12"></button>"#
+      == #"<button type="button" id="confirm" class="cui-console-button" aria-expanded="false" hx-post="/save" data-variant="filled" data-row="12"></button>"#
   )
 }
 
@@ -72,20 +72,20 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
     button.render().html
-      == #"<button type="button" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-color="error" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error" data-row="12">Delete</button>"#,
+      == #"<button type="button" class="cui-console-button" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-color="error" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error" data-row="12">Delete</button>"#,
     "got: \(button.render().html)")
   let iconOnly = ConsoleButton(
     action: .button(), id: "delete-12", hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)
   #expect(
     iconOnly.render().html
-      == #"<button type="button" id="delete-12" class="cui-console-btn" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
+      == #"<button type="button" id="delete-12" class="cui-console-button" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
     "got: \(iconOnly.render().html)")
   let form = ConsoleForm(
     hx: Hx(request: .post("/jobs/12/delete")), confirm: ask, id: "delete-12",
     children: [ConsoleButton(label: "Delete", action: .submit())])
   #expect(
     form.render().html
-      == #"<form id="delete-12" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"><button type="submit" class="cui-console-btn">Delete</button></form>"#,
+      == #"<form id="delete-12" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"><button type="submit" class="cui-console-button">Delete</button></form>"#,
     "got: \(form.render().html)")
 }
 
@@ -119,7 +119,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     otherActions: [ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")])
   #expect(
     dialog.render().html.contains(
-      #"<button type="submit" value="cancel" class="cui-console-btn">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-btn" data-variant="filled"></button>"#
+      #"<button type="submit" value="cancel" class="cui-console-button">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-button" data-variant="filled"></button>"#
     ), "got: \(dialog.render().html)")
 }
 
@@ -171,7 +171,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let button = ConsoleButton(
     label: "Open", action: .link("/open"), class: [ConsoleTypeStyle.small.class])
   #expect(
-    button.render().html.contains(#"class="cui-console-btn cui-console-small""#),
+    button.render().html.contains(#"class="cui-console-button cui-console-small""#),
     "got: \(button.render().html)")
 }
 
@@ -183,7 +183,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let button = ConsoleButton(label: "Sign in", action: .button(), icon: mark, size: .large)
   #expect(
     button.render().html
-      == ##"<button type="button" class="cui-console-btn" data-size="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
+      == ##"<button type="button" class="cui-console-button" data-size="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
 

@@ -1,0 +1,145 @@
+@layer components {
+  .cui-console-button {
+    --cui-console-button-fill: var(--cui-c-console-neutral-fill-tertiary);
+    --cui-console-button-fill-hover: var(--cui-c-console-gray-fill-hover);
+    --cui-console-button-fill-press: var(--cui-c-console-gray-fill-press);
+    --cui-console-button-label: var(--cui-c-console-neutral-label-primary);
+    --cui-console-button-label-hover: var(--cui-c-console-neutral-label-hover);
+    --cui-console-button-label-press: var(--cui-c-console-neutral-label-primary);
+    --cui-console-button-label-disabled: var(--cui-c-console-neutral-label-disabled);
+    --cui-console-button-fill-disabled: var(--cui-c-console-neutral-fill-tertiary);
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 1.875rem;
+    min-width: 1.875rem;
+    padding: 0 0.6875rem;
+    border-radius: 10px;
+    background-color: var(--cui-console-button-fill);
+    color: var(--cui-console-button-label);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    & > svg {
+      flex: none;
+      width: 1em;
+      height: 1em;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--cui-console-button-fill-hover);
+        color: var(--cui-console-button-label-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--cui-console-button-fill-press);
+      color: var(--cui-console-button-label-press);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      background-color: var(--cui-console-button-fill-disabled);
+      color: var(--cui-console-button-label-disabled);
+      cursor: default;
+    }
+  }
+
+  .cui-console-button[data-color="error"] {
+    --cui-console-button-label: var(--cui-c-console-error-label-primary);
+    --cui-console-button-label-hover: var(--cui-c-console-error-label-hover);
+    --cui-console-button-label-press: var(--cui-c-console-error-label-press);
+    --cui-console-button-label-disabled: var(--cui-c-console-error-label-secondary);
+  }
+
+  .cui-console-button[data-variant="filled"] {
+    --cui-console-button-fill: var(--cui-c-console-brand-accent-primary);
+    --cui-console-button-fill-hover: var(--cui-c-console-brand-fill-hover);
+    --cui-console-button-fill-press: var(--cui-c-console-brand-fill-press);
+    --cui-console-button-fill-disabled: var(--cui-c-console-brand-accent-tertiary);
+    --cui-console-button-label: var(--cui-c-console-brand-label-on-accent-primary);
+    --cui-console-button-label-hover: var(--cui-c-console-brand-label-on-accent-primary);
+    --cui-console-button-label-press: var(--cui-c-console-on-accent-press);
+    --cui-console-button-label-disabled: var(--cui-c-console-brand-label-on-accent-primary);
+
+    &[data-color="error"] {
+      --cui-console-button-fill: var(--cui-c-console-error-accent-primary);
+      --cui-console-button-fill-hover: var(--cui-c-console-error-fill-hover);
+      --cui-console-button-fill-press: var(--cui-c-console-error-fill-press);
+      --cui-console-button-fill-disabled: var(--cui-c-console-error-accent-tertiary);
+    }
+  }
+
+  .cui-console-button[data-variant="plain"] {
+    --cui-console-button-fill: transparent;
+    --cui-console-button-fill-hover: transparent;
+    --cui-console-button-fill-press: transparent;
+    --cui-console-button-fill-disabled: transparent;
+    --cui-console-button-label: var(--cui-c-console-brand-label-primary);
+    --cui-console-button-label-hover: var(--cui-c-console-brand-label-hover);
+    --cui-console-button-label-press: var(--cui-c-console-brand-label-press);
+    --cui-console-button-label-disabled: var(--cui-c-console-brand-label-secondary);
+
+    min-width: 0;
+    padding-inline: 0;
+
+    &[data-color="error"] {
+      --cui-console-button-label: var(--cui-c-console-error-label-primary);
+      --cui-console-button-label-hover: var(--cui-c-console-error-label-hover);
+      --cui-console-button-label-press: var(--cui-c-console-error-label-press);
+      --cui-console-button-label-disabled: var(--cui-c-console-error-label-secondary);
+    }
+  }
+
+  .cui-console-button[data-size="sm"] {
+    gap: 0.1875rem;
+    height: 1.375rem;
+    min-width: 1.375rem;
+    padding-inline: 0.5rem;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 13px;
+  }
+
+  .cui-console-button[data-size="lg"] {
+    gap: 0.3125rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    padding-inline: 0.9375rem;
+    border-radius: 12px;
+    font-size: 18px;
+    line-height: 22px;
+  }
+
+  .cui-console-button.cui-console-button-icon {
+    padding-inline: 0;
+    font-size: 16px;
+
+    &[data-size="sm"] {
+      font-size: 13px;
+    }
+
+    &[data-size="lg"] {
+      font-size: 20px;
+    }
+  }
+
+  /* not a transparent target round the button: 8px apart, each one's
+     covered its neighbour's. After the sizes and the plain variant, whose
+     min-width it overrides: its doubled class outweighs theirs */
+  @media (pointer: coarse) {
+    .cui-console-button.cui-console-button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+  }
+}

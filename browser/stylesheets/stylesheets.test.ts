@@ -115,10 +115,10 @@ test("no part resets its own block's margin, which a container's spacing sets", 
   }
 });
 
-test("btn's child fallback adds no specificity (rule 4)", () => {
+test("pill-button's child fallback adds no specificity (rule 4)", () => {
   assert.ok(
-    read("components/site/btn/btn.css").includes(":where(.cui-btn) > :where(*)"),
-    "components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)",
+    read("components/site/pill-button/pill-button.css").includes(":where(.cui-pill-button) > :where(*)"),
+    "components/site/pill-button/pill-button.css: .cui-pill-button's child fallback must sit behind :where(.cui-pill-button) > :where(*) (rule 4)",
   );
 });
 

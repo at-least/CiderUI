@@ -1,6 +1,6 @@
 # A nav's list as its own menu
 
-The probe behind `cui-globalnav`'s phone menu, which works without a script. The nav's list is a `popover`: closed, the page's CSS shows it as the bar's row (the browser's own style hides a closed popover, and the page's wins over it), beside the menu's button (`popovertarget` naming it); opened into the top layer, over the window, it is a sheet with a close button of its own, whose two lines turn into an X. The claims, each read by popover.js on page.html (the nav's techniques at their smallest) after the browser's own click and keys:
+The probe behind `cui-global-nav`'s phone menu, which works without a script. The nav's list is a `popover`: closed, the page's CSS shows it as the bar's row (the browser's own style hides a closed popover, and the page's wins over it), beside the menu's button (`popovertarget` naming it); opened into the top layer, over the window, it is a sheet with a close button of its own, whose two lines turn into an X. The claims, each read by popover.js on page.html (the nav's techniques at their smallest) after the browser's own click and keys:
 
 1. closed, the page shows the list as its row (`display: flex`, in the page, 48px);
 2. its button opens it over the window (`position: fixed`, the window's height);

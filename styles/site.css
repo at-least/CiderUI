@@ -21,11 +21,11 @@
   /* a control that grows to 44px itself is not listed: a target round a
      control closer than 44px to the next covers the next one's */
   @media (pointer: coarse) {
-    :where(.cui-btn, .cui-footer-copyright a) {
+    :where(.cui-pill-button, .cui-global-footer-copyright a) {
       position: relative;
     }
 
-    :where(.cui-btn, .cui-footer-copyright a)::after {
+    :where(.cui-pill-button, .cui-global-footer-copyright a)::after {
       content: "";
       position: absolute;
       top: 50%;

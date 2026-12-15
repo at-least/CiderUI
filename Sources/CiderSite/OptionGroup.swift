@@ -21,20 +21,21 @@ public struct OptionGroup: FlowPart {
       var title: [any Phrasing] = [option.title]
       if let detail = option.detail {
         title.append(
-          Span(class: [Kit.optionDetail], children: [detail], fileID: fileID, line: line))
+          Span(class: [Kit.optionGroupDetail], children: [detail], fileID: fileID, line: line))
       }
       return Div(
-        class: [Kit.option],
+        class: [Kit.optionGroup],
         children: [
           Input(
             checked: place == checked, disabled: disabled, name: formName,
             required: required,
-            type: .radio, value: option.value, id: id, class: [Kit.optionInput] + `class`, hx: hx,
+            type: .radio, value: option.value, id: id, class: [Kit.optionGroupInput] + `class`,
+            hx: hx,
             fileID: fileID, line: line),
           Label(
-            for: id, class: [Kit.optionLabel],
+            for: id, class: [Kit.optionGroupLabel],
             children: [
-              Span(class: [Kit.optionTitle], children: title, fileID: fileID, line: line)
+              Span(class: [Kit.optionGroupTitle], children: title, fileID: fileID, line: line)
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     }

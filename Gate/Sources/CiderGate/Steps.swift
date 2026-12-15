@@ -74,13 +74,33 @@ func differingFiles(written: String, repository: String) throws -> [String] {
   return differing.sorted()
 }
 
-/// The lines of npm run pw's report (browser/harness/report.ts) a refusal keeps: each failure's title, the command
-/// that reruns it, an error outside any test and the tally.
-let browserMarks = ["✘ ", "rerun: ", "pw: "]
+/// npm run pw writes it beside the report the gate names (browser/harness/environment.ts's failuresFile).
+let failuresFile = "failures.json"
 
-/// Every look table and sweep in Playwright's image, Chromium, WebKit and Firefox, by npm run pw, which prints each
-/// failure with the line that reruns it and copies the run's report.json to `report`; the run passes only where that
-/// report holds tests that passed and none that failed.
+/// A failure as browser/harness/report.ts's failureRecords writes it.
+struct BrowserFailure: Decodable {
+  let place: String
+  let title: String
+  let messages: [String]
+  let rerun: String
+}
+
+/// Each failure's title and place, its messages and the line that reruns it alone.
+func failureLines(_ failures: [BrowserFailure]) -> String {
+  failures.map { failure in
+    let messages = failure.messages.flatMap {
+      $0.split(separator: "\n", omittingEmptySubsequences: false)
+    }
+    let shown = messages.prefix(40).map { "  \($0)" } + (messages.count > 40 ? ["  …"] : [])
+    let head =
+      failure.title.isEmpty ? "✘ \(failure.place)" : "✘ \(failure.title) (\(failure.place))"
+    return ([head] + shown + ["  rerun: \(failure.rerun)"]).joined(separator: "\n")
+  }.joined(separator: "\n")
+}
+
+/// Every look table and sweep in Playwright's image, Chromium, WebKit and Firefox, by npm run pw, which copies the
+/// run's report.json to `report` and writes each failure beside it; the run passes only where that report holds tests
+/// that passed and none that failed.
 func runBrowsers(report: String) throws -> String {
   let (end, output) = try attempt(
     ["node", "scripts/pw.ts"], environment: ["CIDERUI_FIREFOX": "1", "CIDERUI_REPORT": report])
@@ -93,9 +113,13 @@ func runBrowsers(report: String) throws -> String {
         + "output is above")
   }
   guard end == .exited(0), let passed = tally.passed else {
-    throw Refused(
-      "\(why(output, marks: browserMarks))\n\(tally.why ?? "npm run pw ended with \(end)"): each failure is above"
-    )
+    let written = URL(fileURLWithPath: report).deletingLastPathComponent().appending(
+      path: failuresFile)
+    let failures = (try? Data(contentsOf: written)).flatMap {
+      try? JSONDecoder().decode([BrowserFailure].self, from: $0)
+    }
+    let said = failures.map(failureLines) ?? why(output)
+    throw Refused("\(said)\n\(tally.why ?? "npm run pw ended with \(end)")")
   }
   return passed
 }

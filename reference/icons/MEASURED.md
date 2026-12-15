@@ -16,7 +16,7 @@ apple.com's nav draws its icons as inline SVG, a regular one in the bar from 834
 | the menu | 1 |
 | the menu, open | 0.9908 (its round ends, stretched with the line, reach 0.05 further) |
 
-Intersection over union; the probe fails below 0.85, a mark set before the run. Measured 2026-10-19 on https://www.apple.com/ in Chromium 151 on Linux (results/nav.json). The open X is ciderui's lines as `globalnav.css` turns them, written here as SVG transforms with the same numbers; the component's test holds the rendered button to the same place (each line's box 11.5 by 11.5 from 3.5, 3.5).
+Intersection over union; the probe fails below 0.85, a mark set before the run. Measured 2026-10-19 on https://www.apple.com/ in Chromium 151 on Linux (results/nav.json). The open X is ciderui's lines as `global-nav.css` turns them, written here as SVG transforms with the same numbers; the component's test holds the rendered button to the same place (each line's box 11.5 by 11.5 from 3.5, 3.5).
 
 ## The field's icons
 

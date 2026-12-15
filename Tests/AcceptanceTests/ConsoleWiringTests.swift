@@ -46,7 +46,7 @@ private func sidebar(
   let got = ConsoleContent(sidebar: side, title: "Jobs").render().html
   #expect(
     got.contains(
-      ##"<a href="#main" class="cui-console-btn cui-console-skip" data-variant="filled">Skip to Content</a>"##
+      ##"<a href="#main" class="cui-console-button cui-console-sidebar-skip" data-variant="filled">Skip to Content</a>"##
     ), "got: \(got)")
   #expect(
     got.contains(
@@ -54,11 +54,11 @@ private func sidebar(
     ), "got: \(got)")
   #expect(
     got.contains(
-      #"<button popovertarget="cui-console-sidebar" popovertargetaction="hide" type="button" class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" autofocus aria-label="Close" data-variant="plain">"#
+      #"<button popovertarget="cui-console-sidebar" popovertargetaction="hide" type="button" class="cui-console-button cui-console-button-icon cui-console-sidebar-close" autofocus aria-label="Close" data-variant="plain">"#
     ), "got: \(got)")
   #expect(
     got.contains(
-      #"<button popovertarget="cui-console-sidebar" type="button" class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" aria-label="Menu" data-variant="plain">"#
+      #"<button popovertarget="cui-console-sidebar" type="button" class="cui-console-button cui-console-button-icon cui-console-sidebar-open" aria-label="Menu" data-variant="plain">"#
     ), "got: \(got)")
 }
 
@@ -74,7 +74,7 @@ private func sidebar(
   .render().html
   #expect(
     got.contains(
-      #"<div class="cui-console-sidebar-body cui-console-menu"><a href="/jobs" class="cui-console-menu-item"><span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a href="/logs" class="cui-console-menu-item" aria-current="page"><span class="cui-console-menu-label">Logs</span></a><p class="cui-console-menu-title">Admin</p><a href="/users" class="cui-console-menu-item">"#
+      #"<div class="cui-console-sidebar-body cui-console-sidebar-menu"><a href="/jobs" class="cui-console-sidebar-menu-item"><span class="cui-console-sidebar-menu-label">Jobs</span></a><hr class="cui-console-sidebar-menu-rule"><a href="/logs" class="cui-console-sidebar-menu-item" aria-current="page"><span class="cui-console-sidebar-menu-label">Logs</span></a><p class="cui-console-sidebar-menu-title">Admin</p><a href="/users" class="cui-console-sidebar-menu-item">"#
     ), "got: \(got)")
 }
 
@@ -98,7 +98,7 @@ private func sidebar(
   .render().html
   #expect(
     got
-      == #"<button command="show-modal" commandfor="confirm" type="button" class="cui-console-btn" data-color="error" data-variant="plain" data-size="sm">Delete</button>"#,
+      == #"<button command="show-modal" commandfor="confirm" type="button" class="cui-console-button" data-color="error" data-variant="plain" data-size="sm">Delete</button>"#,
     "got: \(got)")
 }
 
@@ -111,7 +111,7 @@ private func sidebar(
     let got = ConsoleButton(label: "Go", action: .command(command, for: "dialog")).render().html
     #expect(
       got
-        == #"<button command="\#(keyword)" commandfor="dialog" type="button" class="cui-console-btn">Go</button>"#,
+        == #"<button command="\#(keyword)" commandfor="dialog" type="button" class="cui-console-button">Go</button>"#,
       "got: \(got)")
   }
 }
@@ -289,11 +289,11 @@ private func sidebar(
   let large = ConsoleEmptyState(size: .large, title: "No jobs").render().html
   let small = ConsoleEmptyState(size: .small, title: "No jobs", detail: "Add one.").render().html
   #expect(
-    large.hasPrefix(#"<div class="cui-console-empty" data-size="lg"><svg"#)
-      && large.contains(#"class="cui-console-empty-icon""#), "got: \(large)")
+    large.hasPrefix(#"<div class="cui-console-empty-state" data-size="lg"><svg"#)
+      && large.contains(#"class="cui-console-empty-state-icon""#), "got: \(large)")
   #expect(
     small
-      == #"<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No jobs</p><p class="cui-console-empty-detail">Add one.</p></div>"#,
+      == #"<div class="cui-console-empty-state" data-size="sm"><p class="cui-console-empty-state-title">No jobs</p><p class="cui-console-empty-state-detail">Add one.</p></div>"#,
     "got: \(small)")
 }
 
@@ -301,7 +301,7 @@ private func sidebar(
   let card = ConsoleCard(actions: [ConsoleButton(label: "Edit", action: .button())]).render().html
   #expect(
     card
-      == #"<div class="cui-console-card"><div class="cui-console-card-header"><button type="button" class="cui-console-btn">Edit</button></div></div>"#,
+      == #"<div class="cui-console-card"><div class="cui-console-card-header"><button type="button" class="cui-console-button">Edit</button></div></div>"#,
     "got: \(card)")
   #expect(
     ConsoleList(rows: [ConsoleList.Row(title: "A", detail: "b")]).render().html
@@ -314,7 +314,8 @@ private func sidebar(
   #expect(section.hasPrefix(#"<section class="cui-console-section">"#), "got: \(section)")
   let dl = ConsoleDescriptionList(items: [ConsoleDescriptionList.Item(term: "A", details: ["b"])])
     .render().html
-  #expect(dl == #"<dl class="cui-console-dl"><dt>A</dt><dd>b</dd></dl>"#, "got: \(dl)")
+  #expect(
+    dl == #"<dl class="cui-console-description-list"><dt>A</dt><dd>b</dd></dl>"#, "got: \(dl)")
 }
 
 private func owner(of axis: ConsoleChart.Axis) -> ConsoleChart {

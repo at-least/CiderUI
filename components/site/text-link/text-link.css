@@ -1,0 +1,6 @@
+@layer components {
+  .cui-text-link {
+    color: var(--cui-c-link);
+    text-decoration-line: underline;
+  }
+}

@@ -167,5 +167,5 @@ private func readPackageNames() throws -> Set<String> {
 }
 
 @Test func eachUseOfAPackageNameIsFound() {
-  #expect(uses(of: ["Kit"], in: "let a = 1\nlet b = Kit.btn\n// Kit") == ["2: Kit"])
+  #expect(uses(of: ["Kit"], in: "let a = 1\nlet b = Kit.pillButton\n// Kit") == ["2: Kit"])
 }

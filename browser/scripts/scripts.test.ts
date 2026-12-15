@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { rewrote } from "../../scripts/dist.ts";
 import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
 import { appendRecord, safariRecord } from "../../scripts/records.ts";
+import { failuresFile } from "../harness/environment.ts";
 import { staleProject } from "../harness/page.ts";
 import { root } from "../harness/parts.ts";
 import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
@@ -147,27 +148,27 @@ test("a failed swift test's lines keep each issue's comment and values, the host
 test("npm run pw's --part=<name> is the part's look table alone, every other argument Playwright's unchanged", () => {
   assert.deepEqual(playwrightArgs(["browser/axe", "--project=chromium"]), ["browser/axe", "--project=chromium"]);
   assert.deepEqual(playwrightArgs([]), []);
-  assert.deepEqual(playwrightArgs(["--part=btn", "--project=chromium"]), [
+  assert.deepEqual(playwrightArgs(["--part=pill-button", "--project=chromium"]), [
     "browser/look",
     "-g",
-    String.raw`look\.spec\.ts (btn) `,
+    String.raw`look\.spec\.ts (pill-button) `,
     "--project=chromium",
   ]);
-  assert.deepEqual(playwrightArgs(["--grep-invert", "dark", "--part=btn", "--part=list"]), [
+  assert.deepEqual(playwrightArgs(["--grep-invert", "dark", "--part=pill-button", "--part=list"]), [
     "browser/look",
     "-g",
-    String.raw`look\.spec\.ts (btn|list) `,
+    String.raw`look\.spec\.ts (pill-button|list) `,
     "--grep-invert",
     "dark",
   ]);
   assert.throws(() => playwrightArgs(["--part=bnt"]), /^Error: no part bnt: a part is a directory of/);
   assert.throws(
-    () => playwrightArgs(["--part", "btn"]),
+    () => playwrightArgs(["--part", "pill-button"]),
     /^Error: pw: --part names its part after an equals sign: write --part=<name>$/,
   );
   assert.throws(
-    () => playwrightArgs(["--part=btn", "-g", "default"]),
-    /^Error: pw: -g beside --part=btn: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
+    () => playwrightArgs(["--part=pill-button", "-g", "default"]),
+    /^Error: pw: -g beside --part=pill-button: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
   );
 });
 
@@ -187,6 +188,14 @@ test("a pictures run removes the trees of a run no longer going and keeps a runn
     "1-2026-12-13T00-00-00-000Z",
     `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
   ]);
+});
+
+test("the gate reads the failures npm run pw writes beside its report", () => {
+  const gate = readFileSync(join(root, "Gate/Sources/CiderGate/Steps.swift"), "utf8");
+  assert.ok(
+    gate.includes(`let failuresFile = ${JSON.stringify(failuresFile)}`),
+    `Gate/Sources/CiderGate/Steps.swift's failuresFile is not browser/harness/environment.ts's (${failuresFile}): write the one in the other`,
+  );
 });
 
 test("the gate counts no test of the stale project as a browser test", () => {

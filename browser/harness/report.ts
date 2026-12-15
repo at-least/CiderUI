@@ -4,6 +4,7 @@ const slowestShown = 3;
 
 export interface Failure {
   readonly file: string;
+  readonly line: number;
   readonly project: string;
   readonly title: string;
   readonly messages: readonly string[];
@@ -106,6 +107,7 @@ function walk(suite: unknown, file: string, describes: readonly string[], into: 
         into.failed++;
         into.failures.push({
           file: inFile,
+          line: count(field(spec, "line", `${specTitle}'s line`), `${specTitle}'s line`),
           project: text(field(one, "projectName", `${specTitle}'s project`), `${specTitle}'s project`),
           title: specTitle,
           messages: results.flatMap((result) =>
@@ -182,4 +184,25 @@ export function rerun(file: string, project: string, title: string): string {
 // anchored at both ends, so neither a title another starts nor one another ends runs too (btn's and console-btn's)
 export function alone(title: string): string {
   return ` ${title.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
+}
+
+// what the gate refuses a failed run with (Gate/Sources/CiderGate/Steps.swift decodes it): each failure's place, its
+// messages and the line that reruns it, and each error outside any test
+export interface FailureRecord {
+  readonly place: string;
+  readonly title: string;
+  readonly messages: readonly string[];
+  readonly rerun: string;
+}
+
+export function failureRecords(report: Report): FailureRecord[] {
+  return [
+    ...report.failures.map((failure) => ({
+      place: `${failure.file}:${String(failure.line)}`,
+      title: `[${failure.project}] ${failure.title}`,
+      messages: failure.messages,
+      rerun: rerun(failure.file, failure.project, failure.title),
+    })),
+    ...report.errors.map((error) => ({ place: "outside any test", title: "", messages: [error], rerun: "npm run pw" })),
+  ];
 }

@@ -10,7 +10,7 @@ public struct ConsoleDescriptionList: FlowPart {
     }
     content = [
       Dl(
-        class: [Kit.dl],
+        class: [Kit.descriptionList],
         groups: .bare(
           items.map { item in
             DlGroup(

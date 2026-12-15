@@ -24,6 +24,28 @@ export function named(message: string): Set<string> | undefined {
   );
 }
 
+const renamedTrailer = "Pictures-renamed";
+
+// each Pictures-renamed: line's `<base part> -> <head part>` pairs, comma-separated: a part renamed, or folded into
+// another, is compared with what it was, its examples paired by id
+export function renamed(message: string): Map<string, string> {
+  const pairs = message
+    .split("\n")
+    .filter((each) => each.startsWith(`${renamedTrailer}:`))
+    .flatMap((each) => each.slice(renamedTrailer.length + 1).split(","))
+    .map((one) => one.trim())
+    .filter((one) => one !== "");
+  return new Map(
+    pairs.map((pair) => {
+      const [from = "", to = "", ...rest] = pair.split("->").map((side) => side.trim());
+      if (from === "" || to === "" || rest.length > 0) {
+        throw new Error(`${renamedTrailer}: ${pair} is not <base part> -> <head part>: write it as btn -> pill-button`);
+      }
+      return [from, to];
+    }),
+  );
+}
+
 export function line(changed: ReadonlySet<string>): string {
   return `${trailer}: ${changed.size === 0 ? "none" : [...changed].toSorted().join(", ")}`;
 }

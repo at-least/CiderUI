@@ -14,7 +14,8 @@ public struct ConsoleSection: FlowPart {
       class: [ConsoleTypeStyle.h4Emph.class], children: [title], fileID: fileID, line: line)
     content = [
       Section(
-        class: [Kit.section], children: [site.header([heading], detail: detail)] + children,
+        class: [Kit.section],
+        children: [ConsoleHeader(heading: [heading], detail: detail, at: site).element] + children,
         fileID: fileID, line: line)
     ]
   }

@@ -55,7 +55,7 @@ import TypedHTML
 
 @Test func aButtonGivenAKitClassIsRefused() {
   let line = #line + 1
-  let part = ConsoleButton(label: "Save", action: .submit(), class: ["cui-console-btn-icon"])
+  let part = ConsoleButton(label: "Save", action: .submit(), class: ["cui-console-button-icon"])
   let got = written(part)
   #expect(
     got.checked.contains {
@@ -63,7 +63,7 @@ import TypedHTML
         #fileID, line,
         rule:
           "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
-        value: "cui-console-btn-icon"
+        value: "cui-console-button-icon"
       )
     }, "\(got.checked)")
   #expect(
@@ -72,7 +72,7 @@ import TypedHTML
         #fileID, line,
         rule:
           "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
-        value: "cui-console-btn-icon"
+        value: "cui-console-button-icon"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)

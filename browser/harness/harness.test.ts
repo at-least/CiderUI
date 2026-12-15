@@ -16,7 +16,7 @@ import { framed, ignoredDirs, on, readExamples, readParts, readThemeParts, root,
 import { look, type PlannedCase } from "./plan.ts";
 import { readValues } from "./read.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
-import { alone, readReport, reportLines, rerun, summary, type Tally } from "./report.ts";
+import { alone, failureRecords, readReport, reportLines, rerun, summary, type Tally } from "./report.ts";
 import { checkLabel } from "./run.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { caseTitle, partsPattern, readLookFiles, tableOf, tables } from "./tables.ts";
@@ -152,51 +152,58 @@ test("a kit value needs its reason, and a value at each width the case reads", (
 test("a verdict prints the properties not their want in one table, each with its source, and the stylesheet to mend", () => {
   const wants = record(page, "button", ["color", "line-height"]).at(1200);
   const checked = {
-    label: "btn default at 1200px: .cui-btn",
-    target: ".cui-btn",
+    label: "pill-button default at 1200px: .cui-pill-button",
+    target: ".cui-pill-button",
     pseudo: null,
     wants,
-    css: "components/site/btn/btn.css",
+    css: "components/site/pill-button/pill-button.css",
   };
   assert.deepEqual(verdict(checked, { color: "rgb(0, 0, 0)", "line-height": "18px" }), {
     pass: true,
-    message: "btn default at 1200px: .cui-btn: every property is its want",
+    message: "pill-button default at 1200px: .cui-pill-button: every property is its want",
   });
   const failed = verdict(checked, { color: "rgb(9, 9, 9)" });
   assert.equal(failed.pass, false);
   assert.equal(
     failed.message,
     [
-      "btn default at 1200px: .cui-btn: 2 of 2 properties are not their want",
+      "pill-button default at 1200px: .cui-pill-button: 2 of 2 properties are not their want",
       "  property     read          wanted        source",
       "  color        rgb(9, 9, 9)  rgb(0, 0, 0)  fixture.ts test:button color at 1200px (chromium 151 on linux, 2026-10-19)",
       "  line-height                18.0008px     fixture.ts test:button line-height at 1200px (chromium 151 on linux, 2026-10-19)",
-      "Mend components/site/btn/btn.css; where the look moved on purpose, its want (the record, or the kit value and its reason) moves with it.",
+      "Mend components/site/pill-button/pill-button.css; where the look moved on purpose, its want (the record, or the kit value and its reason) moves with it.",
     ].join("\n"),
   );
 });
 
-const btn = join(root, "components", "site", "btn");
+const pillButton = join(root, "components", "site", "pill-button");
 
 test("a table resolves every want when it loads, naming the part, the case and the target of one it lacks", () => {
-  const planned = look(btn, [
-    { name: "default", example: "default", checks: [{ target: ".cui-btn", want: kit("why", { color: "red" }) }] },
+  const planned = look(pillButton, [
+    {
+      name: "default",
+      example: "default",
+      checks: [{ target: ".cui-pill-button", want: kit("why", { color: "red" }) }],
+    },
   ]);
-  assert.deepEqual([planned.set, planned.part, planned.css], ["site", "btn", "components/site/btn/btn.css"]);
+  assert.deepEqual(
+    [planned.set, planned.part, planned.css],
+    ["site", "pill-button", "components/site/pill-button/pill-button.css"],
+  );
   assert.deepEqual([...(planned.cases[0]?.steps.keys() ?? [])], [1200, 900, 390]);
   assert.throws(
     () =>
-      look(btn, [
+      look(pillButton, [
         {
           name: "default",
           example: "default",
-          checks: [{ target: ".cui-btn", want: record(page, "button", ["color"]) }],
+          checks: [{ target: ".cui-pill-button", want: record(page, "button", ["color"]) }],
         },
       ]),
     (error: unknown) =>
       error instanceof Error &&
       error.message.startsWith(
-        "btn default: .cui-btn: fixture.ts has no button at 390px (it holds 900px, 1200px): read a width it holds",
+        "pill-button default: .cui-pill-button: fixture.ts has no button at 390px (it holds 900px, 1200px): read a width it holds",
       ) &&
       error.cause instanceof Error,
   );
@@ -210,34 +217,34 @@ test("a Zola theme part's table reads the theme's pages' sheets and mends its ow
 });
 
 test("a table refuses two cases of one name, an example not committed, and a directory no part's", () => {
-  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
+  const check = { target: ".cui-pill-button", want: kit("why", { color: "red" }) };
   assert.throws(
     () =>
-      look(btn, [
+      look(pillButton, [
         { name: "a", example: "default", checks: [check] },
         { name: "a", example: "sizes", checks: [check] },
       ]),
-    /^Error: btn: two cases are named "a": give one another name$/,
+    /^Error: pill-button: two cases are named "a": give one another name$/,
   );
   assert.throws(
-    () => look(btn, [{ name: "a", example: "gone", checks: [check] }]),
-    /no example components\/site\/btn\/examples\/gone\.html: name one the part has \((?:[\w-]+, )*default(?:, [\w-]+)*\), or write it \(a set's part: its fixture in Sources\/examples, then swift run examples\)$/,
+    () => look(pillButton, [{ name: "a", example: "gone", checks: [check] }]),
+    /no example components\/site\/pill-button\/examples\/gone\.html: name one the part has \((?:[\w-]+, )*default(?:, [\w-]+)*\), or write it \(a set's part: its fixture in Sources\/examples, then swift run examples\)$/,
   );
   for (const dir of [
     join(root, "browser"),
     join(root, "components", "site"),
-    join(root, "components", "other", "btn"),
-    join(root, "browser", "look", "btn"),
+    join(root, "components", "other", "pill-button"),
+    join(root, "browser", "look", "pill-button"),
     join(root, "zola", "css", "list"),
-    join(btn, "examples"),
+    join(pillButton, "examples"),
   ]) {
     assert.throws(() => look(dir, []), /no part's directory/, `${dir} is taken for a part's`);
   }
 });
 
 test("a case's options are its own, else 800px high, motion and colors as the system's, no input, light and English", () => {
-  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
-  const [byDefault, own] = look(btn, [
+  const check = { target: ".cui-pill-button", want: kit("why", { color: "red" }) };
+  const [byDefault, own] = look(pillButton, [
     { name: "plain", example: "default", checks: [check] },
     {
       name: "own",
@@ -265,7 +272,7 @@ test("a case's options are its own, else 800px high, motion and colors as the sy
   ];
   assert.deepEqual(options(byDefault), [800, false, false, false, false, "en", [], false]);
   assert.deepEqual(options(own), [1400, true, true, true, true, "zh-Hant", [{ key: "Tab" }], true]);
-  const example = readFileSync(join(btn, "examples", "default.html"), "utf8");
+  const example = readFileSync(join(pillButton, "examples", "default.html"), "utf8");
   assert.equal(byDefault?.markup, example.trim(), "the markup is the committed example's, trimmed");
 });
 
@@ -339,8 +346,8 @@ test("the parts are each set's directories, by name across both sets, and their 
 });
 
 test("an example is framed as its set's page holds it, and shown on a surface inside its wrapper", () => {
-  const site = { set: "site", part: "btn", id: "default", markup: "<a>x</a>" } as const;
-  const console = { set: "console", part: "console-btn", id: "default", markup: "<a>x</a>" } as const;
+  const site = { set: "site", part: "pill-button", id: "default", markup: "<a>x</a>" } as const;
+  const console = { set: "console", part: "console-button", id: "default", markup: "<a>x</a>" } as const;
   assert.equal(framed(site), "<a>x</a>");
   assert.equal(framed(console), '<div class="cui-console-page"><a>x</a></div>');
   assert.deepEqual(
@@ -406,27 +413,30 @@ test("an example is written in the page's language, a dark site one inside a cui
 
 test("a check's verdict names the part, the case, the width, the target and the state put on it", () => {
   const want = kit("why", { color: "red" });
-  assert.equal(checkLabel("btn", "default", 1200, { target: ".cui-btn", want }), "btn default at 1200px: .cui-btn");
   assert.equal(
-    checkLabel("btn", "a", 390, { target: ".cui-btn", pseudo: "::before", state: "hover", want }),
-    "btn a at 390px: .cui-btn::before hovered",
+    checkLabel("pill-button", "default", 1200, { target: ".cui-pill-button", want }),
+    "pill-button default at 1200px: .cui-pill-button",
+  );
+  assert.equal(
+    checkLabel("pill-button", "a", 390, { target: ".cui-pill-button", pseudo: "::before", state: "hover", want }),
+    "pill-button a at 390px: .cui-pill-button::before hovered",
   );
   assert.equal(
     checkLabel("field", "b", 900, { target: "input", state: "focus", on: "label", want }),
     "field b at 900px: input focused on label",
   );
   assert.equal(
-    checkLabel("btn", "c", 1200, { target: ".cui-btn", state: "press", want }),
-    "btn c at 1200px: .cui-btn pressed",
+    checkLabel("pill-button", "c", 1200, { target: ".cui-pill-button", state: "press", want }),
+    "pill-button c at 1200px: .cui-pill-button pressed",
   );
 });
 
 test("a value named at a width the case does not read is refused", () => {
   const values = { 1600: "1600px", 1440: "1440px", 1200: "1200px" };
-  const check = { target: ".cui-btn", want: kit("why", { "box-width": values }) };
+  const check = { target: ".cui-pill-button", want: kit("why", { "box-width": values }) };
   assert.throws(
-    () => look(btn, [{ name: "a", example: "default", widths: [1200, 900], checks: [check] }]),
-    /btn a: \.cui-btn names a value at 1600, 1440px, a width the case does not read \(1200, 900\): add it to the case's widths, or leave its value out$/,
+    () => look(pillButton, [{ name: "a", example: "default", widths: [1200, 900], checks: [check] }]),
+    /pill-button a: \.cui-pill-button names a value at 1600, 1440px, a width the case does not read \(1200, 900\): add it to the case's widths, or leave its value out$/,
   );
 });
 
@@ -459,11 +469,12 @@ test("a run's report.json is read into its failures, each with its rerun and tra
         specs: [],
         suites: [
           {
-            title: "btn",
+            title: "pill-button",
             file: "browser/look/look.spec.ts",
             specs: [
               {
-                title: "btn default",
+                title: "pill-button default",
+                line: 40,
                 tests: [
                   { projectName: "chromium", status: "expected", results: [result(1000)] },
                   {
@@ -480,7 +491,7 @@ test("a run's report.json is read into its failures, each with its rerun and tra
       {
         title: "browser/axe/axe.spec.ts",
         file: "browser/axe/axe.spec.ts",
-        specs: [{ title: "list", tests: [{ projectName: "chromium", status: "skipped", results: [] }] }],
+        specs: [{ title: "list", line: 9, tests: [{ projectName: "chromium", status: "skipped", results: [] }] }],
       },
     ],
     errors: [{ message: "a setup's import failed" }],
@@ -489,8 +500,9 @@ test("a run's report.json is read into its failures, each with its rerun and tra
   assert.deepEqual(report.failures, [
     {
       file: "browser/look/look.spec.ts",
+      line: 40,
       project: "webkit",
-      title: "btn default",
+      title: "pill-button default",
       messages: ["a wrong color"],
       traces: ["/tmp/t.zip"],
     },
@@ -500,25 +512,34 @@ test("a run's report.json is read into its failures, each with its rerun and tra
     { passed: report.tally.passed, failed: report.tally.failed, skipped: report.tally.skipped, ms: report.tally.ms },
     { passed: 1, failed: 1, skipped: 1, ms: 5400 },
   );
-  assert.deepEqual([...report.tally.files], [["browser/look/look.spec.ts btn", 3000]]);
+  assert.deepEqual([...report.tally.files], [["browser/look/look.spec.ts pill-button", 3000]]);
   assert.deepEqual(reportLines(report), [
     "",
-    "✘ [webkit] btn default (browser/look/look.spec.ts)",
+    "✘ [webkit] pill-button default (browser/look/look.spec.ts)",
     "a wrong color",
-    "rerun: npm run pw -- browser/look/look.spec.ts --project=webkit -g ' btn default$'",
+    "rerun: npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'",
     "trace: /tmp/t.zip (the container's; npx playwright show-trace reads it)",
     "",
     "✘ outside any test: a setup's import failed",
     "",
-    "pw: 1 passed, 1 failed, 1 skipped in 5.4s; slowest: browser/look/look.spec.ts btn 3.0s",
+    "pw: 1 passed, 1 failed, 1 skipped in 5.4s; slowest: browser/look/look.spec.ts pill-button 3.0s",
+  ]);
+  assert.deepEqual(failureRecords(report), [
+    {
+      place: "browser/look/look.spec.ts:40",
+      title: "[webkit] pill-button default",
+      messages: ["a wrong color"],
+      rerun: "npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'",
+    },
+    { place: "outside any test", title: "", messages: ["a setup's import failed"], rerun: "npm run pw" },
   ]);
   assert.throws(() => readReport({ suites: {} }), /report\.json: the report's suites is not a list/);
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
   assert.equal(
-    rerun("browser/look/look.spec.ts", "chromium", "btn touch press"),
-    "npm run pw -- browser/look/look.spec.ts --project=chromium -g ' btn touch press$'",
+    rerun("browser/look/look.spec.ts", "chromium", "pill-button touch press"),
+    "npm run pw -- browser/look/look.spec.ts --project=chromium -g ' pill-button touch press$'",
   );
   assert.equal(
     rerun("browser/axe/axe.spec.ts", "webkit", "list (zh) at 390px: it's"),
@@ -689,10 +710,10 @@ test("hit is what the pointer finds at the box's four corners, a tenth in, and i
   const points: string[] = [];
   const elementFromPoint = (x: number, y: number): Found | null => {
     points.push(`${String(x)},${String(y)}`);
-    return x === 225 ? { tagName: "A", classList: ["cui-btn", "x"] } : null;
+    return x === 225 ? { tagName: "A", classList: ["cui-pill-button", "x"] } : null;
   };
   assert.deepEqual(plain(readFake(el, ["hit"], null, { elementFromPoint })), {
-    hit: "none none none none a.cui-btn.x",
+    hit: "none none none none a.cui-pill-button.x",
   });
   assert.deepEqual(points, ["205,101", "245,101", "205,109", "245,109", "225,105"]);
 });
@@ -872,24 +893,24 @@ test("a token the record does not hold fails, naming its file and the token", ()
 });
 
 test("a first frame needs an input to start it", () => {
-  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
+  const check = { target: ".cui-pill-button", want: kit("why", { color: "red" }) };
   assert.throws(
-    () => look(btn, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
-    /btn a: a first frame is what an input started, and the case gives none: give it inputs, or leave firstFrame out$/,
+    () => look(pillButton, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
+    /pill-button a: a first frame is what an input started, and the case gives none: give it inputs, or leave firstFrame out$/,
   );
 });
 
 test("a check that names where its state goes needs a state", () => {
   assert.throws(
     () =>
-      look(btn, [
+      look(pillButton, [
         {
           name: "a",
           example: "default",
-          checks: [{ target: ".cui-btn", on: "a", want: kit("why", { color: "red" }) }],
+          checks: [{ target: ".cui-pill-button", on: "a", want: kit("why", { color: "red" }) }],
         },
       ]),
-    /btn a: \.cui-btn names where its state goes \(on\) and no state: give the check its state, or leave on out$/,
+    /pill-button a: \.cui-pill-button names where its state goes \(on\) and no state: give the check its state, or leave on out$/,
   );
 });
 
@@ -941,7 +962,7 @@ test("a run reads the parts named, every part with none, and refuses a name of n
   assert.equal(readLookFiles("every part").length, readParts().length + readThemeParts().length);
   assert.deepEqual(readLookFiles(["list"]), [join(root, "browser", "zola", "list", "list.look.ts")]);
   assert.throws(() => readLookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
-  assert.throws(() => readLookFiles(["btn", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
+  assert.throws(() => readLookFiles(["pill-button", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
 });
 
 test("a table is its look file's export, the value look() plans, read with no browser", async (context) => {
@@ -965,11 +986,14 @@ test("parts named select their cases alone, and a name of no part is refused bef
       line: ` chromium browser/look/look.spec.ts ${table.part} ${caseTitle(table, testCase)}`,
     })),
   );
-  assert.equal(partsPattern(["btn", "console-btn"]), String.raw`look\.spec\.ts (btn|console-btn) `);
-  const both = new RegExp(partsPattern(["btn", "console-btn"]));
+  assert.equal(
+    partsPattern(["pill-button", "console-button"]),
+    String.raw`look\.spec\.ts (pill-button|console-button) `,
+  );
+  const both = new RegExp(partsPattern(["pill-button", "console-button"]));
   assert.deepEqual([...new Set(lines.filter(({ line }) => both.test(line)).map(({ part }) => part))].toSorted(), [
-    "btn",
-    "console-btn",
+    "console-button",
+    "pill-button",
   ]);
   assert.throws(() => partsPattern(["bnt"]), /^Error: no part bnt: a part is a directory of/);
 });

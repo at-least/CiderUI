@@ -213,7 +213,7 @@ export const table = look(import.meta.dirname, [
       {
         target: "tbody button",
         want: kit("the pointer finds a linked row's button, not the row's link", {
-          hit: "button.cui-console-btn button.cui-console-btn button.cui-console-btn button.cui-console-btn button.cui-console-btn",
+          hit: "button.cui-console-button button.cui-console-button button.cui-console-button button.cui-console-button button.cui-console-button",
         }),
       },
       {

@@ -11,7 +11,7 @@ import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 function throughGround({ field }: { field: string }): string[] {
   const tint = 0.5;
   const mark = 24;
-  const fieldOn = ".cui-field-input, .cui-option-label";
+  const fieldOn = ".cui-text-field-input, .cui-option-group-label";
   return [...document.body.querySelectorAll("*")].flatMap((e) =>
     [null, "::before", "::after"].flatMap((pseudo) => {
       const cs = getComputedStyle(e, pseudo);

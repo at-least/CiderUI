@@ -62,7 +62,7 @@ test("a stop at an edge that clips draws the ring its own width inside, using it
 });
 
 test("a site's text field is let off the ring, using its exception only where it draws another", () => {
-  const field = "cui-field-input";
+  const field = "cui-text-field-input";
   for (const [name, read, used] of [
     ["drawing another", stop([field], "", { "outline-style": "none" }), [field]],
     ["drawing the ring", stop([field], "", {}), []],
@@ -158,12 +158,12 @@ test("a stop the list lets off is let off only while its outline is under 3:1", 
 test("a focused outline in its own fill fails", () => {
   assert.deepEqual(
     outlineVerdict(
-      read("a on page", "a.cui-console-btn", "solid", "2px", { ground: white, outline: black, fill: black }),
+      read("a on page", "a.cui-console-button", "solid", "2px", { ground: white, outline: black, fill: black }),
       [],
     ),
     {
       failures: [
-        "a on page at 1200px: a.cui-console-btn focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
+        "a on page at 1200px: a.cui-console-button focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
       ],
       letOffAs: "",
     },

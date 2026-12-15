@@ -5,46 +5,49 @@ enum Kit {
   static let accordionItem: Class = "cui-accordion-item"
   static let accordionTitle: Class = "cui-accordion-title"
   static let accordionAnswer: Class = "cui-accordion-answer"
-  static let btn: Class = "cui-btn"
-  static let btnFullWidth: Class = "cui-btn-full-width"
-  static let dl: Class = "cui-dl"
-  static let field: Class = "cui-field"
-  static let fieldInput: Class = "cui-field-input"
-  static let fieldLabel: Class = "cui-field-label"
-  static let fieldPrefix: Class = "cui-field-prefix"
-  static let fieldHelp: Class = "cui-field-help"
-  static let fieldError: Class = "cui-field-error"
-  static let footer: Class = "cui-footer"
-  static let footerContent: Class = "cui-footer-content"
-  static let footerLegal: Class = "cui-footer-legal"
-  static let footerCopyright: Class = "cui-footer-copyright"
-  static let globalNav: Class = "cui-globalnav"
-  static let globalNavContent: Class = "cui-globalnav-content"
-  static let globalNavList: Class = "cui-globalnav-list"
-  static let globalNavWordmark: Class = "cui-globalnav-wordmark"
-  static let globalNavClose: Class = "cui-globalnav-close"
-  static let globalNavLink: Class = "cui-globalnav-link"
-  static let globalNavOpen: Class = "cui-globalnav-open"
-  static let link: Class = "cui-link"
+  static let pillButton: Class = "cui-pill-button"
+  static let pillButtonFullWidth: Class = "cui-pill-button-full-width"
+  static let descriptionList: Class = "cui-description-list"
+  static let textField: Class = "cui-text-field"
+  static let textFieldInput: Class = "cui-text-field-input"
+  static let textFieldLabel: Class = "cui-text-field-label"
+  static let textFieldPrefix: Class = "cui-text-field-prefix"
+  static let textFieldHelp: Class = "cui-text-field-help"
+  static let textFieldError: Class = "cui-text-field-error"
+  static let globalFooter: Class = "cui-global-footer"
+  static let globalFooterContent: Class = "cui-global-footer-content"
+  static let globalFooterLegal: Class = "cui-global-footer-legal"
+  static let globalFooterCopyright: Class = "cui-global-footer-copyright"
+  static let globalNav: Class = "cui-global-nav"
+  static let globalNavContent: Class = "cui-global-nav-content"
+  static let globalNavList: Class = "cui-global-nav-list"
+  static let globalNavWordmark: Class = "cui-global-nav-wordmark"
+  static let globalNavClose: Class = "cui-global-nav-close"
+  static let globalNavLink: Class = "cui-global-nav-link"
+  static let globalNavOpen: Class = "cui-global-nav-open"
+  static let textLink: Class = "cui-text-link"
   static let message: Class = "cui-message"
-  static let option: Class = "cui-option"
-  static let optionInput: Class = "cui-option-input"
-  static let optionLabel: Class = "cui-option-label"
-  static let optionTitle: Class = "cui-option-title"
-  static let optionDetail: Class = "cui-option-detail"
+  static let optionGroup: Class = "cui-option-group"
+  static let optionGroupInput: Class = "cui-option-group-input"
+  static let optionGroupLabel: Class = "cui-option-group-label"
+  static let optionGroupTitle: Class = "cui-option-group-title"
+  static let optionGroupDetail: Class = "cui-option-group-detail"
   static let prose: Class = "cui-prose"
   static let ribbon: Class = "cui-ribbon"
   static let ribbonContent: Class = "cui-ribbon-content"
   static let skip: Class = "cui-skip"
 
   static let classes: [Class] = [
-    accordionItem, accordionTitle, accordionAnswer, btn, btnFullWidth, dl, field, fieldInput,
-    fieldLabel,
-    fieldPrefix, fieldHelp, fieldError, footer, footerContent, footerLegal, footerCopyright,
+    accordionItem, accordionTitle, accordionAnswer, pillButton, pillButtonFullWidth,
+    descriptionList, textField, textFieldInput,
+    textFieldLabel,
+    textFieldPrefix, textFieldHelp, textFieldError, globalFooter, globalFooterContent,
+    globalFooterLegal, globalFooterCopyright,
     globalNav,
     globalNavContent, globalNavList, globalNavWordmark, globalNavClose, globalNavLink,
-    globalNavOpen, link,
-    message, option, optionInput, optionLabel, optionTitle, optionDetail, prose, ribbon,
+    globalNavOpen, textLink,
+    message, optionGroup, optionGroupInput, optionGroupLabel, optionGroupTitle, optionGroupDetail,
+    prose, ribbon,
     ribbonContent, skip,
   ]
 
@@ -53,10 +56,10 @@ enum Kit {
       && !Scheme.allCases.contains { $0.class == name }
   }
 
-  static let globalNavMenu: ID = "cui-globalnav-menu"
+  static let globalNavMenu: ID = "cui-global-nav-menu"
 
   static func globalNavPostForm(number place: Int) -> ID {
-    "cui-globalnav-post-\(place)"
+    "cui-global-nav-post-\(place)"
   }
 }
 

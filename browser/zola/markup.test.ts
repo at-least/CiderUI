@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { markupProblems } from "./markup.ts";
 
-const classes = new Set(["cui-btn", "cui-skip", "cui-link"]);
+const classes = new Set(["cui-pill-button", "cui-skip", "cui-text-link"]);
 
 test("a page of the kit's classes, one main and its references whole passes", () => {
-  const page = `<a href="#main" class="cui-btn cui-skip">Skip</a><!-- <a class="cui-nope"> --><label for="q">Q <input id="q" aria-invalid="true"></label><main id="main"><p><a class="cui-link" href="/">Home</a></p></main>`;
+  const page = `<a href="#main" class="cui-pill-button cui-skip">Skip</a><!-- <a class="cui-nope"> --><label for="q">Q <input id="q" aria-invalid="true"></label><main id="main"><p><a class="cui-text-link" href="/">Home</a></p></main>`;
   assert.deepEqual(markupProblems(page, classes), []);
 });
 

@@ -40,7 +40,7 @@ export const table = look(import.meta.dirname, [
         ),
       },
       {
-        target: `${content} .cui-console-menu-item[aria-current]`,
+        target: `${content} .cui-console-sidebar-menu-item[aria-current]`,
         want: kit("the sidebar's items flush with the column, as the analytics menu's are", {
           "box-left": { 1920: "280px", 1440: "40px", 1025: "40px" },
           "box-width": "225px",
@@ -90,7 +90,7 @@ export const table = look(import.meta.dirname, [
         }),
       },
       {
-        target: `${content} .cui-console-menu-item[aria-current]`,
+        target: `${content} .cui-console-sidebar-menu-item[aria-current]`,
         want: kit("the sidebar's items flush with the column", { "box-left": "24px" }),
       },
       { target: `${content} main`, want: kit("the page 30px past the sidebar's column", { "box-left": "279px" }) },

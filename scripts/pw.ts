@@ -2,12 +2,12 @@
 // after the first starts in a second
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
-import { environment, reportFile, switchOn } from "../browser/harness/environment.ts";
+import { dirname, join, relative } from "node:path";
+import { environment, failuresFile, reportFile, switchOn } from "../browser/harness/environment.ts";
 import { root } from "../browser/harness/parts.ts";
-import { readReport, reportLines } from "../browser/harness/report.ts";
+import { failureRecords, readReport, reportLines } from "../browser/harness/report.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
@@ -160,8 +160,11 @@ function printReport(box: Container, inContainer: string, kept: string | undefin
       console.error(`pw: the run wrote no ${reportFile}: ${uncopied.trim()}`);
       return;
     }
-    const json: unknown = JSON.parse(readFileSync(path, "utf8"));
-    console.log(reportLines(readReport(json)).join("\n"));
+    const report = readReport(JSON.parse(readFileSync(path, "utf8")));
+    console.log(reportLines(report).join("\n"));
+    if (kept !== undefined) {
+      writeFileSync(join(dirname(kept), failuresFile), `${JSON.stringify(failureRecords(report))}\n`);
+    }
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

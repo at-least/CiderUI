@@ -153,8 +153,11 @@ const examples = readExamples();
 // the control: a sweep that reads no text and no stop passes every example having held nothing
 test("the rules read a button's text and its stop", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
-  const button = examples.find((example) => example.part === "btn" && example.id === "default");
-  expect(button, "components/site/btn/examples/default.html is gone: name another example with a button").toBeDefined();
+  const button = examples.find((example) => example.part === "pill-button" && example.id === "default");
+  expect(
+    button,
+    "components/site/pill-button/examples/default.html is gone: name another example with a button",
+  ).toBeDefined();
   if (button !== undefined) {
     const read = await readExample(browser, button);
     expect(read.texts).toBeGreaterThan(0);

@@ -3,4 +3,4 @@ import CiderSite
 import TypedHTML
 
 public let buttonMarkup = PillButton(label: "Buy", action: .button()).render().html
-public let holdsButtonClass = buttonMarkup.contains("cui-btn")
+public let holdsButtonClass = buttonMarkup.contains("cui-pill-button")

@@ -12,7 +12,7 @@ export const table = look(import.meta.dirname, [
       {
         target: skip,
         want: kit(
-          "unseen at rest, a 1px box clipped to nothing: still a tab stop and in the accessibility tree — the web's skip-link pattern, invisible so it argues with no page's look (no apple.com instance to measure; the console set's own cui-console-skip the shape)",
+          "unseen at rest, a 1px box clipped to nothing: still a tab stop and in the accessibility tree — the web's skip-link pattern, invisible so it argues with no page's look (no apple.com instance to measure; the console set's own cui-console-sidebar-skip the shape)",
           { "box-width": "1px", "box-height": "1px", "clip-path": "inset(50%)" },
         ),
       },

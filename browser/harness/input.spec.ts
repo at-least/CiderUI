@@ -100,7 +100,7 @@ test("a key input presses it on the page as it is: Tab reaches the first stop", 
 test("the pointer rests on a bare corner where the footer fills the bottom one, hovering nothing", async ({
   browser,
 }) => {
-  const page = await example(browser, "site", "footer", "footer");
+  const page = await example(browser, "site", "global-footer", "footer");
   await rest(playwrightDriver(page));
   const hovered = await page.evaluate(
     () =>
@@ -119,16 +119,16 @@ test("an open modal's backdrop under the resting pointer is no hover a check wou
 });
 
 test("a click on a selector of many lands on the first it finds, as a check reads it", async ({ browser }) => {
-  const markup = readFileSync(join(root, "components", "site", "footer", "examples", "directory.html"), "utf8");
+  const markup = readFileSync(join(root, "components", "site", "global-footer", "examples", "directory.html"), "utf8");
   const page = await open(
     browser,
     "site",
     { example: markup, dark: false, lang: "en" },
     { width: 390, height, touch: false, forcedColors: false, reducedMotion: false },
   );
-  await give(playwrightDriver(page), [{ click: ".cui-footer-title label" }], false);
+  await give(playwrightDriver(page), [{ click: ".cui-global-footer-title label" }], false);
   const checked = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLInputElement>(".cui-footer-toggle")].map((toggle) => toggle.checked),
+    [...document.querySelectorAll<HTMLInputElement>(".cui-global-footer-toggle")].map((toggle) => toggle.checked),
   );
   expect(checked[0]).toBe(true);
   expect(checked.slice(1).every((one) => !one)).toBe(true);
@@ -136,7 +136,7 @@ test("a click on a selector of many lands on the first it finds, as a check read
 });
 
 test("a case's height and reduced motion reach the page", async ({ browser }) => {
-  const markup = readFileSync(join(root, "components", "site", "btn", "examples", "default.html"), "utf8");
+  const markup = readFileSync(join(root, "components", "site", "pill-button", "examples", "default.html"), "utf8");
   const page = await open(
     browser,
     "site",
@@ -151,17 +151,17 @@ test("a case's height and reduced motion reach the page", async ({ browser }) =>
 });
 
 test("an Escape input closes what it closes: the global nav's opened menu", async ({ browser }) => {
-  const page = await example(browser, "site", "globalnav", "globalnav");
+  const page = await example(browser, "site", "global-nav", "globalnav");
   await page.setViewportSize({ width: 390, height });
-  await give(playwrightDriver(page), [{ click: ".cui-globalnav-open" }, { key: "Escape" }], false);
-  expect(await page.evaluate(() => document.querySelector(".cui-globalnav-list")?.matches(":popover-open"))).toBe(
+  await give(playwrightDriver(page), [{ click: ".cui-global-nav-open" }, { key: "Escape" }], false);
+  expect(await page.evaluate(() => document.querySelector(".cui-global-nav-list")?.matches(":popover-open"))).toBe(
     false,
   );
   await page.context().close();
 });
 
 test("at rest the pointer may lie on the page's own block, which no kit rule reads", async ({ browser }) => {
-  const page = await example(browser, "site", "globalnav", "scrolled");
+  const page = await example(browser, "site", "global-nav", "scrolled");
   await give(playwrightDriver(page), [{ click: ".to" }], false);
   const under = await page.evaluate(() => [...document.querySelectorAll(":hover")].map((el) => el.className).join(" "));
   expect(under).toContain("h-[2000px]");
@@ -188,10 +188,10 @@ test("an indeterminate input sets the property on the first checkbox its selecto
 test("the pointer at rest may hover no kit part, but where a finger's hover sticks, as on the iPhone", async ({
   browser,
 }) => {
-  const page = await example(browser, "site", "btn", "default");
+  const page = await example(browser, "site", "pill-button", "default");
   const stays = { ...playwrightDriver(page), move: async () => Promise.resolve() };
-  await page.locator(".cui-btn").first().hover();
-  await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-btn: a later check would read it hovered/);
+  await page.locator(".cui-pill-button").first().hover();
+  await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-pill-button: a later check would read it hovered/);
   await rest({ ...stays, stickyHover: true });
   await page.context().close();
 });
@@ -199,9 +199,9 @@ test("the pointer at rest may hover no kit part, but where a finger's hover stic
 test("a check wanted at rest wants what its target reads before the press, with the reason as its source", async ({
   browser,
 }) => {
-  const page = await example(browser, "site", "btn", "default");
+  const page = await example(browser, "site", "pill-button", "default");
   const driver = playwrightDriver(page);
-  const check: Check = { target: ".cui-btn", state: "press", want: kit("any", { "background-color": "red" }) };
+  const check: Check = { target: ".cui-pill-button", state: "press", want: kit("any", { "background-color": "red" }) };
   const testCase: PlannedCase = {
     name: "press",
     markup: "",
@@ -216,14 +216,14 @@ test("a check wanted at rest wants what its target reads before the press, with 
     steps: new Map([[1200, [{ check, wants: check.want.at(1200) }]]]),
   };
   const at = await page.evaluate(
-    () => getComputedStyle(document.querySelector(".cui-btn") ?? document.body).backgroundColor,
+    () => getComputedStyle(document.querySelector(".cui-pill-button") ?? document.body).backgroundColor,
   );
   const wants = check.want.at(1200);
   const verdicts = async (reading: Reading): Promise<Verdict[]> => {
     const seen: Verdict[] = [];
     await runCase(
       driver,
-      { part: "btn", css: "dist/site.css" },
+      { part: "pill-button", css: "dist/site.css" },
       testCase,
       1200,
       new Map([[1200, [reading]]]),

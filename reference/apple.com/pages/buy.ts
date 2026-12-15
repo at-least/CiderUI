@@ -2,7 +2,7 @@ import { boxProps, flexProps, motionProps, type Page, pageProps, typeProps } fro
 
 export function buy(): Page {
   const option =
-    '<div class="rc-dimension-selector-row form-selector"><input class="form-selector-input" id="cui-option" type="radio" name="cui-option" checked><label for="cui-option" class="form-selector-label"><span class="row"><span class="column form-selector-left-col rf-bfe-selector-left-col"><span class="form-selector-title">iPhone 18 Pro <span class="form-label-small">6.3-inch display</span></span></span></span></label></div>';
+    '<div class="rc-dimension-selector-row form-selector"><input class="form-selector-input" id="cui-option-group" type="radio" name="cui-option-group" checked><label for="cui-option-group" class="form-selector-label"><span class="row"><span class="column form-selector-left-col rf-bfe-selector-left-col"><span class="form-selector-title">iPhone 18 Pro <span class="form-label-small">6.3-inch display</span></span></span></span></label></div>';
   const swatch =
     '<li class="colornav-item"><input type="radio" class="colornav-value rc-dimension-colornav-input rf-bfe-product-dimension-colornav-input" id="cui-swatch" name="cui-swatch" checked><label for="cui-swatch" class="colornav-link rc-dimension-colornav-link rf-bfe-product-dimension-colornav-label"><img alt="" class="colornav-swatch" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span class="colornav-label">Burgundy</span></label></li>';
   return {

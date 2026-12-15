@@ -3,10 +3,10 @@ export const outline = ["outline-style", "outline-color", "outline-width", "outl
 export type Ring = Readonly<Record<(typeof outline)[number], string>>;
 
 // rule 9's exception, read in its part's test: a site's text field draws its edge in the ring's place
-export const noRing: readonly string[] = ["cui-field-input"];
+export const noRing: readonly string[] = ["cui-text-field-input"];
 
 // rule 9's moved rings: a control at an edge that clips draws the ring inside itself, its own width in
-export const ringInside: readonly string[] = [".cui-console-sidebar-footer .cui-console-btn"];
+export const ringInside: readonly string[] = [".cui-console-sidebar-footer .cui-console-button"];
 
 export interface TabStop {
   readonly own: readonly string[];
@@ -55,7 +55,7 @@ export const focusContrast = 3;
 // the list holds only what is short.
 export const shortOnADarkCardsBanner: readonly string[] = [
   "banner on card dark: a.cui-console-link",
-  "banner on card dark: a.cui-console-btn[data-size=sm]",
+  "banner on card dark: a.cui-console-button[data-size=sm]",
   "colors on card dark: a.cui-console-link",
 ];
 

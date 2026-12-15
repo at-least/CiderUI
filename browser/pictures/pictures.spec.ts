@@ -13,6 +13,7 @@ import { pictureName, type Side } from "./verdict.ts";
 
 const sidesDir = process.env[environment.pictures] ?? "";
 const out = process.env[environment.picturesOut] ?? "";
+const renames: unknown = JSON.parse(process.env[environment.picturesRenamed] ?? "{}");
 
 async function picturesOf(browser: Browser, side: string, example: Example): Promise<Map<number, Buffer>> {
   const page = await openDocument(
@@ -109,8 +110,24 @@ async function compared(page: Page, before: Buffer, after: Buffer): Promise<{ di
 }
 
 if (sidesDir !== "" && out !== "") {
-  const examplesOf = (side: Side): Map<string, Example> =>
-    new Map(readExamples(join(sidesDir, side)).map((one) => [`${one.part}/${one.id}`, one]));
+  // a base part HEAD's message names renamed is paired with the part HEAD draws it as
+  const headPart = (side: Side, part: string): string => {
+    const renamedTo: unknown =
+      side === "base" && typeof renames === "object" && renames !== null
+        ? Object.entries(renames).find(([from]) => from === part)?.[1]
+        : undefined;
+    return typeof renamedTo === "string" ? renamedTo : part;
+  };
+  const examplesOf = (side: Side): Map<string, Example> => {
+    const read = readExamples(join(sidesDir, side));
+    const keyed = new Map(read.map((one) => [`${headPart(side, one.part)}/${one.id}`, one]));
+    if (keyed.size !== read.length) {
+      throw new Error(
+        `the ${side}'s examples pair twice under one name: a Pictures-renamed: line folds a part onto an example id its target has`,
+      );
+    }
+    return keyed;
+  };
   const bySide = { base: examplesOf("base"), head: examplesOf("head") };
   const keys = [...new Set([...bySide.base.keys(), ...bySide.head.keys()])].toSorted();
 

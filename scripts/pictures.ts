@@ -9,7 +9,7 @@ import { environment } from "../browser/harness/environment.ts";
 import { readExamples, root } from "../browser/harness/parts.ts";
 import { removeLeftBehind } from "../browser/harness/scratch.ts";
 import { widths } from "../browser/harness/want.ts";
-import { drawn, keptHolds, type Manifest, tally, uncommitted, verdict } from "../browser/pictures/verdict.ts";
+import { drawn, keptHolds, type Manifest, renamed, tally, uncommitted, verdict } from "../browser/pictures/verdict.ts";
 import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
 
 function untar(archive: string, dir: string): void {
@@ -76,7 +76,7 @@ function readDrawnByHash(): string {
   return hash.digest("hex").slice(0, 16);
 }
 
-async function takePictures(base: string): Promise<Kept | undefined> {
+async function takePictures(base: string, renames: ReadonlyMap<string, string>): Promise<Kept | undefined> {
   const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
@@ -99,6 +99,7 @@ async function takePictures(base: string): Promise<Kept | undefined> {
     const status = await box.playwright(["browser/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
+      [environment.picturesRenamed]: JSON.stringify(Object.fromEntries(renames)),
       [environment.runDir]: `${inContainer}/run`,
     });
     if (status !== 0) {
@@ -149,12 +150,19 @@ async function main(base: string): Promise<number> {
   const baseCommit = git(["rev-parse", "--short", base], "pictures");
   const headCommit = git(["rev-parse", "--short", "HEAD"], "pictures");
   const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
-  const keptPath = join(keptDir, `${trees}-${readDrawnByHash()}.json`);
+  const message = git(["log", "-1", "--format=%B", "HEAD"], "pictures");
+  const renames = renamed(message);
+  // the renames pair the pictures, so a run under other renames compares again
+  const pairing = createHash("sha256")
+    .update(JSON.stringify([...renames]))
+    .digest("hex")
+    .slice(0, 8);
+  const keptPath = join(keptDir, `${trees}-${readDrawnByHash()}-${pairing}.json`);
   const before: unknown = existsSync(keptPath) ? JSON.parse(readFileSync(keptPath, "utf8")) : undefined;
   const kept = isKept(before) && keptHolds(before, existsSync(before.out)) ? before : undefined;
   let result = kept;
   if (result === undefined) {
-    result = await takePictures(base);
+    result = await takePictures(base, renames);
     if (result === undefined) {
       return 1;
     }
@@ -165,7 +173,7 @@ async function main(base: string): Promise<number> {
   console.log(
     `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${kept !== undefined ? " (kept from a run of the same trees)" : ""}`,
   );
-  const wrong = verdict(changed, git(["log", "-1", "--format=%B", "HEAD"], "pictures"));
+  const wrong = verdict(changed, message);
   if (wrong !== "") {
     console.error(`pictures: HEAD's message: ${wrong}`);
   }

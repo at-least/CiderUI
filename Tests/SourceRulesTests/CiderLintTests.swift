@@ -8,8 +8,8 @@ import Testing
 @Test(
   arguments: [
     (
-      "let c = \"cui-btn\"",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"cui-pill-button\"",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
       "let c = \"p-4 hover:text-(--cui-c-text)\"",
@@ -40,16 +40,16 @@ import Testing
       "1: \"cui-console-header\": ciderui's class or id, written by its parts alone: use ConsoleContent or ConsoleSection"
     ),
     (
-      "let id = \"cui-globalnav-post-\\(n)\"",
-      "1: \"cui-globalnav-post-\": ciderui's class or id, written by its parts alone: use GlobalNav"
+      "let id = \"cui-global-nav-post-\\(n)\"",
+      "1: \"cui-global-nav-post-\": ciderui's class or id, written by its parts alone: use GlobalNav"
     ),
     (
       "let s = \"\"\"\n  <p class=\\\"x cui-zzz\\\">\n  \"\"\"",
       "2: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
     ),
     (
-      "let c = \"\\(on ? \"cui-btn\" : \"\")\"",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"\\(on ? \"cui-pill-button\" : \"\")\"",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
       "let c = \"x\\tbg-(--cui-c-bg)\"",
@@ -60,12 +60,12 @@ import Testing
       "1: \"!text-(--cui-c-text)\": reads ciderui's color variable directly: write !text-body"
     ),
     (
-      "let c = \"group-[.cui-btn]:underline\"",
-      "1: \"group-[.cui-btn]:underline\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"group-[.cui-pill-button]:underline\"",
+      "1: \"group-[.cui-pill-button]:underline\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
-      "let c = \"x='cui-btn'\"",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"x='cui-pill-button'\"",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
       "let c = \"cui-linkx\"",
@@ -80,28 +80,28 @@ import Testing
       "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
     ),
     (
-      "let c = #\"a \\#(\"cui-btn\") b\"#",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = #\"a \\#(\"cui-pill-button\") b\"#",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
       "let c = #\"x\\#tbg-(--cui-c-bg)\"#",
       "1: \"bg-(--cui-c-bg)\": reads ciderui's color variable directly: write bg-page"
     ),
     (
-      "let c = #\"foo \\cui-btn\"#",
-      "1: \"\\cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = #\"foo \\cui-pill-button\"#",
+      "1: \"\\cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
-      "let c = #\"foo \\(cui-btn)\"#",
-      "1: \"\\(cui-btn)\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = #\"foo \\(cui-pill-button)\"#",
+      "1: \"\\(cui-pill-button)\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
-      "let c = \"prefix \\(f(\"(\")) cui-btn\"",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"prefix \\(f(\"(\")) cui-pill-button\"",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
-      "let c = \"\\(f(\"))\", \"cui-btn\"))\"",
-      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+      "let c = \"\\(f(\"))\", \"cui-pill-button\"))\"",
+      "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
       "let c = \"cui-dark\"",
@@ -114,7 +114,7 @@ func ciderLintRefusesAPlantedLine(source: String, want: String) {
 
 @Test(
   arguments: [
-    "// cui-btn\nlet c = TypeStyle.headline.class",
+    "// cui-pill-button\nlet c = TypeStyle.headline.class",
     "/// writes `text-(--cui-c-text)`\nlet c = \"text-body\"",
     "let c = \"text-(--brand) bg-alt\"",
   ])

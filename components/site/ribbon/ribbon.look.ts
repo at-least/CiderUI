@@ -3,7 +3,7 @@ import { bag } from "../../../reference/apple.com/records/bag.ts";
 import { ribbon } from "../../../reference/apple.com/records/ribbon.ts";
 
 const size = ["font-size", "line-height", "font-weight"];
-const link = ".cui-ribbon .cui-link";
+const link = ".cui-ribbon .cui-text-link";
 
 export const table = look(import.meta.dirname, [
   {

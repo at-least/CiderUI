@@ -137,7 +137,7 @@
 }
 
 /* Reduce Transparency: what scrolls under a bar does not show through
-   (globalnav.css drops the bar's blur) */
+   (global-nav.css drops the bar's blur) */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --cui-c-bar: var(--cui-c-bg);

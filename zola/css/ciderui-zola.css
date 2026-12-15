@@ -2,7 +2,7 @@
 @import "./list.css";
 
 @layer components {
-  /* the footer's column (cui-footer-content), so the two edges line up; its 52px and 80px are guessed,
+  /* the footer's column (cui-global-footer-content), so the two edges line up; its 52px and 80px are guessed,
      not measured */
   .cz-main {
     width: 100%;

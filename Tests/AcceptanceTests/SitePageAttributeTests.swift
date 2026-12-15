@@ -15,31 +15,31 @@ private let pageClass: [Class] = ["page-class"]
   ClassCase(
     testDescription: "a link pill",
     node: PillButton(label: "Buy", action: .link("/buy"), class: pageClass),
-    want: #"class="cui-btn page-class""#),
+    want: #"class="cui-pill-button page-class""#),
   ClassCase(
     testDescription: "a full-width button pill",
     node: PillButton(label: "Buy", action: .button(), fullWidth: true, class: pageClass),
-    want: #"class="cui-btn cui-btn-full-width page-class""#),
+    want: #"class="cui-pill-button cui-pill-button-full-width page-class""#),
   ClassCase(
     testDescription: "a field",
     node: TextField(id: "x", label: "X", class: pageClass),
-    want: #"class="cui-field-input page-class""#),
+    want: #"class="cui-text-field-input page-class""#),
   ClassCase(
     testDescription: "an option group",
     node: OptionGroup(
       name: "x", value: nil, options: [OptionGroup.Option(value: "1", title: "One")],
       class: pageClass),
-    want: #"class="cui-option-input page-class""#),
+    want: #"class="cui-option-group-input page-class""#),
   ClassCase(
     testDescription: "a link",
     node: P(children: [TextLink(href: "/x", class: pageClass, children: ["x"])]),
-    want: #"class="cui-link page-class""#),
+    want: #"class="cui-text-link page-class""#),
   ClassCase(
     testDescription: "a message", node: Message(content: .blocks([]), class: pageClass),
     want: #"<div class="cui-message page-class" role="status"></div>"#),
   ClassCase(
     testDescription: "a dl", node: DescriptionList(items: [], class: pageClass),
-    want: #"class="cui-dl page-class""#),
+    want: #"class="cui-description-list page-class""#),
 ])
 func thePagesClassFollowsTheKits(_ part: ClassCase) {
   let got = part.node.render().html
@@ -52,7 +52,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     hx: Hx(request: .post("/save")))
   #expect(
     pill.render().html
-      == #"<button type="submit" id="save" class="cui-btn" aria-expanded="false" hx-post="/save">Save</button>"#
+      == #"<button type="submit" id="save" class="cui-pill-button" aria-expanded="false" hx-post="/save">Save</button>"#
   )
 }
 
@@ -63,7 +63,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     inputmode: .numeric, hx: Hx(request: .get("/zip")))
   #expect(
     field.render().html.contains(
-      #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required value="10001" id="zip" class="cui-field-input" inputmode="numeric" hx-get="/zip">"#
+      #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required value="10001" id="zip" class="cui-text-field-input" inputmode="numeric" hx-get="/zip">"#
     ), "got: \(field.render().html)")
 }
 
@@ -73,7 +73,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     spellcheck: false, autocapitalize: .off, autocorrect: false)
   #expect(
     field.render().html.contains(
-      #"<input autocomplete="off" name="sn" placeholder=" " required id="sn" class="cui-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
+      #"<input autocomplete="off" name="sn" placeholder=" " required id="sn" class="cui-text-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
     ), "got: \(field.render().html)")
 }
 
@@ -91,7 +91,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   let pill = PillButton(
     label: "Buy", action: .link("/buy"), class: [Scheme.dark.class, TypeStyle.caption.class])
   #expect(
-    pill.render().html.contains(#"class="cui-btn cui-dark cui-caption""#),
+    pill.render().html.contains(#"class="cui-pill-button cui-dark cui-caption""#),
     "got: \(pill.render().html)")
 }
 
@@ -103,7 +103,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   let pill = PillButton(label: "Sign in", action: .button(), icon: mark)
   #expect(
     pill.render().html
-      == ##"<button type="button" class="cui-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
+      == ##"<button type="button" class="cui-pill-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
 
@@ -114,7 +114,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     scriptData: [PillButton.ScriptData(name: "copy", value: "https://example.com/redeem#L1")])
   #expect(
     pill.render().html
-      == #"<button type="button" class="cui-btn" aria-live="polite" data-variant="secondary-neutral" data-copy="https://example.com/redeem#L1">Copy link</button>"#
+      == #"<button type="button" class="cui-pill-button" aria-live="polite" data-variant="secondary-neutral" data-copy="https://example.com/redeem#L1">Copy link</button>"#
   )
 }
 

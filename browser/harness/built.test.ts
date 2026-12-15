@@ -17,11 +17,11 @@ test("a sheet's sources are what Tailwind reads for it: its imports and theirs, 
     "styles/index.css",
     "styles/tokens.css",
     "styles/base.css",
-    "components/site/btn/btn.css",
+    "components/site/pill-button/pill-button.css",
   ]) {
     assert.ok(site.includes(file), `dist/site.css reads ${file}`);
   }
-  assert.ok(site.includes("components/site/btn/examples/default.html"));
+  assert.ok(site.includes("components/site/pill-button/examples/default.html"));
   assert.ok(!site.some((file) => file.startsWith("components/console/")));
   assert.deepEqual(byOutput.get("zola/static/ciderui-zola.css"), [
     "styles/type.css",

@@ -14,7 +14,7 @@ public struct TextLink: PhrasingPart {
     let `class` = site.pageClasses(`class`, named: "TextLink class", refusing: &refused)
     content = [
       A(
-        href: href, id: id, class: [Kit.link] + `class`, children: children, fileID: fileID,
+        href: href, id: id, class: [Kit.textLink] + `class`, children: children, fileID: fileID,
         line: line),
       refused,
     ]

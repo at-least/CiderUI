@@ -14,20 +14,20 @@
 {%- if not skip_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] skip") }}{% endif -%}
 {%- if not open_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] open") }}{% endif -%}
 {%- if not close_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] close") }}{% endif -%}
-<a href="#main" class="cui-btn cui-skip">{{ skip_label }}</a>
-<nav class="cui-globalnav" aria-label="{{ aria_label }}">
-<div class="cui-globalnav-content">
-<ul id="cui-globalnav-menu" class="cui-globalnav-list" popover="auto">
-<li><a href="{{ home }}" class="cui-globalnav-wordmark">{{ wordmark }}</a></li>
-<li><button popovertarget="cui-globalnav-menu" popovertargetaction="hide" class="cui-globalnav-close" autofocus aria-label="{{ close_aria_label }}">{{ <cui_menu_glyph /> }}</button></li>
+<a href="#main" class="cui-pill-button cui-skip">{{ skip_label }}</a>
+<nav class="cui-global-nav" aria-label="{{ aria_label }}">
+<div class="cui-global-nav-content">
+<ul id="cui-global-nav-menu" class="cui-global-nav-list" popover="auto">
+<li><a href="{{ home }}" class="cui-global-nav-wordmark">{{ wordmark }}</a></li>
+<li><button popovertarget="cui-global-nav-menu" popovertargetaction="hide" class="cui-global-nav-close" autofocus aria-label="{{ close_aria_label }}">{{ <cui_menu_glyph /> }}</button></li>
 {%- for link in links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
 {%- if not link.label %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
 {%- if not link.href %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs href") }}{% endif %}
-<li><a href="{{ link.href }}" class="cui-globalnav-link">{{ link.label }}</a></li>
+<li><a href="{{ link.href }}" class="cui-global-nav-link">{{ link.label }}</a></li>
 {%- endfor %}
 </ul>
-<button popovertarget="cui-globalnav-menu" class="cui-globalnav-open" aria-label="{{ open_aria_label }}">{{ <cui_menu_glyph /> }}</button>
+<button popovertarget="cui-global-nav-menu" class="cui-global-nav-open" aria-label="{{ open_aria_label }}">{{ <cui_menu_glyph /> }}</button>
 </div>
 </nav>
 {%- endcomponent cui_globalnav %}
@@ -35,19 +35,19 @@
 {% component cui_footer(copyright, href="", directory=[], directory_aria_label="") -%}
 {%- if not copyright %}{{ throw(message="ciderui-zola: the footer needs label in [extra] copyright") }}{% endif -%}
 {%- if (directory | length > 0) != (directory_aria_label != "") %}{{ throw(message="ciderui-zola: the footer needs [extra.words] directory when [extra] directory is set, and none without it") }}{% endif -%}
-<footer class="cui-footer">
-<div class="cui-footer-content">
+<footer class="cui-global-footer">
+<div class="cui-global-footer-content">
 {%- if directory %}
-<nav class="cui-footer-directory" aria-label="{{ directory_aria_label }}">
+<nav class="cui-global-footer-directory" aria-label="{{ directory_aria_label }}">
 {%- for section in directory %}
 {%- set section_index = loop.index0 -%}
 {%- if not section.title %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "] needs title") }}{% endif -%}
 {%- if not section.links %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "] needs links") }}{% endif -%}
-{%- set id = "cui-footer-section-" ~ loop.index %}
-<div class="cui-footer-section">
-<input class="cui-footer-toggle" type="checkbox" id="{{ id }}">
-<h3 class="cui-footer-title"><label for="{{ id }}">{{ section.title }}<svg aria-hidden="true" width="11" height="6" viewBox="0 0 11 6"><path d="M10.075.675 5.5 5.323.925.675" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></label></h3>
-<ul class="cui-footer-list">
+{%- set id = "cui-global-footer-section-" ~ loop.index %}
+<div class="cui-global-footer-section">
+<input class="cui-global-footer-toggle" type="checkbox" id="{{ id }}">
+<h3 class="cui-global-footer-title"><label for="{{ id }}">{{ section.title }}<svg aria-hidden="true" width="11" height="6" viewBox="0 0 11 6"><path d="M10.075.675 5.5 5.323.925.675" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></label></h3>
+<ul class="cui-global-footer-list">
 {%- for link in section.links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
 {%- if not link.label %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
@@ -59,8 +59,8 @@
 {%- endfor %}
 </nav>
 {%- endif %}
-<div class="cui-footer-legal">
-<p class="cui-footer-copyright">{% if href %}<a href="{{ href }}">{{ copyright }}</a>{% else %}{{ copyright }}{% endif %}</p>
+<div class="cui-global-footer-legal">
+<p class="cui-global-footer-copyright">{% if href %}<a href="{{ href }}">{{ copyright }}</a>{% else %}{{ copyright }}{% endif %}</p>
 </div>
 </div>
 </footer>

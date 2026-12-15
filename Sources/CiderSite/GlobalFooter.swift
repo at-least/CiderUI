@@ -18,16 +18,16 @@ public struct GlobalFooter: FlowPart {
       }
     content = [
       Footer(
-        class: [Kit.footer],
+        class: [Kit.globalFooter],
         children: [
           Div(
-            class: [Kit.footerContent],
+            class: [Kit.globalFooterContent],
             children: [
               Div(
-                class: [Kit.footerLegal],
+                class: [Kit.globalFooterLegal],
                 children: [
                   P(
-                    class: [Kit.footerCopyright], children: legal, fileID: fileID, line: line
+                    class: [Kit.globalFooterCopyright], children: legal, fileID: fileID, line: line
                   )
                 ], fileID: fileID, line: line)
             ], fileID: fileID, line: line)

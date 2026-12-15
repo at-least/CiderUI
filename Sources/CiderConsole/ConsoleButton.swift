@@ -102,7 +102,7 @@ public struct ConsoleButton: PhrasingPart {
     }
     dataset += (confirm?.attributes ?? []) + scriptData.compactMap(\.attribute)
     refused += scriptData.flatMap(\.refused)
-    let classes = [Kit.btn] + `class`
+    let classes = [Kit.button] + `class`
     switch action {
     case .link(let href):
       return [

@@ -29,9 +29,12 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
   arguments: [
     ("import Foundation", "1: import Foundation"),
     ("public import Foundation", "1: import Foundation"),
-    ("let c: Class = \"cui-btn\"", "1: a cui- string outside Kit.swift"),
-    ("let x = Div(class: [\"cui-dl\", \"wide\"])", "1: a cui- string outside Kit.swift"),
-    ("let id: ID = \"cui-globalnav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
+    ("let c: Class = \"cui-pill-button\"", "1: a cui- string outside Kit.swift"),
+    (
+      "let x = Div(class: [\"cui-description-list\", \"wide\"])",
+      "1: a cui- string outside Kit.swift"
+    ),
+    ("let id: ID = \"cui-global-nav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
     ("let s = #\"<p class=\"cui-x\">\"#", "1: a cui- string outside Kit.swift"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
@@ -44,9 +47,9 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "import TypedHTML\nimport CiderKit\nimport CiderIcons",
     "@_spi(Raw) import TypedHTML",
     "public import TypedHTML\npackage import CiderKit",
-    "/// writes `cui-btn` itself\nlet x = 0",
-    "// cui-dl\nlet x = \"dl\"",
-    "let x = Kit.btn",
+    "/// writes `cui-pill-button` itself\nlet x = 0",
+    "// cui-description-list\nlet x = \"dl\"",
+    "let x = Kit.pillButton",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])
@@ -54,7 +57,8 @@ func aCleanShapeIsNotRefused(source: String) {
 
 @Test func aCuiStringIsWrittenInKitSwift() {
   #expect(
-    libraryFindings(in: "static let btn: Class = \"cui-btn\"", isKitFile: true).map(\.description)
+    libraryFindings(in: "static let btn: Class = \"cui-pill-button\"", isKitFile: true).map(
+      \.description)
       == []
   )
 }

@@ -8,7 +8,7 @@ import { readsOf, tsLiteral } from "./records.ts";
 
 test("a reader reads the probes of the pages it imports from the records, and not a live probe's", () => {
   const reads = readsOf(
-    "btn.look.ts",
+    "pill-button.look.ts",
     `import { home, store } from "../../../reference/apple.com/records/home.ts";
 import { storePress } from "../../../reference/press/records.ts";
 look(import.meta.dirname, [
@@ -35,7 +35,7 @@ look(import.meta.dirname, [
 test("a page called by a name it is not imported under is refused, naming the import", () => {
   assert.throws(() => {
     readsOf(
-      "btn.look.ts",
+      "pill-button.look.ts",
       `import { home as h } from "../../../reference/apple.com/records/home.ts";
 look(import.meta.dirname, [{ target: ".a", want: record(h, "button", colors) }]);
 `,

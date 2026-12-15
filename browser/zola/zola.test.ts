@@ -365,7 +365,7 @@ test("a page's and a section's markdown is written as HTML in the kit's prose", 
 
 test("the 404 is the site's words as its title over a link home in its words", async () => {
   const found = await built();
-  const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-link" href="https://check.test">Go to the home page</a></p>`;
+  const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-text-link" href="https://check.test">Go to the home page</a></p>`;
   assert.ok((found.get("404.html") ?? "").includes(want));
 });
 
@@ -374,8 +374,8 @@ test("the nav's wordmark links the home page, and the footer's line where the si
   assert.ok(found.size > 0, "no page built");
   for (const [path, html] of found) {
     for (const want of [
-      `<li><a href="https://check.test/" class="cui-globalnav-wordmark">Cider</a></li>`,
-      `<p class="cui-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
+      `<li><a href="https://check.test/" class="cui-global-nav-wordmark">Cider</a></li>`,
+      `<p class="cui-global-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
     ]) {
       assert.ok(html.includes(want), `${path} has no ${want}`);
     }
@@ -385,12 +385,15 @@ test("the nav's wordmark links the home page, and the footer's line where the si
 // decisions 78 and 116
 const markupCases: readonly (readonly [string, string])[] = [
   [
-    "components/site/globalnav/examples/globalnav.html",
+    "components/site/global-nav/examples/globalnav.html",
     `{{ <cui_globalnav wordmark="Cider" home="/" links={${nav}} ${words} /> }}`,
   ],
-  ["components/site/footer/examples/footer.html", `{{ <cui_footer copyright="Example Inc." href="/company/" /> }}`],
   [
-    "components/site/footer/examples/directory.html",
+    "components/site/global-footer/examples/footer.html",
+    `{{ <cui_footer copyright="Example Inc." href="/company/" /> }}`,
+  ],
+  [
+    "components/site/global-footer/examples/directory.html",
     `{{ <cui_footer copyright="Example Inc." href="/company/" directory_aria_label="Directory" directory={[{"title": "Products", "links": [{"label": "Store", "href": "/store/"}, {"label": "Laptops", "href": "/laptops/"}, {"label": "Phones", "href": "/phones/"}]}, {"title": "Account", "links": [{"label": "Your Account", "href": "/account/"}, {"label": "Order History", "href": "/orders/"}]}]} /> }}`,
   ],
   [

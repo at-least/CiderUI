@@ -11,7 +11,8 @@ paths:
 Read first: `DESIGN.md`'s "What a component is", rules 1–14, and the decisions the part's files
 cite.
 
-One directory per part, `components/<set>/<name>/` (rule 1):
+One directory per part, `components/<set>/<name>/` (rule 1), `<name>` the kebab-case name of the Swift type
+that writes it (`PillButton`: `pill-button`, `cui-pill-button`, `pill-button.look.ts`; `browser/harness/names.test.ts`):
 
 - `<name>.css` — the block `cui-<name>`; what varies is an attribute (rule 2); tokens only
   (rule 7); what is inside sits behind `:where()` (rule 4); hover inside

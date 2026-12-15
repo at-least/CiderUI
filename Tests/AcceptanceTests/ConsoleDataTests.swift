@@ -19,7 +19,7 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
   ConsoleDataCase(
     testDescription: "a dl item of no term",
     node: ConsoleDescriptionList(items: [ConsoleDescriptionList.Item(term: "", details: [])]),
-    want: #"<dl class="cui-console-dl"><dt></dt><dd></dd></dl>"#),
+    want: #"<dl class="cui-console-description-list"><dt></dt><dd></dd></dl>"#),
   ConsoleDataCase(testDescription: "a list of no rows", node: ConsoleList(rows: []), want: ""),
   ConsoleDataCase(
     testDescription: "a list row of no title or detail",
@@ -73,7 +73,7 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
   .render().html
   #expect(
     got
-      == #"<dialog id="d" class="cui-console-dialog" aria-labelledby="d-title"><h2 id="d-title" class="cui-console-dialog-title">Delete?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn">OK</button></form></dialog>"#,
+      == #"<dialog id="d" class="cui-console-dialog" aria-labelledby="d-title"><h2 id="d-title" class="cui-console-dialog-title">Delete?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-button">OK</button></form></dialog>"#,
     "got: \(got)")
 }
 

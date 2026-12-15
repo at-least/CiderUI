@@ -1,0 +1,87 @@
+@layer components {
+  .cui-pill-button {
+    --cui-pill-button-bg: var(--cui-c-accent);
+    --cui-pill-button-bg-hover: var(--cui-c-accent-hover);
+    --cui-pill-button-bg-active: var(--cui-c-accent-active);
+    --cui-pill-button-color: var(--cui-c-on-accent);
+    --cui-pill-button-color-hover: var(--cui-c-on-accent);
+    --cui-pill-button-border: transparent;
+    --cui-pill-button-border-hover: transparent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-width: 28px;
+    padding: 8px 15px;
+    border: 1px solid var(--cui-pill-button-border);
+    border-radius: 980px;
+    background-color: var(--cui-pill-button-bg);
+    color: var(--cui-pill-button-color);
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: var(--cui-tracking-14);
+    text-align: center;
+    white-space: nowrap;
+    text-decoration-line: none;
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        border-color: var(--cui-pill-button-border-hover);
+        background-color: var(--cui-pill-button-bg-hover);
+        color: var(--cui-pill-button-color-hover);
+      }
+    }
+
+    /* a finger's press keeps the edge, as apple.com's :active does; a mouse's
+       is hovered too, the hover's rule clearing it, as apple.com's does */
+    &:not(:disabled):active {
+      background-color: var(--cui-pill-button-bg-active);
+      color: var(--cui-pill-button-color-hover);
+    }
+
+    &:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+  }
+
+  :where(.cui-pill-button) > :where(*) {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+
+  .cui-pill-button[data-variant="secondary"] {
+    --cui-pill-button-bg: transparent;
+    --cui-pill-button-color: var(--cui-c-link);
+    --cui-pill-button-border: var(--cui-c-link);
+  }
+
+  .cui-pill-button[data-variant="secondary-neutral"] {
+    --cui-pill-button-bg: transparent;
+    --cui-pill-button-bg-hover: var(--cui-c-neutral-hover);
+    --cui-pill-button-bg-active: var(--cui-c-neutral-active);
+    --cui-pill-button-color: var(--cui-c-neutral);
+    --cui-pill-button-color-hover: var(--cui-c-on-neutral);
+    --cui-pill-button-border: var(--cui-c-neutral);
+  }
+
+  .cui-pill-button[data-size="lg"] {
+    min-width: 26px;
+    padding: 11px 21px;
+    font-size: 17px;
+    line-height: 20px;
+    letter-spacing: var(--cui-tracking-17);
+  }
+
+  .cui-pill-button-full-width {
+    display: flex;
+    /* FullWidth's one job, filling the row: a <button>, unlike an <a>,
+       shrinks to its label without it (rule 6's exception) */
+    width: 100%;
+    border-radius: 8px;
+  }
+}

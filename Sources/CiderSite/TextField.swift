@@ -42,7 +42,8 @@ public struct TextField: FlowPart {
       autocomplete: autocomplete?.token, disabled: disabled, name: name,
       pattern: pattern, placeholder: " ", required: required, type: type?.inputType, value: value,
       id: id,
-      class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, autocorrect: autocorrect,
+      class: [Kit.textFieldInput] + `class`, autocapitalize: autocapitalize,
+      autocorrect: autocorrect,
       inputmode: inputmode, spellcheck: spellcheck,
       aria: prefix == nil && help == nil && validity == nil
         ? nil
@@ -52,25 +53,27 @@ public struct TextField: FlowPart {
       hx: hx, fileID: fileID, line: line)
     var field: [any Flow] = [
       input,
-      Label(for: id, class: [Kit.fieldLabel], children: [label], fileID: fileID, line: line),
+      Label(for: id, class: [Kit.textFieldLabel], children: [label], fileID: fileID, line: line),
     ]
     if let prefix {
       field.append(
         Span(
-          id: prefix.id, class: [Kit.fieldPrefix], children: [prefix.words], fileID: fileID,
+          id: prefix.id, class: [Kit.textFieldPrefix], children: [prefix.words], fileID: fileID,
           line: line))
     }
     var pieces: [any Flow] = [
-      Div(class: [Kit.field], children: field, fileID: fileID, line: line)
+      Div(class: [Kit.textField], children: field, fileID: fileID, line: line)
     ]
     if let help {
       pieces.append(
-        P(id: help.id, class: [Kit.fieldHelp], children: [help.words], fileID: fileID, line: line))
+        P(
+          id: help.id, class: [Kit.textFieldHelp], children: [help.words], fileID: fileID,
+          line: line))
     }
     if let error {
       pieces.append(
         P(
-          id: error.id, class: [Kit.fieldError], children: [Glyph.alert(site), error.words],
+          id: error.id, class: [Kit.textFieldError], children: [Glyph.alert(site), error.words],
           fileID: fileID, line: line))
     }
     content = pieces + [refused]

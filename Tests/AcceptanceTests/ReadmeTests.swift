@@ -7,8 +7,9 @@ import TypedHTML
 @Test func readmesExampleWritesWhatItSays() {
   #expect(
     html.contains(
-      #"id="email" class="cui-field-input" aria-describedby="email-error" aria-invalid="true">"#))
-  #expect(html.contains(#"<p id="email-error" class="cui-field-error">"#))
+      #"id="email" class="cui-text-field-input" aria-describedby="email-error" aria-invalid="true">"#
+    ))
+  #expect(html.contains(#"<p id="email-error" class="cui-text-field-error">"#))
   #expect(page.document.check() == [])
 }
 

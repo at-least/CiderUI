@@ -2,4 +2,4 @@
 import CiderSite
 import TypedHTML
 
-let card = Div(class: [Kit.btn], children: [])
+let card = Div(class: [Kit.pillButton], children: [])

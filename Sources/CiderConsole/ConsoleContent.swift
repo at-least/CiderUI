@@ -32,7 +32,7 @@ public struct ConsoleContent: FlowPart {
     }
     header.append(
       H1(class: [ConsoleTypeStyle.h2.class], children: [title], fileID: fileID, line: line))
-    main.append(site.header(header, detail: detail))
+    main.append(ConsoleHeader(heading: header, detail: detail, at: site).element)
     outside.append(
       Main(
         id: MainLandmark.id, class: [Kit.contentMain], tabindex: -1, children: main + children,

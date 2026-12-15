@@ -5,7 +5,7 @@ import { open } from "./page.ts";
 import { root } from "./parts.ts";
 
 test("every face of fonts/ loads from the kit's fonts, through page.ts's route", async ({ browser }) => {
-  const example = readFileSync(join(root, "components", "site", "btn", "examples", "default.html"), "utf8");
+  const example = readFileSync(join(root, "components", "site", "pill-button", "examples", "default.html"), "utf8");
   const page = await open(
     browser,
     "site",

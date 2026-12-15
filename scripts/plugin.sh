@@ -9,7 +9,7 @@ cd -P "$(dirname "$0")/.."
 fixture=Tests/LintFixture
 page=$(grep -n 'name: "Page"' $fixture/Package.swift | cut -d: -f1)
 want=(
-  "$fixture/Sources/Site/Planted.swift:2: error: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+  "$fixture/Sources/Site/Planted.swift:2: error: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
   "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"
   "$fixture/Package.swift:$page: error: target Page depends on ciderui, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"ciderui\") to its plugins:"
 )
