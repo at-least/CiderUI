@@ -267,7 +267,11 @@ export async function runSafari(held: HeldScreen, session: Session, looks: reado
       }
     }
   } finally {
-    await browser.deleteSession();
+    // a session safaridriver no longer answers is no failure of its own: the tally names the case that ended it, which
+    // the session's error would replace
+    await browser.deleteSession().catch((error: unknown) => {
+      console.error(`safari: ending the session: ${error instanceof Error ? error.message : String(error)}`);
+    });
     await pages.close();
   }
   return tally;

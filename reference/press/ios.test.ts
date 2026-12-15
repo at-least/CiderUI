@@ -66,7 +66,7 @@ test("apple.com's pills match neither :active nor :hover under a held finger and
   }
 });
 
-test("the control's button matches :hover under the finger and after it, so apple.com's pills matching none is their page's", () => {
+test("the control's button matches :hover after the lift on both its pages, where apple.com's pills match none", () => {
   for (const name of ["control-listening", "control-silent"]) {
     for (const reading of readings(page(name), "button")) {
       assert.equal(reading.lifted.hover, true, `${name}: no :hover after the lift`);
