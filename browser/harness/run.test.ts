@@ -11,6 +11,7 @@ import {
   failedFaces,
   focused,
   holdAnimations,
+  holdAnimationsOnChange,
   hoveredParts,
   type Json,
   listenForCancelledClicks,
@@ -48,6 +49,7 @@ class LoggedDriver implements Driver {
       dropTabMark,
       blurFocus,
       holdAnimations,
+      holdAnimationsOnChange,
       setIndeterminate,
       cancelClicks,
     ]) {
@@ -205,7 +207,14 @@ test("an input lands settled, a click's pointer then at rest, and a first frame 
   ]);
   const held = new LoggedDriver();
   await give(held, [{ key: "Tab" }, { click: "summary" }], true);
-  assert.deepEqual(held.log, ["key Tab", "settleFrames", "click summary", "holdAnimations", ...rested]);
+  assert.deepEqual(held.log, [
+    "key Tab",
+    "settleFrames",
+    "holdAnimationsOnChange",
+    "click summary",
+    "holdAnimations",
+    ...rested,
+  ]);
 });
 
 test("a token's want is the value the page computes for it beside the target, its source the record's", async () => {

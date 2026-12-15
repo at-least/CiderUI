@@ -134,6 +134,26 @@ export function hoveredParts(): string[] {
     .map((el) => [el.tagName.toLowerCase(), ...el.classList].join("."));
 }
 
+// armed before the last input: the change it makes (an attribute, a node, a toggle, a control's value) holds what it
+// starts at its first frame in the task that made it, before any frame can run it on, however late the input returns
+export function holdAnimationsOnChange(): void {
+  const hold = (): void => {
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+  };
+  new MutationObserver(hold).observe(document, {
+    attributes: true,
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  for (const type of ["toggle", "input", "change"]) {
+    document.addEventListener(type, hold, true);
+  }
+}
+
 export function holdAnimations(): void {
   for (const animation of document.getAnimations()) {
     animation.pause();

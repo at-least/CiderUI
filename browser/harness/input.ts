@@ -6,6 +6,7 @@ import {
   dropTabMark,
   focused,
   holdAnimations,
+  holdAnimationsOnChange,
   hoveredParts,
   markTabStart,
   setIndeterminate,
@@ -87,6 +88,10 @@ export async function rest(driver: Driver): Promise<void> {
 
 export async function give(driver: Driver, inputs: readonly Input[], firstFrame: boolean): Promise<void> {
   for (const [i, input] of inputs.entries()) {
+    const last = i === inputs.length - 1;
+    if (firstFrame && last) {
+      await driver.evaluate(holdAnimationsOnChange, undefined);
+    }
     if ("click" in input) {
       await driver.click(input.click);
     } else if ("key" in input) {
@@ -94,7 +99,7 @@ export async function give(driver: Driver, inputs: readonly Input[], firstFrame:
     } else {
       await driver.evaluate(setIndeterminate, input.indeterminate);
     }
-    if (firstFrame && i === inputs.length - 1) {
+    if (firstFrame && last) {
       await driver.evaluate(holdAnimations, undefined);
     }
     if ("click" in input) {

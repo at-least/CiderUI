@@ -90,6 +90,28 @@ test("a click held at its first frame reads what it started at its start, settle
   expect(await turn(false)).toBe("matrix(1, 0, 0, -1, 0, 0)");
 });
 
+test("a first frame is held though the input's animation ends before the click returns", async ({ browser }) => {
+  const page = await example(browser, "site", "accordion", "accordion");
+  const driver = playwrightDriver(page);
+  // a page too busy to answer until the chevron's 0.32s turn has ended, as a loaded machine's
+  const late = {
+    ...driver,
+    click: async (selector: string) => {
+      await driver.click(selector);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 600);
+      });
+    },
+  };
+  await give(late, [{ click: ".cui-accordion-item:nth-child(2) > .cui-accordion-title" }], true);
+  const transform = await page.evaluate(() => {
+    const el = document.querySelector(".cui-accordion-item:nth-child(2) svg");
+    return el === null ? "no chevron" : getComputedStyle(el).transform;
+  });
+  expect(transform).toBe("matrix(1, 0, 0, 1, 0, 0)");
+  await page.context().close();
+});
+
 test("a key input presses it on the page as it is: Tab reaches the first stop", async ({ browser }) => {
   const page = await example(browser, "console", "console-tabs", "tabs");
   await give(playwrightDriver(page), [{ key: "Tab" }], false);
