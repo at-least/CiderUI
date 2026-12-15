@@ -17,7 +17,7 @@ let package = Package(
   platforms: [.macOS(.v26)],
   products: [.executable(name: "gate", targets: ["gate"])],
   dependencies: [
-    .package(url: "https://github.com/newlix/OneGate.git", exact: "0.17.0")
+    .package(url: "https://github.com/newlix/OneGate.git", exact: "0.18.0")
   ],
   targets: [
     .target(
