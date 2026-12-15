@@ -5,11 +5,11 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { environment, reportFile, switchOn } from "../test/harness/environment.ts";
-import { root } from "../test/harness/parts.ts";
-import { readReport, reportLines } from "../test/harness/report.ts";
-import { partsPattern } from "../test/harness/tables.ts";
-import { buildTestSite } from "../test/zola/site.ts";
+import { environment, reportFile, switchOn } from "../browser/harness/environment.ts";
+import { root } from "../browser/harness/parts.ts";
+import { readReport, reportLines } from "../browser/harness/report.ts";
+import { partsPattern } from "../browser/harness/tables.ts";
+import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
 
 // pinned by digest at @playwright/test's version: its browsers and fonts the same on every machine
@@ -220,7 +220,7 @@ export function playwrightArgs(args: readonly string[]): string[] {
       `pw: ${grep} beside ${partFlag}=${first}: ${partFlag} writes the -g that selects a part's cases, and Playwright reads one: leave one out (a case alone is the rerun line its failure prints)`,
     );
   }
-  return ["test/look", "-g", partsPattern([first, ...others]), ...rest];
+  return ["browser/look", "-g", partsPattern([first, ...others]), ...rest];
 }
 
 if (import.meta.main) {

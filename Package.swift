@@ -31,65 +31,57 @@ let package = Package(
   ],
   targets: [
     .target(
-      name: "CiderKit", dependencies: [typedHTML], path: "swift/Sources/CiderKit",
+      name: "CiderKit", dependencies: [typedHTML],
       swiftSettings: library, plugins: lint),
     .target(
-      name: "CiderSite", dependencies: ["CiderKit", typedHTML], path: "swift/Sources/CiderSite",
+      name: "CiderSite", dependencies: ["CiderKit", typedHTML],
       swiftSettings: library, plugins: lint),
     .target(
       name: "CiderConsole", dependencies: ["CiderKit", "CiderIcons", typedHTML],
-      path: "swift/Sources/CiderConsole", swiftSettings: library, plugins: lint),
-    .target(
-      name: "CiderIcons", dependencies: [typedHTML], path: "swift/Sources/CiderIcons",
       swiftSettings: library, plugins: lint),
     .target(
-      name: "CiderFonts", path: "swift/Sources/CiderFonts", swiftSettings: library, plugins: lint),
+      name: "CiderIcons", dependencies: [typedHTML],
+      swiftSettings: library, plugins: lint),
+    .target(
+      name: "CiderFonts", swiftSettings: library, plugins: lint),
     .target(
       name: "CiderLintRules",
-      dependencies: [sourceRules],
-      path: "swift/Sources/CiderLintRules", swiftSettings: strict),
+      dependencies: [sourceRules], swiftSettings: strict),
     .executableTarget(
-      name: "ciderui-lint", dependencies: ["CiderLintRules", sourceRules],
-      path: "swift/Sources/ciderui-lint", swiftSettings: strict),
+      name: "ciderui-lint", dependencies: ["CiderLintRules", sourceRules], swiftSettings: strict),
     .plugin(
-      name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"],
-      path: "swift/Plugins/CiderLint"),
-    .target(name: "Repository", path: "swift/Sources/Repository", swiftSettings: strict),
+      name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"]),
+    .target(name: "Repository", swiftSettings: strict),
     .executableTarget(
-      name: "generate", dependencies: ["Repository", sourceRules], path: "swift/Sources/generate",
+      name: "generate", dependencies: ["Repository", sourceRules],
       swiftSettings: gated),
     .executableTarget(
       name: "examples",
       dependencies: [
         "CiderSite", "CiderConsole", "CiderIcons", "CiderKit", "Repository", typedHTML,
-      ],
-      path: "swift/Sources/examples", swiftSettings: gated, plugins: lint),
+      ], swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderSiteTests",
       dependencies: [
         "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", "Repository", typedHTML,
         sourceRules,
-      ],
-      path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
+      ], swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
       dependencies: [
         "CiderConsole", "CiderIcons", "examples", "generate", "Repository", typedHTML,
-      ],
-      path: "swift/Tests/CiderConsoleTests", swiftSettings: gated, plugins: lint),
+      ], swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderIconsTests", dependencies: ["generate", "Repository"],
-      path: "swift/Tests/CiderIconsTests",
       swiftSettings: gated),
     .testTarget(
       name: "AcceptanceTests",
       dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", typedHTML],
-      path: "swift/Tests/AcceptanceTests", swiftSettings: gated, plugins: lint),
+      swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
       dependencies: [
         "CiderLintRules", "Repository", sourceRules,
-      ],
-      path: "swift/Tests/SourceRulesTests", swiftSettings: gated),
+      ], swiftSettings: gated),
   ]
 )

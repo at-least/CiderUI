@@ -1,6 +1,6 @@
 # The icons
 
-The numbers ciderui's icons are drawn from. apple.com draws its small icons with its own icon font (SF Pro Icons) or its own SVG; both are Apple's, so neither is copied. What is read is a glyph's box in em, the place of its ink in it and its strokes' thickness; ciderui's icon is drawn from those numbers alone, and held to sharing most of the ink with apple.com's (swift/Sources/CiderSite/Glyph.swift).
+The numbers ciderui's icons are drawn from. apple.com draws its small icons with its own icon font (SF Pro Icons) or its own SVG; both are Apple's, so neither is copied. What is read is a glyph's box in em, the place of its ink in it and its strokes' thickness; ciderui's icon is drawn from those numbers alone, and held to sharing most of the ink with apple.com's (Sources/CiderSite/Glyph.swift).
 
 ## The global nav's icons
 
@@ -31,7 +31,7 @@ Intersection over union; the Go probe's `form` step fails if `ALERT` shares belo
 
 ## The accordion's chevron
 
-apple.com's line, drawn as the bag's accordion draws it: a polyline through (15, 1.13), (8.5, 7.72) and (2, 1.13) in 17 by 8.85, 2.25 thick, round (`Glyph.disclosure` in swift/Sources/CiderSite/Glyph.swift). Turned up, it is the line its animation ends on (the same points mirrored). the Go probe's `lines` step reads it live and holds ciderui's to it: 1 of the ink shared (fails below 0.85), in the accordion's example. Measured 2026-10-19 in Chromium 151 on Linux (results/lines.json; it holds the footer's chevron too, a phone's footer section's, through (10.075, 0.675), (5.5, 5.323) and (0.925, 0.675) in 11 by 6, 1 thick, round, 1 of the ink shared, the footer directory's example's chevron, which the Go probe's `lines` step does not read).
+apple.com's line, drawn as the bag's accordion draws it: a polyline through (15, 1.13), (8.5, 7.72) and (2, 1.13) in 17 by 8.85, 2.25 thick, round (`Glyph.disclosure` in Sources/CiderSite/Glyph.swift). Turned up, it is the line its animation ends on (the same points mirrored). the Go probe's `lines` step reads it live and holds ciderui's to it: 1 of the ink shared (fails below 0.85), in the accordion's example. Measured 2026-10-19 in Chromium 151 on Linux (results/lines.json; it holds the footer's chevron too, a phone's footer section's, through (10.075, 0.675), (5.5, 5.323) and (0.925, 0.675) in 11 by 6, 1 thick, round, 1 of the ink shared, the footer directory's example's chevron, which the Go probe's `lines` step does not read).
 
 ## The search field's icons
 

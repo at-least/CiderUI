@@ -1,7 +1,7 @@
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { button } from "../../../reference/asc/records/button.ts";
 import { hoverButton } from "../../../reference/asc/records/hover-button.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const gray = ".flex > :nth-child(1)";
 const filled = ".flex > :nth-child(2)";

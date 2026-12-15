@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { test } from "node:test";
+import { root, sets } from "../harness/parts.ts";
+import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
+import { consoleSteps } from "../harness/want.ts";
+
+function read(path: string): string {
+  return readFileSync(join(root, path), "utf8");
+}
+
+function partStylesheets(): string[] {
+  const paths = globSync("components/*/*/*.css", { cwd: root });
+  assert.ok(paths.length > 0, "the repository holds no part's stylesheet");
+  return paths;
+}
+
+// rule 5: a touch screen never matches (hover: hover)
+function hoverOutsideItsQuery(css: string): string[] {
+  const enclosing: string[] = [];
+  const found: string[] = [];
+  let start = 0;
+  for (let at = 0; at < css.length; at += 1) {
+    const char = css[at];
+    if (char === "{") {
+      const prelude = css.slice(start, at).trim();
+      enclosing.push(prelude);
+      const gated = enclosing.some((one) => one.replaceAll(" ", "").includes("(hover:hover)"));
+      if (!prelude.startsWith("@") && prelude.includes(":hover") && !gated) {
+        found.push(prelude);
+      }
+      start = at + 1;
+    } else if (char === "}") {
+      enclosing.pop();
+      start = at + 1;
+    } else if (char === ";") {
+      start = at + 1;
+    }
+  }
+  return found;
+}
+
+test("a :hover outside (hover: hover) is found, minified or nested, and one inside it is not", () => {
+  assert.deepEqual(hoverOutsideItsQuery("a:hover{color:red}"), ["a:hover"]);
+  assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){a:hover{color:red}}"), []);
+  assert.deepEqual(hoverOutsideItsQuery(".x {\n  @media (hover: hover) {\n    &:hover { color: red; }\n  }\n}"), []);
+  assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){a{color:red}}b:hover{color:red}"), ["b:hover"]);
+  assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){.x{&:hover{color:red}}}"), [], "a query two rules out");
+  assert.deepEqual(
+    hoverOutsideItsQuery("a{color:red;&:hover{color:blue}}"),
+    ["&:hover"],
+    "a prelude after a declaration",
+  );
+  assert.deepEqual(hoverOutsideItsQuery("@supports selector(:hover){a{color:red}}"), [], "an at-rule's condition");
+});
+
+test("every :hover a set ships sits inside (hover: hover) (rule 5)", () => {
+  for (const set of sets) {
+    assert.deepEqual(hoverOutsideItsQuery(read(`dist/${set}.css`)), [], `dist/${set}.css`);
+  }
+});
+
+test("no part's stylesheet opens with a comment", () => {
+  for (const path of partStylesheets()) {
+    assert.ok(!read(path).trimStart().startsWith("/*"), `${path} opens with a comment`);
+  }
+});
+
+test("the type steps at the md breakpoint", () => {
+  const md = /--breakpoint-md: (\d+px);/.exec(read("styles/theme.css"))?.[1];
+  assert.ok(md !== undefined, "theme.css declares no --breakpoint-md");
+  const steps = [...read("styles/type.css").matchAll(/width >= (\d+px)/g)].map((match) => match[1]);
+  assert.ok(steps.length > 0, "type.css has no step");
+  for (const step of steps) {
+    assert.equal(step, md, `type.css steps at ${String(step)}, md at ${md}`);
+  }
+});
+
+// decision 20
+function consoleWidthQueries(): Set<string> {
+  return new Set(
+    consoleSteps.flatMap((step) => [
+      `width <= ${String(step)}px`,
+      `width > ${String(step)}px`,
+      `width < ${String(step + 1)}px`,
+      `width >= ${String(step + 1)}px`,
+    ]),
+  );
+}
+
+test("a console part steps at the console's steps alone, each written as a side of one", () => {
+  const allowed = consoleWidthQueries();
+  for (const path of partStylesheets().filter((one) => one.startsWith("components/console/"))) {
+    for (const match of read(path).matchAll(/@media \((width [^)]*)\)/g)) {
+      const query = match[1] ?? "";
+      assert.ok(
+        allowed.has(query),
+        `${path}: @media (${query}) is no side of a console step: write one of ${[...allowed].join(", ")} (decision 20), or add the step to browser/harness/want.ts's consoleSteps with its record`,
+      );
+    }
+  }
+});
+
+test("no part resets its own block's margin, which a container's spacing sets", () => {
+  for (const path of partStylesheets()) {
+    const text = read(path);
+    const part = basename(path, ".css");
+    const at = text.indexOf(`\n  .cui-${part} {\n`);
+    if (at < 0) {
+      continue;
+    }
+    const block = text.slice(at + 1).split("\n  }\n")[0] ?? "";
+    assert.ok(!block.split("\n").includes("    margin: 0;"), `${path}: .cui-${part} sets margin: 0`);
+  }
+});
+
+test("btn's child fallback adds no specificity (rule 4)", () => {
+  assert.ok(
+    read("components/site/btn/btn.css").includes(":where(.cui-btn) > :where(*)"),
+    "components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)",
+  );
+});
+
+const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";
+const binding = ":root{--cui-set-text-secondary:var(--cui-c-text-2)}";
+
+function refusals(themeCSS: string, ...built: string[]): string[] {
+  const sheets = built.map((css, i) => slotBindings(css, ["site.css", "console.css"][i] ?? ""));
+  return [...sheets.flatMap((one) => one.refusals), ...slotUtilities(themeColors(themeCSS), ...sheets).refusals];
+}
+
+test("a theme color a set binds to no slot is refused, a fallback no binding", () => {
+  const unbound =
+    "no --cui-c-* slot is bound to --cui-set-text-secondary, which theme.css's --text-color-secondary reads: bind one in site.css, or take the variable out of theme.css";
+  assert.deepEqual(refusals(theme, ""), [unbound]);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary:var(--mine)}"), [unbound]);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary:var(--cui-c-text-2, red)}"), [unbound]);
+  assert.deepEqual(refusals(theme, ".a{--not--cui-set-text-secondary:var(--cui-c-text-2)}"), [unbound]);
+  assert.deepEqual(refusals(theme, binding), []);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary :var(--cui-c-text-2)}"), []);
+});
+
+test("a theme color is read off an @theme rule naming a set's variable alone, and a rule inside @theme is refused", () => {
+  for (const themeCSS of [
+    ":root{--color-a:var(--cui-set-a)}",
+    "@theme inline{--color-b:var(--mine)}",
+    "@theme inline{--color-:var(--cui-set-c)}",
+  ]) {
+    assert.deepEqual(themeColors(themeCSS), [], themeCSS);
+  }
+  assert.deepEqual(
+    themeColors(theme).map((color) => color.utility),
+    ["text-secondary"],
+  );
+  assert.throws(
+    () => themeColors("@theme inline{--animate-x:x 1s;@keyframes x{to{opacity:0}}--color-link:var(--cui-set-link)}"),
+    /an @theme rule holds a rule of its own \(@keyframes x\)/,
+  );
+});
+
+test("a theme color is read through spaces and comments, a commented declaration none, an unclosed @theme to its end", () => {
+  const utilities = (themeCSS: string): string[] => themeColors(themeCSS).map((color) => color.utility);
+  assert.deepEqual(
+    utilities(
+      "@theme inline{ --text-color-a : var(--cui-set-a) ; /* --text-color-z:var(--cui-set-z) */ --text-color-b:var(--cui-set-b) /* b */}",
+    ),
+    ["text-a", "text-b"],
+  );
+  assert.deepEqual(utilities("@theme inline{--text-color-a:var(--cui-set-a)"), ["text-a"]);
+  for (const value of ["x var(--cui-set-a)", "var(--cui-set-a) x", "calc(var(--cui-set-a))"]) {
+    assert.deepEqual(utilities(`@theme inline{--text-color-a:${value}}`), [], value);
+  }
+  assert.throws(
+    () => themeColors("@theme inline{--animate-x:x 1s; @keyframes x {to{opacity:0}}}"),
+    /an @theme rule holds a rule of its own \(@keyframes x\):/,
+  );
+});
+
+test("a set's binding is read through the spaces around its value", () => {
+  assert.deepEqual(
+    slotBindings(":root{--cui-set-a: var(--cui-c-x) ;--cui-set-b:var(--cui-c-y)}", "site.css").bindings,
+    new Map([
+      ["--cui-set-a", "--cui-c-x"],
+      ["--cui-set-b", "--cui-c-y"],
+    ]),
+  );
+});
+
+test("two utilities for one prefix and slot are refused, in a set or between the two, and a set's variable bound to two slots", () => {
+  const two = "@theme inline{--text-color-a:var(--cui-set-a);--color-b:var(--cui-set-b)}";
+  const twice = "text-(--cui-c-x) has two utilities, text-a and text-b: give the two variables different slots";
+  assert.deepEqual(refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-x)}"), [
+    `site.css: ${twice}`,
+  ]);
+  assert.deepEqual(
+    refusals(
+      two,
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}",
+      ":root{--cui-set-a:var(--cui-c-z);--cui-set-b:var(--cui-c-x)}",
+    ),
+    [`site.css and console.css: ${twice}`],
+  );
+  assert.deepEqual(
+    refusals(
+      two,
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}",
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-z)}",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-x)}"),
+    [],
+  );
+  assert.deepEqual(
+    refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-z)}"),
+    ["site.css: --cui-set-a is bound to two slots, --cui-c-x and --cui-c-z"],
+  );
+});
+
+test("each set binds every theme color theme.css reads to one slot, and no slot has two utilities, in a set or both", () => {
+  const colors = themeColors(read("styles/theme.css"));
+  assert.ok(colors.length > 0, "theme.css names no color utility reading a --cui-set-* variable");
+  const built = sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`));
+  for (const one of built) {
+    assert.deepEqual([...one.refusals, ...slotUtilities(colors, one).refusals], [], one.sheet);
+  }
+  const both = slotUtilities(colors, ...built);
+  assert.deepEqual(both.refusals, [], "the two sets together");
+  assert.equal(both.utilities.get("text-(--cui-c-text)"), "text-body");
+  assert.equal(both.utilities.get("border-(--cui-c-console-field-border)"), "border-border");
+  assert.equal(both.utilities.get("bg-(--cui-c-console-card)"), "bg-alt");
+});
+
+test("CiderLint's table of each slot's utility is the one the built sheets give", () => {
+  const { utilities } = slotUtilities(
+    themeColors(read("styles/theme.css")),
+    ...sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`)),
+  );
+  assert.equal(
+    read(slotTablePath),
+    slotTableSwift(utilities),
+    `${slotTablePath} is not the sets' table: npm run dist writes it`,
+  );
+});

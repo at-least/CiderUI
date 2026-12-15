@@ -7,8 +7,8 @@
 
 import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
-import { chromiumArgs } from "../../test/harness/page.ts";
-import { root } from "../../test/harness/parts.ts";
+import { chromiumArgs } from "../../browser/harness/page.ts";
+import { root } from "../../browser/harness/parts.ts";
 import { readsIn, writeRecord } from "../records.ts";
 import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";

@@ -2,10 +2,10 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { manifestPath, readBuilds, readBuiltHash, readSources } from "../test/harness/built.ts";
-import { root, sets } from "../test/harness/parts.ts";
-import { sweepDir } from "../test/harness/sheets.ts";
-import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";
+import { manifestPath, readBuilds, readBuiltHash, readSources } from "../browser/harness/built.ts";
+import { root, sets } from "../browser/harness/parts.ts";
+import { sweepDir } from "../browser/harness/sheets.ts";
+import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
 
 export const rewrote = "dist: rewrote ";
 
@@ -67,11 +67,11 @@ export function runDist(): void {
     );
     writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 1)}\n`);
     const table = slotTable(
-      readFileSync(join(root, "theme.css"), "utf8"),
+      readFileSync(join(root, "styles", "theme.css"), "utf8"),
       sets.map((set) => {
         const sheet = built.find(({ build }) => build.output === `dist/${set}.css`);
         if (sheet === undefined) {
-          throw new Error(`dist: no build writes dist/${set}.css (test/harness/built.ts's builds)`);
+          throw new Error(`dist: no build writes dist/${set}.css (browser/harness/built.ts's builds)`);
         }
         return { name: `${set}.css`, css: sheet.css };
       }),

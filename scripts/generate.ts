@@ -1,6 +1,6 @@
 // npm run generate (decisions 78, 104): in this order, as each step reads what the last wrote
 import { spawnSync } from "node:child_process";
-import { root } from "../test/harness/parts.ts";
+import { root } from "../browser/harness/parts.ts";
 import { runDist } from "./dist.ts";
 
 function swift(product: string): void {

@@ -1,5 +1,5 @@
+import { asc, kit, look } from "../../../browser/harness/look.ts";
 import { testflight } from "../../../reference/asc/records/testflight.ts";
-import { asc, kit, look } from "../../../test/harness/look.ts";
 
 const status = ".cui-console-status";
 const mark = ".cui-console-status-mark";

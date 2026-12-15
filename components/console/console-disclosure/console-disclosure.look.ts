@@ -1,4 +1,4 @@
-import { kit, look } from "../../../test/harness/look.ts";
+import { kit, look } from "../../../browser/harness/look.ts";
 
 const disclosure = ".cui-console-disclosure";
 const closed = `${disclosure}:not([open])`;

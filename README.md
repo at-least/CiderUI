@@ -12,7 +12,7 @@ apple.com's look for websites, as one dependency: a small contract of CSS variab
 apple.com, measured (reference/: each value's probe, page, browser, date)
         │
         ▼
-tokens.css · theme.css · base.css · type.css · components/<set>/<part>/
+styles/ (tokens.css · theme.css · base.css · type.css) · components/<set>/<part>/
         │
         │  npm run dist builds each set
         ▼
@@ -20,7 +20,7 @@ dist/site.css, dist/console.css — generated into the Swift package
         │  Page, ConsolePage link them; the site serves each set's and Font's servedFiles;
         │  CiderSite, CiderConsole write the markup, CiderIcons the icons
         ▼
-a site: its pages in Swift (swift/), or a Zola site on zola/; no script of ciderui's but
+a site: its pages in Swift (Sources/), or a Zola site on zola/; no script of ciderui's but
         │  the console's confirm dialog's, ConsoleConfirmScript.servedFiles
         │
         ▼
@@ -30,7 +30,7 @@ gate test: every part, in headless Chromium, WebKit and Firefox, against referen
 
 ## Use it
 
-The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/newlix/CiderUI.git", from: "0.9.0")` in its manifest (a site that named the URL in lower case and changes only its spelling removes its `Package.resolved` pin and `.build/checkouts/ciderui` too: SwiftPM keeps the old pin and checkout, while the stylesheets' `@import` paths follow the new spelling), a target's product `.product(name: "CiderSite", package: "ciderui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/btn/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `swift/Sources/examples`. Every target that depends on the package, tests included, takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` beside TypedHTML's lint plugin, and TypedHTML's lint refuses one that leaves it out (TypedHTML 0.8.0 reads the package's `typedhtml-kit.txt`). A target's build then fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead; a test target's sources are not read, so a test compares the kit's markup with `"cui-btn"`.
+The package is this repository (`Package.swift` at its root, its sources in `Sources/`, its plugin in `Plugins/`, its tests in `Tests/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/newlix/CiderUI.git", from: "0.9.0")` in its manifest (a site that named the URL in lower case and changes only its spelling removes its `Package.resolved` pin and `.build/checkouts/ciderui` too: SwiftPM keeps the old pin and checkout, while the stylesheets' `@import` paths follow the new spelling), a target's product `.product(name: "CiderSite", package: "ciderui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/btn/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `Sources/examples`. Every target that depends on the package, tests included, takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` beside TypedHTML's lint plugin, and TypedHTML's lint refuses one that leaves it out (TypedHTML 0.8.0 reads the package's `typedhtml-kit.txt`). A target's build then fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead; a test target's sources are not read, so a test compares the kit's markup with `"cui-btn"`.
 
 ```swift
 import CiderIcons
@@ -113,10 +113,10 @@ A button or a form that asks before it sends its request takes a `ConsoleConfirm
 
 ### Your own utilities
 
-A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `utilities.css`, and the sources your classes are written in:
+A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `styles/utilities.css`, and the sources your classes are written in:
 
 ```css
-@import "./.build/checkouts/CiderUI/utilities.css";
+@import "./.build/checkouts/CiderUI/styles/utilities.css";
 @source "./Sources";
 ```
 
@@ -151,7 +151,7 @@ Node.js 24 or later (then `npm ci`), Docker, and on the Mac Xcode with the swift
 
 ## License
 
-MIT (`LICENSE`). Inter, in `fonts/`, is the Inter Project Authors', under the SIL Open Font License 1.1 (`LICENSE-Inter`). Lucide's icons, in `swift/Sources/CiderIcons/Lucide.generated.swift`, are Lucide Icons and Contributors', under the ISC License, those derived from Feather also Cole Bemis's, under the MIT License (`LICENSE-Lucide`).
+MIT (`LICENSE`). Inter, in `fonts/`, is the Inter Project Authors', under the SIL Open Font License 1.1 (`LICENSE-Inter`). Lucide's icons, in `Sources/CiderIcons/Lucide.generated.swift`, are Lucide Icons and Contributors', under the ISC License, those derived from Feather also Cole Bemis's, under the MIT License (`LICENSE-Lucide`).
 
 ## Apple
 

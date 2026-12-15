@@ -1,8 +1,8 @@
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { overview640 } from "../../../reference/asc/records/overview-640.ts";
 import { overview641 } from "../../../reference/asc/records/overview-641.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const page = ".cui-console-page";
 

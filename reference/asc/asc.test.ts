@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { root } from "../../test/harness/parts.ts";
-import { scratchDirectory } from "../../test/harness/scratch.ts";
+import { root } from "../../browser/harness/parts.ts";
+import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import { readsIn } from "../records.ts";
 import {
   canonical,

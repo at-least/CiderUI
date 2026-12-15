@@ -1,4 +1,5 @@
 import Foundation
+import OneGate
 import Testing
 
 @testable import CiderGate
@@ -6,8 +7,8 @@ import Testing
 @Test func newCDPSessionIsRefusedOutsideTheAppleProbe() {
   let planted = "  const devTools = await page.context().newCDPSession(page);"
   #expect(
-    sourceRuleFindings(in: "test/harness/input.spec.ts", text: "a\n\(planted)") == [
-      "test/harness/input.spec.ts:2: newCDPSession: a state is put on by real input (decision 102), not forced "
+    sourceRuleFindings(in: "browser/harness/input.spec.ts", text: "a\n\(planted)") == [
+      "browser/harness/input.spec.ts:2: newCDPSession: a state is put on by real input (decision 102), not forced "
         + "through the DevTools protocol"
     ])
   #expect(sourceRuleFindings(in: "reference/apple.com/probe.ts", text: planted).isEmpty)
@@ -19,19 +20,21 @@ import Testing
     #"import { chromium } from "playwright-core";"#, #"const p = await import("playwright/test");"#,
   ]
   for line in planted {
-    let found = sourceRuleFindings(in: "test/harness/plan.ts", text: line)
+    let found = sourceRuleFindings(in: "browser/harness/plan.ts", text: line)
     #expect(found.count == 1, "\(line)")
     #expect(
       found.first?.contains(
-        "take a Driver (test/harness/driver.ts), or move the code to one of them") == true)
+        "take a Driver (browser/harness/driver.ts), or move the code to one of them") == true)
   }
   for file in [
-    "test/harness/page.ts", "test/harness/stale.setup.ts", "test/look/look.spec.ts",
+    "browser/harness/page.ts", "browser/harness/stale.setup.ts", "browser/look/look.spec.ts",
     "reference/press/probe.ts",
   ] {
     #expect(sourceRuleFindings(in: file, text: planted[0]).isEmpty, "\(file)")
   }
-  for file in ["scripts/pw.ts", "components/site/btn/btn.look.ts", "test/zola/list/list.look.ts"] {
+  for file in [
+    "scripts/pw.ts", "components/site/btn/btn.look.ts", "browser/zola/list/list.look.ts",
+  ] {
     #expect(sourceRuleFindings(in: file, text: planted[0]).count == 1, "\(file)")
   }
   #expect(
@@ -47,8 +50,9 @@ import Testing
   let deeper = ["components", "site", "btn", "x", "btn.look.ts"].joined(separator: "/")
   #expect(!matches(deeper, pattern: "components/*/*/*.look.ts"))
   #expect(
-    !matches(["test", "harness", "plan.tsx"].joined(separator: "/"), pattern: "test/harness/*.ts"))
-  #expect(matches("test/harness/plan.ts", pattern: "test/harness/*.ts"))
+    !matches(
+      ["browser", "harness", "plan.tsx"].joined(separator: "/"), pattern: "browser/harness/*.ts"))
+  #expect(matches("browser/harness/plan.ts", pattern: "browser/harness/*.ts"))
 }
 
 @Test func theStaleFilesAreTheLinesDistWroteAgain() {
@@ -95,16 +99,12 @@ import Testing
     .why == "1 errors outside any test")
 }
 
-@Test func theReportsLinesStartAtTheFirstFailure() {
+@Test func aBrowserRefusalKeepsEachFailureItsRerunAndTheTally() {
+  let output =
+    "··F\n\n✘ [webkit] a (f.spec.ts)\nwhy\nrerun: npm run pw -- f\n\npw: 1 failed, 2 passed"
   #expect(
-    reportLines("·····F\n\n✘ [webkit] a (f.spec.ts)\nwhy\nrerun: npm run pw -- f\n\npw: 1 failed")
-      == """
-      ✘ [webkit] a (f.spec.ts)
-      why
-      rerun: npm run pw -- f
-
-      pw: 1 failed
-      """)
+    why(output, marks: browserMarks)
+      == "✘ [webkit] a (f.spec.ts)\nrerun: npm run pw -- f\npw: 1 failed, 2 passed")
 }
 
 @Test func theExamplesDifferWhereTheTreeLacksOrHoldsOtherwise() throws {

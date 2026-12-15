@@ -1,7 +1,7 @@
+import { kit, look, record } from "../../../browser/harness/look.ts";
 import { giftcard } from "../../../reference/apple.com/records/giftcard.ts";
 import { retail } from "../../../reference/apple.com/records/retail.ts";
 import { retailDark } from "../../../reference/apple.com/records/retail-dark.ts";
-import { kit, look, record } from "../../../test/harness/look.ts";
 
 const input = ".cui-field-input";
 const label = ".cui-field-label";

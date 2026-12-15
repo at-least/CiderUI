@@ -2,18 +2,18 @@
 
 Is every control a finger presses big enough? The HIG's control sizes (Accessibility, Mobility, read 2026-10-29 from developer.apple.com's JSON for the page): on iOS 44x44pt by default, 28x28pt at least; on macOS 28x28pt, 20x20pt at least. App Store Connect's toolkit draws its controls 30px whatever the screen (its tokens name no larger control on its mobile page scale: the whole record of them, asc's results/tokens.go, is in git history at 66eef66f).
 
-`test/touch/touch.spec.ts` hit-tests the target of each control in every component's example on a 390px touch screen in Chromium (its comments hold the method) and fails while one is under 44pt, naming each.
+`browser/touch/touch.spec.ts` hit-tests the target of each control in every component's example on a 390px touch screen in Chromium (its comments hold the method) and fails while one is under 44pt, naming each.
 
 Of the controls named below, the chips, hint, radio, head, sort links, small field and appearance choice are gone (DESIGN.md decisions 27, 31, 36 and 40), and the gallery, local nav and swatches (decision 33); the counts are of their dates.
 
 ```sh
-npm run pw -- test/touch --project=chromium                     # a step of the gate: each control under 44pt, a line
-npm run pw -- test/touch --project=chromium --reporter=json     # every control's line, an annotation of its example's test
+npm run pw -- browser/touch --project=chromium                     # a step of the gate: each control under 44pt, a line
+npm run pw -- browser/touch --project=chromium --reporter=json     # every control's line, an annotation of its example's test
 ```
 
 ## What it showed (Chromium 151, 2026-10-29)
 
-On a touch screen a button of any size, a chip that is a link, a remove ×, a sort link: a transparent `::after` 44px at least each way, round it (the hint's way, apple.com's modal's close button's); a checkbox's transparent input 44px square on its 15px box; a radio's label 44px tall at least (not a larger target round it: stacked 12px apart, one reached the radio above); from 2026-10-31 a checkbox's `<label>` 44px tall at least too and a disclosure's line 44px each way, for the same reason (stacked 12px and 15px apart, the next one's target reached 14px into the checkbox above and 12px toward the summary above, and an opened summary's into its content; `test/touch/` then: 0 under 28pt). Under 28pt: the links in running text (17px, exempt as text is: WCAG 2.5.8's inline exception), the small field (`data-size="sm"`, a page's choice), and the skip link while hidden (clipped, `clip-path: inset(50%)`, which clips its target's hits too).
+On a touch screen a button of any size, a chip that is a link, a remove ×, a sort link: a transparent `::after` 44px at least each way, round it (the hint's way, apple.com's modal's close button's); a checkbox's transparent input 44px square on its 15px box; a radio's label 44px tall at least (not a larger target round it: stacked 12px apart, one reached the radio above); from 2026-10-31 a checkbox's `<label>` 44px tall at least too and a disclosure's line 44px each way, for the same reason (stacked 12px and 15px apart, the next one's target reached 14px into the checkbox above and 12px toward the summary above, and an opened summary's into its content; `browser/touch/` then: 0 under 28pt). Under 28pt: the links in running text (17px, exempt as text is: WCAG 2.5.8's inline exception), the small field (`data-size="sm"`, a page's choice), and the skip link while hidden (clipped, `clip-path: inset(50%)`, which clips its target's hits too).
 
 Left between 28 and 44pt, at the HIG's minimum and App Store Connect's own size: the tabs (30px; an underlined row on a phone scrolls sideways, and its scroll box would clip a target drawn outside it), the fields (30px), the menu's items (37px).
 

@@ -1,5 +1,5 @@
+import { type Check, kit, look, tb } from "../../../browser/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { type Check, kit, look, tb } from "../../../test/harness/look.ts";
 
 const fitted = "the secondary label fitted to 0.76 (tokens.css, decision 21)";
 const empty = ".cui-console-empty";

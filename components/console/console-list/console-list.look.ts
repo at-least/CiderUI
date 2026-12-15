@@ -1,6 +1,6 @@
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { analytics } from "../../../reference/asc/records/analytics.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const row = ".cui-console-list-row:nth-child(2)";
 const derived = "the dark side derived (tokens.css, decision 18)";

@@ -10,7 +10,7 @@
     &:not(:focus) {
       /* the box a finger never meets is truly 1px, the button's
          border in it too: the touch audit reads a link this small focused
-         (test/touch/) */
+         (browser/touch/) */
       width: 1px;
       min-width: 0;
       height: 1px;

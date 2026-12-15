@@ -1,6 +1,6 @@
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 import { version } from "../../../reference/asc/records/version.ts";
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const rest = '.cui-console-tab[href="#issues"]';
 const current = '[aria-current="page"]';

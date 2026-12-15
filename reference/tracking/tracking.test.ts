@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { root } from "../../test/harness/parts.ts";
+import { root } from "../../browser/harness/parts.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
@@ -253,7 +253,7 @@ test("each mode gives its verdict and report", () => {
 });
 
 test("the font stack is the kit's --cui-font after the three system names", () => {
-  const { stack: kit, families } = fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
+  const { stack: kit, families } = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });

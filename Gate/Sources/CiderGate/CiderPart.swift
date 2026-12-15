@@ -2,14 +2,7 @@ import Foundation
 public import OneGate
 
 /// The Swift kit's package and what every Swift step reads with it.
-let swiftKit = ["swift", "Package.swift", "Package.resolved"]
-
-/// The stylesheets at the root, which dist/ is built from.
-let rootSheets = [
-  "base.css", "console.css", "fonts.css", "index.css", "site.css", "theme.css", "tokens.css",
-  "type.css",
-  "utilities.css",
-]
+let swiftKit = ["Sources", "Plugins", "Tests", "Package.swift", "Package.resolved"]
 
 /// What each Swift test target reads past the kit's sources: the stylesheets its generated Swift is compared with, the
 /// examples, the fonts and Lucide's lockfile. SourceRulesTests reads every document, TypeScript file and stylesheet
@@ -18,22 +11,27 @@ let swiftTestReads: [String: [String]?] = [
   "AcceptanceTests": swiftKit + ["dist", "fonts"],
   "CiderConsoleTests": swiftKit + ["components", "dist"],
   "CiderIconsTests": swiftKit + ["fonts", "package-lock.json"],
-  "CiderSiteTests": swiftKit + ["components", "dist", "fonts", "README.md"] + rootSheets,
+  "CiderSiteTests": swiftKit + ["components", "dist", "fonts", "README.md", "styles"],
   "SourceRulesTests": nil,
 ]
 
 /// What the browsers read: every part's stylesheet, examples and look table, the sweeps, the records, the Zola theme's
-/// test site, and the scripts that build and run them.
-let browserReads =
-  [
-    "components", "dist", "fonts", "test", "reference", "zola", "scripts", "playwright.config.ts",
-    "package.json", "package-lock.json",
-  ] + rootSheets
+/// test site, and the TypeScript scripts that build and run them (the shell scripts beside them are the Swift steps').
+let browserReads = [
+  "components", "dist", "fonts", "styles", "browser", "reference", "zola", "scripts/dist.ts",
+  "scripts/generate.ts",
+  "scripts/pictures.ts", "scripts/pw.ts", "scripts/records.ts", "scripts/safari.ts",
+  "scripts/zola.ts",
+  "playwright.config.ts", "package.json", "package-lock.json",
+]
 
 /// The Linux build and tests: the kit and the data its tests read; the documents SourceRulesTests reads are read the
 /// same on either system, and the host's run reads them every time.
 let linuxReads =
-  swiftKit + ["components", "dist", "fonts", "README.md", "package-lock.json"] + rootSheets
+  swiftKit + [
+    "components", "dist", "fonts", "styles", "README.md", "package-lock.json", "scripts/linux.sh",
+    "scripts/test-failures.sh", "scripts/plugin.sh",
+  ]
 
 /// ciderui's one part: the standard (OneGate's), the two rules of this repository and dist/ end the gate where they
 /// fail, then the build; past them each test step runs to its end.
@@ -70,14 +68,16 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
       steps.say("\(target): \(count) tests ran")
     }
   }
-  try steps.step("compile-fail", reads: swiftKit) {
+  try steps.step(
+    "compile-fail", reads: swiftKit + ["scripts/compile-fail.sh", "docs/compile-errors.md"]
+  ) {
     try passing(
-      ["swift/scripts/compile-fail.sh"],
-      fix: "a refusal moved or a row of swift/docs/compile-errors.md is missing")
+      ["scripts/compile-fail.sh"],
+      fix: "a refusal moved or a row of docs/compile-errors.md is missing")
   }
-  try steps.step("plugin", reads: swiftKit) {
+  try steps.step("plugin", reads: swiftKit + ["scripts/plugin.sh"]) {
     try passing(
-      ["swift/scripts/plugin.sh"],
+      ["scripts/plugin.sh"],
       fix: "CiderLint does not refuse what the fixture plants, or refuses more")
   }
   try steps.step("browsers", reads: browserReads) {
@@ -85,7 +85,7 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
   }
   try steps.step("linux", reads: linuxReads) {
     try passing(
-      ["swift/scripts/linux.sh"],
+      ["scripts/linux.sh"],
       fix:
         "the products do not cross-compile with the Static Linux SDK, or the tests fail in Docker's swift image"
     )

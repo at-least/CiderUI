@@ -1,7 +1,7 @@
+import { kit, look, record } from "../../../browser/harness/look.ts";
 import { bag } from "../../../reference/apple.com/records/bag.ts";
 import { bagAccordion } from "../../../reference/apple.com/records/bag-accordion.ts";
 import { buyTw } from "../../../reference/apple.com/records/buy-tw.ts";
-import { kit, look, record } from "../../../test/harness/look.ts";
 
 const item = ".cui-accordion-item";
 const open = ".cui-accordion-item[open]";

@@ -1,4 +1,4 @@
-// What reference/press/MEASURED.md and test/safari/safari.ts say of the finger's press, held to ios-records.ts.
+// What reference/press/MEASURED.md and browser/safari/safari.ts say of the finger's press, held to ios-records.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PageReading, Reading } from "./ios.ts";

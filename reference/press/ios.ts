@@ -5,6 +5,8 @@
 // reference/press/ios-records.ts.
 import { createServer } from "node:http";
 import { join } from "node:path";
+import { root } from "../../browser/harness/parts.ts";
+import { type Browser, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceRuntime,
   lockedScreen,
@@ -14,8 +16,6 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
-import { root } from "../../test/harness/parts.ts";
-import { type Browser, openSafari } from "../../test/safari/safari.ts";
 import { isObject } from "../asc/asc.ts";
 import { tsLiteral, writeRecord } from "../records.ts";
 

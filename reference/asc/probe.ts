@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
-import { root } from "../../test/harness/parts.ts";
+import { root } from "../../browser/harness/parts.ts";
 import { readsIn } from "../records.ts";
 import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";

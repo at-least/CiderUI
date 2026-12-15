@@ -1,6 +1,6 @@
+import { asc, kit, look, tb, token } from "../../../browser/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { asc, kit, look, tb, token } from "../../../test/harness/look.ts";
 
 const fitted = "the secondary label fitted to 0.76 (tokens.css, decision 21)";
 const item = '.cui-console-menu > a[href="#projects"]';

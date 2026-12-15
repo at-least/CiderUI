@@ -1,4 +1,4 @@
-import { kit, look } from "../../../test/harness/look.ts";
+import { kit, look } from "../../../browser/harness/look.ts";
 
 const dl = ".cui-dl";
 const term = ".cui-dl > div:first-child > dt";

@@ -5,11 +5,11 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { environment } from "../test/harness/environment.ts";
-import { readExamples, root } from "../test/harness/parts.ts";
-import { removeLeftBehind } from "../test/harness/scratch.ts";
-import { widths } from "../test/harness/want.ts";
-import { drawn, keptHolds, type Manifest, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
+import { environment } from "../browser/harness/environment.ts";
+import { readExamples, root } from "../browser/harness/parts.ts";
+import { removeLeftBehind } from "../browser/harness/scratch.ts";
+import { widths } from "../browser/harness/want.ts";
+import { drawn, keptHolds, type Manifest, tally, uncommitted, verdict } from "../browser/pictures/verdict.ts";
 import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
 
 function untar(archive: string, dir: string): void {
@@ -63,7 +63,7 @@ const keptDir = join(root, "node_modules", ".cache", "ciderui-pictures-kept");
 function readDrawnByHash(): string {
   const files = [
     "playwright.config.ts",
-    ...["test/pictures", "test/harness"].flatMap((dir) =>
+    ...["browser/pictures", "browser/harness"].flatMap((dir) =>
       readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => relative(root, join(entry.parentPath, entry.name))),
@@ -96,7 +96,7 @@ async function takePictures(base: string): Promise<Kept | undefined> {
       untar(archive, join(trees, side));
     }
     const examples = { base: readExamples(join(trees, "base")).length, head: readExamples(join(trees, "head")).length };
-    const status = await box.playwright(["test/pictures/pictures.spec.ts", "--project=chromium"], {
+    const status = await box.playwright(["browser/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
       [environment.runDir]: `${inContainer}/run`,
@@ -114,7 +114,7 @@ async function takePictures(base: string): Promise<Kept | undefined> {
       const manifest: unknown = JSON.parse(readFileSync(join(out, "manifest", file), "utf8"));
       if (!isManifest(manifest)) {
         throw new Error(
-          `pictures: ${join(out, "manifest", file)} is no manifest test/pictures/pictures.spec.ts writes`,
+          `pictures: ${join(out, "manifest", file)} is no manifest browser/pictures/pictures.spec.ts writes`,
         );
       }
       return manifest;

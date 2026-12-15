@@ -1,9 +1,9 @@
+import { type Check, kit, look, tb } from "../../../browser/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { type Check, kit, look, tb } from "../../../test/harness/look.ts";
 
 const banner = ".cui-console-banner";
 const link =
-  "a link in its sentence in the brand's blue fitted to the tints (--cui-c-console-brand-label-on-tint, held to 4.5:1 on each by test/tokens/), not the console link's own";
+  "a link in its sentence in the brand's blue fitted to the tints (--cui-c-console-brand-label-on-tint, held to 4.5:1 on each by browser/tokens/), not the console link's own";
 const derived = "the dark side derived (tokens.css, decision 18)";
 const body = tb(tokens, {
   "font-size": "typography-textStyle-bodyRegular-fontSize",

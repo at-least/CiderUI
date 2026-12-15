@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { root } from "../test/harness/parts.ts";
+import { root } from "../browser/harness/parts.ts";
 
 const zolaVersion = "0.23.6";
 

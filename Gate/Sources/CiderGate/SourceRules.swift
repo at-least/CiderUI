@@ -8,12 +8,12 @@ let devToolsAllowed: Set = ["reference/apple.com/probe.ts"]
 /// The files that load in node with no browser, so the tables, the planning and the judge run without one and Safari's
 /// run loads no Playwright: each but these importers and the specs.
 let browserFree = [
-  "test/harness/*.ts", "test/safari/*.ts", "scripts/*.ts", "components/*/*/*.look.ts",
-  "test/zola/*/*.look.ts",
+  "browser/harness/*.ts", "browser/safari/*.ts", "scripts/*.ts", "components/*/*/*.look.ts",
+  "browser/zola/*/*.look.ts",
 ]
 let browserImporters = [
-  "test/harness/page.ts", "test/harness/sweep.ts", "test/harness/stale.setup.ts",
-  "test/safari/safari.ts",
+  "browser/harness/page.ts", "browser/harness/sweep.ts", "browser/harness/stale.setup.ts",
+  "browser/safari/safari.ts",
 ]
 let browserPackages = ["@playwright/", "playwright", "playwright-core", "webdriverio"]
 
@@ -35,7 +35,7 @@ func sourceRuleFindings(in file: String, text: String) -> [String] {
     {
       found.append(
         "\(at): imports \(package): a browser package is imported by \(browserImporters.joined(separator: ", ")) "
-          + "and the specs alone: take a Driver (test/harness/driver.ts), or move the code to one of them"
+          + "and the specs alone: take a Driver (browser/harness/driver.ts), or move the code to one of them"
       )
     }
   }

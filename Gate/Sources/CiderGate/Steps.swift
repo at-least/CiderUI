@@ -22,10 +22,10 @@ func staleFiles(in output: String) -> [String] {
   }
 }
 
-/// node's test runner over test/ and reference/, refused when it ran none.
+/// node's test runner over browser/ and reference/, refused when it ran none.
 func runUnitTests() throws {
   let output = try passing(
-    ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
+    ["node", "--test", "browser/**/*.test.ts", "reference/**/*.test.ts"],
     fix: "fix what each failing test names (✖ above)")
   guard unitTestsRan(output) > 0 else {
     throw Refused(
@@ -74,6 +74,10 @@ func differingFiles(written: String, repository: String) throws -> [String] {
   return differing.sorted()
 }
 
+/// The lines of npm run pw's report (browser/harness/report.ts) a refusal keeps: each failure's title, the command
+/// that reruns it, an error outside any test and the tally.
+let browserMarks = ["✘ ", "rerun: ", "pw: "]
+
 /// Every look table and sweep in Playwright's image, Chromium, WebKit and Firefox, by npm run pw, which prints each
 /// failure with the line that reruns it and copies the run's report.json to `report`; the run passes only where that
 /// report holds tests that passed and none that failed.
@@ -85,18 +89,18 @@ func runBrowsers(report: String) throws -> String {
     tally = try BrowserTally(reading: Data(contentsOf: URL(fileURLWithPath: report)))
   } catch {
     throw Refused(
-      "\(lastLines(output))\nnpm run pw ended with \(end) and left no report.json the gate reads (\(error)): its "
+      "\(why(output))\nnpm run pw ended with \(end) and left no report.json the gate reads (\(error)): its "
         + "output is above")
   }
   guard end == .exited(0), let passed = tally.passed else {
     throw Refused(
-      "\(reportLines(output))\n\(tally.why ?? "npm run pw ended with \(end)"): each failure is above"
+      "\(why(output, marks: browserMarks))\n\(tally.why ?? "npm run pw ended with \(end)"): each failure is above"
     )
   }
   return passed
 }
 
-/// The project every engine's depends on (test/harness/page.ts): its one test passes in any run, so it is not counted
+/// The project every engine's depends on (browser/harness/page.ts): its one test passes in any run, so it is not counted
 /// as a browser test.
 let staleProject = "stale"
 
@@ -156,17 +160,4 @@ struct BrowserTally: Decodable {
     let skipped = stats.skipped > 0 ? ", \(stats.skipped) skipped" : ""
     return "\(enginePassed) browser tests passed\(skipped) in \(Int(stats.duration / 1000))s"
   }
-}
-
-/// What npm run pw printed from the report: from the first failure on, or its last lines.
-func reportLines(_ output: String) -> String {
-  let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
-  guard let first = lines.firstIndex(where: { $0.hasPrefix("✘ ") }) else {
-    return lastLines(output)
-  }
-  return lines[first...].prefix(400).joined(separator: "\n")
-}
-
-private func lastLines(_ output: String) -> String {
-  output.split(separator: "\n", omittingEmptySubsequences: false).suffix(30).joined(separator: "\n")
 }

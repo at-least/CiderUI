@@ -3,4 +3,4 @@
 .swiftpm/
 /node_modules/
 
-swift/Tests/LintFixture/Package.resolved
+Tests/LintFixture/Package.resolved

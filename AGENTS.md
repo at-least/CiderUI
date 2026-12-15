@@ -12,7 +12,7 @@ is written for agents.
   then the gate's own tests, then the part `ciderui` (`Gate/Sources/CiderGate/CiderPart.swift`): its checks, which end
   the gate where one fails (the two rules of this repository, `source-rules`: no `newCDPSession` but in apple.com's
   probe, and no browser package imported by the files that load in node with no browser; `dist`, which fails where a
-  committed generated file was stale; the Swift build), then every test step to its end (the unit tests of `test/` and
+  committed generated file was stale; the Swift build), then every test step to its end (the unit tests of `browser/` and
   `reference/`, the Zola theme's with its pinned Zola; `npm audit`, which needs the network; the examples; each Swift
   test target; the compile-fail fixtures; the CiderLint plugin; every look table and sweep in Playwright's image,
   Chromium, WebKit and Firefox; the Linux build and tests). `gate test` runs the test steps whose `reads` hold a change
@@ -24,11 +24,11 @@ is written for agents.
   new checkout, which the Swift tests need too (Lucide is npm's). Iterate narrow:
   a part's look table `npm run pw -- --part=<name> --project=chromium` (repeatable; a name of no
   part is refused; a failure prints the command that reruns its case alone) or a sweep's
-  `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
+  `npm run pw -- browser/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
   `CIDERUI_FIREFOX=1` adds Firefox to an `npm run pw` run. Playwright is launched by `npm run pw` alone:
   `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did not build from the tree as it is
   (the `stale` project every engine's depends on; `npm run pw` and `npm run safari` build them first). Each run
-  prints its failures and its tally from Playwright's JSON report (`test/harness/report.ts`), which the gate reads.
+  prints its failures and its tally from Playwright's JSON report (`browser/harness/report.ts`), which the gate reads.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
@@ -54,21 +54,21 @@ is written for agents.
   the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
 - `node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables` — the tracking probe
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
-- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`;
+- The Swift kit (`Sources/`, `Plugins/` and `Tests/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`;
   `swift test --filter AcceptanceTests`, the tests through what a site calls, decision 121);
-  `swift/scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
-  `swift/Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
-  `swift/docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
-  it); `swift/scripts/linux.sh`, the products cross-compiled with
+  `scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
+  `Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
+  `docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
+  it); `scripts/linux.sh`, the products cross-compiled with
   the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
   and the SDK it names); `swift run generate` rewrites
-  `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
-  `swift/Sources/*/*Stylesheet.generated.swift` from `dist/`,
-  `swift/Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,
-  `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
-  `Autocomplete.generated.swift` from `swift/Sources/generate/Autocomplete.swift` and each set's
+  `Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
+  `Sources/*/*Stylesheet.generated.swift` from `dist/`,
+  `Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,
+  `Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
+  `Autocomplete.generated.swift` from `Sources/generate/Autocomplete.swift` and each set's
   `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
-  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78) and `dist/console-confirm.js`
+  `components/*/*/examples/*.html` from `Sources/examples` (decision 78) and `dist/console-confirm.js`
   from `ConsoleConfirmDialog.script` (decision 135), `swift run examples <directory>`
   the same paths under the directory.
 

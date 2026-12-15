@@ -86,8 +86,8 @@ function files(dir: string, skip: string): string[] {
 export function readsIn(root: string): Reads {
   const reads = noReads();
   // the harness's unit tests read pages of their own
-  const harness = join(root, "test", "harness");
-  for (const dir of ["components", "test"]) {
+  const harness = join(root, "browser", "harness");
+  for (const dir of ["components", "browser"]) {
     for (const file of files(join(root, dir), harness)) {
       const one = readsOf(relative(root, file), readFileSync(file, "utf8"));
       for (const source of ["apple", "asc"] as const) {

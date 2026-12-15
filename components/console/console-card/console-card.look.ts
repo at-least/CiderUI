@@ -1,6 +1,6 @@
+import { asc, kit, look } from "../../../browser/harness/look.ts";
 import { analytics } from "../../../reference/asc/records/analytics.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
-import { asc, kit, look } from "../../../test/harness/look.ts";
 
 const card = ".cui-console-card";
 

@@ -1,3 +1,4 @@
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { overview640 } from "../../../reference/asc/records/overview-640.ts";
 import { overview641 } from "../../../reference/asc/records/overview-641.ts";
 import { overview735 } from "../../../reference/asc/records/overview-735.ts";
@@ -8,7 +9,6 @@ import { overview1025 } from "../../../reference/asc/records/overview-1025.ts";
 import { overview1068 } from "../../../reference/asc/records/overview-1068.ts";
 import { overview1069 } from "../../../reference/asc/records/overview-1069.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const content = ".cui-console-content";
 const room = "the sidebar's room dropped in the column (the toolkit's sidebar stands at the window's edge)";

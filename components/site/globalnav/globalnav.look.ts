@@ -1,8 +1,8 @@
+import { type Input, kit, look, record } from "../../../browser/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { homeTw } from "../../../reference/apple.com/records/home-tw.ts";
 import { navSelect } from "../../../reference/apple.com/records/nav-select.ts";
 import { newsroom } from "../../../reference/apple.com/records/newsroom.ts";
-import { type Input, kit, look, record } from "../../../test/harness/look.ts";
 
 const list = ".cui-globalnav-list";
 const wordmark = ".cui-globalnav-wordmark";

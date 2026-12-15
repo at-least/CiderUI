@@ -12,6 +12,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
+import { chromiumArgs } from "../../browser/harness/page.ts";
+import { root } from "../../browser/harness/parts.ts";
+import { openSafari } from "../../browser/safari/safari.ts";
 import {
   lockedScreen,
   macScreen,
@@ -20,9 +23,6 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
-import { chromiumArgs } from "../../test/harness/page.ts";
-import { root } from "../../test/harness/parts.ts";
-import { openSafari } from "../../test/safari/safari.ts";
 import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
@@ -51,7 +51,7 @@ import {
 } from "./tracking.ts";
 
 function readFont(): { stack: string; families: string[] } {
-  return fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
+  return fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
 }
 
 function readExpression(mode: Mode): string {

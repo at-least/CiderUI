@@ -27,7 +27,7 @@
   "include": [
     "*.ts",
     "components/*/*/*.ts",
-    "test/**/*.ts",
+    "browser/**/*.ts",
     "reference/*.ts",
     "reference/*/records/*.ts",
     "reference/*/*.ts",
