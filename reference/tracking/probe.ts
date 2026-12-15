@@ -105,7 +105,8 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
       throw new Error(`tracking: ${lockedScreen}`);
     }
     const read = async (target: Parameters<typeof openSafari>[1]): Promise<{ label: string; json: string }> => {
-      const browser = await openSafari(held, target);
+      // a command is given up past the page's own longest wait, the 180 s its load is given, once
+      const browser = await openSafari(held, target, { connectionRetryTimeout: 200_000, connectionRetryCount: 0 });
       try {
         await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
         await browser.url(page);

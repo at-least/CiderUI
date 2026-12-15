@@ -182,20 +182,14 @@ async function readCase(
   target: Target,
   look: PlannedLook,
   testCase: PlannedCase,
-  selection: Selection,
+  selection: Exclude<Selection, { skip: string }>,
   tally: Tally,
+  label: string,
+  step: (name: string) => void,
 ): Promise<void> {
-  if ("skip" in selection) {
-    skip(tally, selection.skip);
-    return;
-  }
   const driver = safariDriver(browser, target);
-  // said before each step, so a run safaridriver stops answering names the case and the step it was on
-  const say = (step: string): void => {
-    console.error(`safari ${target}: ${look.part} ${testCase.name}: ${step}`);
-  };
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
-  say("loading its page");
+  step("loading its page");
   await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
   try {
     await driver.resize(selection.first, testCase.height);
@@ -209,7 +203,7 @@ async function readCase(
   for (const { reason } of selection.unread) {
     skip(tally, reason);
   }
-  say(
+  step(
     driver.pressBound === null ? "readying the page" : "readying the page, a warm-up touch on a bare corner included",
   );
   await ready(driver, { touch: testCase.touch, forcedColors: false });
@@ -217,22 +211,35 @@ async function readCase(
     await rest(driver);
   }
   const failures: string[] = [];
-  say(`reading its checks at ${[...selection.steps.keys()].join(", ")}px`);
-  try {
-    await runCase(driver, look, testCase, selection.first, selection.steps, ({ pass, message }) => {
+  step(`reading its checks at ${[...selection.steps.keys()].join(", ")}px`);
+  const judge = async (): Promise<void> =>
+    runCase(driver, look, testCase, selection.first, selection.steps, ({ pass, message }) => {
       if (!pass) {
         failures.push(message);
       }
     });
-  } finally {
-    // a button or a finger a failed case left down is let go before the next case
+  if (sessionsOf(target) === "one each") {
+    // a finger the case left down ends with its session
+    await judge();
+  } else {
+    // a button the case left down is let go before the next case; a failure to let go after the checks failed is
+    // said, as the checks' failure is the case's
+    try {
+      await judge();
+    } catch (error) {
+      await browser.releaseActions().catch((released: unknown) => {
+        console.error(`${label}: letting go of its pointer: ${messageOf(released)}`);
+      });
+      throw error;
+    }
+    step("letting go of its pointer");
     await browser.releaseActions();
   }
   if (failures.length === 0) {
     tally.passed += 1;
   } else {
     tally.failed += 1;
-    tally.failures.push(`✘ [safari ${target}] ${look.part} ${testCase.name}`, ...failures);
+    tally.failures.push(`✘ ${label}`, ...failures);
   }
 }
 
@@ -241,8 +248,34 @@ export interface Session {
   readonly device?: string;
 }
 
+export interface CommandBound {
+  readonly connectionRetryTimeout: number;
+  readonly connectionRetryCount: number;
+}
+
+// A WebDriver command safaridriver leaves unanswered is given up after 60 s, once: WebdriverIO's own default, 120 s tried
+// four times, waited 8 minutes on an iPhone's touch before naming it. The slowest command seen to answer is a fresh
+// iPhone's first touch, 6.3 s, and a session's start with the first case's page, warm-up and checks took under 16 s
+// (2026-12-16), so 60 s is past both with room for a loaded Mac and still ends a stalled run in a minute. No command is
+// tried again, a session's start included, which a new session each iPhone case makes many of: a refused connection
+// fails that case, naming it, where a retry would hide what the driver did.
+export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, connectionRetryCount: 0 };
+
+// the one place a WebDriver session is made: `where` is safaridriver's capabilities, or a server's address with them
+export async function openWebDriver(
+  bound: CommandBound,
+  where: {
+    readonly capabilities: WebdriverIO.Capabilities;
+    readonly hostname?: string;
+    readonly port?: number;
+    readonly path?: string;
+  },
+): Promise<Browser> {
+  return remote({ logLevel: "error", ...bound, ...where });
+}
+
 // _held is onScreen's, and only proves the call is inside it: safaridriver drives the one Safari
-export async function openSafari(_held: HeldScreen, session: Session): Promise<Browser> {
+export async function openSafari(_held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
   // safaridriver's own capabilities, which WebdriverIO's types do not name
   const iPhone = {
     browserName: "safari",
@@ -250,37 +283,116 @@ export async function openSafari(_held: HeldScreen, session: Session): Promise<B
     "safari:useSimulator": true,
     ...(session.device === undefined ? {} : { "safari:deviceUDID": session.device }),
   };
-  return remote({
-    logLevel: "error",
-    capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone,
+  return openWebDriver(bound, { capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone });
+}
+
+async function endSession(browser: Browser): Promise<void> {
+  // a session safaridriver no longer answers is no failure of its own: the case's failure names what ended it
+  await browser.deleteSession().catch((error: unknown) => {
+    console.error(`safari: ending the session: ${messageOf(error)}`);
   });
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+// WebdriverIO's words for a command given up at the bound tell to raise it, where the command is what to look into
+function unanswered(message: string): string {
+  return message.replace(
+    /Request timed out! Consider increasing the "connectionRetryTimeout" option\. ?/,
+    "no answer within the run's commandBound (browser/safari/safari.ts), tried once, ",
+  );
+}
+
+export interface CaseReading {
+  // the run, the part and the case, as its failure is headed: "[safari ios] pill-button touch press"
+  readonly label: string;
+  // `step` is said before each step is taken, so a failure names the one it was on
+  read: (browser: Browser, step: (name: string) => void) => Promise<void>;
+}
+
+export type Sessions = "one each" | "one for all";
+
+// On the iPhone each case is read in a session made for it and ended after it, so no case meets what another left:
+// two runs' iPhone left the second case's first touch unanswered, after the first case let go of its finger
+// (2026-12-16). On the Mac one session reads every case: no Mac command was left unanswered, and a session a case
+// would open and close a Safari window on the Mac's one screen for each of most of the cases (10 of pill-button's
+// 13), at a cost not measured.
+export function sessionsOf(target: Target): Sessions {
+  return target === "ios" ? "one each" : "one for all";
+}
+
+// Each case read in the sessions given, a case's failure naming its step and what failed there. The Mac's one session
+// is opened before the first case, and a failure to open it ends the run, as no case can be read without it.
+export async function readEachCase(
+  open: () => Promise<Browser>,
+  sessions: Sessions,
+  cases: readonly CaseReading[],
+  failed: (label: string, message: string) => void,
+): Promise<void> {
+  const shared = sessions === "one for all" && cases.length > 0 ? await open() : undefined;
+  try {
+    for (const { label, read } of cases) {
+      let at = "";
+      const step = (name: string): void => {
+        at = name;
+        console.error(`${label}: ${name}`);
+      };
+      let own: Browser | undefined;
+      try {
+        let browser = shared;
+        if (browser === undefined) {
+          step("opening its session");
+          own = await open();
+          browser = own;
+        }
+        await read(browser, step);
+      } catch (error) {
+        failed(label, `${at}: ${unanswered(messageOf(error))}`);
+      } finally {
+        if (own !== undefined) {
+          await endSession(own);
+        }
+      }
+    }
+  } finally {
+    if (shared !== undefined) {
+      await endSession(shared);
+    }
+  }
 }
 
 export async function runSafari(held: HeldScreen, session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
-  const chosen = looks.flatMap((look) =>
-    look.cases.map((testCase) => ({ look, testCase, selection: select(testCase, session.target) })),
-  );
+  const cases: CaseReading[] = [];
   const pages = await serve();
-  const browser = await openSafari(held, session);
-  try {
-    for (const { look, testCase, selection } of chosen) {
-      try {
-        await readCase(browser, pages, session.target, look, testCase, selection, tally);
-      } catch (error) {
-        tally.failed += 1;
-        tally.failures.push(
-          `✘ [safari ${session.target}] ${look.part} ${testCase.name}`,
-          error instanceof Error ? error.message : String(error),
-        );
+  for (const look of looks) {
+    for (const testCase of look.cases) {
+      const selection = select(testCase, session.target);
+      if ("skip" in selection) {
+        skip(tally, selection.skip);
+        continue;
       }
+      const label = `[safari ${session.target}] ${look.part} ${testCase.name}`;
+      cases.push({
+        label,
+        read: async (browser, step) =>
+          readCase(browser, pages, session.target, look, testCase, selection, tally, label, step),
+      });
     }
+  }
+  try {
+    await readEachCase(
+      async () => openSafari(held, session, commandBound),
+      sessionsOf(session.target),
+      cases,
+      (label, message) => {
+        tally.failed += 1;
+        tally.failures.push(`✘ ${label}`, message);
+      },
+    );
   } finally {
-    // a session safaridriver no longer answers is no failure of its own: the tally names the case that ended it, which
-    // the session's error would replace
-    await browser.deleteSession().catch((error: unknown) => {
-      console.error(`safari: ending the session: ${error instanceof Error ? error.message : String(error)}`);
-    });
     await pages.close();
   }
   return tally;

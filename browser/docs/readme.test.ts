@@ -46,7 +46,7 @@ test("README's own utilities build a site's classes on the kit's theme", (contex
 test("README's package line names the newest tag, so a site copying it gets the kit as it is", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const named = readme.match(/CiderUI\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
-  assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/newlix/CiderUI.git", from: …)`');
+  assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/at-least/CiderUI.git", from: …)`');
   const tags = git(["tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*"], "readme");
   const version = (text: string): number[] => text.split(".").map(Number);
   const newer = (a: number[], b: number[]): boolean => {

@@ -7,7 +7,7 @@
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { root } from "../../browser/harness/parts.ts";
-import { type Browser, openSafari } from "../../browser/safari/safari.ts";
+import { type Browser, commandBound, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceRuntime,
   givenDevice,
@@ -303,7 +303,7 @@ async function main(write: boolean, udid: string): Promise<void> {
     }
     prepareDevice(udid);
     const runtime = deviceRuntime(udid);
-    const browser = await openSafari(held, { target: "ios", device: udid });
+    const browser = await openSafari(held, { target: "ios", device: udid }, commandBound);
     try {
       const pages: Record<string, PageReading> = {};
       for (const spec of specs(address.port)) {

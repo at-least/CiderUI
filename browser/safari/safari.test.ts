@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type ServerResponse } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
@@ -27,7 +28,18 @@ import { call } from "../harness/driver.ts";
 import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { recordedPressBound, screenLocked, skipLines, type Tally } from "./safari.ts";
+import {
+  type Browser,
+  type CaseReading,
+  commandBound,
+  openWebDriver,
+  readEachCase,
+  recordedPressBound,
+  screenLocked,
+  sessionsOf,
+  skipLines,
+  type Tally,
+} from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
   assert.equal(screenLocked("<key>CGSSessionScreenIsLocked</key>\n\t\t<true/>"), true);
@@ -407,5 +419,178 @@ test("a touch press is judged within the longest span apple.com's pills were hel
   assert.ok(
     "ms" in recordedPressBound(iosPress.pages),
     "the record holds no span apple.com's pills were held drawing no :active",
+  );
+});
+
+// A WebDriver server of the test's own, in place of safaridriver: it hands out sessions, keeps whether each has a
+// finger down, and answers no actions command while `stall` is set
+interface StandIn {
+  readonly log: string[];
+  readonly state: { stall: boolean };
+  readonly asked: { readonly actions: number };
+  // a session's opener for readEachCase, its command bound `timeout` ms
+  open: (timeout: number) => () => Promise<Browser>;
+}
+
+async function standInDriver(t: TestContext): Promise<StandIn> {
+  const log: string[] = [];
+  const fingerDown = new Map<string, boolean>();
+  const unanswered: ServerResponse[] = [];
+  const asked = { actions: 0 };
+  let made = 0;
+  const state = { stall: false };
+  const address = { port: 0 };
+  const server = createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk: Buffer) => {
+      body += chunk.toString();
+    });
+    request.on("end", () => {
+      const answer = (value: unknown): void => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify({ value }));
+      };
+      const [, , session, command] = (request.url ?? "").split("/");
+      if (request.method === "POST" && session === undefined) {
+        made += 1;
+        // WebdriverIO keeps the ids of the sessions it ended for the whole process: another test's s1 would be one
+        const id = `${String(address.port)}-s${String(made)}`;
+        fingerDown.set(id, false);
+        log.push(`made ${id}`);
+        answer({ sessionId: id, capabilities: { browserName: "safari" } });
+        return;
+      }
+      const id = session ?? "";
+      if (request.method === "DELETE" && command === undefined) {
+        log.push(`ended ${id}`);
+        answer(null);
+        return;
+      }
+      if (command === "actions" && request.method === "POST") {
+        asked.actions += 1;
+        if (state.stall) {
+          unanswered.push(response);
+          return;
+        }
+        log.push(`${id} actions, finger ${fingerDown.get(id) === true ? "down" : "up"} before`);
+        if (body.includes("pointerDown")) {
+          fingerDown.set(id, true);
+        }
+        if (body.includes("pointerUp")) {
+          fingerDown.set(id, false);
+        }
+        answer(null);
+        return;
+      }
+      if (command === "actions" && request.method === "DELETE") {
+        fingerDown.set(id, false);
+        answer(null);
+        return;
+      }
+      // what else WebdriverIO asks (the window's handle, once a session is made) has no bearing here
+      answer(command === "window" ? "w1" : null);
+    });
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(() => {
+    for (const response of unanswered) {
+      response.destroy();
+    }
+    server.closeAllConnections();
+    server.close();
+  });
+  const listening = server.address();
+  assert.ok(
+    listening !== null && typeof listening !== "string",
+    `the stand-in driver listens at ${JSON.stringify(listening)}`,
+  );
+  address.port = listening.port;
+  // the run's bound, its time shortened so a test waits it out
+  const open = (timeout: number) => async (): Promise<Browser> =>
+    openWebDriver(
+      { ...commandBound, connectionRetryTimeout: timeout },
+      { hostname: "127.0.0.1", port: address.port, path: "/", capabilities: { browserName: "safari" } },
+    );
+  return { log, state, asked, open };
+}
+
+const touch = (action: "pointerDown" | "pointerMove"): Parameters<Browser["performActions"]>[0] => [
+  {
+    type: "pointer",
+    id: "cui-pointer",
+    parameters: { pointerType: "touch" as const },
+    actions: [action === "pointerDown" ? { type: action, button: 0 } : { type: action, x: 1, y: 1, duration: 0 }],
+  },
+];
+
+test("on the iPhone each case reads in a session of its own, so a finger one case left down never reaches the next", async (t) => {
+  const driver = await standInDriver(t);
+  const cases: CaseReading[] = [
+    {
+      label: "[safari ios] part leaves a finger down",
+      read: async (browser, step) => {
+        step("putting a finger down and leaving it");
+        await browser.performActions(touch("pointerDown"));
+      },
+    },
+    {
+      label: "[safari ios] part touches next",
+      read: async (browser, step) => {
+        step("touching");
+        await browser.performActions(touch("pointerMove"));
+      },
+    },
+  ];
+  assert.deepEqual([sessionsOf("ios"), sessionsOf("mac")], ["one each", "one for all"]);
+  const failures: string[] = [];
+  await readEachCase(driver.open(5000), sessionsOf("ios"), cases, (label, message) => {
+    failures.push(`${label}: ${message}`);
+  });
+  assert.deepEqual(failures, []);
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/\d+-s/g, "s")),
+    ["made s1", "s1 actions, finger up before", "ended s1", "made s2", "s2 actions, finger up before", "ended s2"],
+  );
+});
+
+test("a command the driver never answers is given up after the bound, naming the case, its step and the command", async (t) => {
+  const driver = await standInDriver(t);
+  const bound = 400;
+  const failures: string[] = [];
+  const started = performance.now();
+  await readEachCase(
+    driver.open(bound),
+    "one each",
+    [
+      {
+        label: "[safari ios] pill-button touch target",
+        read: async (browser, step) => {
+          driver.state.stall = true;
+          step("readying the page, a warm-up touch on a bare corner included");
+          await browser.performActions(touch("pointerDown"));
+        },
+      },
+    ],
+    (label, message) => {
+      failures.push(`${label}: ${message}`);
+    },
+  );
+  const took = performance.now() - started;
+  assert.equal(failures.length, 1, failures.join("\n"));
+  assert.match(
+    failures[0] ?? "",
+    /^\[safari ios\] pill-button touch target: readying the page, a warm-up touch on a bare corner included: .*\/actions" with method "POST" .*pointerDown/,
+  );
+  assert.match(
+    failures[0] ?? "",
+    /no answer within the run's commandBound \(browser\/safari\/safari\.ts\), tried once/,
+  );
+  assert.ok(took >= bound, `given up after ${String(Math.round(took))} ms, before the bound's ${String(bound)} ms`);
+  assert.equal(driver.asked.actions, 1, "the unanswered command was sent again");
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/\d+-s/g, "s")),
+    ["made s1", "ended s1"],
   );
 });
