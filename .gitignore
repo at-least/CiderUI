@@ -2,5 +2,3 @@
 .build/
 .swiftpm/
 /node_modules/
-
-Tests/LintFixture/Package.resolved

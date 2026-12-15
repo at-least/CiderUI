@@ -20,6 +20,15 @@ if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fi
   echo "plugin: the fixture's SiteTests failed, where a test target's kit class and marked planted name pass" >&2
   exit 1
 fi
+# The fixture's Package.resolved is git's, so the container builds the fixture on the pins macOS did; the lint read
+# here is the kit's only where its TypedHTML pin is the kit's.
+typedhtml() { sed -n '/TypedHTML.git/,/version/s/.*"version" : "\(.*\)".*/\1/p' "$1"; }
+kit=$(typedhtml Package.resolved)
+fixtures=$(typedhtml "$fixture/Package.resolved")
+if [[ "$kit" != "$fixtures" ]]; then
+  echo "plugin: the fixture resolved TypedHTML $fixtures, the kit $kit: bring the older one up, swift package update for the kit or swift package update --package-path $fixture for the fixture" >&2
+  exit 1
+fi
 # One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
 out=
 for target in Site Page StaleTests; do
