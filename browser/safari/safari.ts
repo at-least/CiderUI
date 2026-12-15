@@ -80,6 +80,9 @@ async function serve(): Promise<Pages> {
 
 export type Browser = Awaited<ReturnType<typeof remote>>;
 
+// how long reference/press/ios.ts holds a finger before it reads: past a tap's, short of a long press's callout
+export const heldPressMs = 300;
+
 // the Mac's screen holds no window so tall; the iPhone's window is its own
 class WindowRefused extends Error {}
 
@@ -105,6 +108,7 @@ function safariDriver(browser: Browser, target: Target): Driver {
   const executeScript: <R>(script: string, args: []) => Promise<R> = browser.executeScript.bind(browser);
   const driver: Driver = {
     stickyHover: target === "ios",
+    pressBound: target === "ios" ? heldPressMs : null,
     evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R> =>
       executeScript<R>(`return ${call(fn, arg)}`, []),
     hover: async (selector) => {

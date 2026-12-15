@@ -39,6 +39,9 @@ function isStandIn<A, R>(_fn: PageFunction<A, R>, by: unknown): by is PageFuncti
 class LoggedDriver implements Driver {
   readonly log: string[] = [];
   stickyHover = false;
+  pressBound: number | null = null;
+  // a finger that lands this late, as a fresh iPhone's
+  downDelay = 0;
   private readonly standIns = new Map<unknown, unknown>();
 
   constructor() {
@@ -84,6 +87,9 @@ class LoggedDriver implements Driver {
     return this.logged(`click ${selector}`);
   }
   async down(): Promise<void> {
+    await new Promise((resolve) => {
+      setTimeout(resolve, this.downDelay);
+    });
     return this.logged("down");
   }
   async up(): Promise<void> {
@@ -329,4 +335,29 @@ test("a check read at rest wants what its target reads before its state is put o
     runOn(driver, "ios", { widths: [390], touch: true, checks: [{ target: "td", state: "press", want }] }),
     /^Error: td: display read nothing at rest$/,
   );
+});
+
+test("on an iPhone a page's first touch lands on a bare corner before any press is timed", async () => {
+  const driver = new LoggedDriver();
+  driver.pressBound = 300;
+  driver.standIn(matchesMedia, () => false);
+  await ready(driver, { touch: true, forcedColors: false });
+  assert.deepEqual(driver.log.slice(-5), ["bareCorner", "move 0 0", "down", "up", "settleFrames"]);
+});
+
+test("a held press is judged where its read came within the bound, and taken again where it did not, its spans the failure", async () => {
+  const quick = new LoggedDriver();
+  quick.pressBound = 300;
+  const verdicts = await runOn(quick, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] });
+  assert.equal(verdicts.length, 1, "a press read within the bound is judged once");
+  assert.equal(quick.log.filter((line) => line === "down").length, 1);
+  const late = new LoggedDriver();
+  late.pressBound = 300;
+  late.downDelay = 350;
+  await assert.rejects(
+    runOn(late, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] }),
+    /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record stands for/,
+  );
+  assert.equal(late.log.filter((line) => line === "down").length, 3, "the press is taken three times");
+  assert.equal(late.log.filter((line) => line === "up").length, 3, "each press is lifted");
 });

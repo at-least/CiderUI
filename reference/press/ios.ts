@@ -7,7 +7,7 @@
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { root } from "../../browser/harness/parts.ts";
-import { type Browser, openSafari } from "../../browser/safari/safari.ts";
+import { type Browser, heldPressMs, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceRuntime,
   givenDevice,
@@ -33,9 +33,6 @@ interface Spec {
   readonly inject?: { readonly into: string; readonly html: string };
   readonly targets: readonly Target[];
 }
-
-// past a tap's, short of a long press's callout
-const heldMs = 300;
 
 // a reading once is no finding
 const tries = 3;
@@ -224,7 +221,7 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
     y: numberOf(place["y"], "y"),
   };
   await touch(browser, [at, { type: "pointerDown", button: 0 }]);
-  await browser.pause(heldMs);
+  await browser.pause(heldPressMs);
   const down = await stateOf(browser, target.select);
   await touch(browser, [{ type: "pointerUp", button: 0 }]);
   // the input state cleared, so the next press starts with no finger down

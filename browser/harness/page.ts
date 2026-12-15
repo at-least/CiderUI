@@ -34,6 +34,7 @@ export function playwrightDriver(page: Page): Driver {
     evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) =>
       page.evaluate<R>(call(fn, arg)),
     stickyHover: false,
+    pressBound: null,
     hover: async (selector) => page.locator(selector).first().hover(),
     click: async (selector) => page.locator(selector).first().click(),
     down: async () => page.mouse.down(),

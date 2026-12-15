@@ -1,4 +1,4 @@
-import { type Driver, failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
+import { bareCorner, type Driver, failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
 import { judge, type Verdict } from "./judge.ts";
 import type { Check, PlannedCase, PlannedLook } from "./plan.ts";
@@ -22,6 +22,14 @@ export async function ready(
   const forced = await driver.evaluate(matchesMedia, "(forced-colors: active)");
   if (forced !== options.forcedColors) {
     throw new Error(`(forced-colors: active) is ${String(forced)} on a page asked for ${String(options.forcedColors)}`);
+  }
+  // a fresh iPhone's first touches are slow to land (580 and 930 ms seen), so one lands on a bare corner before a press
+  // is timed
+  if (driver.pressBound !== null) {
+    const [x, y] = await driver.evaluate(bareCorner, undefined);
+    await driver.move(x, y);
+    await driver.down();
+    await driver.up();
   }
   await settle(driver);
 }
@@ -52,19 +60,49 @@ export async function runCase(
     }
     for (const { check, wants, atRest } of readings) {
       const wanted = atRest === undefined ? wants : await restWants(driver, check, wants, atRest);
+      const label = checkLabel(table.part, testCase.name, width, check);
+      const read = async (): Promise<Verdict> =>
+        judge(driver, { label, target: check.target, pseudo: check.pseudo ?? null, wants: wanted, css: table.css });
+      if (check.state === "press" && driver.pressBound !== null) {
+        judged(await heldPress(driver, check.on ?? check.target, driver.pressBound, label, read));
+        continue;
+      }
       await put(driver, check.on ?? check.target, check.state);
-      judged(
-        await judge(driver, {
-          label: checkLabel(table.part, testCase.name, width, check),
-          target: check.target,
-          pseudo: check.pseudo ?? null,
-          wants: wanted,
-          css: table.css,
-        }),
-      );
+      judged(await read());
       await release(driver, check.state);
     }
   }
+}
+
+// more than one slow press, few enough that a run on an iPhone too slow for any ends soon
+const pressTries = 3;
+
+// timed from just before the finger goes down to just after the read: a read past the bound is no answer about the
+// part, so the finger is lifted and the press taken again, and after the last the spans are the failure
+async function heldPress(
+  driver: Driver,
+  target: string,
+  bound: number,
+  label: string,
+  read: () => Promise<Verdict>,
+): Promise<Verdict> {
+  const spans: number[] = [];
+  while (spans.length < pressTries) {
+    await driver.hover(target);
+    const from = performance.now();
+    await driver.down();
+    await settle(driver);
+    const verdict = await read();
+    const span = Math.round(performance.now() - from);
+    await release(driver, "press");
+    if (span <= bound) {
+      return verdict;
+    }
+    spans.push(span);
+  }
+  throw new Error(
+    `${label}: each press was down ${spans.join(", ")} ms before its read, past the ${String(bound)} ms the press record stands for, where Safari draws a long press: no answer about the part`,
+  );
 }
 
 async function restWants(
