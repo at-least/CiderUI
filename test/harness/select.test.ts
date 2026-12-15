@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "./parts.ts";
-import { look } from "./plan.ts";
-import type { Case, Check, PlannedCase } from "./plan.ts";
-import { select } from "./select.ts";
-import type { Selection } from "./select.ts";
+import { type Case, type Check, look, type PlannedCase } from "./plan.ts";
+import { type Selection, select } from "./select.ts";
 import { kit } from "./want.ts";
 
 const dir = join(root, "components", "console", "console-table");

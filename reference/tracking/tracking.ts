@@ -342,7 +342,7 @@ interface TableRuns {
   readonly inter: Result;
 }
 
-function em(value: number): string {
+function signedEm(value: number): string {
   return `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(4)}`;
 }
 
@@ -354,21 +354,21 @@ export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): st
   out += "| ---: | --- | ---: | ---: | ---: | ---: |\n";
   for (const { size, cut, letterSpacing } of scale) {
     const cells = weights.map((weight) =>
-      measured.map((result) => em(cutDelta(find(result, size, weight), cut))).join(" / "),
+      measured.map((result) => signedEm(cutDelta(find(result, size, weight), cut))).join(" / "),
     );
     const ours = ciderui.get(size);
     if (ours === undefined) {
       throw new Error(`table.ts has no ${String(size)}`);
     }
-    out += `| ${String(size)}px | ${cut} | ${em(letterSpacing)} | ${cells.join(" | ")} | ${em(ours)} |\n`;
+    out += `| ${String(size)}px | ${cut} | ${signedEm(letterSpacing)} | ${cells.join(" | ")} | ${signedEm(ours)} |\n`;
   }
   out += "\n";
   out += "| size | Δ at 400 | Δ at 600 | Inter alone at 400 | Inter alone at 600 |\n";
   out += "| ---: | ---: | ---: | ---: | ---: |\n";
   for (const { size, letterSpacing } of scale) {
     const rows = weights.map((weight) => find(runs.inter, size, weight));
-    const deltas = rows.map((row) => em(emDelta(row.inter - row.web, size)));
-    const alone = rows.map((row) => em(letterSpacing - emDelta(row.inter0 - row.web0, size)));
+    const deltas = rows.map((row) => signedEm(emDelta(row.inter - row.web, size)));
+    const alone = rows.map((row) => signedEm(letterSpacing - emDelta(row.inter0 - row.web0, size)));
     out += `| ${String(size)}px | ${[...deltas, ...alone].join(" | ")} |\n`;
   }
   return out;

@@ -1,18 +1,15 @@
 // decision 102; without CIDERUI_PICTURES and CIDERUI_PICTURES_OUT it declares no test, so the gate does not run it
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Browser, Page } from "@playwright/test";
-import { test } from "@playwright/test";
-import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { readExamples, framed } from "../harness/parts.ts";
-import type { Example } from "../harness/parts.ts";
-import type { Side } from "./verdict.ts";
-import { pictureName } from "./verdict.ts";
-import { settle } from "../harness/input.ts";
-import { widths } from "../harness/want.ts";
-import { defaultHeight } from "../harness/plan.ts";
+import { type Browser, type Page, test } from "@playwright/test";
 import { sweepDocument } from "../harness/document.ts";
 import { environment } from "../harness/environment.ts";
+import { settle } from "../harness/input.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
+import { type Example, framed, readExamples } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { widths } from "../harness/want.ts";
+import { pictureName, type Side } from "./verdict.ts";
 
 const sidesDir = process.env[environment.pictures] ?? "";
 const out = process.env[environment.picturesOut] ?? "";
@@ -28,8 +25,8 @@ async function picturesOf(browser: Browser, side: string, example: Example): Pro
   // a face loaded after the draw repaints only what it invalidates: under load a rounded corner at the window's edge
   // kept its first paint a shade off (2026-12-11, field/long at 1200px, 36 pictures in six browsers at once: two
   // distinct pictures with the faces loaded after, one with them loaded before)
-  const failed = await page.evaluate(() =>
-    Promise.all([...document.fonts].map((face) => face.load().catch(() => face))).then(() =>
+  const failed = await page.evaluate(async () =>
+    Promise.all([...document.fonts].map(async (face) => face.load().catch(() => face))).then(() =>
       [...document.fonts].filter((face) => face.status === "error").map((face) => `${face.family} ${face.weight}`),
     ),
   );
@@ -50,8 +47,14 @@ async function picturesOf(browser: Browser, side: string, example: Example): Pro
   return taken;
 }
 
-function differ({ before, after }: { before: string; after: string }): Promise<{ differs: boolean; diff: string }> {
-  const load = (data: string): Promise<HTMLImageElement> =>
+async function differ({
+  before,
+  after,
+}: {
+  before: string;
+  after: string;
+}): Promise<{ differs: boolean; diff: string }> {
+  const load = async (data: string): Promise<HTMLImageElement> =>
     new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => {

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, linkProps } from "../spec.ts";
+import { linkProps, type Page, typeProps } from "../spec.ts";
 
 export function homeFooter(): Page {
   const section = "#ac-globalfooter .ac-gf-directory-column-section";

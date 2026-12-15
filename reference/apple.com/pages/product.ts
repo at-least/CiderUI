@@ -1,5 +1,14 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, blurProps, linkProps, pageProps, flexProps } from "../spec.ts";
+import {
+  blurProps,
+  boxProps,
+  flexProps,
+  linkProps,
+  motionProps,
+  type Page,
+  type Probe,
+  pageProps,
+  typeProps,
+} from "../spec.ts";
 
 export function product(): Page {
   const classes = [

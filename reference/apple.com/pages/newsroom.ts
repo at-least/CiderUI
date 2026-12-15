@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, motionProps, blurProps } from "../spec.ts";
+import { blurProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 export function newsroom(): Page {
   return {

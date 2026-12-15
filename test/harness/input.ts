@@ -2,6 +2,7 @@ import {
   bareCorner,
   blurFocus,
   cancelClicks,
+  type Driver,
   dropTabMark,
   focused,
   holdAnimations,
@@ -10,7 +11,6 @@ import {
   setIndeterminate,
   settleFrames,
 } from "./driver.ts";
-import type { Driver } from "./driver.ts";
 import type { Input, State } from "./plan.ts";
 
 // more than any example's controls

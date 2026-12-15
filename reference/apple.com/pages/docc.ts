@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, linkProps, focusProps, pageProps } from "../spec.ts";
+import { boxProps, focusProps, linkProps, motionProps, type Page, type Probe, pageProps, typeProps } from "../spec.ts";
 
 function doccProbes(): Probe[] {
   const aside = [

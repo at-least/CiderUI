@@ -1,10 +1,8 @@
-import type { Browser } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
 import { open } from "../harness/page.ts";
-import { readExamples } from "../harness/parts.ts";
-import type { Example } from "../harness/parts.ts";
-import { fails, verdictOf } from "./verdict.ts";
+import { type Example, readExamples } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
+import { fails, verdictOf } from "./verdict.ts";
 
 interface Reading {
   readonly name: string;

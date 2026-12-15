@@ -1,6 +1,6 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
 import { buy } from "../../../reference/apple.com/records/buy.ts";
 import { buyTw } from "../../../reference/apple.com/records/buy-tw.ts";
+import { kit, look, record } from "../../../test/harness/look.ts";
 
 const input = ".cui-option-input";
 const label = ".cui-option-label";

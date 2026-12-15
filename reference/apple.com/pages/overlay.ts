@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { boxProps, motionProps, blurProps, focusProps } from "../spec.ts";
+import { blurProps, boxProps, focusProps, motionProps, type Page } from "../spec.ts";
 
 // The store steps it at 736/737px, where its own media queries are, not at 735.
 export function overlay(): Page {

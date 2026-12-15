@@ -4,16 +4,15 @@
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/apple.com/probe.ts <page>
 //
 // A page with browser: "chrome" runs in reference/chrome.Dockerfile's image, by the commands its header names.
-import { chromium } from "@playwright/test";
-import type { Browser, CDPSession, Frame, Page as Window } from "@playwright/test";
+
+import { join } from "node:path";
+import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../test/harness/page.ts";
 import { root } from "../../test/harness/parts.ts";
 import { readsIn, writeRecord } from "../records.ts";
 import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
-import { defaultWidths, given } from "./spec.ts";
-import type { Page, Point, Probe } from "./spec.ts";
-import { join } from "node:path";
+import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
 
 const place = `async (probe) => {
   const y = probe.scroll ?? 0;
@@ -236,8 +235,11 @@ export function find(
 async function stateNode(session: Session, frame: Frame): Promise<number | undefined> {
   const { devTools } = session;
   if (frame === session.window.mainFrame()) {
-    const { root } = await devTools.send("DOM.getDocument", { depth: 0 });
-    const { nodeId } = await devTools.send("DOM.querySelector", { nodeId: root.nodeId, selector: "[data-cui-state]" });
+    const { root: documentNode } = await devTools.send("DOM.getDocument", { depth: 0 });
+    const { nodeId } = await devTools.send("DOM.querySelector", {
+      nodeId: documentNode.nodeId,
+      selector: "[data-cui-state]",
+    });
     if (nodeId !== 0) {
       return nodeId;
     }
@@ -288,14 +290,14 @@ export type Action =
   | { readonly kind: "click"; readonly target?: string; readonly at?: Point };
 
 export function actionOf(probe: Probe, touch: boolean): Action {
-  const given = [
+  const actions = [
     probe.hover !== undefined || probe.hoverAt !== undefined ? "hover" : "",
     probe.tap !== undefined ? "tap" : "",
     probe.type !== undefined && probe.type.length > 0 ? "type" : "",
     probe.click !== undefined || probe.clickAt !== undefined ? "click" : "",
   ].filter((kind) => kind !== "");
-  if (given.length > 1) {
-    throw new Error(`${probe.name}: ${given.join(" and ")} on one probe: give it one action, and each its own probe`);
+  if (actions.length > 1) {
+    throw new Error(`${probe.name}: ${actions.join(" and ")} on one probe: give it one action, and each its own probe`);
   }
   if (probe.hover !== undefined || probe.hoverAt !== undefined) {
     if (touch) {
@@ -359,7 +361,7 @@ class Reading {
     this.session = session;
   }
 
-  private settle(ms: number): Promise<unknown> {
+  private async settle(ms: number): Promise<unknown> {
     return call(this.session.window.mainFrame(), settleFor, ms);
   }
 
@@ -480,10 +482,10 @@ class Reading {
         } else {
           await this.session.window.waitForTimeout(probe.afterClickMs);
         }
-        return;
+        break;
       }
       case "none":
-        return;
+        break;
     }
   }
 
@@ -573,7 +575,7 @@ export function widthsOf(page: Page): readonly number[] {
   return page.widths ?? defaultWidths;
 }
 
-function launchFor(page: Page): Promise<Browser> {
+async function launchFor(page: Page): Promise<Browser> {
   return chromium.launch(page.browser === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
 }
 
@@ -604,7 +606,7 @@ export async function measure(
         browser: `${browserName} ${browser.version()} on ${process.platform}`,
         date,
         widths: Object.fromEntries(
-          [...byWidth].sort(([a], [b]) => a - b).map(([width, probes]) => [String(width), probes]),
+          [...byWidth].toSorted(([a], [b]) => a - b).map(([width, probes]) => [String(width), probes]),
         ),
       },
       nulls: reading.nulls,
@@ -642,7 +644,13 @@ export function specOf(name: string | undefined): Page {
 async function main(name: string | undefined): Promise<boolean> {
   const page = specOf(name);
   const browser = await launchFor(page);
-  const { raw, nulls } = await measure(browser, page).finally(() => browser.close());
+  let measured: Awaited<ReturnType<typeof measure>>;
+  try {
+    measured = await measure(browser, page);
+  } finally {
+    await browser.close();
+  }
+  const { raw, nulls } = measured;
   const report = lines(name ?? "", page, raw, nulls);
   const probes = readsIn(root).apple.get(ident(name ?? ""));
   if (nulls.length > 0) {
@@ -651,7 +659,7 @@ async function main(name: string | undefined): Promise<boolean> {
     report.splice(-1, 0, `${name ?? ""}: no look table or sweep reads it: nothing written`);
   } else {
     const path = join(recordsDir, `${name ?? ""}.ts`);
-    await writeRecord(path, pageRecord(readingOf(name ?? "", raw), probes));
+    writeRecord(path, pageRecord(readingOf(name ?? "", raw), probes));
     report.splice(-1, 0, `${name ?? ""}: wrote ${path}`);
   }
   console.log(report.join("\n"));

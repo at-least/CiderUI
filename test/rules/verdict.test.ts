@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { OutlineRead, Painted, Ring, RGB, TabStop } from "./verdict.ts";
-import { contrast, focusVerdict, idleExceptions, noRing, outlineVerdict, ringInside } from "./verdict.ts";
+import {
+  contrast,
+  focusVerdict,
+  idleExceptions,
+  noRing,
+  type OutlineRead,
+  outlineVerdict,
+  type Painted,
+  type RGB,
+  type Ring,
+  ringInside,
+  type TabStop,
+} from "./verdict.ts";
 
 const white: RGB = [255, 255, 255];
 const black: RGB = [0, 0, 0];
@@ -71,10 +82,10 @@ const accent: RGB = [0, 113, 227];
 // a warning banner's tint on a dark card: the accent on it is 2.70:1
 const tint: RGB = [60, 50, 20];
 
-const read = (example: string, stop: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
+const read = (example: string, at: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
   example,
   width: 1200,
-  stop,
+  stop: at,
   style,
   lineWidth,
   painted,

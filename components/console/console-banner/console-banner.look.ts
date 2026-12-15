@@ -1,6 +1,5 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
-import type { Check } from "../../../test/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { type Check, kit, look, tb } from "../../../test/harness/look.ts";
 
 const banner = ".cui-console-banner";
 const link =

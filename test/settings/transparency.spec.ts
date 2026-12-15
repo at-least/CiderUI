@@ -3,8 +3,8 @@
 import { expect, test } from "@playwright/test";
 import { chromiumArgs } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
-import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 import { defaultHeight } from "../harness/plan.ts";
+import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 
 // a tint or a dim under this alpha colors what is behind on purpose, and a mark too small to hold text is no ground; a
 // field's near-white ground, the bar's translucent white's color, is allowed on a field's own box alone

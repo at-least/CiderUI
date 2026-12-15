@@ -1,27 +1,25 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { test } from "node:test";
 import { createContext, runInContext } from "node:vm";
-import { image } from "../../scripts/pw.ts";
-import { same } from "./normalize.ts";
-import { fontsOrigin, html, readSheet, readShipped, sweepDocument } from "./document.ts";
-import { checkLabel } from "./run.ts";
-import { verdict } from "./judge.ts";
-import { chromiumArgs, engineProjects } from "./page.ts";
-import { readExamples, framed, ignoredDirs, on, readParts, root, surfaces, readThemeParts } from "./parts.ts";
-import { scratchDirectory } from "./scratch.ts";
-import { look } from "./plan.ts";
-import type { PlannedCase } from "./plan.ts";
-import { readValues } from "./read.ts";
-import { alone, rerun, summary } from "./reporter.ts";
-import type { Tally } from "./reporter.ts";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
+import { image } from "../../scripts/pw.ts";
+import { fontsOrigin, html, readSheet, readShipped, sweepDocument } from "./document.ts";
 import { runDirOf, switchOn } from "./environment.ts";
-import { caseTitle, readLookFiles, partsPattern, tableOf, tables } from "./tables.ts";
+import { verdict } from "./judge.ts";
+import { same } from "./normalize.ts";
+import { chromiumArgs, engineProjects, staleProject } from "./page.ts";
+import { framed, ignoredDirs, on, readExamples, readParts, readThemeParts, root, surfaces } from "./parts.ts";
+import { look, type PlannedCase } from "./plan.ts";
+import { readValues } from "./read.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
+import { alone, readReport, reportLines, rerun, summary, type Tally } from "./report.ts";
+import { checkLabel } from "./run.ts";
+import { scratchDirectory } from "./scratch.ts";
+import { caseTitle, partsPattern, readLookFiles, tableOf, tables } from "./tables.ts";
 import { asc, kit, record, tb } from "./want.ts";
 
 const page = {
@@ -153,18 +151,18 @@ test("a kit value needs its reason, and a value at each width the case reads", (
 
 test("a verdict prints the properties not their want in one table, each with its source, and the stylesheet to mend", () => {
   const wants = record(page, "button", ["color", "line-height"]).at(1200);
-  const look = {
+  const checked = {
     label: "btn default at 1200px: .cui-btn",
     target: ".cui-btn",
     pseudo: null,
     wants,
     css: "components/site/btn/btn.css",
   };
-  assert.deepEqual(verdict(look, { color: "rgb(0, 0, 0)", "line-height": "18px" }), {
+  assert.deepEqual(verdict(checked, { color: "rgb(0, 0, 0)", "line-height": "18px" }), {
     pass: true,
     message: "btn default at 1200px: .cui-btn: every property is its want",
   });
-  const failed = verdict(look, { color: "rgb(9, 9, 9)" });
+  const failed = verdict(checked, { color: "rgb(9, 9, 9)" });
   assert.equal(failed.pass, false);
   assert.equal(
     failed.message,
@@ -197,8 +195,8 @@ test("a table resolves every want when it loads, naming the part, the case and t
       ]),
     (error: unknown) =>
       error instanceof Error &&
-      /^btn default: \.cui-btn: fixture\.ts has no button at 390px \(it holds 900px, 1200px\): read a width it holds/.test(
-        error.message,
+      error.message.startsWith(
+        "btn default: .cui-btn: fixture.ts has no button at 390px (it holds 900px, 1200px): read a width it holds",
       ) &&
       error.cause instanceof Error,
   );
@@ -239,7 +237,7 @@ test("a table refuses two cases of one name, an example not committed, and a dir
 
 test("a case's options are its own, else 800px high, motion and colors as the system's, no input, light and English", () => {
   const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
-  const [plain, own] = look(btn, [
+  const [byDefault, own] = look(btn, [
     { name: "plain", example: "default", checks: [check] },
     {
       name: "own",
@@ -265,10 +263,10 @@ test("a case's options are its own, else 800px high, motion and colors as the sy
     one?.inputs,
     one?.firstFrame,
   ];
-  assert.deepEqual(options(plain), [800, false, false, false, false, "en", [], false]);
+  assert.deepEqual(options(byDefault), [800, false, false, false, false, "en", [], false]);
   assert.deepEqual(options(own), [1400, true, true, true, true, "zh-Hant", [{ key: "Tab" }], true]);
   const example = readFileSync(join(btn, "examples", "default.html"), "utf8");
-  assert.equal(plain?.markup, example.trim(), "the markup is the committed example's, trimmed");
+  assert.equal(byDefault?.markup, example.trim(), "the markup is the committed example's, trimmed");
 });
 
 test("a switch is on at 1, off when empty, and refuses any other value", () => {
@@ -439,12 +437,82 @@ test("the run's line names its counts, a skip only where one was, and its three 
     ["c.look.ts", 2000],
     ["d.look.ts", 3000],
   ]);
-  const tally: Tally = { passed: 3, failed: 1, skipped: 0, files, ms: 5400, status: "failed" };
+  const tally: Tally = { passed: 3, failed: 1, skipped: 0, files, ms: 5400 };
   assert.equal(
     summary(tally),
-    "\npw: 3 passed, 1 failed in 5.4s (failed); slowest: b.look.ts 4.0s, d.look.ts 3.0s, c.look.ts 2.0s",
+    "pw: 3 passed, 1 failed in 5.4s; slowest: b.look.ts 4.0s, d.look.ts 3.0s, c.look.ts 2.0s",
   );
-  assert.match(summary({ ...tally, skipped: 2 }), /^\npw: 3 passed, 1 failed, 2 skipped in/);
+  assert.match(summary({ ...tally, skipped: 2 }), /^pw: 3 passed, 1 failed, 2 skipped in/);
+});
+
+test("a run's report.json is read into its failures, each with its rerun and trace, its errors and its tally by file and describe", () => {
+  const result = (duration: number, errors: readonly string[] = [], trace?: string): object => ({
+    duration,
+    errors: errors.map((message) => ({ message })),
+    attachments: trace === undefined ? [] : [{ name: "trace", path: trace }],
+  });
+  const report = readReport({
+    suites: [
+      {
+        title: "test/look/look.spec.ts",
+        file: "test/look/look.spec.ts",
+        specs: [],
+        suites: [
+          {
+            title: "btn",
+            file: "test/look/look.spec.ts",
+            specs: [
+              {
+                title: "btn default",
+                tests: [
+                  { projectName: "chromium", status: "expected", results: [result(1000)] },
+                  {
+                    projectName: "webkit",
+                    status: "unexpected",
+                    results: [result(2000, ["a wrong color"], "/tmp/t.zip")],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: "test/axe/axe.spec.ts",
+        file: "test/axe/axe.spec.ts",
+        specs: [{ title: "list", tests: [{ projectName: "chromium", status: "skipped", results: [] }] }],
+      },
+    ],
+    errors: [{ message: "a setup's import failed" }],
+    stats: { duration: 5400, expected: 1, unexpected: 1, flaky: 0, skipped: 1 },
+  });
+  assert.deepEqual(report.failures, [
+    {
+      file: "test/look/look.spec.ts",
+      project: "webkit",
+      title: "btn default",
+      messages: ["a wrong color"],
+      traces: ["/tmp/t.zip"],
+    },
+  ]);
+  assert.deepEqual(report.errors, ["a setup's import failed"]);
+  assert.deepEqual(
+    { passed: report.tally.passed, failed: report.tally.failed, skipped: report.tally.skipped, ms: report.tally.ms },
+    { passed: 1, failed: 1, skipped: 1, ms: 5400 },
+  );
+  assert.deepEqual([...report.tally.files], [["test/look/look.spec.ts btn", 3000]]);
+  assert.deepEqual(reportLines(report), [
+    "",
+    "✘ [webkit] btn default (test/look/look.spec.ts)",
+    "a wrong color",
+    "rerun: npm run pw -- test/look/look.spec.ts --project=webkit -g ' btn default$'",
+    "trace: /tmp/t.zip (the container's; npx playwright show-trace reads it)",
+    "",
+    "✘ outside any test: a setup's import failed",
+    "",
+    "pw: 1 passed, 1 failed, 1 skipped in 5.4s; slowest: test/look/look.spec.ts btn 3.0s",
+  ]);
+  assert.throws(() => readReport({ suites: {} }), /report\.json: the report's suites is not a list/);
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
@@ -474,8 +542,8 @@ interface FakeElement {
   readonly styles: Readonly<Record<string, string>>;
   readonly pseudoStyles?: Readonly<Record<string, string>>;
   readonly parentElement: FakeElement | null;
-  getBoundingClientRect(): Rect & { readonly right: number };
-  getAttribute(name: string): string | null;
+  getBoundingClientRect: () => Rect & { readonly right: number };
+  getAttribute: (name: string) => string | null;
 }
 
 class FakeShape {
@@ -532,7 +600,7 @@ function readFake(
   around: FakePage = {},
 ): unknown {
   const known = new Set(["-webkit-user-select", "color", "content"]);
-  const page = createContext({
+  const context = createContext({
     document: {
       querySelector: () => target,
       activeElement: around.activeElement ?? null,
@@ -546,7 +614,7 @@ function readFake(
     SVGSVGElement: FakeSvg,
     args: { selector: "p", pseudo, props },
   });
-  return runInContext(`(${readValues.toString()})(args)`, page);
+  return runInContext(`(${readValues.toString()})(args)`, context);
 }
 
 function fake(
@@ -836,10 +904,18 @@ test("Chromium runs with the records' font rendering, and the other engines as t
     ["chromium", "webkit"],
   );
   assert.deepEqual(
-    projects.map((project) => project.use.launchOptions?.args),
+    projects.map((project) => project.use?.launchOptions?.args),
     [chromiumArgs, undefined, undefined],
   );
   assert.deepEqual(chromiumArgs, ["--font-render-hinting=none"]);
+});
+
+test("every engine's project depends on the stale project, so a run of any project, file or -g refuses stale stylesheets", () => {
+  for (const project of engineProjects(true)) {
+    assert.deepEqual(project.dependencies, [staleProject.name], project.name);
+  }
+  assert.equal(staleProject.testMatch, "test/harness/stale.setup.ts");
+  assert.ok(existsSync(join(root, staleProject.testMatch)), "the stale project's file is gone");
 });
 
 test("a run with no output directory of its own is refused, naming npm run pw", () => {

@@ -1,9 +1,9 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
 import { docc } from "../../../reference/apple.com/records/docc.ts";
 import { newsroomArticle } from "../../../reference/apple.com/records/newsroom-article.ts";
 import { storeTw } from "../../../reference/apple.com/records/store-tw.ts";
 import { support } from "../../../reference/apple.com/records/support.ts";
 import { supportProse } from "../../../reference/apple.com/records/support-prose.ts";
+import { kit, look, record } from "../../../test/harness/look.ts";
 
 const prose = ".cui-prose";
 const size = ["font-size", "line-height", "font-weight"];

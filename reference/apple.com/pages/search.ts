@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, typeProps, motionProps, blurProps, focusProps, animationProps } from "../spec.ts";
+import { animationProps, at, blurProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // Clicked open at the first width of each nav layout: it closes where the nav changes, at 833px, and when the
 // pointer leaves it. Read with the locale banner (#ac-localeswitcher) above the nav, 70px from 834px and 135px to

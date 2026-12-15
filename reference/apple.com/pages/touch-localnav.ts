@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { touched } from "../spec.ts";
+import { type Page, touched } from "../spec.ts";
 import { localnav } from "./localnav.ts";
 
 export function touchLocalnav(): Page {

@@ -24,7 +24,7 @@ export interface Wanted {
   readonly [sourced]: true;
   readonly props: readonly string[];
   readonly widths: readonly Width[];
-  at(width: Width): ReadonlyMap<string, Want>;
+  at: (width: Width) => ReadonlyMap<string, Want>;
 }
 
 interface RecordOptions {
@@ -159,9 +159,9 @@ function band(width: number): number {
   return consoleSteps.filter((step) => step < width).length;
 }
 
-function bandName(band: number): string {
-  const low = band === 0 ? 0 : (consoleSteps[band - 1] ?? 0) + 1;
-  const high = consoleSteps[band];
+function bandName(index: number): string {
+  const low = index === 0 ? 0 : (consoleSteps[index - 1] ?? 0) + 1;
+  const high = consoleSteps[index];
   if (high === undefined) {
     return `from ${String(low)}px`;
   }

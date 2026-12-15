@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { attr, noAttr, setValue, addClass, pick, typeProps, motionProps, focusProps } from "../spec.ts";
+import { addClass, attr, focusProps, motionProps, noAttr, type Page, pick, setValue, typeProps } from "../spec.ts";
 import { search } from "./search.ts";
 
 interface SvgSize {
@@ -97,11 +96,11 @@ export function searchSuggestions(): Page {
         position: true,
       },
       { name: "results", select: fly + " .globalnav-searchresults", props: space, box: true, position: true },
-      { name: "links", inject: suggestions, into: into, select: links, props: space, box: true, position: true },
+      { name: "links", inject: suggestions, into, select: links, props: space, box: true, position: true },
       {
         name: "searches",
         inject: suggestions,
-        into: into,
+        into,
         select: searches,
         props: space,
         box: true,
@@ -110,7 +109,7 @@ export function searchSuggestions(): Page {
       {
         name: "links.header",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-header",
         props: [...typeProps, ...space, "opacity"],
         box: true,
@@ -119,7 +118,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.header",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-searchresults-header",
         props: [...typeProps, ...space, "opacity"],
         box: true,
@@ -128,7 +127,7 @@ export function searchSuggestions(): Page {
       {
         name: "links.list",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list",
         props: [...space, "list-style-type"],
         box: true,
@@ -137,7 +136,7 @@ export function searchSuggestions(): Page {
       {
         name: "links.item",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-item:first-child",
         props: [...space, "display", "opacity"],
         box: true,
@@ -146,7 +145,7 @@ export function searchSuggestions(): Page {
       {
         name: "links.item2",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-item:last-child",
         props: space,
         box: true,
@@ -155,7 +154,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.item",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-searchresults-list-item:first-child",
         props: space,
         box: true,
@@ -164,7 +163,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.item2",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-searchresults-list-item:last-child",
         props: space,
         box: true,
@@ -173,7 +172,7 @@ export function searchSuggestions(): Page {
       {
         name: "link",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-link",
         props: [
           ...typeProps,
@@ -191,7 +190,7 @@ export function searchSuggestions(): Page {
       {
         name: "text",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-text",
         props: typeProps,
         box: true,
@@ -200,7 +199,7 @@ export function searchSuggestions(): Page {
       {
         name: "highlight",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-text-highlight",
         props: [...typeProps, "background-color", "display", ...motionProps],
         box: true,
@@ -209,7 +208,7 @@ export function searchSuggestions(): Page {
       {
         name: "links.icon",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-icon",
         props: [...space, "display", "fill"],
         box: true,
@@ -218,7 +217,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.icon",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-searchresults-list-icon",
         props: [...space, "display", "fill"],
         box: true,
@@ -227,7 +226,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.image",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-image-regular svg",
         props: ["width", "height", "fill", "display"],
         box: true,
@@ -237,7 +236,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.image-compact",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-image-compact svg",
         props: ["width", "height", "fill", "display"],
         box: true,
@@ -247,7 +246,7 @@ export function searchSuggestions(): Page {
       {
         name: "link.states",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-link",
         props: ["color", "background-color", ...focusProps],
         states: ["hover", "focus-visible"],
@@ -255,7 +254,7 @@ export function searchSuggestions(): Page {
       {
         name: "highlight.states",
         inject: suggestions,
-        into: into,
+        into,
         select: links + " .globalnav-searchresults-list-text-highlight",
         stateOn: links + " .globalnav-searchresults-list-link",
         props: ["color"],
@@ -264,7 +263,7 @@ export function searchSuggestions(): Page {
       {
         name: "searches.icon-states",
         inject: suggestions,
-        into: into,
+        into,
         select: searches + " .globalnav-searchresults-list-icon",
         stateOn: searches + " .globalnav-searchresults-list-link",
         props: ["fill"],

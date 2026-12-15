@@ -2,14 +2,12 @@
 // each page's two stylesheets are counted
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import { expect, test } from "@playwright/test";
-import type { Browser, Page } from "@playwright/test";
-import { pages, readSiteOrigin, readTestSitePublicDir } from "./site.ts";
-import { defaultHeight } from "../harness/plan.ts";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { newsroomArticle } from "../../reference/apple.com/records/newsroom-article.ts";
 import { same } from "../harness/normalize.ts";
-import type { Width } from "../harness/want.ts";
-import { record } from "../harness/want.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { record, type Width } from "../harness/want.ts";
+import { pages, readSiteOrigin, readTestSitePublicDir } from "./site.ts";
 
 const types: Readonly<Record<string, string>> = {
   ".html": "text/html",

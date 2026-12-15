@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, linkProps, animationProps } from "../spec.ts";
+import { animationProps, boxProps, linkProps, type Page, typeProps } from "../spec.ts";
 
 // The AirPods page's: the iPhone page's is a campaign's own part with no link (`ac-ribbon__upgrade-2026`).
 // Read once its motion has run.

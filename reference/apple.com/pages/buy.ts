@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, pageProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, motionProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 export function buy(): Page {
   const option =

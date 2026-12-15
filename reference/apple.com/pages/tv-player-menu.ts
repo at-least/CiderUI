@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, typeProps, boxProps, blurProps, flexProps } from "../spec.ts";
+import { at, blurProps, boxProps, flexProps, type Page, typeProps } from "../spec.ts";
 import { tvPlayerOpen, tvPlayerURL } from "./tv-player.ts";
 
 // At 1600px alone: a resize closes the menu.

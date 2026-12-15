@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, focusProps } from "../spec.ts";
+import { boxProps, focusProps, motionProps, type Page, type Probe, typeProps } from "../spec.ts";
 
 interface RetailField {
   readonly id: string;

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, focusProps, pageProps, textProps } from "../spec.ts";
+import { boxProps, focusProps, motionProps, type Page, pageProps, textProps, typeProps } from "../spec.ts";
 
 export function bag(): Page {
   const states = ["hover", "active", "focus-visible"];
@@ -15,7 +14,7 @@ export function bag(): Page {
         select: ".rs-bagempty .form-button:not(.form-button-secondary)",
         props: [...typeProps, ...boxProps, ...textProps, "width", ...focusProps, ...motionProps],
         box: true,
-        states: states,
+        states,
       },
       {
         name: "form-button.disabled",
@@ -30,7 +29,7 @@ export function bag(): Page {
         select: ".rs-bagempty .form-button-secondary",
         props: [...typeProps, ...boxProps, "width", "display", ...focusProps, ...motionProps],
         box: true,
-        states: states,
+        states,
       },
       {
         name: "accordion.button",

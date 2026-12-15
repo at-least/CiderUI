@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, blurProps, linkProps, pageProps, textProps, flexProps } from "../spec.ts";
+import { blurProps, boxProps, flexProps, linkProps, type Page, pageProps, textProps, typeProps } from "../spec.ts";
 
 // A press release (Apple TV 4K, 2026-10-13). What is a press release's alone (the dateline, the share sheet,
 // the downloads, the press contacts, About Apple) is not read.

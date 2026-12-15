@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, type Page, typeProps } from "../spec.ts";
 
 export function searchNull(): Page {
   return {

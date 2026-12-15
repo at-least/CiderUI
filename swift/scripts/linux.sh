@@ -6,13 +6,6 @@ toolchain=~/Library/Developer/Toolchains/swift-$swift_version-RELEASE.xctoolchai
 sdk=swift-$swift_version-RELEASE_static-linux-0.1.0
 image=swift:$swift_version
 swift=$toolchain/usr/bin/swift
-mark=$EPOCHREALTIME
-times=()
-timed() {
-  local now=$EPOCHREALTIME
-  times+=("$1 $(awk -v a="$mark" -v b="$now" 'BEGIN { printf "%.1fs", b - a }')")
-  mark=$now
-}
 [ -x "$swift" ] || {
   echo "linux: missing the swift.org toolchain $swift_version at $toolchain: install it from https://www.swift.org/install/macos/" >&2
   exit 1
@@ -27,7 +20,6 @@ for arch in x86_64 aarch64; do
     "$swift" build --swift-sdk $arch-swift-linux-musl --scratch-path .build/static-linux --product $product --quiet
   done
   echo "linux: CiderSite, CiderConsole, CiderIcons and CiderFonts build for $arch-swift-linux-musl"
-  timed "$arch"
 done
 [ -f node_modules/lucide-static/icon-nodes.json ] || {
   echo "linux: node_modules/lucide-static is not installed, which the tests read: run npm ci" >&2
@@ -40,7 +32,7 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro \
   -v "$volume":/work/ciderui/.build "$image" bash -c '
   set -euo pipefail
   mkdir -p /work/ciderui
-  tar -C /src/ciderui --exclude=./.build --exclude=./swift/Tests/LintFixture/.build --exclude=./swift/Tests/LintFixture/Package.resolved --exclude=./.git --exclude=./.claude/worktrees --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
+  tar -C /src/ciderui --exclude=./.build --exclude=./Gate/.build --exclude=./swift/Tests/LintFixture/.build --exclude=./swift/Tests/LintFixture/Package.resolved --exclude=./.git --exclude=./.claude/worktrees --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
   # Lucide, from npm (decision 88): the one package the Swift tests read.
   mkdir -p /work/ciderui/node_modules/lucide-static
   cp /src/ciderui/node_modules/lucide-static/package.json /src/ciderui/node_modules/lucide-static/icon-nodes.json /work/ciderui/node_modules/lucide-static/
@@ -67,5 +59,3 @@ tests=$(awk '/^✔ Test run with [0-9]+ tests/ {s += $5; n++} END {if (n) print 
 }
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
 grep -E '^plugin: ' <<<"$out" | sed 's/^/linux: /'
-timed container
-echo "linux: steps $(IFS=,; sed 's/,/, /g' <<<"${times[*]}")"

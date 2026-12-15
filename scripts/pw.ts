@@ -2,11 +2,12 @@
 // after the first starts in a second
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { environment, switchOn } from "../test/harness/environment.ts";
+import { environment, reportFile, switchOn } from "../test/harness/environment.ts";
 import { root } from "../test/harness/parts.ts";
+import { readReport, reportLines } from "../test/harness/report.ts";
 import { partsPattern } from "../test/harness/tables.ts";
 import { buildTestSite } from "../test/zola/site.ts";
 import { runDist } from "./dist.ts";
@@ -68,12 +69,12 @@ function inspect(format: string): string {
 
 // each use of the container is a method of what openContainer returns, so none is done before it runs
 export interface Container {
-  playwright(args: readonly string[], env: Readonly<Record<string, string>>): Promise<number>;
+  playwright: (args: readonly string[], env: Readonly<Record<string, string>>) => Promise<number>;
   // the error docker cp printed, or undefined where it copied
-  copyFrom(path: string, to: string): string | undefined;
-  remove(path: string): void;
+  copyFrom: (path: string, to: string) => string | undefined;
+  remove: (path: string) => void;
   // the error printed, or undefined where it wrote
-  write(path: string, text: string): string | undefined;
+  write: (path: string, text: string) => string | undefined;
 }
 
 export function openContainer(): Container {
@@ -104,8 +105,7 @@ export function openContainer(): Container {
     }
   }
   return {
-    // not spawnSync: the gate's step beside the browsers is timed by the event loop this would hold
-    playwright(args, env) {
+    async playwright(args, env) {
       const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
       const child = spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
         stdio: "inherit",
@@ -146,9 +146,32 @@ interface Run {
   readonly args: readonly string[];
   readonly firefox: boolean;
   readonly testSite: string;
+  // where the run's report.json is copied, for the gate to read; a scratch directory's, removed once printed, if none
+  readonly report: string | undefined;
 }
 
-export function runRecord(run: Pick<Run, "caller" | "args" | "firefox">, checkout: Checkout, status: number) {
+// each failure with its rerun line, then the tally; a run that wrote no report (a config that did not load) says so
+function printReport(box: Container, inContainer: string, kept: string | undefined): void {
+  const scratch = mkdtempSync(join(tmpdir(), "ciderui-report-"));
+  const path = kept ?? join(scratch, reportFile);
+  try {
+    const uncopied = box.copyFrom(inContainer, path);
+    if (uncopied !== undefined) {
+      console.error(`pw: the run wrote no ${reportFile}: ${uncopied.trim()}`);
+      return;
+    }
+    const json: unknown = JSON.parse(readFileSync(path, "utf8"));
+    console.log(reportLines(readReport(json)).join("\n"));
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+export function runRecord(
+  run: Pick<Run, "caller" | "args" | "firefox">,
+  checkout: Checkout,
+  status: number,
+): Pick<Run, "caller" | "args" | "firefox"> & Checkout & { readonly status: number } {
   return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox, status };
 }
 
@@ -169,6 +192,7 @@ export async function playwright(run: Run, checkout: Checkout, started: Date): P
   const record = runRecord(run, checkout, status);
   const unwritten = box.write(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
   const output = `${container}:${runDir}`;
+  printReport(box, `${runDir}/${reportFile}`, run.report);
   console.log(
     unwritten === undefined
       ? `pw: the run's output is ${output}, its caller, arguments and commit in run.json`
@@ -205,7 +229,18 @@ if (import.meta.main) {
     const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
     runDist();
     const testSite = await buildTestSite();
-    process.exit((await playwright({ caller: "pw", args, firefox, testSite }, readCheckout("pw"), new Date())).status);
+    const report = process.env[environment.report];
+    process.exit(
+      (
+        await playwright(
+          report === undefined || report === ""
+            ? { caller: "pw", args, firefox, testSite, report: undefined }
+            : { caller: "gate", args, firefox, testSite, report },
+          readCheckout("pw"),
+          new Date(),
+        )
+      ).status,
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

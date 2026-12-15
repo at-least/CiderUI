@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { touched } from "../spec.ts";
+import { type Page, touched } from "../spec.ts";
 import { store } from "./store.ts";
 
 export function touchStore(): Page {

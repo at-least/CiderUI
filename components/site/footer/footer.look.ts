@@ -1,7 +1,7 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { homeFooter } from "../../../reference/apple.com/records/home-footer.ts";
 import { product } from "../../../reference/apple.com/records/product.ts";
+import { kit, look, record } from "../../../test/harness/look.ts";
 
 const section = ".cui-footer-section:first-child";
 const size = ["font-size", "line-height", "font-weight"];

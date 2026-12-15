@@ -4,7 +4,12 @@ export const environment = {
   pictures: "CIDERUI_PICTURES",
   picturesOut: "CIDERUI_PICTURES_OUT",
   testSite: "CIDERUI_TEST_SITE",
+  // where npm run pw copies the run's report.json from the container, for the gate to read
+  report: "CIDERUI_REPORT",
 } as const;
+
+// Playwright's JSON report, in the run's directory
+export const reportFile = "report.json";
 
 export function switchOn(name: string, value: string | undefined, when: string): boolean {
   if (value === undefined || value === "") {

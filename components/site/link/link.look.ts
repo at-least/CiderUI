@@ -1,6 +1,6 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
 import { iphone } from "../../../reference/apple.com/records/iphone.ts";
 import { product } from "../../../reference/apple.com/records/product.ts";
+import { kit, look, record } from "../../../test/harness/look.ts";
 
 const link = ["color", "text-decoration-line", "text-decoration-color"];
 

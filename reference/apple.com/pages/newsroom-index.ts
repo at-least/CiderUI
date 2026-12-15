@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, linkProps, textProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, linkProps, type Page, textProps, typeProps } from "../spec.ts";
 
 // The page's script gives the tiles their classes by the window (from 735px to 1068px every tile is tile-2up,
 // two across), so a tile is picked by its place in the grid: the first (one across from 1069px and below

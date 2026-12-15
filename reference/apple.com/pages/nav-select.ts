@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at } from "../spec.ts";
+import { at, type Page } from "../spec.ts";
 
 // apple.com's stylesheet sets user-select: none on #globalnav and on #globalnav .globalnav-list
 // (globalheader.css), nowhere else in the nav, its search's field not excepted: read as each element computes

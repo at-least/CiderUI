@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { readBuilds, manifestPath, readBuiltHash, readSources } from "../test/harness/built.ts";
+import { manifestPath, readBuilds, readBuiltHash, readSources } from "../test/harness/built.ts";
 import { root, sets } from "../test/harness/parts.ts";
 import { sweepDir } from "../test/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";

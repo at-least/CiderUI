@@ -1,16 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { storeTw } from "../../reference/apple.com/records/store-tw.ts";
 import { tracking } from "../../reference/tracking/table.ts";
+import { fontStack, sweepDocument } from "../harness/document.ts";
 import { same } from "../harness/normalize.ts";
 import { openDocument } from "../harness/page.ts";
-import type { Page } from "@playwright/test";
+import { defaultHeight } from "../harness/plan.ts";
 import { readTypeClasses, sweepSheet } from "../harness/sheets.ts";
 import { style } from "../harness/sweep.ts";
-import type { Wanted, Width } from "../harness/want.ts";
-import { record, widths } from "../harness/want.ts";
-import { defaultHeight } from "../harness/plan.ts";
-import { fontStack, sweepDocument } from "../harness/document.ts";
+import { record, type Wanted, type Width, widths } from "../harness/want.ts";
 
 const storeProps = ["font-size", "line-height", "font-weight"];
 const twProps = ["font-size", "line-height", "letter-spacing"];

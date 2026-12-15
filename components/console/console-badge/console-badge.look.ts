@@ -1,6 +1,5 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
-import type { Check } from "../../../test/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { type Check, kit, look, tb } from "../../../test/harness/look.ts";
 
 const fitted = "its label fitted to 4.5:1 on the page, its tint and the gray (tokens.css, decision 21)";
 const derived = "the dark side derived (tokens.css, decision 18)";

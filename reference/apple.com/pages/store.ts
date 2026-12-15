@@ -1,5 +1,14 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, linkProps, focusProps, pageProps, textProps } from "../spec.ts";
+import {
+  boxProps,
+  focusProps,
+  linkProps,
+  motionProps,
+  type Page,
+  type Probe,
+  pageProps,
+  textProps,
+  typeProps,
+} from "../spec.ts";
 
 export function store(): Page {
   const ladder = [
@@ -57,7 +66,7 @@ export function store(): Page {
     into: ".rs-page-content, main, body",
     props: [...typeProps, ...boxProps, ...textProps, "width", ...focusProps, ...motionProps],
     box: true,
-    states: states,
+    states,
   }));
   const disabled: Probe[] = ["", "button-secondary", "button-neutral"].map((c) => ({
     name: buttonName(c) + ".disabled",

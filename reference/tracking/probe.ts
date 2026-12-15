@@ -13,11 +13,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
 import {
-  prepareDevice,
   lockedScreen,
   macScreen,
   macScreenLocked,
   onScreen,
+  prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { chromiumArgs } from "../../test/harness/page.ts";
@@ -27,6 +27,7 @@ import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
+  type BrowserName,
   browserOf,
   deriveTable,
   fontStack,
@@ -35,6 +36,7 @@ import {
   interFont,
   linuxBrowsers,
   load,
+  type Mode,
   modeOf,
   parseResult,
   recordText,
@@ -47,7 +49,6 @@ import {
   tableText,
   weights,
 } from "./tracking.ts";
-import type { BrowserName, Mode } from "./tracking.ts";
 
 function readFont(): { stack: string; families: string[] } {
   return fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
@@ -80,7 +81,7 @@ const page = "https://www.apple.com/";
 async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: string): Promise<Read> {
   const engine = name === "firefox" ? firefox : chromium;
   const browser = await engine.launch(
-    name === "chrome" ? { channel: "chrome" } : name === "chromium" ? { args: [...chromiumArgs] } : {},
+    { chrome: { channel: "chrome" }, chromium: { args: [...chromiumArgs] }, firefox: {} }[name],
   );
   try {
     const opened = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -162,14 +163,14 @@ function reanalyze(name: BrowserName, mode: Mode): boolean {
   return pass;
 }
 
-async function derive(): Promise<boolean> {
+function derive(): boolean {
   const safari = load(resultsDir, "safari-measure");
   const chrome = load(resultsDir, "chrome-measure");
   const derived = deriveTable(safari, chrome);
   console.log(`${safari.browser} | ${chrome.browser}`);
   console.log(`max |Δ safari − Δ chrome| over all sizes and weights: ${derived.maxGap.toFixed(5)} em`);
   console.log(`letter-spacing for system-ui (em): ${JSON.stringify(tableArgument(derived.rows))}`);
-  await writeRecord(tablePath, tableText(derived.rows));
+  writeRecord(tablePath, tableText(derived.rows));
   return true;
 }
 
@@ -194,6 +195,7 @@ async function main(step: string | undefined, browser: string | undefined, mode:
       return derive();
     case "tables":
       return tables();
+    case undefined:
     default:
       console.error("usage: node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables");
       process.exit(2);

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, blurProps, focusProps, flexProps } from "../spec.ts";
+import { blurProps, boxProps, flexProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // The pointer then moves into the flyout's room at the window's right edge, where it hovers nothing. To 833px
 // the links are the menu's (flyout-phone). Read with the locale banner above the nav (70px), so a box's top is

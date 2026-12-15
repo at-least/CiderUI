@@ -1,25 +1,23 @@
 // decision 102
-import { createServer } from "node:http";
-import type { Server } from "node:http";
+
 import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { Key, remote } from "webdriverio";
+import type { HeldScreen } from "../../scripts/safari.ts";
 import { html, readSheet } from "../harness/document.ts";
-import { call, centerScrolledIntoView } from "../harness/driver.ts";
-import type { Driver } from "../harness/driver.ts";
+import { call, centerScrolledIntoView, type Driver, type Json } from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
 import { ready, runCase } from "../harness/run.ts";
-import { select } from "../harness/select.ts";
-import type { Selection, Target as SelectTarget } from "../harness/select.ts";
-import type { HeldScreen } from "../../scripts/safari.ts";
+import { type Selection, type Target as SelectTarget, select } from "../harness/select.ts";
 
 export type Target = Extract<SelectTarget, "mac" | "ios">;
 
 export function skipLines(skips: ReadonlyMap<string, number>): string[] {
   return [...skips]
-    .sort(([, one], [, other]) => other - one)
+    .toSorted(([, one], [, other]) => other - one)
     .map(([reason, count]) => `safari: ${String(count)} not read: ${reason}`);
 }
 
@@ -31,8 +29,8 @@ export function screenLocked(ioreg: string): boolean {
 // each case's document at a path of its own, so Safari caches none
 interface Pages {
   readonly origin: string;
-  show(document: string): string;
-  close(): Promise<void>;
+  show: (document: string) => string;
+  close: () => Promise<void>;
 }
 
 async function serve(): Promise<Pages> {
@@ -52,7 +50,9 @@ async function serve(): Promise<Pages> {
     }
     response.writeHead(404).end();
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   const address = server.address();
   if (address === null || typeof address === "string") {
     throw new Error("safari: the page server has no port");
@@ -65,7 +65,7 @@ async function serve(): Promise<Pages> {
       shown += 1;
       return `${origin}/case/${String(shown)}`;
     },
-    close: () =>
+    close: async () =>
       new Promise((resolve, reject) => {
         server.close((error) => {
           if (error === undefined) {
@@ -85,7 +85,7 @@ class WindowRefused extends Error {}
 
 // Option-Tab on the Mac: Safari's own Tab skips links by default
 function safariDriver(browser: Browser, target: Target): Driver {
-  const pointer = (actions: readonly Record<string, unknown>[]): Promise<void> =>
+  const pointer = async (actions: readonly Record<string, unknown>[]): Promise<void> =>
     browser.performActions([
       {
         type: "pointer",
@@ -100,18 +100,22 @@ function safariDriver(browser: Browser, target: Target): Driver {
     const [x, y] = await driver.evaluate(centerScrolledIntoView, selector);
     return { type: "pointerMove", duration: 0, origin: "viewport", x: Math.round(x), y: Math.round(y) };
   };
+  // safaridriver hands back a script's value as JSON, typed as the page function's result, as Playwright's
+  // page.evaluate types it: the protocol's own answer is any
+  const executeScript: <R>(script: string, args: []) => Promise<R> = browser.executeScript.bind(browser);
   const driver: Driver = {
     stickyHover: target === "ios",
-    evaluate: (fn, arg) => browser.executeScript(`return ${call(fn, arg)}`, []),
+    evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R> =>
+      executeScript<R>(`return ${call(fn, arg)}`, []),
     hover: async (selector) => {
       await pointer([await onto(selector)]);
     },
     click: async (selector) => {
       await pointer([await onto(selector), { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }]);
     },
-    down: () => pointer([{ type: "pointerDown", button: 0 }]),
-    up: () => pointer([{ type: "pointerUp", button: 0 }]),
-    move: (x, y) => pointer([{ type: "pointerMove", duration: 0, origin: "viewport", x, y }]),
+    down: async () => pointer([{ type: "pointerDown", button: 0 }]),
+    up: async () => pointer([{ type: "pointerUp", button: 0 }]),
+    move: async (x, y) => pointer([{ type: "pointerMove", duration: 0, origin: "viewport", x, y }]),
     key: async (key) => {
       const pressed = key === "Tab" && target === "mac" ? [Key.Alt, Key.Tab] : [Key[key]];
       await browser.performActions([

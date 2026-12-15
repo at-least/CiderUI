@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, blurProps, flexProps } from "../spec.ts";
+import { blurProps, boxProps, flexProps, motionProps, type Page, type Probe, typeProps } from "../spec.ts";
 
 export function localnavProbes(): Probe[] {
   const scroll = 1500;
@@ -7,7 +6,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav",
       select: "#ac-localnav",
-      scroll: scroll,
+      scroll,
       props: ["position", "top", "z-index", "min-width"],
       box: true,
     },
@@ -15,27 +14,27 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.background",
       select: "#ac-localnav .ac-ln-background",
-      scroll: scroll,
+      scroll,
       props: ["background-color", ...blurProps, ...motionProps],
     },
     {
       name: "localnav.rule",
       select: "#ac-localnav .ac-ln-background",
       pseudo: "::after",
-      scroll: scroll,
+      scroll,
       props: ["background-color", "height", "position", "bottom", "z-index"],
     },
     {
       name: "localnav.content",
       select: "#ac-localnav .ac-ln-content",
-      scroll: scroll,
+      scroll,
       props: ["max-width", "padding-left", "padding-right", "margin-left", "margin-right", "height"],
       box: true,
     },
     {
       name: "localnav.title",
       select: "#ac-localnav .ac-ln-title a",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, "opacity", "text-decoration-line", "cursor", ...motionProps],
       box: true,
       position: true,
@@ -44,13 +43,13 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.item",
       select: "#ac-localnav .ac-ln-menu-item:nth-child(2)",
-      scroll: scroll,
+      scroll,
       props: ["margin-left", "margin-right", "display"],
     },
     {
       name: "localnav.link",
       select: "#ac-localnav a.ac-ln-menu-link",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, "opacity", "text-decoration-line", "display", "cursor", ...motionProps],
       box: true,
       position: true,
@@ -59,7 +58,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.current",
       select: "#ac-localnav .ac-ln-menu-link.current",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, "opacity", "cursor", "display"],
       box: true,
       position: true,
@@ -68,7 +67,7 @@ export function localnavProbes(): Probe[] {
       name: "localnav.current-mark",
       select: "#ac-localnav .ac-ln-menu-link.current",
       pseudo: "::after",
-      scroll: scroll,
+      scroll,
       props: [
         "background-color",
         "opacity",
@@ -84,13 +83,13 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.action",
       select: "#ac-localnav .ac-ln-action-button",
-      scroll: scroll,
+      scroll,
       props: ["margin-left", "margin-top"],
     },
     {
       name: "localnav.button",
       select: "#ac-localnav .ac-ln-button",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, ...boxProps, "margin-top", "cursor"],
       box: true,
       position: true,
@@ -99,7 +98,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.chevron",
       select: "#ac-localnav .ac-ln-menucta",
-      scroll: scroll,
+      scroll,
       props: ["width", "height", "margin-right", "display", "cursor"],
       box: true,
       position: true,
@@ -108,7 +107,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.chevron-image",
       select: "#ac-localnav .ac-ln-menucta-chevron",
-      scroll: scroll,
+      scroll,
       props: ["color", "opacity", ...motionProps, ...flexProps],
       box: true,
       states: ["hover"],
@@ -117,7 +116,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.chevron-svg",
       select: "#ac-localnav .ac-ln-menucta-chevron svg",
-      scroll: scroll,
+      scroll,
       props: ["width", "height", "transform"],
       box: true,
       position: true,
@@ -126,7 +125,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "localnav.tray",
       select: "#ac-localnav .ac-ln-menu-tray",
-      scroll: scroll,
+      scroll,
       props: ["visibility", "max-height", "overflow-y", ...motionProps],
       box: true,
       widths: [833, 390],
@@ -136,7 +135,7 @@ export function localnavProbes(): Probe[] {
       click: "#ac-localnav .ac-ln-menucta",
       animations: "#ac-localnav",
       select: "#ac-localnav .ac-ln-menu-tray",
-      scroll: scroll,
+      scroll,
       props: ["visibility", "max-height", ...motionProps],
       box: true,
       position: true,
@@ -145,7 +144,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "tray.background",
       select: "#ac-localnav .ac-ln-background",
-      scroll: scroll,
+      scroll,
       props: ["background-color", ...blurProps, ...motionProps],
       box: true,
       widths: [390],
@@ -154,14 +153,14 @@ export function localnavProbes(): Probe[] {
       name: "tray.rule",
       select: "#ac-localnav .ac-ln-background",
       pseudo: "::after",
-      scroll: scroll,
+      scroll,
       props: ["background-color", "height", "top"],
       widths: [390],
     },
     {
       name: "tray.items",
       select: "#ac-localnav .ac-ln-menu-items",
-      scroll: scroll,
+      scroll,
       props: [...boxProps, "padding-left", "padding-right"],
       box: true,
       position: true,
@@ -170,7 +169,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "tray.link",
       select: "#ac-localnav a.ac-ln-menu-link",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, "opacity", "display", "align-items", "transform", ...motionProps],
       box: true,
       position: true,
@@ -180,7 +179,7 @@ export function localnavProbes(): Probe[] {
     {
       name: "tray.current",
       select: "#ac-localnav .ac-ln-menu-link.current",
-      scroll: scroll,
+      scroll,
       props: [...typeProps, "opacity"],
       box: true,
       position: true,
@@ -190,14 +189,14 @@ export function localnavProbes(): Probe[] {
       name: "tray.current-mark",
       select: "#ac-localnav .ac-ln-menu-link.current",
       pseudo: "::after",
-      scroll: scroll,
+      scroll,
       props: ["background-color", "opacity", "width", "height", "top", "left", "border-top-left-radius"],
       widths: [390],
     },
     {
       name: "tray.chevron-svg",
       select: "#ac-localnav .ac-ln-menucta-chevron svg",
-      scroll: scroll,
+      scroll,
       props: ["transform"],
       widths: [390],
     },

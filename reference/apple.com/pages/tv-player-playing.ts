@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, motionProps } from "../spec.ts";
+import { at, motionProps, type Page } from "../spec.ts";
 import { tvPlayerOpen, tvPlayerURL } from "./tv-player.ts";
 
 // The pointer still, its script hides the controls 4s on (`video-player-scrim--hidden`). At 1600px alone: a

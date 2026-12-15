@@ -6,16 +6,18 @@ import { root } from "../../test/harness/parts.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
-  browserOf,
   analyze,
   analyzeInter,
   analyzeVerify,
+  browserOf,
   deriveTable,
   fontStack,
   formatTables,
   load,
   modeOf,
   parseResult,
+  type Result,
+  type Row,
   recordText,
   resultsDir,
   scale,
@@ -25,7 +27,6 @@ import {
   tableText,
   weights,
 } from "./tracking.ts";
-import type { Result, Row } from "./tracking.ts";
 
 const characters = 58;
 

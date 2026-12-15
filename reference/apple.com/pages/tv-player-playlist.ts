@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, typeProps, boxProps, motionProps, focusProps, flexProps } from "../spec.ts";
+import { at, boxProps, flexProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 import { tvPlayerOpen, tvPlayerURL } from "./tv-player.ts";
 
 export function tvPlayerPlaylist(): Page {

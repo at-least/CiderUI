@@ -1,7 +1,6 @@
 // Tab passes over a radio of a group (arrow keys reach it), so it is focused after the Tab walk; Chromium puts a scroll
 // box with nothing to focus inside in the tab order, an element no selector names, read as a stop
-import type { Driver } from "../harness/driver.ts";
-import { dropTabMark, markTabStart } from "../harness/driver.ts";
+import { type Driver, dropTabMark, markTabStart } from "../harness/driver.ts";
 
 const keyboardReachable =
   'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
@@ -13,7 +12,10 @@ export interface Stop {
 }
 
 // a type, not an interface: an argument sent to the page is Json (driver.ts)
-type Marking = { readonly selector: string; readonly focusedAt: number | null };
+interface Marking {
+  readonly selector: string;
+  readonly focusedAt: number | null;
+}
 
 function mark({ selector, focusedAt }: Marking): Stop[] {
   const stop = (e: Element, index: number): Stop => {

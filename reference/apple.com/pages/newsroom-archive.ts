@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, linkProps, textProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, linkProps, type Page, textProps, typeProps } from "../spec.ts";
 
 // The filter bar above (a script's) and the button that loads more are not read.
 export function newsroomArchive(): Page {

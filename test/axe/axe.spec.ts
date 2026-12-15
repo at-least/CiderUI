@@ -1,7 +1,6 @@
 // decision 64
 import { AxeBuilder } from "@axe-core/playwright";
-import type { Browser } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
 import { readExamples } from "../harness/parts.ts";
 import { openEverything } from "../rules/walk.ts";
 
@@ -40,7 +39,14 @@ test("axe finds a nameless button in every closed popover, dialog and details", 
     `<details name="g" id="six"><summary>b</summary><button type="button"></button></details>`,
   ].join("");
   const targets = (await found(browser, hidden)).map((line) => /^button-name (#\w+)\b/.exec(line)?.[1]);
-  expect(targets.toSorted()).toEqual(["#five", "#four", "#one", "#six", "#three", "#two"]);
+  expect(targets.map(String).toSorted((a, b) => Number(a > b) - Number(a < b))).toEqual([
+    "#five",
+    "#four",
+    "#one",
+    "#six",
+    "#three",
+    "#two",
+  ]);
 });
 
 // the control: an audit that reads no page answers every page with nothing found

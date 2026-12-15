@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, linkProps, pageProps } from "../spec.ts";
+import { boxProps, linkProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 export const systemStatusMark: readonly string[] = [
   "width",

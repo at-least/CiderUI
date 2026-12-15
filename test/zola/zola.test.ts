@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
@@ -420,9 +420,9 @@ test("the components write the examples the theme alone writes", async () => {
   });
   const html = found.get("parity/index.html") ?? "";
   for (const [example] of markupCases) {
-    const after = html.split(`<!--begin ${example}-->`)[1];
-    assert.ok(after !== undefined, `${example}: no begin comment in the built page`);
-    const [markup] = after.split(`<!--end ${example}-->`);
+    const begun = html.split(`<!--begin ${example}-->`)[1];
+    assert.ok(begun !== undefined, `${example}: no begin comment in the built page`);
+    const [markup] = begun.split(`<!--end ${example}-->`);
     assert.equal(trimmed(markup ?? ""), trimmed(read(example)), example);
   }
 });
@@ -437,7 +437,7 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
   assert.throws(() => verified(asset, new Uint8Array([1])), /has sha256 [0-9a-f]{64}, not the pinned cbffbd29/);
   const cache = mkdtempSync(join(scratch, "cache-"));
   await assert.rejects(
-    fetchZola("darwin-arm64", cache, () => Promise.resolve(new Uint8Array([1]))),
+    fetchZola("darwin-arm64", cache, async () => Promise.resolve(new Uint8Array([1]))),
     /not the pinned/,
     "a download of other bytes is refused",
   );

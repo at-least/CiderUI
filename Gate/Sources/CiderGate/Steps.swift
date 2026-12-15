@@ -1,0 +1,172 @@
+import Foundation
+import OneGate
+
+/// scripts/dist.ts's line for each committed file it found stale and wrote again.
+let distRewrote = "dist: rewrote "
+
+/// dist/, the Zola theme's sheet and CiderLint's slot table, built from the tree: one it wrote again was stale.
+func refuseAStaleDist() throws {
+  let output = try passing(
+    ["node", "scripts/dist.ts"], fix: "npm run dist failed: mend the error above")
+  let rewritten = staleFiles(in: output)
+  guard rewritten.isEmpty else {
+    throw Refused(
+      "\(rewritten.joined(separator: " ")) were stale and are written again now: keep them with the change (npm run "
+        + "generate writes every generated file)")
+  }
+}
+
+func staleFiles(in output: String) -> [String] {
+  output.split(separator: "\n").filter { $0.hasPrefix(distRewrote) }.map {
+    String($0.dropFirst(distRewrote.count))
+  }
+}
+
+/// node's test runner over test/ and reference/, refused when it ran none.
+func runUnitTests() throws {
+  let output = try passing(
+    ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
+    fix: "fix what each failing test names (✖ above)")
+  guard unitTestsRan(output) > 0 else {
+    throw Refused(
+      "node --test ran no test, or printed no \"ℹ tests <n>\" line: read its output and match its form here"
+    )
+  }
+}
+
+/// The count node's runner prints last, `ℹ tests 812`, or 0.
+func unitTestsRan(_ output: String) -> Int {
+  output.split(separator: "\n").reversed().lazy.compactMap { line -> Int? in
+    guard line.hasPrefix("ℹ tests ") else { return nil }
+    return Int(line.dropFirst("ℹ tests ".count))
+  }.first ?? 0
+}
+
+/// Decisions 78 and 135: the examples and the confirm script, written again into a folder of the gate's own so the
+/// tree is left as it is, match the tree's (the working tree's, so a change not yet staged passes and a new file
+/// shows).
+func refuseExamplesOtherThanWritten(in folder: String) throws {
+  let written = "\(folder)/written"
+  try passing(
+    ["swift", "run", "--skip-build", "examples", written],
+    fix: "swift run examples failed: mend the part it names")
+  guard try !FileManager.default.subpathsOfDirectory(atPath: written).isEmpty else {
+    throw Refused("swift run examples wrote no file: the examples target lost its parts; mend it")
+  }
+  let differing = try differingFiles(written: written, repository: ".")
+  guard differing.isEmpty else {
+    throw Refused(
+      "\(differing.joined(separator: " ")): not what the parts write: swift run examples writes them; look at the "
+        + "change (git diff) and keep it with the part's, or fix the part")
+  }
+}
+
+/// Each file under `written`, as its path in the repository, that the repository lacks or holds otherwise.
+func differingFiles(written: String, repository: String) throws -> [String] {
+  var differing: [String] = []
+  for path in try FileManager.default.subpathsOfDirectory(atPath: written) {
+    // a folder has no contents
+    guard let made = FileManager.default.contents(atPath: "\(written)/\(path)") else { continue }
+    if FileManager.default.contents(atPath: "\(repository)/\(path)") != made {
+      differing.append(path)
+    }
+  }
+  return differing.sorted()
+}
+
+/// Every look table and sweep in Playwright's image, Chromium, WebKit and Firefox, by npm run pw, which prints each
+/// failure with the line that reruns it and copies the run's report.json to `report`; the run passes only where that
+/// report holds tests that passed and none that failed.
+func runBrowsers(report: String) throws -> String {
+  let (end, output) = try attempt(
+    ["node", "scripts/pw.ts"], environment: ["CIDERUI_FIREFOX": "1", "CIDERUI_REPORT": report])
+  let tally: BrowserTally
+  do {
+    tally = try BrowserTally(reading: Data(contentsOf: URL(fileURLWithPath: report)))
+  } catch {
+    throw Refused(
+      "\(lastLines(output))\nnpm run pw ended with \(end) and left no report.json the gate reads (\(error)): its "
+        + "output is above")
+  }
+  guard end == .exited(0), let passed = tally.passed else {
+    throw Refused(
+      "\(reportLines(output))\n\(tally.why ?? "npm run pw ended with \(end)"): each failure is above"
+    )
+  }
+  return passed
+}
+
+/// The project every engine's depends on (test/harness/page.ts): its one test passes in any run, so it is not counted
+/// as a browser test.
+let staleProject = "stale"
+
+/// The stats of Playwright's JSON report, and each test's project and outcome.
+struct BrowserTally: Decodable {
+  struct Suite: Decodable {
+    let suites: [Self]?
+    let specs: [Spec]
+
+    /// The tests of an engine's project that passed, in this suite and the ones it holds.
+    var enginePassed: Int {
+      specs.reduce(0) {
+        $0 + $1.tests.filter { $0.projectName != staleProject && $0.status == "expected" }.count
+      }
+        + (suites ?? []).reduce(0) { $0 + $1.enginePassed }
+    }
+  }
+  struct Spec: Decodable {
+    let tests: [Run]
+  }
+  struct Run: Decodable {
+    let projectName: String
+    let status: String
+  }
+  struct Stats: Decodable {
+    let expected: Int
+    let unexpected: Int
+    let flaky: Int
+    let skipped: Int
+    let duration: Double
+  }
+  struct Problem: Decodable {}
+  let stats: Stats
+  let errors: [Problem]
+  let suites: [Suite]
+
+  /// The tests of an engine's project that passed.
+  var enginePassed: Int { suites.reduce(0) { $0 + $1.enginePassed } }
+
+  init(reading data: Data) throws {
+    self = try JSONDecoder().decode(Self.self, from: data)
+  }
+
+  /// Why the run failed, or nil.
+  var why: String? {
+    if !errors.isEmpty { return "\(errors.count) errors outside any test" }
+    if stats.unexpected > 0 || stats.flaky > 0 {
+      return "\(stats.unexpected) tests failed, \(stats.flaky) passed only on a retry"
+    }
+    if enginePassed == 0 { return "no test of an engine's project ran" }
+    return nil
+  }
+
+  /// The run's line, or nil where it failed.
+  var passed: String? {
+    guard why == nil else { return nil }
+    let skipped = stats.skipped > 0 ? ", \(stats.skipped) skipped" : ""
+    return "\(enginePassed) browser tests passed\(skipped) in \(Int(stats.duration / 1000))s"
+  }
+}
+
+/// What npm run pw printed from the report: from the first failure on, or its last lines.
+func reportLines(_ output: String) -> String {
+  let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+  guard let first = lines.firstIndex(where: { $0.hasPrefix("✘ ") }) else {
+    return lastLines(output)
+  }
+  return lines[first...].prefix(400).joined(separator: "\n")
+}
+
+private func lastLines(_ output: String) -> String {
+  output.split(separator: "\n", omittingEmptySubsequences: false).suffix(30).joined(separator: "\n")
+}

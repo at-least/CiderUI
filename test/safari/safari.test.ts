@@ -3,11 +3,11 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
-import { test } from "node:test";
-import type { TestContext } from "node:test";
 import {
+  type Appearance,
   chooseDevice,
   deviceName,
   holdLight,
@@ -18,15 +18,15 @@ import {
   parseSimctl,
   recordTarget,
   restoreLeft,
+  type SimRuntime,
   safariLine,
   screenLockPath,
   stopSignals,
 } from "../../scripts/safari.ts";
-import type { Appearance, SimRuntime } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { screenLocked, skipLines } from "./safari.ts";
+import { screenLocked, skipLines, type Tally } from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
   assert.equal(screenLocked("<key>CGSSessionScreenIsLocked</key>\n\t\t<true/>"), true);
@@ -136,7 +136,9 @@ async function freed(lock: string): Promise<boolean> {
     if (free(lock)) {
       return true;
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
   }
   return false;
 }
@@ -146,11 +148,15 @@ const scratch = (context: TestContext): string => scratchDirectory(context, "cid
 test("the screen's lock holds off another holder until released, saying it waits while another holds it", async (context) => {
   const lock = join(scratch(context), "ui.lock");
   const waited: string[] = [];
-  const release = await holdLock(lock, (line) => waited.push(line));
+  const release = await holdLock(lock, (line) => {
+    waited.push(line);
+  });
   assert.equal(waited.length, 0, "a run waited on a free lock");
   assert.equal(free(lock), false, "lockf took the lock a run holds");
   let settled = false;
-  const second = holdLock(lock, (line) => waited.push(line)).then((releaseSecond) => {
+  const second = holdLock(lock, (line) => {
+    waited.push(line);
+  }).then((releaseSecond) => {
     settled = true;
     return releaseSecond;
   });
@@ -158,9 +164,7 @@ test("the screen's lock holds off another holder until released, saying it waits
   assert.match(waited.join(), /waiting for another run on this Mac's screen/);
   assert.equal(settled, false, "a second holder took the lock the first holds");
   await release();
-  await (
-    await second
-  )();
+  await (await second)();
   assert.ok(free(lock), "the lock is still held once each holder released it");
 });
 
@@ -241,7 +245,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   const during = await onScreen(
     { lock, marker, appearance: fileAppearance(mac), held: "light", owner: "the next run" },
     [],
-    () => Promise.resolve(readFileSync(mac, "utf8")),
+    async () => Promise.resolve(readFileSync(mac, "utf8")),
   );
   assert.equal(during, "light", "the next run holds the Mac light");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the dark the killed run took is not given back");
@@ -302,7 +306,7 @@ test("an iPhone run gives back the dark a killed Mac run left light, holds the l
   const seen = await onScreen(
     { lock, marker, appearance: fileAppearance(mac), held: "as it is", owner: "an iPhone run" },
     [],
-    () => Promise.resolve({ mac: readFileSync(mac, "utf8"), marker: existsSync(marker), held: !free(lock) }),
+    async () => Promise.resolve({ mac: readFileSync(mac, "utf8"), marker: existsSync(marker), held: !free(lock) }),
   );
   assert.deepEqual(seen, { mac: "dark", marker: false, held: true });
   assert.equal(readFileSync(mac, "utf8"), "dark");
@@ -373,13 +377,13 @@ test("a target's line holds its commit, its tree and its tally with each skip's 
 test("each target's run appends its line, a tally's, a locked screen's or a thrown error's, and the error is thrown on", async (context) => {
   const record = join(scratch(context), "safari.jsonl");
   const run = { record, target: "mac", checkout: { head: "c0ffee", tree: "7ee", changed: false } } as const;
-  const tally = (failed: number) => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
-  assert.equal(await recordTarget(run, () => Promise.resolve({ tally: tally(0) })), true);
-  assert.equal(await recordTarget(run, () => Promise.resolve({ tally: tally(1) })), false);
-  assert.equal(await recordTarget(run, () => Promise.resolve({ refused: lockedScreen })), false);
+  const tally = (failed: number): Tally => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
+  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(0) })), true);
+  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(1) })), false);
+  assert.equal(await recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })), false);
   const timeout = new Error("safaridriver did not answer in 120s");
   await assert.rejects(
-    recordTarget({ ...run, target: "ios" }, () => Promise.reject(timeout)),
+    recordTarget({ ...run, target: "ios" }, async () => Promise.reject(timeout)),
     (error) => error === timeout,
   );
   const lines = readFileSync(record, "utf8").trimEnd().split("\n");
@@ -400,7 +404,9 @@ test("a target's record holds the seconds its run took, to a tenth", async (cont
   const record = join(scratch(context), "safari.jsonl");
   const run = { record, target: "mac", checkout: { head: "c", tree: "t", changed: false } } as const;
   await recordTarget(run, async () => {
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
     return { refused: lockedScreen };
   });
   assert.match(readFileSync(record, "utf8"), /"seconds":0\.[23],/);
@@ -415,11 +421,11 @@ test("a target whose record cannot be written is refused naming the file, the er
     checkout: { head: "c", tree: "t", changed: false },
   } as const;
   await assert.rejects(
-    recordTarget(run, () => Promise.reject(new Error("safaridriver did not answer in 120s"))),
+    recordTarget(run, async () => Promise.reject(new Error("safaridriver did not answer in 120s"))),
     /^Error: safaridriver did not answer in 120s\nthe run's record was not written to .*file\/safari\.jsonl: /,
   );
   await assert.rejects(
-    recordTarget(run, () => Promise.resolve({ refused: lockedScreen })),
+    recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })),
     /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
   );
 });

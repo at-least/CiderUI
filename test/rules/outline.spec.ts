@@ -1,15 +1,20 @@
 // WCAG 2.2's 1.4.11
-import type { Browser, Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
-import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { readExamples, on, surfaces } from "../harness/parts.ts";
-import type { Example } from "../harness/parts.ts";
-import { style } from "../harness/sweep.ts";
-import type { OutlineRead, Painted } from "./verdict.ts";
-import { contrast, focusContrast, outline, outlineVerdict, shortOnADarkCardsBanner } from "./verdict.ts";
-import { neverFocused, walk } from "./walk.ts";
-import { defaultHeight } from "../harness/plan.ts";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { readShipped, sweepDocument } from "../harness/document.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
+import { type Example, on, readExamples, surfaces } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { style } from "../harness/sweep.ts";
+import {
+  contrast,
+  focusContrast,
+  type OutlineRead,
+  outline,
+  outlineVerdict,
+  type Painted,
+  shortOnADarkCardsBanner,
+} from "./verdict.ts";
+import { neverFocused, walk } from "./walk.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 

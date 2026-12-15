@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { pick } from "../spec.ts";
+import { type Page, pick } from "../spec.ts";
 import { retailProbes } from "./retail.ts";
 
 export function retailDark(): Page {

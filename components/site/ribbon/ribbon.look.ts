@@ -1,6 +1,6 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
 import { bag } from "../../../reference/apple.com/records/bag.ts";
 import { ribbon } from "../../../reference/apple.com/records/ribbon.ts";
+import { kit, look, record } from "../../../test/harness/look.ts";
 
 const size = ["font-size", "line-height", "font-weight"];
 const link = ".cui-ribbon .cui-link";

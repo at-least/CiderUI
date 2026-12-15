@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps } from "../spec.ts";
+import { boxProps, type Page, typeProps } from "../spec.ts";
 import { feedbackArea, feedbackBoxes, feedbackEdge, feedbackLabel, feedbackSpace, feedbackWrap } from "./feedback.ts";
 
 // Read only: nothing typed, nothing sent.

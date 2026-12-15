@@ -1,11 +1,9 @@
 import type { Browser, Page } from "@playwright/test";
-import { settle } from "../harness/input.ts";
-import type { PageOptions, Settings } from "../harness/page.ts";
-import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { readExamples, framed } from "../harness/parts.ts";
-import type { Example, Set } from "../harness/parts.ts";
-import { defaultHeight } from "../harness/plan.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
+import { settle } from "../harness/input.ts";
+import { openDocument, type PageOptions, playwrightDriver, type Settings } from "../harness/page.ts";
+import { type Example, framed, readExamples, type Set } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
 
 export const chromiumAlone = "a setting's emulation is Chromium's: one engine reads every example once";
 

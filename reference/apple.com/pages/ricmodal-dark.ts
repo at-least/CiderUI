@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { blurProps } from "../spec.ts";
+import { blurProps, type Page } from "../spec.ts";
 
 // Its panel is the larger kind (l2-modal, 1260px), so its colors alone are read. Its scrim is on the layer
 // itself here, its ::after empty. Read only.

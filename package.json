@@ -4,23 +4,17 @@
   "type": "module",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@eslint/js": "10.0.1",
     "@playwright/test": "1.62.1",
     "@tailwindcss/cli": "4.3.3",
     "@types/node": "24.19.5",
     "axe-core": "4.14.1",
-    "eslint": "10.16.0",
     "htmx.org": "2.0.10",
     "lucide-static": "1.61.0",
-    "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
     "webdriverio": "10.2.0"
   },
   "scripts": {
     "dist": "node scripts/dist.ts",
-    "gate": "node scripts/gate.ts",
     "generate": "node scripts/generate.ts",
     "pictures": "node scripts/pictures.ts",
     "pw": "node scripts/pw.ts",

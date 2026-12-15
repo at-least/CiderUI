@@ -1,9 +1,14 @@
 import { join } from "node:path";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { call, matchesMedia } from "./driver.ts";
-import type { Driver, Json } from "./driver.ts";
-import { fontsOrigin, html, readSheet } from "./document.ts";
-import type { Body } from "./document.ts";
+import type {
+  Browser,
+  BrowserContext,
+  Page,
+  PlaywrightTestOptions,
+  PlaywrightWorkerOptions,
+  Project,
+} from "@playwright/test";
+import { type Body, fontsOrigin, html, readSheet } from "./document.ts";
+import { call, type Driver, type Json, matchesMedia } from "./driver.ts";
 import { root } from "./parts.ts";
 import type { Sheet } from "./plan.ts";
 import { ready } from "./run.ts";
@@ -12,26 +17,30 @@ import { ready } from "./run.ts";
 // (reference/tracking/)
 export const chromiumArgs: readonly string[] = ["--font-render-hinting=none"];
 
-export function engineProjects(firefox: boolean) {
+// stale.setup.ts, which each engine's project depends on
+export const staleProject = { name: "stale", testMatch: "test/harness/stale.setup.ts" } as const;
+
+export function engineProjects(firefox: boolean): Project<PlaywrightTestOptions, PlaywrightWorkerOptions>[] {
   const engines = firefox ? (["chromium", "webkit", "firefox"] as const) : (["chromium", "webkit"] as const);
   return engines.map((browserName) => ({
     name: browserName,
+    dependencies: [staleProject.name],
     use: browserName === "chromium" ? { browserName, launchOptions: { args: [...chromiumArgs] } } : { browserName },
   }));
 }
 
 export function playwrightDriver(page: Page): Driver {
   return {
-    evaluate: <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) =>
+    evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) =>
       page.evaluate<R>(call(fn, arg)),
     stickyHover: false,
-    hover: (selector) => page.locator(selector).first().hover(),
-    click: (selector) => page.locator(selector).first().click(),
-    down: () => page.mouse.down(),
-    up: () => page.mouse.up(),
-    move: (x, y) => page.mouse.move(x, y),
-    key: (key) => page.keyboard.press(key),
-    resize: (width, height) => page.setViewportSize({ width, height }),
+    hover: async (selector) => page.locator(selector).first().hover(),
+    click: async (selector) => page.locator(selector).first().click(),
+    down: async () => page.mouse.down(),
+    up: async () => page.mouse.up(),
+    move: async (x, y) => page.mouse.move(x, y),
+    key: async (key) => page.keyboard.press(key),
+    resize: async (width, height) => page.setViewportSize({ width, height }),
   };
 }
 
@@ -44,7 +53,7 @@ export interface PageOptions {
 }
 
 async function routeFonts(context: BrowserContext, fonts: string): Promise<void> {
-  await context.route(`${fontsOrigin}*`, (route) =>
+  await context.route(`${fontsOrigin}*`, async (route) =>
     route.fulfill({
       path: join(fonts, route.request().url().slice(fontsOrigin.length)),
       contentType: "font/woff2",

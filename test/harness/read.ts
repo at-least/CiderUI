@@ -6,11 +6,11 @@
 // - a user-select of auto is its nearest ancestor's not auto, inherited as Chromium and WebKit compute it, where Firefox
 //   reports auto (and selects as they do).
 // a type, not an interface: an interface is no Json (driver.ts), having no index signature
-type ReadArgs = {
+interface ReadArgs {
   readonly selector: string;
   readonly pseudo: string | null;
   readonly props: readonly string[];
-};
+}
 
 // every function it calls is inside it: page.evaluate sends its source alone
 export function readValues({ selector, pseudo, props }: ReadArgs): Record<string, string> {
@@ -135,18 +135,17 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
 }
 
 // a type, not an interface: an interface is no Json (driver.ts), having no index signature
-type ComputeArgs = {
+interface ComputeArgs {
   readonly selector: string;
   readonly pairs: readonly (readonly [prop: string, value: string])[];
-};
+}
 
 // a custom element, which no part's `> div` rule selects, beside the target, so an em is the target's parent's
 export function computeTokens({ selector, pairs }: ComputeArgs): string[] {
-  const el = document.querySelector(selector);
-  if (el?.parentElement == null) {
+  const parent = document.querySelector(selector)?.parentElement ?? null;
+  if (parent === null) {
     throw new Error(`no element with a parent for ${selector}`);
   }
-  const parent = el.parentElement;
   // a block for each token: Safari 27.2 read a block restyled in place at its first style (15px read 16px), WebKit on
   // Linux does not, so npm run safari is its test (console-table's "table phone")
   return pairs.map(([prop, value]) => {

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, motionProps } from "../spec.ts";
+import { motionProps, type Page, typeProps } from "../spec.ts";
 
 export const feedbackBoxes = ".form-textbox:has(> .form-textarea)";
 export const feedbackWrap = feedbackBoxes + " > .form-textarea";

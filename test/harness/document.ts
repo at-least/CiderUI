@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { root } from "./parts.ts";
-import type { Set } from "./parts.ts";
+import { root, type Set } from "./parts.ts";
 import type { Lang, Sheet } from "./plan.ts";
 
 // the page stays about:blank, so (0, 0) hovers nothing and a #fragment link stays on the page

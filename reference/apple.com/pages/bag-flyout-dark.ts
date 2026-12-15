@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, typeProps, blurProps, linkProps, focusProps } from "../spec.ts";
+import { at, blurProps, focusProps, linkProps, type Page, typeProps } from "../spec.ts";
 
 export function bagFlyoutDark(): Page {
   const fly = "#globalnav-submenu-bag";

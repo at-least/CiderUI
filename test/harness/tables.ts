@@ -1,8 +1,7 @@
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { readParts, root, readThemeParts } from "./parts.ts";
-import { PlannedLook } from "./plan.ts";
-import type { PlannedCase } from "./plan.ts";
+import { readParts, readThemeParts, root } from "./parts.ts";
+import { type PlannedCase, PlannedLook } from "./plan.ts";
 
 export type Parts = "every part" | readonly [string, ...string[]];
 

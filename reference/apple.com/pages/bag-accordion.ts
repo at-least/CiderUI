@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps } from "../spec.ts";
+import { boxProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 export function bagAccordion(): Page {
   return {

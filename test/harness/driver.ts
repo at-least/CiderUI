@@ -3,17 +3,17 @@ export type Json = string | number | boolean | null | readonly Json[] | { readon
 
 export interface Driver {
   // fn's source alone is sent: every function it calls is inside it
-  evaluate<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
+  evaluate: <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) => Promise<R>;
   // Safari on the iPhone keeps :hover on the element a finger last tapped until another is tapped
   readonly stickyHover: boolean;
-  hover(selector: string): Promise<void>;
-  click(selector: string): Promise<void>;
-  down(): Promise<void>;
-  up(): Promise<void>;
-  move(x: number, y: number): Promise<void>;
+  hover: (selector: string) => Promise<void>;
+  click: (selector: string) => Promise<void>;
+  down: () => Promise<void>;
+  up: () => Promise<void>;
+  move: (x: number, y: number) => Promise<void>;
   // Tab stops on links too, in every driver
-  key(key: "Tab" | "Escape"): Promise<void>;
-  resize(width: number, height: number): Promise<void>;
+  key: (key: "Tab" | "Escape") => Promise<void>;
+  resize: (width: number, height: number) => Promise<void>;
 }
 
 export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): string {
@@ -52,7 +52,7 @@ export function cancelClicks(on: boolean): void {
   window.cuiCancelClicks = on;
 }
 
-export function failedFaces(): Promise<string[]> {
+export async function failedFaces(): Promise<string[]> {
   return document.fonts.ready.then((faces) =>
     [...faces]
       .filter((face) => face.status === "error")
@@ -65,7 +65,7 @@ export function matchesMedia(query: string): boolean {
 }
 
 export async function settleFrames(): Promise<void> {
-  const frames = (): Promise<void> =>
+  const frames = async (): Promise<void> =>
     new Promise((resolve) => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -78,7 +78,7 @@ export async function settleFrames(): Promise<void> {
     .getAnimations()
     .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity);
   await Promise.all(
-    running.map((a) =>
+    running.map(async (a) =>
       a.finished.catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           throw error;

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { motionProps, blurProps } from "../spec.ts";
+import { blurProps, motionProps, type Page } from "../spec.ts";
 
 // It steps at the marketing pages' widths, 1069 and 735px. Read only.
 export function ricmodal(): Page {

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, linkProps, pageProps } from "../spec.ts";
+import { linkProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 export function releases(): Page {
   const entry = ".article-list-wrapper article.article";

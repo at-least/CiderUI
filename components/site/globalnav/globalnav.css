@@ -144,21 +144,22 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background-color: var(--cui-c-menu);
-    transition: height 0.45s var(--cui-globalnav-ease), background-color 0.45s var(--cui-globalnav-ease);
+    transition:
+      height 0.45s var(--cui-globalnav-ease),
+      background-color 0.45s var(--cui-globalnav-ease);
 
     > li:has(> .cui-globalnav-wordmark) {
       order: -3;
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.24s var(--cui-globalnav-ease),
+        visibility 0.24s step-end;
     }
 
     > li:has(> .cui-globalnav-close) {
       display: block;
       order: -1;
-    }
-
-    > li:has(> .cui-globalnav-wordmark) {
-      visibility: hidden;
-      opacity: 0;
-      transition: opacity 0.24s var(--cui-globalnav-ease), visibility 0.24s step-end;
     }
 
     > li:has(> .cui-globalnav-link) {

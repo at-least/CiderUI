@@ -1,7 +1,6 @@
 // A probe writes only what a reader reads.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { format, resolveConfig } from "prettier";
 
 export interface Reads {
   readonly apple: Map<string, Set<string>>;
@@ -106,7 +105,56 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
-export async function writeRecord(path: string, text: string, formattedAs: string = path): Promise<void> {
-  const options = await resolveConfig(formattedAs);
-  writeFileSync(path, await format(text, { ...options, filepath: formattedAs }));
+// a key and a string as the records were laid out before they were marked generated, so a page read again changes the
+// lines of the values it changed alone: a key bare where it is a name, a string in the quotes that need fewer escapes
+export function tsKey(key: string): string {
+  return /^[A-Za-z_$][\w$]*$/.test(key) ? key : tsString(key);
+}
+
+export function tsString(text: string): string {
+  const doubles = text.split('"').length;
+  const singles = text.split("'").length;
+  const json = JSON.stringify(text);
+  return doubles > singles ? `'${json.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'` : json;
+}
+
+// a value read from a page as the records lay it out: each object over lines, an array of names on one line where
+// it fits the line (120 columns, from the column the value starts at)
+export function tsLiteral(value: unknown, indent: string, column: number): string {
+  if (typeof value === "string") {
+    return tsString(value);
+  }
+  if (typeof value === "number" || typeof value === "boolean" || value === null) {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    const items: unknown[] = value;
+    if (items.length === 0) {
+      return "[]";
+    }
+    const flat = `[${items.map((item) => tsLiteral(item, indent, 0)).join(", ")}]`;
+    if (!flat.includes("\n") && column + flat.length <= 120) {
+      return flat;
+    }
+    const inner = `${indent}  `;
+    return `[\n${items.map((item) => `${inner}${tsLiteral(item, inner, inner.length)},\n`).join("")}${indent}]`;
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value);
+    if (entries.length === 0) {
+      return "{}";
+    }
+    const inner = `${indent}  `;
+    const lines = entries.map(([key, item]) => {
+      const head = `${inner}${tsKey(key)}: `;
+      return `${head}${tsLiteral(item, inner, head.length)},\n`;
+    });
+    return `{\n${lines.join("")}${indent}}`;
+  }
+  throw new Error(`a record holds no ${typeof value}: read the page's value as text, a number or a list`);
+}
+
+// as the probe writes it: its first line marks it generated, so the standard neither lays it out nor lints it
+export function writeRecord(path: string, text: string): void {
+  writeFileSync(path, text);
 }

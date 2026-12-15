@@ -1,5 +1,5 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { kit, look, tb } from "../../../test/harness/look.ts";
 
 const off = "label:nth-child(1)";
 const on = "label:nth-child(2)";

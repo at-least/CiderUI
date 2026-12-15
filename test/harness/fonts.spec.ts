@@ -14,7 +14,7 @@ test("every face of fonts/ loads from the kit's fonts, through page.ts's route",
   );
   const faces = await page.evaluate(async () => {
     const all = [...document.fonts];
-    const settled = await Promise.allSettled(all.map((face) => face.load()));
+    const settled = await Promise.allSettled(all.map(async (face) => face.load()));
     return all.map((face, i) => ({
       face: [face.family, face.style, face.weight, face.unicodeRange].join(" "),
       status: settled[i]?.status ?? "missing",

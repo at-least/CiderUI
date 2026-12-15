@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, focusProps } from "../spec.ts";
+import { boxProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // The buy page's choices are picked once, at the first width: its size, color and capacity by their labels,
 // which are over their inputs; Add a trade-in by its input, which is over its label. Read only: nothing

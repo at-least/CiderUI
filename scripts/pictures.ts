@@ -8,9 +8,8 @@ import { join, relative } from "node:path";
 import { environment } from "../test/harness/environment.ts";
 import { readExamples, root } from "../test/harness/parts.ts";
 import { removeLeftBehind } from "../test/harness/scratch.ts";
-import { drawn, keptHolds, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
-import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
+import { drawn, keptHolds, type Manifest, tally, uncommitted, verdict } from "../test/pictures/verdict.ts";
 import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
 
 function untar(archive: string, dir: string): void {

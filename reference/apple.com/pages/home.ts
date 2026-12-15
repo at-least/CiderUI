@@ -1,5 +1,15 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps, motionProps, blurProps, linkProps, focusProps, pageProps, flexProps } from "../spec.ts";
+import {
+  blurProps,
+  boxProps,
+  flexProps,
+  focusProps,
+  linkProps,
+  motionProps,
+  type Page,
+  type Probe,
+  pageProps,
+  typeProps,
+} from "../spec.ts";
 
 export function home(): Page {
   const classes = [
@@ -168,14 +178,14 @@ export function home(): Page {
         select: ".section-hero .tile-ctas .button:not(.button-secondary)",
         props: [...typeProps, ...boxProps, "display", "cursor", ...focusProps, ...motionProps],
         box: true,
-        states: states,
+        states,
       },
       {
         name: "button.secondary",
         select: ".section-hero .tile-ctas .button-secondary",
         props: [...typeProps, ...boxProps, "display", ...focusProps, ...motionProps],
         box: true,
-        states: states,
+        states,
       },
       {
         name: "promo.section",

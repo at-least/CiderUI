@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { at, typeProps, boxProps, motionProps, focusProps, flexProps } from "../spec.ts";
+import { at, boxProps, flexProps, focusProps, motionProps, type Page, type Probe, typeProps } from "../spec.ts";
 
 export const tvPlayerURL =
   "https://tv.apple.com/us/collection/trailers/uts.col.Trailers.umc.cmc.vtoh0mn0xn7t3c643xqonfzy";
@@ -85,7 +84,7 @@ export function tvPlayer(): Page {
         select: "button.playback-play__play",
         props: control,
         box: true,
-        states: states,
+        states,
       },
       {
         name: "play.icon",
@@ -177,7 +176,7 @@ export function tvPlayer(): Page {
         vars: progressProps,
         box: true,
         position: true,
-        states: states,
+        states,
       },
       {
         name: "volume",
@@ -193,7 +192,7 @@ export function tvPlayer(): Page {
         vars: progressProps,
         box: true,
         position: true,
-        states: states,
+        states,
       },
       {
         name: "volume.button",
@@ -201,7 +200,7 @@ export function tvPlayer(): Page {
         props: control,
         box: true,
         position: true,
-        states: states,
+        states,
       },
       {
         name: "volume.icon",
@@ -222,7 +221,7 @@ export function tvPlayer(): Page {
         props: [...control, "backdrop-filter"],
         box: true,
         position: true,
-        states: states,
+        states,
       },
       {
         name: "subtitles.icon",
@@ -251,7 +250,7 @@ export function tvPlayer(): Page {
         props: control,
         box: true,
         position: true,
-        states: states,
+        states,
       },
       {
         name: "fullscreen.icon",

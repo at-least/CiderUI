@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 interface Ending {
-  after(remove: () => void): void;
+  after: (remove: () => void) => void;
 }
 
 export function scratchDirectory(of: Ending, prefix: string): string {

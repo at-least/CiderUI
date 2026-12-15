@@ -3,8 +3,8 @@ import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { root, sets } from "../harness/parts.ts";
-import { consoleSteps } from "../harness/want.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
+import { consoleSteps } from "../harness/want.ts";
 
 function read(path: string): string {
   return readFileSync(join(root, path), "utf8");

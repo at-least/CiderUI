@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { touched } from "../spec.ts";
+import { type Page, touched } from "../spec.ts";
 import { overlay } from "./overlay.ts";
 
 export function touchOverlay(): Page {

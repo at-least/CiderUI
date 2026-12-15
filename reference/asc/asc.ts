@@ -1,16 +1,23 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { writeRecord } from "../records.ts";
-import type { Reads } from "../records.ts";
 import { join } from "node:path";
+import { type Reads, tsKey, tsString, writeRecord } from "../records.ts";
 import type { Probe, Spec } from "./pages.ts";
 
 export const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
-// without its last newline, as the page holds it for the digest a result carries
+// the function alone, as the page holds it for the digest a result carries: the file assigns it to a global of its name,
+// so no linter reads it as a function declared and never called
 function readerText(file: string): string {
-  return readFileSync(join(here, file), "utf8").replace(/\n$/, "");
+  const text = readFileSync(join(here, file), "utf8");
+  const assigned = /^globalThis\.(\w+) = (async function \1\([\s\S]*\});\n$/.exec(text);
+  if (assigned?.[2] === undefined) {
+    throw new Error(
+      `reference/asc/${file} is not "globalThis.<name> = async function <name>(…) {…};", the form readerText reads`,
+    );
+  }
+  return assigned[2];
 }
 
 export const probeReader = readerText("reader.js");
@@ -28,7 +35,7 @@ export function canonical(value: unknown): string {
   if (typeof value === "object" && value !== null) {
     const entries = Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      .toSorted(([a], [b]) => Number(a > b) - Number(a < b));
     return `{${entries.map(([key, v]) => `${JSON.stringify(key)}:${canonical(v)}`).join(",")}}`;
   }
   return JSON.stringify(value);
@@ -82,7 +89,7 @@ export function fillPath(path: string, ids: Readonly<Record<string, string>>, id
   });
 }
 
-function text(value: unknown): string {
+function shown(value: unknown): string {
   if (typeof value === "string") {
     return value;
   }
@@ -90,7 +97,7 @@ function text(value: unknown): string {
     return "undefined";
   }
   if (Array.isArray(value)) {
-    return value.map(text).join(",");
+    return value.map(shown).join(",");
   }
   return JSON.stringify(value);
 }
@@ -117,13 +124,13 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   if (!same(result["readerDigest"], digest(tokens ? tokensReader : probeReader))) {
     fails.push(`the page ran another reader than ${tokens ? "tokens.js" : "reader.js"}`);
   }
-  if (!/^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/.test(text(result["browser"]))) {
+  if (!/^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/.test(shown(result["browser"]))) {
     fails.push(
-      `browser ${text(result["browser"])} is not "chrome <full version> on <os>": run the reader as it is now`,
+      `browser ${shown(result["browser"])} is not "chrome <full version> on <os>": run the reader as it is now`,
     );
   }
-  if (text(result["path"]) !== spec.path) {
-    fails.push(`read on ${text(result["path"])}, not ${spec.path}`);
+  if (shown(result["path"]) !== spec.path) {
+    fails.push(`read on ${shown(result["path"])}, not ${spec.path}`);
   }
   const entries = isObject(read) ? Object.entries(read) : [];
   if (!isObject(read)) {
@@ -142,17 +149,17 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
     }
   }
   const window = Array.isArray(result["window"]) ? result["window"] : [];
-  if (window.length === 0 || text(window[0]) !== String(spec.width)) {
-    fails.push(`read in a window ${text(window)}, not pages.ts's ${name}'s ${String(spec.width)} wide`);
+  if (window.length === 0 || shown(window[0]) !== String(spec.width)) {
+    fails.push(`read in a window ${shown(window)}, not pages.ts's ${name}'s ${String(spec.width)} wide`);
   }
-  if (holdsIDOrAddress(text(result["path"]) + JSON.stringify(read))) {
+  if (holdsIDOrAddress(shown(result["path"]) + JSON.stringify(read))) {
     fails.push("it holds what may be the account's: an id or an address");
   }
   if (fails.length > 0) {
     return { fails };
   }
   return {
-    ok: `ok ${name}: ${String(entries.length)} ${kind}, ${text(result["path"])}, ${text(result["browser"])}, ${window.map(text).join(" x ")}, ${text(result["date"])}`,
+    ok: `ok ${name}: ${String(entries.length)} ${kind}, ${shown(result["path"])}, ${shown(result["browser"])}, ${window.map(shown).join(" x ")}, ${shown(result["date"])}`,
   };
 }
 
@@ -201,7 +208,7 @@ export function readOf(name: string, file: Readonly<Record<string, unknown>>): R
   for (const [probe, value] of Object.entries(isObject(file["probes"]) ? file["probes"] : {})) {
     const at = `${name}: ${probe}`;
     const fields = objectAt(value, at);
-    const styles = new Map(
+    const styled = new Map(
       Object.entries(objectAt(fields["styles"], `${at}: styles`)).map(([property, v]) => [
         property,
         textAt(v, `${at}: ${property}`),
@@ -209,11 +216,11 @@ export function readOf(name: string, file: Readonly<Record<string, unknown>>): R
     );
     const box = fields["box"];
     if (box === undefined) {
-      probes.set(probe, { styles });
+      probes.set(probe, { styles: styled });
     } else {
       const { width, height } = objectAt(box, `${at}: box`);
       probes.set(probe, {
-        styles,
+        styles: styled,
         box: { width: numberAt(width, `${at}: box's width`), height: numberAt(height, `${at}: box's height`) },
       });
     }
@@ -240,15 +247,13 @@ export function ident(name: string): string {
 }
 
 function styles(indent: string, list: ReadonlyMap<string, string>): string {
-  const lines = [...list].map(
-    ([property, value]) => `${indent}  ${JSON.stringify(property)}: ${JSON.stringify(value)},`,
-  );
+  const lines = [...list].map(([property, value]) => `${indent}  ${tsKey(property)}: ${tsString(value)},`);
   return ["{", ...lines, `${indent}}`].join("\n");
 }
 
 export function pageRecord(read: Read, probes: ReadonlySet<string>): string {
   const lines = [
-    `// Written by node reference/asc/probe.ts from App Store Connect's ${read.name} page: the probes a look table or a sweep reads.`,
+    `// Code generated by node reference/asc/probe.ts from App Store Connect's ${read.name} page: the probes a look table or a sweep reads. DO NOT EDIT.`,
     'import type { AscPage } from "../../../test/harness/record.ts";',
     "",
     `export const ${ident(read.name)} = {`,
@@ -260,12 +265,12 @@ export function pageRecord(read: Read, probes: ReadonlySet<string>): string {
     `  width: ${String(read.width)},`,
     "  probes: {",
   ];
-  for (const name of [...probes].sort()) {
+  for (const name of [...probes].toSorted()) {
     const probe = read.probes.get(name);
     if (probe === undefined) {
       throw new Error(`asc(${ident(read.name)}, "${name}"): the ${read.name} page's result has no such probe`);
     }
-    lines.push(`    ${JSON.stringify(name)}: {`, `      styles: ${styles("      ", probe.styles)},`);
+    lines.push(`    ${tsKey(name)}: {`, `      styles: ${styles("      ", probe.styles)},`);
     if (probe.box !== undefined) {
       lines.push(`      box: { width: ${String(probe.box.width)}, height: ${String(probe.box.height)} },`);
     }
@@ -284,7 +289,7 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
     return undefined;
   }
   return [
-    "// Written by node reference/asc/probe.ts from App Store Connect's toolkit: the tokens a look table or a sweep names.",
+    "// Code generated by node reference/asc/probe.ts from App Store Connect's toolkit: the tokens a look table or a sweep names. DO NOT EDIT.",
     'import type { AscTokens } from "../../../test/harness/record.ts";',
     "",
     "export const tokens = {",
@@ -292,7 +297,7 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
     `  browser: ${JSON.stringify(read.browser)},`,
     `  date: ${JSON.stringify(read.date)},`,
     "  tokens: {",
-    ...named.map(([token, value]) => `    ${JSON.stringify(token)}: ${JSON.stringify(value)},`),
+    ...named.map(([token, value]) => `    ${tsKey(token)}: ${tsString(value)},`),
     "  },",
     "} as const satisfies AscTokens;",
     "",
@@ -330,17 +335,17 @@ export function recordOf(
   };
 }
 
-export async function save(
+export function save(
   name: string,
   spec: Spec,
   file: unknown,
   reads: Reads,
   dir: string,
-): Promise<{ pass: boolean; lines: string[] }> {
+): { pass: boolean; lines: string[] } {
   const { pass, lines, record } = recordOf(name, spec, file, reads, dir);
   if (record === undefined) {
     return { pass, lines };
   }
-  await writeRecord(record.path, record.text);
+  writeRecord(record.path, record.text);
   return { pass, lines: [...lines, `${name}: wrote ${record.path}`] };
 }

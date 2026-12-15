@@ -1,17 +1,15 @@
-import type { Browser, Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
+import { fontStack, readShipped, sweepDocument } from "../harness/document.ts";
 import { focus } from "../harness/input.ts";
 import { same } from "../harness/normalize.ts";
-import type { PageOptions, Settings } from "../harness/page.ts";
-import { openDocument, playwrightDriver } from "../harness/page.ts";
+import { openDocument, type PageOptions, playwrightDriver, type Settings } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
 import { sweepSheet } from "../harness/sheets.ts";
 import { one, style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
-import { defaultHeight } from "../harness/plan.ts";
-import { fontStack, readShipped, sweepDocument } from "../harness/document.ts";
 
 const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
 <section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
@@ -287,7 +285,7 @@ test("a site's own utilities draw the colors of the set its page links", async (
       `<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`;
     drawn[set] = {};
     // dark on a page of its own, as the console's link and accent share a light side; ConsoleScheme has no dark
-    const dark = {
+    const darkPage = {
       site: { body: `<section class="cui-dark">${body}</section>`, systemDark: false },
       console: { body, systemDark: true },
     }[set];
@@ -295,7 +293,7 @@ test("a site's own utilities draw the colors of the set its page links", async (
       const page =
         scheme === "light"
           ? await sitePage(browser, set, body)
-          : await sitePage(browser, set, dark.body, { systemDark: dark.systemDark, moreContrast: false });
+          : await sitePage(browser, set, darkPage.body, { systemDark: darkPage.systemDark, moreContrast: false });
       for (const c of setColors) {
         const got = await one(page, `#${c.id}`, c.prop);
         const want = await one(page, `#${c.id}-want`, c.prop);

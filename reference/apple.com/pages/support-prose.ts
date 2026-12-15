@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, linkProps } from "../spec.ts";
+import { linkProps, type Page, typeProps } from "../spec.ts";
 
 // support's own article (`support`) has no heading, numbered list or picture. Its rules are by the element
 // before (`p + p`, `h2`): no class of the page's own reaches a consumer's text.

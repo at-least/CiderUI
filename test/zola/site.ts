@@ -72,7 +72,7 @@ export function pages(publicDir: string): Map<string, string> {
     }
   };
   walk(publicDir);
-  return new Map([...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  return new Map([...found].toSorted(([a], [b]) => Number(a > b) - Number(a < b)));
 }
 
 export function readSiteOrigin(): string {

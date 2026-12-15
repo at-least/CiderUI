@@ -1,14 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
-import type { Browser, Page } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { focus, give, rest } from "./input.ts";
-import { open, playwrightDriver } from "./page.ts";
-import { root } from "./parts.ts";
-import type { Set } from "./parts.ts";
 import type { Verdict } from "./judge.ts";
-import { defaultHeight as height } from "./plan.ts";
-import type { Check, PlannedCase } from "./plan.ts";
+import { open, playwrightDriver } from "./page.ts";
+import { root, type Set } from "./parts.ts";
+import { type Check, defaultHeight as height, type PlannedCase } from "./plan.ts";
 import { computeTokens } from "./read.ts";
 import { runCase } from "./run.ts";
 import type { Reading } from "./select.ts";
@@ -192,7 +189,7 @@ test("the pointer at rest may hover no kit part, but where a finger's hover stic
   browser,
 }) => {
   const page = await example(browser, "site", "btn", "default");
-  const stays = { ...playwrightDriver(page), move: () => Promise.resolve() };
+  const stays = { ...playwrightDriver(page), move: async () => Promise.resolve() };
   await page.locator(".cui-btn").first().hover();
   await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-btn: a later check would read it hovered/);
   await rest({ ...stays, stickyHover: true });

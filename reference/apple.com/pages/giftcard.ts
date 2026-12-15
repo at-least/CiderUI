@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, focusProps } from "../spec.ts";
+import { boxProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // The form parts reached without a bag: a headless browser's Add to Bag is refused. Read only: nothing typed,
 // nothing sent. Email is clicked on its label, which covers its radio (the design's and the amount's radios lie

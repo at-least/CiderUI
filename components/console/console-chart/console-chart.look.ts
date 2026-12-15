@@ -1,5 +1,5 @@
-import { asc, kit, look } from "../../../test/harness/look.ts";
 import { analytics } from "../../../reference/asc/records/analytics.ts";
+import { asc, kit, look } from "../../../test/harness/look.ts";
 
 const chart = ".cui-console-chart";
 const derived = "the dark side derived (tokens.css, decision 18)";

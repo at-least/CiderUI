@@ -1,5 +1,4 @@
-import type { Page, SetStep } from "../spec.ts";
-import { attr, noAttr, setValue, pick, typeProps, motionProps, focusProps } from "../spec.ts";
+import { attr, focusProps, motionProps, noAttr, type Page, pick, type SetStep, setValue, typeProps } from "../spec.ts";
 import { search } from "./search.ts";
 
 // The field is given a value and its two buttons what apple.com's script gives them while it holds text (its

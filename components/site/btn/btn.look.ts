@@ -1,8 +1,7 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
-import type { Wanted } from "../../../test/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { store } from "../../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../../reference/press/records.ts";
+import { kit, look, record, type Wanted } from "../../../test/harness/look.ts";
 
 const size = ["font-size", "line-height", "font-weight"];
 const padding = ["padding-top", "padding-right", "padding-bottom", "padding-left"];

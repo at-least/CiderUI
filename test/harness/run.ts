@@ -1,14 +1,15 @@
-import { failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
-import type { Driver } from "./driver.ts";
+import { type Driver, failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
-import { judge } from "./judge.ts";
-import type { Verdict } from "./judge.ts";
+import { judge, type Verdict } from "./judge.ts";
 import type { Check, PlannedCase, PlannedLook } from "./plan.ts";
 import { readValues } from "./read.ts";
 import type { Reading } from "./select.ts";
 import type { Want, Width } from "./want.ts";
 
-export async function ready(driver: Driver, options: { readonly touch: boolean; readonly forcedColors: boolean }) {
+export async function ready(
+  driver: Driver,
+  options: { readonly touch: boolean; readonly forcedColors: boolean },
+): Promise<void> {
   await driver.evaluate(listenForCancelledClicks, undefined);
   const failed = await driver.evaluate(failedFaces, undefined);
   if (failed.length > 0) {

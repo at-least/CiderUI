@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { attr, addClass } from "../spec.ts";
+import { addClass, attr, type Page, type Probe } from "../spec.ts";
 import { systemStatusMark } from "./system-status.ts";
 
 // The kinds its stylesheet draws and the page shows only while a service has one: read by setting the

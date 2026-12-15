@@ -13,7 +13,7 @@ const expect = base.extend({
 });
 
 for (const table of await tables("every part")) {
-  // a describe per part, so the run's slowest names a part (reporter.ts)
+  // a describe per part, so the run's slowest names a part (report.ts)
   test.describe(table.part, () => {
     for (const testCase of table.cases) {
       test(caseTitle(table, testCase), async ({ browser, browserName }) => {

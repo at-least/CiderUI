@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, motionProps, focusProps, animationProps } from "../spec.ts";
+import { animationProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // The page is read with its locale banner above the nav (135px), which the opened menu covers.
 export function flyoutPhone(): Page {

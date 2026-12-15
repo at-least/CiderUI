@@ -12,13 +12,13 @@ export const pictureName = (part: string, example: string, width: number): strin
 // every Pictures-changed: line read wherever it stands: git reads trailers in the last paragraph alone, which holds
 // the Gate: and Untested: lines
 export function named(message: string): Set<string> | undefined {
-  const lines = message.split("\n").filter((line) => line.startsWith(`${trailer}:`));
+  const lines = message.split("\n").filter((each) => each.startsWith(`${trailer}:`));
   if (lines.length === 0) {
     return undefined;
   }
   return new Set(
     lines
-      .flatMap((line) => line.slice(trailer.length + 1).split(","))
+      .flatMap((each) => each.slice(trailer.length + 1).split(","))
       .map((one) => one.trim())
       .filter((one) => one !== "" && one !== "none"),
   );

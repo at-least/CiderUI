@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { at, pick } from "../spec.ts";
+import { at, type Page, type Probe, pick } from "../spec.ts";
 import { search } from "./search.ts";
 
 // One key at a time (`type`), nothing sent: "i" (one character: the quick links), "p" (its service asked: one

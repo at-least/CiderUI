@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, type Page, typeProps } from "../spec.ts";
 
 // Signed out. A direction with no page is not drawn (`../../developer-forums/`, page 1's), so a middle page
 // is read.

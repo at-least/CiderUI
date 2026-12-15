@@ -1,5 +1,5 @@
-import { kit, look, record } from "../../harness/look.ts";
 import { forumsList } from "../../../reference/apple.com/records/forums-list.ts";
+import { kit, look, record } from "../../harness/look.ts";
 
 const row = ".cui-list-row";
 const second = `${row}:nth-child(2)`;

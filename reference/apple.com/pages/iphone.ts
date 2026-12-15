@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, motionProps, linkProps, pageProps, textProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, linkProps, motionProps, type Page, pageProps, textProps, typeProps } from "../spec.ts";
 
 // No ribbon is read here: 800ms in, it was mid-motion; the ribbon's spec reads one once its motion has run.
 export function iphone(): Page {

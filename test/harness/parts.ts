@@ -24,7 +24,7 @@ export function readParts(from: string = root): Part[] {
         .filter((entry) => entry.isDirectory())
         .map((entry) => ({ set, name: entry.name, dir: `components/${set}/${entry.name}` })),
     )
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    .toSorted((a, b) => Number(a.name > b.name) - Number(a.name < b.name));
 }
 
 // decision 116

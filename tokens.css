@@ -34,46 +34,52 @@
   --cui-c-footer-separator: rgb(0 0 0 / 0.16);
   --cui-c-scrim: rgb(0 0 0 / 0.48);
 
-  --cui-c-console-neutral-label-primary: light-dark(oklch(0.0% 0.000 0.0 / 0.85), oklch(100.0% 0.000 0 / 0.85));
-  --cui-c-console-neutral-background-primary: light-dark(oklch(100.0% 0.000 0), oklch(0.0% 0.000 0));
+  --cui-c-console-neutral-label-primary: light-dark(oklch(0.0% 0 0 / 0.85), oklch(100.0% 0 0 / 0.85));
+  --cui-c-console-neutral-background-primary: light-dark(oklch(100.0% 0 0), oklch(0.0% 0 0));
   --cui-c-console-card: light-dark(oklch(96.8% 0.001 286.4), oklch(22.7% 0.004 286.1));
   --cui-c-console-neutral-label-secondary: light-dark(oklch(35.9% 0.012 285.8 / 0.76), oklch(87.9% 0.015 286.1 / 0.63));
   --cui-c-console-neutral-label-disabled: light-dark(oklch(35.9% 0.012 285.8 / 0.39), oklch(87.9% 0.015 286.1 / 0.39));
-  --cui-c-console-neutral-fill-quaternary: light-dark(oklch(57.5% 0.012 286.0 / 0.08), oklch(71.0% 0.019 285.9 / 0.08));
-  --cui-c-console-neutral-border-secondary: light-dark(oklch(35.9% 0.012 285.8 / 0.18), oklch(87.9% 0.015 286.1 / 0.18));
+  --cui-c-console-neutral-fill-quaternary: light-dark(oklch(57.5% 0.012 286 / 0.08), oklch(71.0% 0.019 285.9 / 0.08));
+  --cui-c-console-neutral-border-secondary: light-dark(
+    oklch(35.9% 0.012 285.8 / 0.18),
+    oklch(87.9% 0.015 286.1 / 0.18)
+  );
   --cui-c-console-neutral-border-tertiary: light-dark(oklch(35.9% 0.012 285.8 / 0.13), oklch(87.9% 0.015 286.1 / 0.13));
   --cui-c-console-field-border: light-dark(oklch(35.9% 0.012 285.8 / 0.58), oklch(87.9% 0.015 286.1 / 0.42));
-  --cui-c-console-neutral-fill-quinary: light-dark(oklch(57.5% 0.012 286.0 / 0.03), oklch(71.0% 0.019 285.9 / 0.03));
+  --cui-c-console-neutral-fill-quinary: light-dark(oklch(57.5% 0.012 286 / 0.03), oklch(71.0% 0.019 285.9 / 0.03));
   --cui-c-console-brand-fill-quaternary: light-dark(oklch(54.2% 0.162 251.9 / 0.08), oklch(68.3% 0.167 256.6 / 0.08));
   --cui-c-console-brand-accent-primary: light-dark(oklch(54.2% 0.162 251.9), oklch(51.2% 0.203 260.5));
-  --cui-c-console-brand-accent-tertiary: light-dark(oklch(54.2% 0.162 251.9 / 0.30), oklch(68.3% 0.167 256.6 / 0.30));
+  --cui-c-console-brand-accent-tertiary: light-dark(oklch(54.2% 0.162 251.9 / 0.3), oklch(68.3% 0.167 256.6 / 0.3));
   --cui-c-console-brand-label-primary: light-dark(oklch(54.2% 0.162 251.9), oklch(68.3% 0.167 256.6));
-  --cui-c-console-brand-label-secondary: light-dark(oklch(54.2% 0.162 251.9 / 0.60), oklch(68.3% 0.167 256.6 / 0.60));
-  --cui-c-console-brand-label-on-accent-primary: light-dark(oklch(100.0% 0.000 0.0 / 0.95), oklch(100.0% 0.000 0.0 / 0.95));
-  --cui-c-console-brand-label-on-tint: light-dark(oklch(49.7% 0.209 260.5), oklch(75.6% 0.120 260.5));
-  --cui-c-console-dialog-stroke: light-dark(oklch(84.5% 0.000 0), oklch(40.2% 0.000 0));
+  --cui-c-console-brand-label-secondary: light-dark(oklch(54.2% 0.162 251.9 / 0.6), oklch(68.3% 0.167 256.6 / 0.6));
+  --cui-c-console-brand-label-on-accent-primary: light-dark(oklch(100.0% 0 0 / 0.95), oklch(100.0% 0 0 / 0.95));
+  --cui-c-console-brand-label-on-tint: light-dark(oklch(49.7% 0.209 260.5), oklch(75.6% 0.12 260.5));
+  --cui-c-console-dialog-stroke: light-dark(oklch(84.5% 0 0), oklch(40.2% 0 0));
   --cui-c-console-brand-fill-hover: light-dark(oklch(49.7% 0.209 260.5), oklch(43.6% 0.171 260.6));
   --cui-c-console-brand-fill-press: light-dark(oklch(52.2% 0.156 251.8), oklch(43.6% 0.171 260.6));
   --cui-c-console-brand-label-hover: light-dark(oklch(49.7% 0.209 260.5), oklch(68.3% 0.167 256.6));
   --cui-c-console-brand-label-press: light-dark(oklch(46.2% 0.136 251.3), oklch(68.3% 0.167 256.6));
-  --cui-c-console-on-accent-press: light-dark(oklch(96.2% 0.000 0.0 / 0.95), oklch(96.2% 0.000 0.0 / 0.95));
-  --cui-c-console-neutral-fill-tertiary: light-dark(oklch(57.5% 0.012 286.0 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
+  --cui-c-console-on-accent-press: light-dark(oklch(96.2% 0 0 / 0.95), oklch(96.2% 0 0 / 0.95));
+  --cui-c-console-neutral-fill-tertiary: light-dark(oklch(57.5% 0.012 286 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
   --cui-c-console-gray-fill-hover: light-dark(oklch(68.7% 0.009 286.2 / 0.12), oklch(64.8% 0.007 286.2 / 0.12));
-  --cui-c-console-gray-fill-press: light-dark(oklch(55.4% 0.012 286.0 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
-  --cui-c-console-neutral-label-hover: light-dark(oklch(37.1% 0.000 0.0 / 0.85), oklch(87.9% 0.000 0 / 0.85));
-  --cui-c-console-error-accent-primary: light-dark(oklch(49.5% 0.190 31.5), oklch(50.0% 0.186 31.4));
-  --cui-c-console-error-accent-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.30), oklch(65.4% 0.232 28.8 / 0.30));
-  --cui-c-console-error-label-primary: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
-  --cui-c-console-error-label-secondary: light-dark(oklch(65.4% 0.232 28.8 / 0.60), oklch(65.4% 0.232 28.8 / 0.60));
+  --cui-c-console-gray-fill-press: light-dark(oklch(55.4% 0.012 286 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
+  --cui-c-console-neutral-label-hover: light-dark(oklch(37.1% 0 0 / 0.85), oklch(87.9% 0 0 / 0.85));
+  --cui-c-console-error-accent-primary: light-dark(oklch(49.5% 0.19 31.5), oklch(50.0% 0.186 31.4));
+  --cui-c-console-error-accent-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.3), oklch(65.4% 0.232 28.8 / 0.3));
+  --cui-c-console-error-label-primary: light-dark(oklch(49.5% 0.19 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-error-label-secondary: light-dark(oklch(65.4% 0.232 28.8 / 0.6), oklch(65.4% 0.232 28.8 / 0.6));
   --cui-c-console-error-fill-hover: light-dark(oklch(37.8% 0.147 29.3), oklch(40.9% 0.152 29.5));
   --cui-c-console-error-fill-press: light-dark(oklch(37.8% 0.147 29.3), oklch(40.9% 0.152 29.5));
-  --cui-c-console-error-label-hover: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
-  --cui-c-console-error-label-press: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
-  --cui-c-console-neutral-accent-primary: light-dark(oklch(0.0% 0.000 0), oklch(100.0% 0.000 0));
-  --cui-c-console-neutral-accent-quaternary: light-dark(oklch(0.0% 0.000 0.0 / 0.15), oklch(100.0% 0.000 0 / 0.15));
+  --cui-c-console-error-label-hover: light-dark(oklch(49.5% 0.19 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-error-label-press: light-dark(oklch(49.5% 0.19 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-neutral-accent-primary: light-dark(oklch(0.0% 0 0), oklch(100.0% 0 0));
+  --cui-c-console-neutral-accent-quaternary: light-dark(oklch(0.0% 0 0 / 0.15), oklch(100.0% 0 0 / 0.15));
   --cui-c-console-info-accent-quaternary: light-dark(oklch(60.3% 0.218 257.4 / 0.15), oklch(62.4% 0.206 255.5 / 0.15));
   --cui-c-console-info-label-primary: light-dark(oklch(49.7% 0.209 260.5), oklch(68.3% 0.167 256.6));
-  --cui-c-console-success-accent-quaternary: light-dark(oklch(73.0% 0.194 147.4 / 0.15), oklch(75.6% 0.208 146.9 / 0.15));
+  --cui-c-console-success-accent-quaternary: light-dark(
+    oklch(73.0% 0.194 147.4 / 0.15),
+    oklch(75.6% 0.208 146.9 / 0.15)
+  );
   --cui-c-console-success-label-primary: light-dark(oklch(38.5% 0.094 150.1), oklch(75.6% 0.208 146.9));
   --cui-c-console-warning-accent-quaternary: light-dark(oklch(86.5% 0.177 90.4 / 0.15), oklch(88.5% 0.181 94.8 / 0.15));
   --cui-c-console-warning-label-primary: light-dark(oklch(48.6% 0.112 61.8), oklch(88.5% 0.181 94.8));
@@ -84,7 +90,9 @@
   --cui-c-console-error-fill-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.12), oklch(65.4% 0.232 28.8 / 0.12));
 
   /* not system-ui: a font everywhere, so Inter would never be drawn */
-  --cui-font: -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --cui-font:
+    -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC",
+    "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
 
   /* ui-monospace is Safari's alone; Menlo is Chrome's on a Mac */
   --cui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -104,8 +112,11 @@
   --cui-focus-ring: 2px solid var(--cui-c-accent);
   --cui-focus-ring-offset: 3px;
 
-  --cui-console-shadow-sidebar: 0px 0px 25px 0px oklch(0.0% 0.000 0 / 0.1),0px 0px 0px 1px inset oklch(100.0% 0.000 0 / 0.10),0px 0px 10px 0px inset oklch(100.0% 0.000 0 / 0.05),0px 0px 24px 0px inset oklch(100.0% 0.000 0 / 0.05);
-  --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04);
+  --cui-console-shadow-sidebar:
+    0px 0px 25px 0px oklch(0.0% 0 0 / 0.1), 0px 0px 0px 1px inset oklch(100.0% 0 0 / 0.1), 0px 0px 10px 0px inset oklch(
+      100.0% 0 0 / 0.05
+    ), 0px 0px 24px 0px inset oklch(100.0% 0 0 / 0.05);
+  --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0 0 / 0.04);
 }
 
 /* apple.com/tw's (store-tw), a guess where others fit SF's

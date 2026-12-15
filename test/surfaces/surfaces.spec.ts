@@ -2,11 +2,11 @@
 // had not listed (decision 64)
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { readExamples, on, surfaces } from "../harness/parts.ts";
+import { on, readExamples, surfaces } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "the rules layout answers: one engine reads every example once";
 

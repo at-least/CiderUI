@@ -1,10 +1,10 @@
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 import { analytics } from "../../../reference/asc/records/analytics.ts";
 import { hoverRow } from "../../../reference/asc/records/hover-row.ts";
 import { testflight735 } from "../../../reference/asc/records/testflight-735.ts";
 import { testflight736 } from "../../../reference/asc/records/testflight-736.ts";
 import { testflightNarrow } from "../../../reference/asc/records/testflight-narrow.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 export const table = look(import.meta.dirname, [
   {

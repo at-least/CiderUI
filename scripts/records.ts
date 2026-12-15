@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 
 // outside every checkout: npm ci empties node_modules, and a merged worktree is removed
 const recordsDir = join(homedir(), "Library", "Caches", "ciderui");
-export const gateRecord = join(recordsDir, "gate.jsonl");
 export const safariRecord = join(recordsDir, "safari.jsonl");
 
 export function appendRecord(path: string, line: object): void {

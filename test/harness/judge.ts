@@ -1,5 +1,5 @@
-import { same } from "./normalize.ts";
 import type { Driver } from "./driver.ts";
+import { same } from "./normalize.ts";
 import { computeTokens, readValues } from "./read.ts";
 import type { Want } from "./want.ts";
 

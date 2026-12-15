@@ -9,13 +9,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
-import type { BrowserContext } from "@playwright/test";
+import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../test/harness/parts.ts";
 import { readsIn } from "../records.ts";
 import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
-import { specs } from "./pages.ts";
-import type { Spec } from "./pages.ts";
+import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
 
@@ -54,7 +52,7 @@ function readIds(): Record<string, string> {
     : {};
 }
 
-function chrome(width: number): Promise<BrowserContext> {
+async function chrome(width: number): Promise<BrowserContext> {
   return chromium.launchPersistentContext(profile, {
     channel: "chrome",
     headless: false,
@@ -214,11 +212,11 @@ async function main(args: readonly string[]): Promise<boolean> {
       return true;
     case "run": {
       const spec = specOf(command.name);
-      return report(await save(command.name, spec, await run(command.name, spec), readsIn(root), recordsDir));
+      return report(save(command.name, spec, await run(command.name, spec), readsIn(root), recordsDir));
     }
     case "save":
       return report(
-        await save(
+        save(
           command.name,
           specOf(command.name),
           JSON.parse(readFileSync(command.file, "utf8")),

@@ -1,5 +1,5 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { kit, look, tb } from "../../../test/harness/look.ts";
 
 const derived = "the dark side derived (tokens.css, decision 18)";
 

@@ -1,9 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
-import { root } from "./parts.ts";
-import type { Set } from "./parts.ts";
-import { widths } from "./want.ts";
-import type { Want, Wanted, Width } from "./want.ts";
+import { root, type Set } from "./parts.ts";
+import { type Want, type Wanted, type Width, widths } from "./want.ts";
 
 export const defaultHeight = 800;
 
@@ -86,12 +84,8 @@ export class PlannedLook {
 export function look(dir: string, cases: readonly Case[]): PlannedLook {
   const where = relative(root, dir).split(sep);
   const [top, set, part] = where;
-  const sheet: Sheet | undefined =
-    top === "components" && (set === "site" || set === "console")
-      ? set
-      : top === "test" && set === "zola"
-        ? set
-        : undefined;
+  const inSet = (top === "components" && (set === "site" || set === "console")) || (top === "test" && set === "zola");
+  const sheet: Sheet | undefined = inSet ? set : undefined;
   if (where.length !== 3 || sheet === undefined || part === undefined) {
     throw new Error(
       `look: ${dir} is no part's directory (components/<set>/<name>) and no Zola theme part's (test/zola/<name>): pass import.meta.dirname`,

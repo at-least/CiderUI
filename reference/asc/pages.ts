@@ -926,7 +926,7 @@ const tokens: Spec = {
 
 const version = ((): Spec => {
   const tab = ["height", "padding-bottom", "border-bottom-width", "border-bottom-style", "border-bottom-color"];
-  const button = [...type, ...box, "height", "cursor", "opacity"];
+  const buttonProps = [...type, ...box, "height", "cursor", "opacity"];
   const choice = [
     "width",
     "height",
@@ -972,18 +972,18 @@ const version = ((): Spec => {
         props: type,
         box: true,
       },
-      { name: "button.primary", select: `button:not([type])[class*="Text__BaseText"]`, props: button, box: true },
+      { name: "button.primary", select: `button:not([type])[class*="Text__BaseText"]`, props: buttonProps, box: true },
       {
         name: "button.neutral",
         select: `button:not([type])[class*="Text__BaseText"]`,
         nth: 1,
-        props: button,
+        props: buttonProps,
         box: true,
       },
       {
         name: "button.disabled",
         select: `button[type=button][class*="Text__BaseText"]:disabled`,
-        props: button,
+        props: buttonProps,
         box: true,
       },
       {

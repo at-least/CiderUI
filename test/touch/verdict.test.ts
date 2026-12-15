@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fails, verdictOf } from "./verdict.ts";
-import type { Verdict } from "./verdict.ts";
+import { fails, type Verdict, verdictOf } from "./verdict.ts";
 
 test("a control's verdict is its shorter side against the default and the minimum target", () => {
   const rows: [string, [number, number], Verdict][] = [

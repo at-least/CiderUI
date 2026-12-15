@@ -6,28 +6,29 @@ is written for agents.
 
 ## Commands
 
-- `npm run gate` — the gate (decisions 102, 106): tsc, eslint, prettier, `dist/` (`npm run dist`,
-  Tailwind; it fails where a committed generated file was stale), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
-  `npm audit` (it needs the network), then `swift/scripts/gate.sh` beside every look table and sweep in
-  Playwright's image, Chromium, WebKit and Firefox. Run once, at integration, for a stack of finished
-  changes; whoever writes a change runs what it touched (its format, build, rule checks, its own tests and
-  their neighbours) and names in `Gate:` the tests that ran and their count (a `swift test --filter` that
-  matches nothing passes too). `npm ci` first in a new
-  checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
+- `gate test` — the gate (decisions 102, 106), OneGate's (`Gate/`, on the version its `Package.swift` pins; its
+  README is the gate's manual): OneGate's standard first (swift-format, tsc, oxlint, Stylelint and Biome's layout by
+  its own configuration, which the repository holds none of: `gate format` rewrites the layout and sorts the imports),
+  then the gate's own tests, then the part `ciderui` (`Gate/Sources/CiderGate/CiderPart.swift`): its checks, which end
+  the gate where one fails (the two rules of this repository, `source-rules`: no `newCDPSession` but in apple.com's
+  probe, and no browser package imported by the files that load in node with no browser; `dist`, which fails where a
+  committed generated file was stale; the Swift build), then every test step to its end (the unit tests of `test/` and
+  `reference/`, the Zola theme's with its pinned Zola; `npm audit`, which needs the network; the examples; each Swift
+  test target; the compile-fail fixtures; the CiderLint plugin; every look table and sweep in Playwright's image,
+  Chromium, WebKit and Firefox; the Linux build and tests). `gate test` runs the test steps whose `reads` hold a change
+  since the last commit every step passed for and names the ones it skipped; `gate test --all` runs them all and
+  records the pass for the tree in git's folder (`gate-records/<tree>`), so a tree that passed runs nothing again. Run
+  `gate test --all` once, at integration, for a stack of finished changes; whoever writes a change runs what it
+  touched (`gate test`, or its format, build, rule checks, its own tests and their neighbours) and names in `Gate:`
+  the tests that ran and their count (a `swift test --filter` that matches nothing passes too). `npm ci` first in a
+  new checkout, which the Swift tests need too (Lucide is npm's). Iterate narrow:
   a part's look table `npm run pw -- --part=<name> --project=chromium` (repeatable; a name of no
   part is refused; a failure prints the command that reruns its case alone) or a sweep's
   `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
   `CIDERUI_FIREFOX=1` adds Firefox to an `npm run pw` run. Playwright is launched by `npm run pw` alone:
-  `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did
-  not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
-  A failed tsc, eslint, prettier or dist step ends the gate there; past them every test step runs
-  whatever another found (the unit tests, the audit, the Swift kit's gate, whose own test steps run
-  on past a failure the same way, and the browsers), and the last line names every failed step.
-  Every gate run, passed or failed, appends a line to `~/Library/Caches/ciderui/gate.jsonl` (head,
-  `tree`: the working tree's own, which the commit made of it has; status, `failed`: the failed steps, each
-  step's seconds, `pw`: the browsers' output as `<container>:<directory>`, lost when the container
-  is made again; `outputs`: the directory beside it holding each failed step's output): the run that covers a commit is
-  `grep "\"tree\":\"$(git rev-parse 'HEAD^{tree}')\",.*\"passed\"" ~/Library/Caches/ciderui/gate.jsonl`.
+  `npx playwright test` is refused. A run refuses stylesheets `npm run dist` did not build from the tree as it is
+  (the `stale` project every engine's depends on; `npm run pw` and `npm run safari` build them first). Each run
+  prints its failures and its tally from Playwright's JSON report (`test/harness/report.ts`), which the gate reads.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
@@ -46,18 +47,16 @@ is written for agents.
 - `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
   `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
   probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
-  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and tsc: run
+  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and `gate test`'s tsc: run
   the page again, or write the value `kit(reason)`.
 - `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
   signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
   the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
 - `node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables` — the tracking probe
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
-- `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
-  it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`;
   `swift test --filter AcceptanceTests`, the tests through what a site calls, decision 121);
-  `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
+  `swift/scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
   `swift/Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
   `swift/docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
   it); `swift/scripts/linux.sh`, the products cross-compiled with
@@ -76,8 +75,8 @@ is written for agents.
 ## Working here
 
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
-- Parallel agents get a worktree each, in the one directory git, eslint, prettier, Playwright,
-  swift-format, the pointers test and the Linux copy skip
+- Parallel agents get a worktree each, in the one directory git, OneGate's standard (a hidden folder), Playwright,
+  the pointers test and the Linux copy skip
   (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A worktree
   iterates narrow with what is named for its checkout: its Playwright container, its Linux build
   volume, its simulator device. The full gate runs once, at integration: its Swift builds (macOS

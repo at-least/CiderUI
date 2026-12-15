@@ -1,20 +1,16 @@
 // rules 9 and 10 read off every example, so a new part is held with no line of its own
-import type { Browser } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { tracking } from "../../reference/tracking/table.ts";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { readExamples, framed } from "../harness/parts.ts";
-import type { Example } from "../harness/parts.ts";
+import { type Example, framed, readExamples } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
-import type { Ring } from "./verdict.ts";
-import { focusVerdict, idleExceptions, noRing, outline, ringInside } from "./verdict.ts";
-import type { Stop, Unread } from "./walk.ts";
-import { neverFocused, openEverything, walk } from "./walk.ts";
-import { defaultHeight } from "../harness/plan.ts";
-import { readShipped, sweepDocument } from "../harness/document.ts";
+import { focusVerdict, idleExceptions, noRing, outline, type Ring, ringInside } from "./verdict.ts";
+import { neverFocused, openEverything, type Stop, type Unread, walk } from "./walk.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 

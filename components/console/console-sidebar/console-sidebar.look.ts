@@ -1,7 +1,7 @@
-import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 import { overview1023 } from "../../../reference/asc/records/overview-1023.ts";
 import { overview1024 } from "../../../reference/asc/records/overview-1024.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
+import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 
 const sidebar = ".cui-console-sidebar";
 const opened = [{ click: ".cui-console-sidebar-open" }];

@@ -1,8 +1,7 @@
 // decision 135: the kit's confirm script, between a confirming button and the page's confirm dialog, under real htmx
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Browser, Page, Request } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page, type Request, test } from "@playwright/test";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { readExamples, root } from "../harness/parts.ts";
 
@@ -53,7 +52,7 @@ async function open(browser: Browser): Promise<{ page: Page; posts: string[]; ow
   return { page, posts, ownConfirms };
 }
 
-async function ask(page: Page, name = "Delete job 12") {
+async function ask(page: Page, name = "Delete job 12"): Promise<Locator> {
   await page.getByRole("button", { name }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog, "the kit's dialog asks, not the browser's own confirm").toBeVisible();

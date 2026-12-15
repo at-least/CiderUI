@@ -69,7 +69,8 @@
       cursor: pointer;
     }
 
-    :where(tbody tr:has(.cui-console-table-link)) :where(.cui-console-checkbox, button, a[href]:not(.cui-console-table-link)) {
+    :where(tbody tr:has(.cui-console-table-link))
+      :where(.cui-console-checkbox, button, a[href]:not(.cui-console-table-link)) {
       position: relative;
       z-index: 1;
     }

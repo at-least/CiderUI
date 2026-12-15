@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, linkProps, pageProps } from "../spec.ts";
+import { linkProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 // support-dark reads the same in the dark, which Apple Support follows.
 export function support(): Page {

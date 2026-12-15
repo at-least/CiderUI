@@ -1,8 +1,8 @@
 // What reference/press/MEASURED.md and test/safari/safari.ts say of the finger's press, held to ios-records.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { iosPress } from "./ios-records.ts";
 import type { PageReading, Reading } from "./ios.ts";
+import { iosPress } from "./ios-records.ts";
 
 const pages: Readonly<Record<string, PageReading>> = iosPress.pages;
 

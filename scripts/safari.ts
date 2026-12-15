@@ -3,17 +3,14 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { runDist } from "./dist.ts";
-import { readCheckout } from "./pw.ts";
-import type { Checkout } from "./pw.ts";
-import { appendRecord, safariRecord } from "./records.ts";
 import { refuseStale } from "../test/harness/built.ts";
 import { root } from "../test/harness/parts.ts";
 import type { PlannedLook } from "../test/harness/plan.ts";
-import { tables } from "../test/harness/tables.ts";
-import type { Parts } from "../test/harness/tables.ts";
-import { runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
-import type { Tally, Target } from "../test/safari/safari.ts";
+import { type Parts, tables } from "../test/harness/tables.ts";
+import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../test/safari/safari.ts";
+import { runDist } from "./dist.ts";
+import { type Checkout, readCheckout } from "./pw.ts";
+import { appendRecord, safariRecord } from "./records.ts";
 
 // a device of this checkout's own: one another checkout boots or erases would be taken from under a run
 export function deviceName(checkout: string): string {
@@ -78,20 +75,24 @@ export function parseSimctl(json: unknown): Simctl {
     devices: new Map(
       lists.map(([runtime, list]) => [
         runtime,
-        items(list).map((one): SimDevice => ({
-          name: text(one, "name"),
-          udid: text(one, "udid"),
-          state: text(one, "state"),
-          isAvailable: field(one, "isAvailable") === true,
-        })),
+        items(list).map(
+          (one): SimDevice => ({
+            name: text(one, "name"),
+            udid: text(one, "udid"),
+            state: text(one, "state"),
+            isAvailable: field(one, "isAvailable") === true,
+          }),
+        ),
       ]),
     ),
-    runtimes: listed.map((one): SimRuntime => ({
-      identifier: text(one, "identifier"),
-      platform: text(one, "platform"),
-      version: text(one, "version"),
-      isAvailable: field(one, "isAvailable") === true,
-    })),
+    runtimes: listed.map(
+      (one): SimRuntime => ({
+        identifier: text(one, "identifier"),
+        platform: text(one, "platform"),
+        version: text(one, "version"),
+        isAvailable: field(one, "isAvailable") === true,
+      }),
+    ),
   };
 }
 
@@ -143,8 +144,8 @@ export function prepareDevice(checkout: string): string {
 const appearanceScript = 'tell application "System Events" to tell appearance preferences to';
 
 export interface Appearance {
-  dark(): boolean;
-  setDark(dark: boolean): void;
+  dark: () => boolean;
+  setDark: (dark: boolean) => void;
 }
 
 const macAppearance: Appearance = {
@@ -302,7 +303,8 @@ export function parseArguments(args: readonly string[]): Arguments {
   if (flags.includes("--mac") && flags.includes("--ios")) {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
-  const targets: Target[] = flags.includes("--mac") ? ["mac"] : flags.includes("--ios") ? ["ios"] : ["mac", "ios"];
+  const only = (["mac", "ios"] as const).filter((target) => flags.includes(`--${target}`));
+  const targets: Target[] = only.length === 0 ? ["mac", "ios"] : [...only];
   const [first, ...rest] = args.filter((arg) => !arg.startsWith("-"));
   return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
@@ -319,13 +321,13 @@ interface TargetRun {
   readonly outcome: Outcome;
 }
 
-export function safariLine(run: TargetRun) {
-  const { outcome } = run;
+export function safariLine(ran: TargetRun): object {
+  const { outcome } = ran;
   return {
-    started: run.started,
-    ...run.checkout,
-    target: run.target,
-    seconds: run.seconds,
+    started: ran.started,
+    ...ran.checkout,
+    target: ran.target,
+    seconds: ran.seconds,
     ...("tally" in outcome
       ? {
           passed: outcome.tally.passed,
@@ -344,7 +346,7 @@ interface Recorded {
 }
 
 // the target's own result is said before its line is appended, so a record not written hides neither
-export async function recordTarget(run: Recorded, work: () => Promise<Ran>): Promise<boolean> {
+export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>): Promise<boolean> {
   const started = new Date();
   let outcome: Outcome;
   let thrown: unknown;
@@ -356,20 +358,20 @@ export async function recordTarget(run: Recorded, work: () => Promise<Ran>): Pro
   }
   const seconds = Math.round((Date.now() - started.getTime()) / 100) / 10;
   if ("tally" in outcome) {
-    report(run.target, outcome.tally, seconds);
+    report(recorded.target, outcome.tally, seconds);
   } else if ("refused" in outcome) {
     console.error(`safari: ${outcome.refused}`);
   }
   const line = safariLine({
     started: started.toISOString(),
-    checkout: run.checkout,
-    target: run.target,
+    checkout: recorded.checkout,
+    target: recorded.target,
     seconds,
     outcome,
   });
   if ("error" in outcome) {
     try {
-      appendRecord(run.record, line);
+      appendRecord(recorded.record, line);
     } catch (unwritten) {
       throw new Error(`${outcome.error}\n${unwritten instanceof Error ? unwritten.message : String(unwritten)}`, {
         cause: unwritten,
@@ -377,8 +379,8 @@ export async function recordTarget(run: Recorded, work: () => Promise<Ran>): Pro
     }
     throw thrown;
   }
-  appendRecord(run.record, line);
-  console.log(`safari ${run.target}: recorded as the last line of ${run.record}`);
+  appendRecord(recorded.record, line);
+  console.log(`safari ${recorded.target}: recorded as the last line of ${recorded.record}`);
   return "tally" in outcome && outcome.tally.failed === 0;
 }
 
@@ -387,7 +389,7 @@ async function runTarget(target: Target, looks: readonly PlannedLook[], checkout
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
-  return recordTarget({ record: safariRecord, target, checkout }, () =>
+  return recordTarget({ record: safariRecord, target, checkout }, async () =>
     onScreen(screen, stopSignals, async (held) =>
       macScreenLocked()
         ? { refused: lockedScreen }

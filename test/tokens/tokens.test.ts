@@ -9,22 +9,21 @@ import { home } from "../../reference/apple.com/records/home.ts";
 import { newsroom } from "../../reference/apple.com/records/newsroom.ts";
 import { overlay } from "../../reference/apple.com/records/overlay.ts";
 import { product } from "../../reference/apple.com/records/product.ts";
-import { retailDark } from "../../reference/apple.com/records/retail-dark.ts";
 import { retail } from "../../reference/apple.com/records/retail.ts";
+import { retailDark } from "../../reference/apple.com/records/retail-dark.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { tokens as toolkitRecord } from "../../reference/asc/records/tokens.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { fontStack } from "../harness/document.ts";
 import { root } from "../harness/parts.ts";
-import type { Wanted, Width } from "../harness/want.ts";
-import { record, token } from "../harness/want.ts";
+import { record, token, type Wanted, type Width } from "../harness/want.ts";
 import { contrast } from "../rules/verdict.ts";
 
 type Side = { readonly wanted: Wanted; readonly width: Width } | { readonly fitted: string; readonly why: string };
 
 const at = (wanted: Wanted, width: Width = 1200): Side => ({ wanted, width });
 
-const fitted = (value: string, why: string): Side => ({ fitted: value, why });
+const fitted = (fit: string, why: string): Side => ({ fitted: fit, why });
 
 const bg = ["background-color"];
 const color = ["color"];
@@ -386,8 +385,8 @@ function readKitCSS(): KitCSS {
   const end = tokens.indexOf("\n}\n");
   assert.ok(end >= 0, "tokens.css has no first block that closes");
   const vars = new Map<string, string>();
-  for (const [, name = "", value = ""] of tokens.slice(0, end).matchAll(declaration)) {
-    vars.set(name, value.trim());
+  for (const [, name = "", declared = ""] of tokens.slice(0, end).matchAll(declaration)) {
+    vars.set(name, declared.trim());
   }
   return {
     tokens,
@@ -433,26 +432,26 @@ function sides(name: string): [string, string] {
   throw new Error(`${name}: no two sides in ${declared}`);
 }
 
-function channels(color: string): [number, number, number, number] {
-  const hex = /^#([0-9a-f]{6})$/i.exec(color);
+function channels(text: string): [number, number, number, number] {
+  const hex = /^#([0-9a-f]{6})$/i.exec(text);
   if (hex !== null) {
     const packed = Number.parseInt(hex[1] ?? "", 16);
     return [packed >> 16, (packed >> 8) & 255, packed & 255, 1];
   }
-  const oklch = oklchColor.exec(color);
+  const oklch = oklchColor.exec(text);
   if (oklch !== null) {
     const [r, g, b] = oklchToSRGB(Number(oklch[1]) / 100, Number(oklch[2]), Number(oklch[3]));
     return [r, g, b, oklch[4] === undefined ? 1 : Number(oklch[4])];
   }
-  const rgb = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(color);
+  const rgb = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(text);
   if (rgb === null) {
-    throw new Error(`not a #rrggbb, rgb(r g b / a) or oklch(l% c h / a) color: ${color}`);
+    throw new Error(`not a #rrggbb, rgb(r g b / a) or oklch(l% c h / a) color: ${text}`);
   }
   return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), Number(rgb[4])];
 }
 
-function computedRGB(color: string): string {
-  const [r, g, b, a] = channels(color);
+function computedRGB(text: string): string {
+  const [r, g, b, a] = channels(text);
   return a === 1
     ? `rgb(${String(r)}, ${String(g)}, ${String(b)})`
     : `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(a)})`;
@@ -465,12 +464,24 @@ function recorded(side: { readonly wanted: Wanted; readonly width: Width }): { v
 }
 
 // every check counted, so a test reading nothing fails
+// a value as CSS reads it, whatever its layout: tokens.css is laid out by gate format (Biome), which breaks a long
+// value over lines and writes each number in its shortest form (0.000 as 0, 0.30 as 0.3), where App Store Connect's
+// records keep the page's spelling
+function cssValue(text: string): string {
+  return text
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\( /g, "(")
+    .replaceAll(/ \)/g, ")")
+    .replaceAll(/, /g, ",")
+    .replaceAll(/(?<![\w#.-])\d+(?:\.\d+)?(?=[\s/),%]|$)/g, (number) => String(Number(number)));
+}
+
 class Checks {
   held = 0;
   readonly off: string[] = [];
 
   equal(what: string, got: string, want: string): void {
-    this.hold(got === want, `${what}: ${got} (want ${want})`);
+    this.hold(cssValue(got) === cssValue(want), `${what}: ${got} (want ${want})`);
   }
 
   hold(ok: boolean, failure: string): void {
@@ -545,14 +556,14 @@ interface Lch {
   readonly opaque: string;
 }
 
-function lch(color: string): Lch {
-  const match = oklchColor.exec(color);
-  assert.ok(match !== null, `not an oklch() color: ${color}`);
+function lch(text: string): Lch {
+  const match = oklchColor.exec(text);
+  assert.ok(match !== null, `not an oklch() color: ${text}`);
   const [, l = "", c = "", h = "", alpha] = match;
   return { l: Number(l), c: Number(c), h: Number(h), alpha, opaque: `oklch(${l}% ${c} ${h})` };
 }
 
-const sameColor = (a: string, b: string): boolean => a.replace(/ 0\.0\)$/, " 0)") === b.replace(/ 0\.0\)$/, " 0)");
+const sameColor = (a: string, b: string): boolean => cssValue(a) === cssValue(b);
 
 function rampName(key: string): string {
   const ramp = /-palette-(?:light|dark)-([a-zA-Z]+)-/.exec(key)?.[1];
@@ -562,8 +573,8 @@ function rampName(key: string): string {
 
 const turn = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
-function stepOf(side: string, color: string): Step {
-  const target = lch(color);
+function stepOf(side: string, text: string): Step {
+  const target = lch(text);
   const all = steps(side);
   const exact = all.filter((step) => sameColor(step.value, target.opaque));
   if (exact.length > 0) {
@@ -576,7 +587,7 @@ function stepOf(side: string, color: string): Step {
   const at500 = (ramp: string): Lch => lch(toolkitValue(`${palettePrefix}${side}-${ramp}-500`));
   const gray = target.c < 0.05;
   const ramps = [...new Set(all.map((step) => rampName(step.key)))].filter((ramp) => at500(ramp).c < 0.05 === gray);
-  assert.ok(ramps.length > 0, `the ${side} palette has no ramp for ${color}`);
+  assert.ok(ramps.length > 0, `the ${side} palette has no ramp for ${text}`);
   const ramp = ramps.reduce((best, candidate) =>
     turn(at500(candidate).h, target.h) < turn(at500(best).h, target.h) ? candidate : best,
   );
@@ -662,8 +673,8 @@ function over(...layers: string[]): string {
 // WCAG 2's contrast ratio of two opaque colors
 function ratio(a: string, b: string): number {
   const [ar, ag, ab] = channels(a);
-  const [br, bg, bb] = channels(b);
-  return contrast([ar, ag, ab], [br, bg, bb]);
+  const [br, bgreen, bb] = channels(b);
+  return contrast([ar, ag, ab], [br, bgreen, bb]);
 }
 
 const contrastLine = (what: string, got: number, least: number): string =>
@@ -868,8 +879,11 @@ test("each set declares the --cui-set-* slots theme.css and base.css read, no mo
 });
 
 test("the font stacks name the system's face, then Inter, and the system's mono", () => {
-  assert.equal(value("--cui-font"), fontStack);
-  assert.equal(value("--cui-font-mono"), 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace');
+  assert.equal(cssValue(value("--cui-font")), cssValue(fontStack));
+  assert.equal(
+    cssValue(value("--cui-font-mono")),
+    cssValue('ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'),
+  );
 });
 
 test("the focus ring is apple.com's width, color and offset", () => {
@@ -892,7 +906,11 @@ test("the console's shadows are App Store Connect's", () => {
     ["--cui-console-shadow-sidebar", token("component-Sidebar-variant-variant-opaque-boxShadow")],
     ["--cui-console-shadow-dialog", token("component-Modal-variant-variant-modal-boxShadow")],
   ] as const) {
-    assert.equal(value(name), toolkitRecord.tokens[source], `${name} is App Store Connect's --tb-${source}`);
+    assert.equal(
+      cssValue(value(name)),
+      cssValue(toolkitRecord.tokens[source]),
+      `${name} is App Store Connect's --tb-${source}`,
+    );
   }
 });
 

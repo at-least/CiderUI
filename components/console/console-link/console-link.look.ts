@@ -1,6 +1,6 @@
-import { asc, kit, look } from "../../../test/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { hoverLink } from "../../../reference/asc/records/hover-link.ts";
+import { asc, kit, look } from "../../../test/harness/look.ts";
 
 const link = ".cui-console-link";
 const props = ["color", "text-decoration-line", "cursor"];

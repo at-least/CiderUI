@@ -6,30 +6,27 @@ import {
   bareCorner,
   blurFocus,
   cancelClicks,
+  type Driver,
   dropTabMark,
   failedFaces,
   focused,
   holdAnimations,
   hoveredParts,
+  type Json,
   listenForCancelledClicks,
   markTabStart,
   matchesMedia,
   setIndeterminate,
   settleFrames,
 } from "./driver.ts";
-import type { Driver, Json } from "./driver.ts";
 import { focus, give, release, rest } from "./input.ts";
-import { judge } from "./judge.ts";
-import type { Verdict } from "./judge.ts";
+import { judge, type Verdict } from "./judge.ts";
 import { root } from "./parts.ts";
-import { look } from "./plan.ts";
-import type { Case } from "./plan.ts";
+import { type Case, look } from "./plan.ts";
 import { computeTokens, readValues } from "./read.ts";
 import { ready, runCase } from "./run.ts";
-import { select } from "./select.ts";
-import type { Target } from "./select.ts";
-import { kit } from "./want.ts";
-import type { Want } from "./want.ts";
+import { select, type Target } from "./select.ts";
+import { kit, type Want } from "./want.ts";
 
 type PageFunction<A, R> = (arg: A) => R | Promise<R>;
 
@@ -69,7 +66,7 @@ class LoggedDriver implements Driver {
     this.standIns.set(fn, by);
   }
 
-  evaluate<A extends Json | undefined, R>(fn: PageFunction<A, R>, arg: A): Promise<R> {
+  async evaluate<A extends Json | undefined, R>(fn: PageFunction<A, R>, arg: A): Promise<R> {
     this.log.push(arg === undefined ? fn.name : `${fn.name} ${JSON.stringify(arg)}`);
     const by = this.standIns.get(fn);
     if (!isStandIn(fn, by)) {
@@ -78,29 +75,29 @@ class LoggedDriver implements Driver {
     return Promise.resolve(by(arg));
   }
 
-  hover(selector: string): Promise<void> {
+  async hover(selector: string): Promise<void> {
     return this.logged(`hover ${selector}`);
   }
-  click(selector: string): Promise<void> {
+  async click(selector: string): Promise<void> {
     return this.logged(`click ${selector}`);
   }
-  down(): Promise<void> {
+  async down(): Promise<void> {
     return this.logged("down");
   }
-  up(): Promise<void> {
+  async up(): Promise<void> {
     return this.logged("up");
   }
-  move(x: number, y: number): Promise<void> {
+  async move(x: number, y: number): Promise<void> {
     return this.logged(`move ${String(x)} ${String(y)}`);
   }
-  key(key: "Tab" | "Escape"): Promise<void> {
+  async key(key: "Tab" | "Escape"): Promise<void> {
     return this.logged(`key ${key}`);
   }
-  resize(width: number, height: number): Promise<void> {
+  async resize(width: number, height: number): Promise<void> {
     return this.logged(`resize ${String(width)}x${String(height)}`);
   }
 
-  private logged(line: string): Promise<void> {
+  private async logged(line: string): Promise<void> {
     this.log.push(line);
     return Promise.resolve();
   }
@@ -187,9 +184,9 @@ test("a hover is released by the pointer's rest, a focus by its blur, and no sta
   const hover = new LoggedDriver();
   await release(hover, "hover");
   assert.deepEqual(hover.log, rested);
-  const focus = new LoggedDriver();
-  await release(focus, "focus");
-  assert.deepEqual(focus.log, ["blurFocus", "settleFrames"]);
+  const blurred = new LoggedDriver();
+  await release(blurred, "focus");
+  assert.deepEqual(blurred.log, ["blurFocus", "settleFrames"]);
   const none = new LoggedDriver();
   await release(none, undefined);
   assert.deepEqual(none.log, []);
@@ -219,17 +216,17 @@ test("a token's want is the value the page computes for it beside the target, it
   ]);
   driver.standIn(readValues, () => ({ color: "red", "padding-top": "16px" }));
   driver.standIn(computeTokens, () => ["16px"]);
-  const look = { label: "x", target: ".cui-btn", pseudo: "::before", wants, css: "btn.css" };
-  assert.deepEqual(await judge(driver, look), { pass: true, message: "x: every property is its want" });
+  const checked = { label: "x", target: ".cui-btn", pseudo: "::before", wants, css: "btn.css" };
+  assert.deepEqual(await judge(driver, checked), { pass: true, message: "x: every property is its want" });
   assert.deepEqual(driver.log, [
     'readValues {"selector":".cui-btn","pseudo":"::before","props":["color","padding-top"]}',
     'computeTokens {"selector":".cui-btn","pairs":[["padding-top","1rem"]]}',
   ]);
   driver.standIn(computeTokens, () => ["15px"]);
-  const failed = await judge(driver, look);
+  const failed = await judge(driver, checked);
   assert.match(failed.message, /^ {2}padding-top +16px +15px +tokens\.ts --tb-space: 1rem$/m);
   const plain = new LoggedDriver();
-  await judge(plain, { ...look, wants: new Map([["color", { value: "red", source: "kit: why" }]]) });
+  await judge(plain, { ...checked, wants: new Map([["color", { value: "red", source: "kit: why" }]]) });
   assert.equal(plain.log.length, 1, "a look of no token computes none");
 });
 
@@ -256,7 +253,9 @@ async function runOn(
     planned,
     selection.first,
     selection.steps,
-    (verdict) => verdicts.push(verdict),
+    (verdict) => {
+      verdicts.push(verdict);
+    },
   );
   return verdicts;
 }

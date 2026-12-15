@@ -1,5 +1,4 @@
-import type { Page, Probe } from "../spec.ts";
-import { typeProps, boxProps } from "../spec.ts";
+import { boxProps, type Page, type Probe, typeProps } from "../spec.ts";
 
 function doccLinesProbes(): Probe[] {
   const line = [

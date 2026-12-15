@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { readShipped, sweepDocument } from "../harness/document.ts";
 import { openDocument } from "../harness/page.ts";
+import { defaultHeight } from "../harness/plan.ts";
 import { sweepSheet } from "../harness/sheets.ts";
 import { one } from "../harness/sweep.ts";
-import { defaultHeight } from "../harness/plan.ts";
-import { readShipped, sweepDocument } from "../harness/document.ts";
 
 const desktop = { width: 1200, height: defaultHeight, touch: false, forcedColors: false, reducedMotion: false };
 

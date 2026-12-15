@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps } from "../spec.ts";
+import { type Page, typeProps } from "../spec.ts";
 
 export function airpods(): Page {
   return {

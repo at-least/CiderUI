@@ -1,7 +1,6 @@
 // Every rule of what a target reads, for every target, in one function of values, so Playwright and Safari skip alike.
 import { iosPress } from "../../reference/press/ios-records.ts";
-import { defaultHeight } from "./plan.ts";
-import type { Check, PlannedCase } from "./plan.ts";
+import { type Check, defaultHeight, type PlannedCase } from "./plan.ts";
 import type { Want, Width } from "./want.ts";
 
 export type Target = "chromium" | "webkit" | "firefox" | "mac" | "ios";

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { at, typeProps, motionProps, blurProps, linkProps, focusProps } from "../spec.ts";
+import { at, blurProps, focusProps, linkProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 // The markup is fetched by its script (/shop/bag/flyout), an empty bag's. The pointer leaving the flyout closes it, so
 // from 834px it moves into the flyout's room left of its content, 200px down, which the flyout holds before its markup

@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { boxProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, type Page } from "../spec.ts";
 
 export function appstoreRatings(): Page {
   const row = ".numbers__star-graph__row";

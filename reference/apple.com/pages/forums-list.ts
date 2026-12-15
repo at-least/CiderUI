@@ -1,5 +1,4 @@
-import type { Page } from "../spec.ts";
-import { typeProps, boxProps, linkProps, pageProps, flexProps } from "../spec.ts";
+import { boxProps, flexProps, linkProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 // Signed out. The site draws one list for a wide window (`.desktop-view`) and another to its phone width
 // (`.mobile-view`), each hidden at the other's widths.

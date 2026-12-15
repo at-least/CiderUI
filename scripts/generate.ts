@@ -1,7 +1,7 @@
 // npm run generate (decisions 78, 104): in this order, as each step reads what the last wrote
 import { spawnSync } from "node:child_process";
-import { runDist } from "./dist.ts";
 import { root } from "../test/harness/parts.ts";
+import { runDist } from "./dist.ts";
 
 function swift(product: string): void {
   const result = spawnSync("swift", ["run", product], { cwd: root, stdio: ["ignore", "inherit", "inherit"] });

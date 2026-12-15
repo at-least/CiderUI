@@ -3,9 +3,9 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { test } from "node:test";
+import { git } from "../../scripts/pw.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { git } from "../../scripts/pw.ts";
 
 test("README's own utilities build a site's classes on the kit's theme", (context) => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
