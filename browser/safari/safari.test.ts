@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
+import type { PageReading, Reading } from "../../reference/press/ios.ts";
+import { iosPress } from "../../reference/press/ios-records.ts";
 import {
   type Appearance,
   deviceFlag,
@@ -25,7 +27,7 @@ import { call } from "../harness/driver.ts";
 import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
-import { screenLocked, skipLines, type Tally } from "./safari.ts";
+import { recordedPressBound, screenLocked, skipLines, type Tally } from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
   assert.equal(screenLocked("<key>CGSSessionScreenIsLocked</key>\n\t\t<true/>"), true);
@@ -378,4 +380,29 @@ test("a target whose record cannot be written is refused naming the file, the er
     recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })),
     /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
   );
+});
+
+test("a touch press is judged within the longest span apple.com's pills were held drawing no :active, and the record without spans gives none", () => {
+  const state = (active: boolean): Reading["held"] => ({ styles: {}, active, hover: false });
+  const reading = (heldMs: number | undefined, active = false): Reading => ({
+    html: "a",
+    hit: true,
+    rest: state(false),
+    held: state(active),
+    ...(heldMs === undefined ? {} : { heldMs }),
+    lifted: state(false),
+  });
+  const page = (probes: Record<string, (Reading | null)[]>): PageReading => ({ url: "u", handlers: [], probes });
+  assert.deepEqual(
+    recordedPressBound({
+      "control-silent": page({ button: [reading(9000)] }),
+      store: page({ button: [reading(410), null, reading(450)], "button.secondary": [reading(900, true)] }),
+    }),
+    { ms: 450 },
+  );
+  assert.match(
+    JSON.stringify(recordedPressBound({ store: page({ button: [reading(undefined)] }) })),
+    /holds no span a finger was down before its read/,
+  );
+  assert.ok("missing" in recordedPressBound(iosPress.pages), "the record taken before spans were timed gives none");
 });

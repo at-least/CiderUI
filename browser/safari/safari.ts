@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { Key, remote } from "webdriverio";
+import type { PageReading } from "../../reference/press/ios.ts";
+import { iosPress } from "../../reference/press/ios-records.ts";
 import type { HeldScreen } from "../../scripts/safari.ts";
 import { html, readSheet } from "../harness/document.ts";
-import { call, centerScrolledIntoView, type Driver, type Json } from "../harness/driver.ts";
+import { call, centerScrolledIntoView, type Driver, type Json, type PressBound } from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
@@ -80,8 +82,22 @@ async function serve(): Promise<Pages> {
 
 export type Browser = Awaited<ReturnType<typeof remote>>;
 
-// how long reference/press/ios.ts holds a finger before it reads: past a tap's, short of a long press's callout
-export const heldPressMs = 300;
+// the longest a finger was down before its read where Safari drew no :active on apple.com's pills, which a touch press
+// is judged within; the control's pages are the instrument's, not apple.com's
+export function recordedPressBound(pages: Readonly<Record<string, PageReading>>): PressBound {
+  const spans = Object.entries(pages)
+    .filter(([name]) => !name.startsWith("control-"))
+    .flatMap(([, page]) => Object.values(page.probes).flat())
+    .flatMap((reading) =>
+      reading === null || reading.held.active || reading.heldMs === undefined ? [] : [reading.heldMs],
+    );
+  return spans.length === 0
+    ? {
+        missing:
+          "reference/press/ios-records.ts holds no span a finger was down before its read, which a press is judged within: record it with node reference/press/ios.ts --write on a quiet Mac",
+      }
+    : { ms: Math.max(...spans) };
+}
 
 // the Mac's screen holds no window so tall; the iPhone's window is its own
 class WindowRefused extends Error {}
@@ -108,7 +124,7 @@ function safariDriver(browser: Browser, target: Target): Driver {
   const executeScript: <R>(script: string, args: []) => Promise<R> = browser.executeScript.bind(browser);
   const driver: Driver = {
     stickyHover: target === "ios",
-    pressBound: target === "ios" ? heldPressMs : null,
+    pressBound: target === "ios" ? recordedPressBound(iosPress.pages) : null,
     evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R> =>
       executeScript<R>(`return ${call(fn, arg)}`, []),
     hover: async (selector) => {

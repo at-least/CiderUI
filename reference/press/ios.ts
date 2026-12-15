@@ -7,7 +7,7 @@
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { root } from "../../browser/harness/parts.ts";
-import { type Browser, heldPressMs, openSafari } from "../../browser/safari/safari.ts";
+import { type Browser, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceRuntime,
   givenDevice,
@@ -33,6 +33,9 @@ interface Spec {
   readonly inject?: { readonly into: string; readonly html: string };
   readonly targets: readonly Target[];
 }
+
+// past a tap's, short of a long press's callout
+const heldPressMs = 300;
 
 // a reading once is no finding
 const tries = 3;
@@ -93,6 +96,9 @@ export interface Reading {
   readonly hit: boolean;
   readonly rest: State;
   readonly held: State;
+  // from just before the finger went down to just after the held state was read; a record taken before it was timed
+  // has none
+  readonly heldMs?: number;
   readonly lifted: State;
 }
 
@@ -220,15 +226,18 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
     x: numberOf(place["x"], "x"),
     y: numberOf(place["y"], "y"),
   };
+  // timed as the kit's touch press times its own (browser/harness/run.ts's heldPress), which is judged within it
+  const from = performance.now();
   await touch(browser, [at, { type: "pointerDown", button: 0 }]);
   await browser.pause(heldPressMs);
   const down = await stateOf(browser, target.select);
+  const heldMs = Math.round(performance.now() - from);
   await touch(browser, [{ type: "pointerUp", button: 0 }]);
   // the input state cleared, so the next press starts with no finger down
   await browser.releaseActions();
   await browser.pause(1000);
   const lifted = await stateOf(browser, target.select);
-  return { html, hit: booleanOf(place["hit"], "hit"), rest, held: down, lifted };
+  return { html, hit: booleanOf(place["hit"], "hit"), rest, held: down, heldMs, lifted };
 }
 
 async function load(browser: Browser, spec: Spec): Promise<void> {

@@ -1,4 +1,11 @@
-import { bareCorner, type Driver, failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
+import {
+  bareCorner,
+  type Driver,
+  failedFaces,
+  listenForCancelledClicks,
+  matchesMedia,
+  type PressBound,
+} from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
 import { judge, type Verdict } from "./judge.ts";
 import type { Check, PlannedCase, PlannedLook } from "./plan.ts";
@@ -77,15 +84,20 @@ export async function runCase(
 // more than one slow press, few enough that a run on an iPhone too slow for any ends soon
 const pressTries = 3;
 
-// timed from just before the finger goes down to just after the read: a read past the bound is no answer about the
-// part, so the finger is lifted and the press taken again, and after the last the spans are the failure
+// timed from just before the finger goes down to just after the read, as reference/press/ios.ts times its own: a read
+// past the record's span is no answer about the part, so the finger is lifted and the press taken again, and after the
+// last the spans are the failure
 async function heldPress(
   driver: Driver,
   target: string,
-  bound: number,
+  pressBound: PressBound,
   label: string,
   read: () => Promise<Verdict>,
 ): Promise<Verdict> {
+  if ("missing" in pressBound) {
+    throw new Error(`${label}: ${pressBound.missing}`);
+  }
+  const bound = pressBound.ms;
   const spans: number[] = [];
   while (spans.length < pressTries) {
     await driver.hover(target);
@@ -101,7 +113,7 @@ async function heldPress(
     spans.push(span);
   }
   throw new Error(
-    `${label}: each press was down ${spans.join(", ")} ms before its read, past the ${String(bound)} ms the press record stands for, where Safari draws a long press: no answer about the part`,
+    `${label}: each press was down ${spans.join(", ")} ms before its read, past the ${String(bound)} ms the press record was, where Safari draws a long press: no answer about the part`,
   );
 }
 

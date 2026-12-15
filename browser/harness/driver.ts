@@ -6,9 +6,10 @@ export interface Driver {
   evaluate: <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) => Promise<R>;
   // Safari on the iPhone keeps :hover on the element a finger last tapped until another is tapped
   readonly stickyHover: boolean;
-  // the longest a held press may be down before its read and still stand for the record's press, or none: Safari on
-  // the iPhone draws :active under a finger held longer, as a long press, at a moment that varies (heldPressMs)
-  readonly pressBound: number | null;
+  // the longest a held press may be down before its read and still stand for the press record, or why the record
+  // gives none; null where no bound applies. Safari on the iPhone draws :active under a finger held longer, as a long
+  // press, at a moment that varies
+  readonly pressBound: PressBound | null;
   hover: (selector: string) => Promise<void>;
   click: (selector: string) => Promise<void>;
   down: () => Promise<void>;
@@ -18,6 +19,8 @@ export interface Driver {
   key: (key: "Tab" | "Escape") => Promise<void>;
   resize: (width: number, height: number) => Promise<void>;
 }
+
+export type PressBound = { readonly ms: number } | { readonly missing: string };
 
 export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): string {
   return `(${fn.toString()})(${arg === undefined ? "" : JSON.stringify(arg)})`;

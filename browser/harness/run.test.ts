@@ -17,6 +17,7 @@ import {
   listenForCancelledClicks,
   markTabStart,
   matchesMedia,
+  type PressBound,
   setIndeterminate,
   settleFrames,
 } from "./driver.ts";
@@ -39,7 +40,7 @@ function isStandIn<A, R>(_fn: PageFunction<A, R>, by: unknown): by is PageFuncti
 class LoggedDriver implements Driver {
   readonly log: string[] = [];
   stickyHover = false;
-  pressBound: number | null = null;
+  pressBound: PressBound | null = null;
   // a finger that lands this late, as a fresh iPhone's
   downDelay = 0;
   private readonly standIns = new Map<unknown, unknown>();
@@ -339,7 +340,7 @@ test("a check read at rest wants what its target reads before its state is put o
 
 test("on an iPhone a page's first touch lands on a bare corner before any press is timed", async () => {
   const driver = new LoggedDriver();
-  driver.pressBound = 300;
+  driver.pressBound = { ms: 300 };
   driver.standIn(matchesMedia, () => false);
   await ready(driver, { touch: true, forcedColors: false });
   assert.deepEqual(driver.log.slice(-5), ["bareCorner", "move 0 0", "down", "up", "settleFrames"]);
@@ -347,17 +348,27 @@ test("on an iPhone a page's first touch lands on a bare corner before any press 
 
 test("a held press is judged where its read came within the bound, and taken again where it did not, its spans the failure", async () => {
   const quick = new LoggedDriver();
-  quick.pressBound = 300;
+  quick.pressBound = { ms: 300 };
   const verdicts = await runOn(quick, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] });
   assert.equal(verdicts.length, 1, "a press read within the bound is judged once");
   assert.equal(quick.log.filter((line) => line === "down").length, 1);
   const late = new LoggedDriver();
-  late.pressBound = 300;
+  late.pressBound = { ms: 300 };
   late.downDelay = 350;
   await assert.rejects(
     runOn(late, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] }),
-    /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record stands for/,
+    /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record was/,
   );
   assert.equal(late.log.filter((line) => line === "down").length, 3, "the press is taken three times");
   assert.equal(late.log.filter((line) => line === "up").length, 3, "each press is lifted");
+});
+
+test("a press is judged within the record's span, and where the record holds none it is refused, naming how to record it", async () => {
+  const unrecorded = new LoggedDriver();
+  unrecorded.pressBound = { missing: "no span: record it" };
+  await assert.rejects(
+    runOn(unrecorded, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] }),
+    /td pressed: no span: record it$/,
+  );
+  assert.equal(unrecorded.log.includes("down"), false, "no finger goes down to read what cannot be judged");
 });
