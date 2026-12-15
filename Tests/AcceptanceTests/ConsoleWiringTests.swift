@@ -289,8 +289,8 @@ private func sidebar(
   let large = ConsoleEmptyState(size: .large, title: "No jobs").render().html
   let small = ConsoleEmptyState(size: .small, title: "No jobs", detail: "Add one.").render().html
   #expect(
-    large.hasPrefix(#"<div class="cui-console-empty-state" data-size="lg"><svg"#)
-      && large.contains(#"class="cui-console-empty-state-icon""#), "got: \(large)")
+    large.hasPrefix(#"<div class="cui-console-empty-state" data-size="lg"><svg"#), "got: \(large)")
+  #expect(large.contains(#"class="cui-console-empty-state-icon""#), "got: \(large)")
   #expect(
     small
       == #"<div class="cui-console-empty-state" data-size="sm"><p class="cui-console-empty-state-title">No jobs</p><p class="cui-console-empty-state-detail">Add one.</p></div>"#,

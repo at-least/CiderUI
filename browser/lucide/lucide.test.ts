@@ -38,7 +38,7 @@ test("every icon file's <svg> carries the one root the generator writes", () => 
 
 test("icon-nodes.json is each icon's file: its elements in the file's order, each with its attributes", () => {
   const nodes: unknown = JSON.parse(readFileSync(join(lucide, "icon-nodes.json"), "utf8"));
-  assert.ok(typeof nodes === "object" && nodes !== null);
+  assert.ok(typeof nodes === "object" && nodes !== null, 'not so: typeof nodes === "object" && nodes !== null');
   const icons = Object.entries(nodes);
   assert.equal(icons.length, 1903);
   for (const [name, elements] of icons) {

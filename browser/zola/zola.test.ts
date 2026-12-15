@@ -3,7 +3,6 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
-import { environment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
@@ -329,13 +328,19 @@ test("a page with a description says its own in its head", async () => {
 test("a page's header is its title, its description and its date in the site's words", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">${storyTitle}</h1><p class="cz-description">${storyDescription}</p><time class="cz-date" datetime="2026-10-11">October 11, 2026</time>\n</header>`;
-  assert.ok((found.get("news/story-1/index.html") ?? "").includes(want));
+  assert.ok(
+    (found.get("news/story-1/index.html") ?? "").includes(want),
+    'not so: (found.get("news/story-1/index.html") ?? "").includes(want)',
+  );
 });
 
 test("a section's header is its title and its description", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">News</h1><p class="cz-description">What changed, newest first.</p>\n</header>`;
-  assert.ok((found.get("news/index.html") ?? "").includes(want));
+  assert.ok(
+    (found.get("news/index.html") ?? "").includes(want),
+    'not so: (found.get("news/index.html") ?? "").includes(want)',
+  );
 });
 
 test("a section lists its pages under its heading, each with its link, description and date", async () => {
@@ -366,7 +371,7 @@ test("a page's and a section's markdown is written as HTML in the kit's prose", 
 test("the 404 is the site's words as its title over a link home in its words", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-text-link" href="https://check.test">Go to the home page</a></p>`;
-  assert.ok((found.get("404.html") ?? "").includes(want));
+  assert.ok((found.get("404.html") ?? "").includes(want), 'not so: (found.get("404.html") ?? "").includes(want)');
 });
 
 test("the nav's wordmark links the home page, and the footer's line where the site says", async () => {
@@ -457,26 +462,12 @@ test("the test site a run reads is built in a directory of the run's own, under 
   assert.ok(existsSync(join(root, publicDir, "index.html")), `${publicDir} holds no index.html`);
 });
 
-test("a run handed no test site is refused naming npm run pw, and one handed it reads it under the checkout", (context) => {
-  const was = process.env[environment.testSite];
-  context.after(() => {
-    if (was === undefined) {
-      Reflect.deleteProperty(process.env, environment.testSite);
-    } else {
-      process.env[environment.testSite] = was;
-    }
-  });
+test("a run handed no test site is refused naming npm run pw, and one handed it reads it under the checkout", () => {
   for (const unset of [undefined, ""]) {
-    if (unset === undefined) {
-      Reflect.deleteProperty(process.env, environment.testSite);
-    } else {
-      process.env[environment.testSite] = unset;
-    }
     assert.throws(
-      readTestSitePublicDir,
+      () => readTestSitePublicDir(unset),
       /^Error: CIDERUI_TEST_SITE is not set: npm run pw builds the Zola test site and sets it$/,
     );
   }
-  process.env[environment.testSite] = "site/public";
-  assert.equal(readTestSitePublicDir(), join(root, "site/public"));
+  assert.equal(readTestSitePublicDir("site/public"), join(root, "site/public"));
 });

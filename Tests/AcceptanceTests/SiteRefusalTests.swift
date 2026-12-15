@@ -501,8 +501,9 @@ private func owner(of page: Page) -> Document {
         !$0.description.contains(email) && !$0.description.contains("cui-ana")
       },
       "\(refusals)")
+    #expect(refusals.count == 2, "\(refusals.map(\.withValue))")
     #expect(
-      refusals.count == 2 && refusals.allSatisfy { $0.value.map($0.withValue.contains) == true },
+      refusals.allSatisfy { $0.value.map($0.withValue.contains) == true },
       "\(refusals.map(\.withValue))")
   }
 }

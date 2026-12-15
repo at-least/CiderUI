@@ -10,6 +10,17 @@ export const environment = {
   report: "CIDERUI_REPORT",
 } as const;
 
+// the one place the process's environment is read (OneGate's standard refuses process.env elsewhere): a variable of
+// the list above by its name in it
+export function readEnvironment(name: keyof typeof environment): string | undefined {
+  return process.env[environment[name]];
+}
+
+// a child's environment: this process's, with the variables given
+export function inheritedEnvironment(extra: Readonly<Record<string, string>>): Record<string, string | undefined> {
+  return { ...process.env, ...extra };
+}
+
 // Playwright's JSON report, in the run's directory
 export const reportFile = "report.json";
 

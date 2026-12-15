@@ -121,6 +121,7 @@ test("a press probe writes its record again line for line, so a page read again 
   const ios = readFileSync(join(import.meta.dirname, "press/ios-records.ts"), "utf8");
   assert.ok(
     ios.endsWith(`export const iosPress = ${tsLiteral(iosPress, "", "export const iosPress = ".length)} as const;\n`),
+    ios,
   );
   assert.equal(tsLiteral({ a: ["x", 1], "b-c": {}, d: [] }, "", 0), '{\n  a: ["x", 1],\n  "b-c": {},\n  d: [],\n}');
 });

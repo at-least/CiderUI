@@ -21,14 +21,17 @@ test("a sheet's sources are what Tailwind reads for it: its imports and theirs, 
   ]) {
     assert.ok(site.includes(file), `dist/site.css reads ${file}`);
   }
-  assert.ok(site.includes("components/site/pill-button/examples/default.html"));
-  assert.ok(!site.some((file) => file.startsWith("components/console/")));
+  assert.ok(site.includes("components/site/pill-button/examples/default.html"), JSON.stringify(site));
+  assert.ok(!site.some((file) => file.startsWith("components/console/")), JSON.stringify(site));
   assert.deepEqual(byOutput.get("zola/static/ciderui-zola.css"), [
     "styles/type.css",
     "zola/css/ciderui-zola.css",
     "zola/css/list.css",
   ]);
-  assert.ok(byOutput.get("node_modules/.cache/ciderui-sweeps/own.css")?.includes("styles/utilities.css") === true);
+  assert.ok(
+    byOutput.get("node_modules/.cache/ciderui-sweeps/own.css")?.includes("styles/utilities.css") === true,
+    'not so: byOutput.get("node_modules/.cache/ciderui-sweeps/own.css")?.includes("styles/utilities.css") === true',
+  );
 });
 
 test("a built sheet is stale where its sheet or a source moved, a source came or went, or the manifest lacks it", () => {

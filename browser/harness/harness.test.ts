@@ -287,7 +287,10 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
   const installed: unknown = JSON.parse(
     readFileSync(join(root, "node_modules", "@playwright", "test", "package.json"), "utf8"),
   );
-  assert.ok(typeof installed === "object" && installed !== null && "version" in installed);
+  assert.ok(
+    typeof installed === "object" && installed !== null && "version" in installed,
+    'not so: typeof installed === "object" && installed !== null && "version" in installed',
+  );
   assert.match(
     image,
     new RegExp(
@@ -788,12 +791,24 @@ test("the press record's rest and hover are the 2026-10-19 records'", () => {
 });
 
 test("a list of lengths is its want length by length, within a thirty-second of a pixel", () => {
-  assert.ok(same("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px"));
-  assert.ok(!same("grid-template-columns", "77px 1115px", "76.8281px 1115.17px"));
-  assert.ok(!same("grid-template-columns", "76.8281px", "76.8281px 1115.17px"));
-  assert.ok(same("padding", "8px 16px", "8px 16.01px"));
-  assert.ok(!same("padding", "8px 16px", "8px 16.1px"));
-  assert.ok(!same("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)"));
+  assert.ok(
+    same("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px"),
+    'not so: same("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px")',
+  );
+  assert.ok(
+    !same("grid-template-columns", "77px 1115px", "76.8281px 1115.17px"),
+    'not so: !same("grid-template-columns", "77px 1115px", "76.8281px 1115.17px")',
+  );
+  assert.ok(
+    !same("grid-template-columns", "76.8281px", "76.8281px 1115.17px"),
+    'not so: !same("grid-template-columns", "76.8281px", "76.8281px 1115.17px")',
+  );
+  assert.ok(same("padding", "8px 16px", "8px 16.01px"), 'not so: same("padding", "8px 16px", "8px 16.01px")');
+  assert.ok(!same("padding", "8px 16px", "8px 16.1px"), 'not so: !same("padding", "8px 16px", "8px 16.1px")');
+  assert.ok(
+    !same("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)"),
+    'not so: !same("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)")',
+  );
 });
 
 const ascPage = {
@@ -950,9 +965,9 @@ test("a run with no output directory of its own is refused, naming npm run pw", 
 });
 
 test("a text-align of start is its side on a left-to-right page", () => {
-  assert.ok(same("text-align", "left", "start"));
-  assert.ok(!same("text-align", "right", "start"));
-  assert.ok(!same("text-align", "center", "start"));
+  assert.ok(same("text-align", "left", "start"), 'not so: same("text-align", "left", "start")');
+  assert.ok(!same("text-align", "right", "start"), 'not so: !same("text-align", "right", "start")');
+  assert.ok(!same("text-align", "center", "start"), 'not so: !same("text-align", "center", "start")');
 });
 
 test("a run reads the parts named, every part with none, and refuses a name of no part", () => {
@@ -969,7 +984,7 @@ test("a table is its look file's export, the value look() plans, read with no br
   const [table] = await tables(["console-table"]);
   assert.equal(table?.part, "console-table");
   assert.equal(table.css, "components/console/console-table/console-table.css");
-  assert.ok(table.cases.length > 10);
+  assert.ok(table.cases.length > 10, "not so: table.cases.length > 10");
   const other = join(scratchDirectory(context, "ciderui-table-"), "other.look.ts");
   writeFileSync(other, "export const table = { part: 'other', cases: [] };\n");
   await assert.rejects(

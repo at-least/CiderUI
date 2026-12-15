@@ -5,7 +5,14 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { environment, failuresFile, reportFile, switchOn } from "../browser/harness/environment.ts";
+import {
+  environment,
+  failuresFile,
+  inheritedEnvironment,
+  readEnvironment,
+  reportFile,
+  switchOn,
+} from "../browser/harness/environment.ts";
 import { root } from "../browser/harness/parts.ts";
 import { failureRecords, readReport, reportLines } from "../browser/harness/report.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
@@ -24,7 +31,7 @@ export function containerPathOf(path: string): string {
 }
 
 export function git(args: readonly string[], who: string, index?: string): string {
-  const env = index === undefined ? process.env : { ...process.env, GIT_INDEX_FILE: index };
+  const env = inheritedEnvironment(index === undefined ? {} : { GIT_INDEX_FILE: index });
   const result = spawnSync("git", args, { cwd: root, encoding: "utf8", env });
   if (result.status !== 0) {
     throw new Error(`${who}: git ${args.join(" ")}: ${result.stderr}`);
@@ -229,10 +236,10 @@ export function playwrightArgs(args: readonly string[]): string[] {
 if (import.meta.main) {
   try {
     const args = playwrightArgs(process.argv.slice(2));
-    const firefox = switchOn(environment.firefox, process.env[environment.firefox], "at integration");
+    const firefox = switchOn(environment.firefox, readEnvironment("firefox"), "at integration");
     runDist();
     const testSite = await buildTestSite();
-    const report = process.env[environment.report];
+    const report = readEnvironment("report");
     process.exit(
       (
         await playwright(

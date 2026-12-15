@@ -24,6 +24,7 @@ import {
   stopSignals,
 } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
+import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { screenLocked, skipLines, type Tally } from "./safari.ts";
@@ -226,7 +227,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
       console.log("switched");
       setInterval(() => {}, 1000);`,
     ],
-    { env: { ...process.env, LOCK: lock, MARKER: marker, MAC: mac }, stdio: ["ignore", "pipe", "inherit"] },
+    { env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac }), stdio: ["ignore", "pipe", "inherit"] },
   );
   // a run a failed assertion leaves running would hold the test run open
   context.after(() => run.kill("SIGKILL"));
@@ -250,7 +251,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   assert.equal(during, "light", "the next run holds the Mac light");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the dark the killed run took is not given back");
   writeFileSync(marker, "an iPhone run's start");
-  assert.ok(restoreLeft(marker, fileAppearance(mac)));
+  assert.ok(restoreLeft(marker, fileAppearance(mac)), "not so: restoreLeft(marker, fileAppearance(mac))");
   assert.equal(existsSync(marker), false);
 });
 
@@ -275,7 +276,7 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
         return new Promise(() => setInterval(() => {}, 1000));
       });`,
     ],
-    { env: { ...process.env, LOCK: lock, MARKER: marker, MAC: mac }, stdio: ["ignore", "pipe", "inherit"] },
+    { env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac }), stdio: ["ignore", "pipe", "inherit"] },
   );
   // a run a failed assertion leaves running would hold the test run open
   context.after(() => run.kill("SIGKILL"));

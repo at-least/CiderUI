@@ -2,7 +2,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative } from "node:path";
 import { zolaBuild } from "../../scripts/zola.ts";
-import { environment } from "../harness/environment.ts";
+import { environment, readEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { removeLeftBehind } from "../harness/scratch.ts";
 
@@ -45,8 +45,7 @@ export async function buildTestSite(): Promise<string> {
   return relative(root, built.publicDir);
 }
 
-export function readTestSitePublicDir(): string {
-  const value = process.env[environment.testSite];
+export function readTestSitePublicDir(value: string | undefined = readEnvironment("testSite")): string {
   if (value === undefined || value === "") {
     throw new Error(`${environment.testSite} is not set: npm run pw builds the Zola test site and sets it`);
   }

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, type Page, test } from "@playwright/test";
 import { sweepDocument } from "../harness/document.ts";
-import { environment } from "../harness/environment.ts";
+import { readEnvironment } from "../harness/environment.ts";
 import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { type Example, framed, readExamples } from "../harness/parts.ts";
@@ -11,9 +11,9 @@ import { defaultHeight } from "../harness/plan.ts";
 import { widths } from "../harness/want.ts";
 import { pictureName, type Side } from "./verdict.ts";
 
-const sidesDir = process.env[environment.pictures] ?? "";
-const out = process.env[environment.picturesOut] ?? "";
-const renames: unknown = JSON.parse(process.env[environment.picturesRenamed] ?? "{}");
+const sidesDir = readEnvironment("pictures") ?? "";
+const out = readEnvironment("picturesOut") ?? "";
+const renames: unknown = JSON.parse(readEnvironment("picturesRenamed") ?? "{}");
 
 async function picturesOf(browser: Browser, side: string, example: Example): Promise<Map<number, Buffer>> {
   const page = await openDocument(

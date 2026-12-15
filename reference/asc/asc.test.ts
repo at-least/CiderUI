@@ -132,16 +132,19 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
 });
 
 test("the page is given the spec's probes or tokens with the reader's own text", () => {
-  assert.ok(pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`));
+  assert.ok(
+    pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`),
+    'not so: pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`)',
+  );
   const call = pageCall("tokens", specs["tokens"] ?? probeSpec);
   assert.ok(call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json")`), call);
-  assert.ok(probeReader.startsWith("async function reader(probes) {") && probeReader.endsWith("}"));
+  assert.ok(probeReader.startsWith("async function reader(probes) {") && probeReader.endsWith("}"), probeReader);
 });
 
 test("a record holds the probes its readers read, and refuses one the result lacks", () => {
   const read = readOf("hover-row", handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader));
   const text = pageRecord(read, new Set(["title"]));
-  assert.ok(text.includes(`export const hoverRow = {`));
+  assert.ok(text.includes(`export const hoverRow = {`), text);
   assert.ok(
     text.includes(
       `    title: {\n      styles: {\n        "font-size": "24px",\n      },\n      box: { width: 120, height: 29.5 },\n`,
@@ -199,11 +202,17 @@ test("every record is what its readers read: each page a reader imports, each pr
   for (const file of files) {
     const module: unknown = await import(pathToFileURL(join(recordsDir, file)).href);
     const id = ident(file.replace(/\.ts$/, ""));
-    assert.ok(typeof module === "object" && module !== null && id in module);
+    assert.ok(
+      typeof module === "object" && module !== null && id in module,
+      'not so: typeof module === "object" && module !== null && id in module',
+    );
     const page: unknown = Object.entries(module).find(([key]) => key === id)?.[1];
-    assert.ok(typeof page === "object" && page !== null && "probes" in page);
+    assert.ok(
+      typeof page === "object" && page !== null && "probes" in page,
+      'not so: typeof page === "object" && page !== null && "probes" in page',
+    );
     const probes = page.probes;
-    assert.ok(typeof probes === "object" && probes !== null);
+    assert.ok(typeof probes === "object" && probes !== null, 'not so: typeof probes === "object" && probes !== null');
     assert.deepEqual(
       new Set(Object.keys(probes)),
       reads.asc.get(id),
@@ -279,6 +288,7 @@ test("save writes the record of a result that passes, marked generated, and noth
     readFileSync(join(dir, "hover-row.ts"), "utf8").includes(
       '    title: {\n      styles: {\n        "font-size": "24px",',
     ),
+    'not so: readFileSync(join(dir, "hover-row.ts"), "utf8").includes( \' title: {\\n styles: {\\n "font-size": "24px",\', )',
   );
 });
 

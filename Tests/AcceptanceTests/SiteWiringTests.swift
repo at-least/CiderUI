@@ -98,10 +98,9 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 
 @Test func aTextFieldsErrorLineDrawsTheAlertGlyphBeforeItsWords() {
   let got = TextField(id: "email", label: "Email", validity: .error("Wrong.")).render().html
-  #expect(
-    got.contains(#"<p id="email-error" class="cui-text-field-error"><svg"#)
-      && got.contains(#"aria-hidden="true""#) && got.hasSuffix("</svg>Wrong.</p>"),
-    "got: \(got)")
+  #expect(got.contains(#"<p id="email-error" class="cui-text-field-error"><svg"#), "got: \(got)")
+  #expect(got.contains(#"aria-hidden="true""#), "got: \(got)")
+  #expect(got.hasSuffix("</svg>Wrong.</p>"), "got: \(got)")
 }
 
 @Test func anOptionGroupChecksTheOptionOfItsValueAndLabelsEachRadio() {

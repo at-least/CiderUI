@@ -62,8 +62,11 @@ function interResult(deltaEm: number, inter0DeltaEm: number): Result {
 
 test("derive takes the browsers' mean delta from apple.com's letter-spacing", () => {
   const got = deriveTable(measured("Safari", 0.004), measured("Chrome", 0.002));
-  assert.ok(Math.abs(got.maxGap - 0.002) < 1e-12);
-  assert.ok(Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12);
+  assert.ok(Math.abs(got.maxGap - 0.002) < 1e-12, "not so: Math.abs(got.maxGap - 0.002) < 1e-12");
+  assert.ok(
+    Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12,
+    'not so: Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12',
+  );
   // apple.com's letter-spacing at each size less the 0.003em the two browsers average
   const want = [
     -0.013, -0.019, -0.025, 0.009, 0.008, 0.006, 0.004, 0.001, -0.003, -0.006, -0.008, -0.012, -0.018, -0.018,
@@ -72,7 +75,10 @@ test("derive takes the browsers' mean delta from apple.com's letter-spacing", ()
     got.rows,
     scale.map(({ size }, i) => ({ size, em: want[i] })),
   );
-  assert.ok(tableText(got.rows).includes("  { size: 12, em: -0.013 },\n  { size: 14, em: -0.019 },\n"));
+  assert.ok(
+    tableText(got.rows).includes("  { size: 12, em: -0.013 },\n  { size: 14, em: -0.019 },\n"),
+    'not so: tableText(got.rows).includes(" { size: 12, em: -0.013 },\\n { size: 14, em: -0.019 },\\n")',
+  );
 });
 
 test("table.ts is what derive writes from the recorded Safari and Chrome measurements", () => {
@@ -122,11 +128,13 @@ test("the tables write each size's deltas per weight and browser", () => {
     got.includes(
       "| 19px | Display | +0.0120 | +0.0020 / −0.0010 / +0.0000 | +0.0030 / −0.0010 / +0.0000 | +0.0130 |\n",
     ),
+    got,
   );
   assert.ok(
     got.includes(
       "\n\n| size | Δ at 400 | Δ at 600 | Inter alone at 400 | Inter alone at 600 |\n| ---: | ---: | ---: | ---: | ---: |\n| 12px | −0.0050 | −0.0050 | −0.0110 | −0.0110 |\n",
     ),
+    got,
   );
 });
 
@@ -168,6 +176,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   );
   assert.ok(
     got.pass && got.report.includes("PASS:") && got.report.includes(`the stack (${stack}): 0.0005em within 0.0015`),
+    'not so: got.pass && got.report.includes("PASS:") && got.report.includes(`the stack (${stack}): 0.0005em within 0.0015`)',
   );
   got = analyzeVerify(
     "Safari",
@@ -177,6 +186,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   );
   assert.ok(
     !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
+    'not so: !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`)',
   );
   got = analyzeVerify(
     "Safari",
@@ -184,7 +194,10 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
     stack,
     families,
   );
-  assert.ok(!got.pass && got.report.includes("NaN") && got.report.includes("FAIL:"));
+  assert.ok(
+    !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:"),
+    'not so: !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:")',
+  );
 });
 
 test("a mode is one of the three, never a default", () => {
@@ -326,7 +339,7 @@ test("verify reports each name's worst and passes on the stack's alone", () => {
     [kit],
   );
   assert.equal(edge.pass, false);
-  assert.ok(edge.report.includes("worst |Δ| the stack (-apple-system, Inter): 0.0015em OUTSIDE 0.0015\n"));
+  assert.ok(edge.report.includes("worst |Δ| the stack (-apple-system, Inter): 0.0015em OUTSIDE 0.0015\n"), edge.report);
 });
 
 test("inter reports Inter's distance and the letter-spacing it would need, and fails where it drew nothing", () => {
@@ -403,7 +416,10 @@ test("a run's record is the browser, the date, then what the page handed back, i
 });
 
 function objectOf(value: unknown): Record<string, unknown> {
-  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
+  assert.ok(
+    typeof value === "object" && value !== null && !Array.isArray(value),
+    'not so: typeof value === "object" && value !== null && !Array.isArray(value)',
+  );
   return Object.fromEntries(Object.entries(value));
 }
 

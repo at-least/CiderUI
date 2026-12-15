@@ -581,7 +581,7 @@ function stepOf(side: string, text: string): Step {
     const ramps = new Set(exact.map((step) => rampName(step.key)));
     assert.equal(ramps.size, 1, `${target.opaque} is a step of more than one ramp: ${[...ramps].join(", ")}`);
     const [first] = exact;
-    assert.ok(first !== undefined);
+    assert.ok(first !== undefined, "not so: first !== undefined");
     return first;
   }
   const at500 = (ramp: string): Lch => lch(toolkitValue(`${palettePrefix}${side}-${ramp}-500`));
