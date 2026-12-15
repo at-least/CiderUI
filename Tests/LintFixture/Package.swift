@@ -11,7 +11,7 @@ let strict: [SwiftSetting] = [
 
 let package = Package(
   name: "lint-fixture",
-  platforms: [.macOS(.v13)],
+  platforms: [.macOS(.v15)],
   dependencies: [
     .package(name: "ciderui", path: "../.."),
     .package(url: "https://github.com/newlix/TypedHTML.git", from: "0.11.0"),

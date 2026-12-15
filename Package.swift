@@ -17,8 +17,8 @@ let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "Typed
 
 let package = Package(
   name: "ciderui",
-  // TypedHTML's floor (its Hx timings are Duration).
-  platforms: [.macOS(.v13)],
+  // The standard's floor (OneGate's: Mutex is from macOS 15 on); a site's is no lower.
+  platforms: [.macOS(.v15)],
   products: [
     .library(name: "CiderSite", targets: ["CiderSite"]),
     .library(name: "CiderConsole", targets: ["CiderConsole"]),
