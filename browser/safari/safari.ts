@@ -190,7 +190,12 @@ async function readCase(
     return;
   }
   const driver = safariDriver(browser, target);
+  // said before each step, so a run safaridriver stops answering names the case and the step it was on
+  const say = (step: string): void => {
+    console.error(`safari ${target}: ${look.part} ${testCase.name}: ${step}`);
+  };
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
+  say("loading its page");
   await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
   try {
     await driver.resize(selection.first, testCase.height);
@@ -204,11 +209,15 @@ async function readCase(
   for (const { reason } of selection.unread) {
     skip(tally, reason);
   }
+  say(
+    driver.pressBound === null ? "readying the page" : "readying the page, a warm-up touch on a bare corner included",
+  );
   await ready(driver, { touch: testCase.touch, forcedColors: false });
   if (target === "mac") {
     await rest(driver);
   }
   const failures: string[] = [];
+  say(`reading its checks at ${[...selection.steps.keys()].join(", ")}px`);
   try {
     await runCase(driver, look, testCase, selection.first, selection.steps, ({ pass, message }) => {
       if (!pass) {
