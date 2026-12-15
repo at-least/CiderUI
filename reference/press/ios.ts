@@ -12,8 +12,8 @@ import {
   lockedScreen,
   macScreen,
   macScreenLocked,
+  onDevice,
   onScreen,
-  prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { isObject } from "../asc/asc.ts";
@@ -283,25 +283,26 @@ async function main(write: boolean): Promise<void> {
     if (macScreenLocked()) {
       return undefined;
     }
-    const udid = prepareDevice(root);
-    const runtime = deviceRuntime(udid);
-    const browser = await openSafari(held, { target: "ios", device: udid });
-    try {
-      const pages: Record<string, PageReading> = {};
-      for (const spec of specs(address.port)) {
-        pages[spec.name] = await readPage(browser, spec);
+    return onDevice(root, async (udid) => {
+      const runtime = deviceRuntime(udid);
+      const browser = await openSafari(held, { target: "ios", device: udid });
+      try {
+        const pages: Record<string, PageReading> = {};
+        for (const spec of specs(address.port)) {
+          pages[spec.name] = await readPage(browser, spec);
+        }
+        return {
+          browser: `Safari ${String(browser.capabilities.browserVersion)} on the iOS ${runtime} simulator's iPhone`,
+          date: new Date().toISOString(),
+          pages,
+        };
+      } finally {
+        // a session the simulator ended already is no failure of its own: the error that ended it is the run's
+        await browser.deleteSession().catch((error: unknown) => {
+          console.error("ios: ending the session:", error instanceof Error ? error.message : String(error));
+        });
       }
-      return {
-        browser: `Safari ${String(browser.capabilities.browserVersion)} on the iOS ${runtime} simulator's iPhone`,
-        date: new Date().toISOString(),
-        pages,
-      };
-    } finally {
-      // a session the simulator ended already is no failure of its own: the error that ended it is the run's
-      await browser.deleteSession().catch((error: unknown) => {
-        console.error("ios: ending the session:", error instanceof Error ? error.message : String(error));
-      });
-    }
+    });
   });
   server.close();
   if (result === undefined) {

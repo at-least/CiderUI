@@ -123,7 +123,30 @@ export function chooseDevice(
   return { create: newest.identifier };
 }
 
-export function prepareDevice(checkout: string): string {
+// a run that boots the device shuts it down when it ends, however it ended; one booted before it is left on, as
+// someone else's
+export function bootsDevice(chosen: ReturnType<typeof chooseDevice>): boolean {
+  return !("device" in chosen) || chosen.device.state !== "Booted";
+}
+
+// the work runs on the device, then what the device was given back is given back: one this run booted is shut down,
+// failed or stopped by a signal (whose handler's process.exit runs the exit listener), a SIGKILL alone leaving it on
+export async function holdDevice<T>(
+  udid: string,
+  giveBack: () => void,
+  work: (udid: string) => Promise<T>,
+): Promise<T> {
+  process.once("exit", giveBack);
+  try {
+    return await work(udid);
+  } finally {
+    process.off("exit", giveBack);
+    giveBack();
+  }
+}
+
+// the checkout's iPhone, booted and set for Safari's automation, light for the work's length (decision 35)
+export async function onDevice<T>(checkout: string, work: (udid: string) => Promise<T>): Promise<T> {
   const name = deviceName(checkout);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
   const chosen = chooseDevice(parseSimctl(listed), name);
@@ -131,14 +154,34 @@ export function prepareDevice(checkout: string): string {
     "device" in chosen
       ? chosen.device.udid
       : run("xcrun", ["simctl", "create", name, deviceType, chosen.create]).trim();
-  if (!("device" in chosen) || chosen.device.state !== "Booted") {
+  const bootedHere = bootsDevice(chosen);
+  if (bootedHere) {
     run("xcrun", ["simctl", "boot", udid]);
   }
-  // the console follows the system's appearance (decision 35); a case reads a light page, as Playwright's are
-  run("xcrun", ["simctl", "ui", udid, "appearance", "light"]);
-  const automation = ["com.apple.mobilesafari", "RemoteAutomationEnabled", "-bool", "true"];
-  run("xcrun", ["simctl", "spawn", udid, "defaults", "write", ...automation]);
-  return udid;
+  const appearance = bootedHere ? "light" : run("xcrun", ["simctl", "ui", udid, "appearance"]).trim();
+  return holdDevice(
+    udid,
+    () => {
+      giveBackDevice(udid, bootedHere ? { shutDown: true } : { appearance });
+    },
+    async () => {
+      run("xcrun", ["simctl", "ui", udid, "appearance", "light"]);
+      const automation = ["com.apple.mobilesafari", "RemoteAutomationEnabled", "-bool", "true"];
+      run("xcrun", ["simctl", "spawn", udid, "defaults", "write", ...automation]);
+      return work(udid);
+    },
+  );
+}
+
+// logged, not thrown, so the error that ended the run stays the one it reports
+function giveBackDevice(udid: string, back: { readonly shutDown: true } | { readonly appearance: string }): void {
+  const args = "shutDown" in back ? ["shutdown", udid] : ["ui", udid, "appearance", back.appearance];
+  const result = spawnSync("xcrun", ["simctl", ...args], { encoding: "utf8" });
+  if (result.status !== 0) {
+    console.error(
+      `safari: xcrun simctl ${args.join(" ")} failed, so the simulator is left as the run set it: ${result.stderr.trim()}`,
+    );
+  }
 }
 
 const appearanceScript = 'tell application "System Events" to tell appearance preferences to';
@@ -394,11 +437,10 @@ async function runTarget(target: Target, looks: readonly PlannedLook[], checkout
       macScreenLocked()
         ? { refused: lockedScreen }
         : {
-            tally: await runSafari(
-              held,
-              target === "mac" ? { target } : { target, device: prepareDevice(root) },
-              looks,
-            ),
+            tally:
+              target === "mac"
+                ? await runSafari(held, { target }, looks)
+                : await onDevice(root, async (device) => runSafari(held, { target, device }, looks)),
           },
     ),
   );

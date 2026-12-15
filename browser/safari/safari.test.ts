@@ -8,8 +8,10 @@ import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import {
   type Appearance,
+  bootsDevice,
   chooseDevice,
   deviceName,
+  holdDevice,
   holdLight,
   holdLock,
   lockedScreen,
@@ -432,4 +434,33 @@ test("a target whose record cannot be written is refused naming the file, the er
     recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })),
     /^Error: the run's record was not written to .*file\/safari\.jsonl: /,
   );
+});
+
+test("a run boots the device unless it was booted before, which it leaves on", () => {
+  const device = { name: "ciderui-CiderUI", udid: "U", isAvailable: true };
+  assert.equal(bootsDevice({ device: { ...device, state: "Booted" } }), false, "a device booted before is someone's");
+  assert.equal(bootsDevice({ device: { ...device, state: "Shutdown" } }), true, "a device shut down is booted");
+  assert.equal(bootsDevice({ create: "iOS-27-2" }), true, "a device created is booted");
+});
+
+test("the device is given back however the work ended: done, failed, or stopped by a signal's process.exit", async () => {
+  const listeners = process.listenerCount("exit");
+  const given: string[] = [];
+  const giveBack = (udid: string) => (): void => {
+    given.push(udid);
+  };
+  assert.equal(await holdDevice("A", giveBack("A"), async () => Promise.resolve(1)), 1);
+  await assert.rejects(
+    holdDevice("B", giveBack("B"), async () => Promise.reject(new Error("failed"))),
+    /failed/,
+  );
+  await holdDevice("C", giveBack("C"), async () => {
+    // what process.exit runs, which onScreen's signal handler calls before any finally could
+    const onExit = process.listeners("exit").at(-1);
+    assert.ok(onExit !== undefined, "an exit listener gives the device back while the work runs");
+    onExit.call(process, 1);
+    return Promise.resolve(1);
+  });
+  assert.deepEqual(given, ["A", "B", "C", "C"], "each work's device, a failed one's too, and on exit");
+  assert.equal(process.listenerCount("exit"), listeners, "no exit listener is left behind");
 });

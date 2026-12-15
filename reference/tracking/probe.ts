@@ -15,14 +15,7 @@ import { chromium, firefox } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { openSafari } from "../../browser/safari/safari.ts";
-import {
-  lockedScreen,
-  macScreen,
-  macScreenLocked,
-  onScreen,
-  prepareDevice,
-  stopSignals,
-} from "../../scripts/safari.ts";
+import { lockedScreen, macScreen, macScreenLocked, onDevice, onScreen, stopSignals } from "../../scripts/safari.ts";
 import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
@@ -102,35 +95,37 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
     if (macScreenLocked()) {
       throw new Error(`tracking: ${lockedScreen}`);
     }
-    const browser = await openSafari(
-      held,
-      name === "safari" ? { target: "mac" } : { target: "ios", device: prepareDevice(root) },
-    );
-    try {
-      await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
-      await browser.url(page);
-      const capabilities = browser.capabilities;
-      const platform = "safari:platformVersion" in capabilities ? String(capabilities["safari:platformVersion"]) : "";
-      const label =
-        `safari ${capabilities.browserVersion ?? ""} on ${capabilities.platformName ?? ""} ${platform}`.trim();
-      // Safari's Error.stack names its functions and never its message: a message the stack lacks is put before it
-      const reply: unknown = await browser.executeScript(
-        `return (${expr}).then((v) => ({ json: JSON.stringify(v) }), (e) => ({ error: e instanceof Error && e.stack && !e.stack.includes(e.message) ? String(e) + "\\n" + e.stack : String((e && e.stack) || e) }));`,
-        [],
-      );
-      if (typeof reply !== "object" || reply === null) {
-        throw new Error(`${name}: the page gave no reply`);
+    const read = async (target: Parameters<typeof openSafari>[1]): Promise<{ label: string; json: string }> => {
+      const browser = await openSafari(held, target);
+      try {
+        await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
+        await browser.url(page);
+        const capabilities = browser.capabilities;
+        const platform = "safari:platformVersion" in capabilities ? String(capabilities["safari:platformVersion"]) : "";
+        const label =
+          `safari ${capabilities.browserVersion ?? ""} on ${capabilities.platformName ?? ""} ${platform}`.trim();
+        // Safari's Error.stack names its functions and never its message: a message the stack lacks is put before it
+        const reply: unknown = await browser.executeScript(
+          `return (${expr}).then((v) => ({ json: JSON.stringify(v) }), (e) => ({ error: e instanceof Error && e.stack && !e.stack.includes(e.message) ? String(e) + "\\n" + e.stack : String((e && e.stack) || e) }));`,
+          [],
+        );
+        if (typeof reply !== "object" || reply === null) {
+          throw new Error(`${name}: the page gave no reply`);
+        }
+        if ("error" in reply) {
+          throw new Error(`${name}: ${String(reply.error)}`);
+        }
+        if (!("json" in reply) || typeof reply.json !== "string") {
+          throw new Error(`${name}: the page gave no JSON text`);
+        }
+        return { label, json: reply.json };
+      } finally {
+        await browser.deleteSession();
       }
-      if ("error" in reply) {
-        throw new Error(`${name}: ${String(reply.error)}`);
-      }
-      if (!("json" in reply) || typeof reply.json !== "string") {
-        throw new Error(`${name}: the page gave no JSON text`);
-      }
-      return { label, json: reply.json };
-    } finally {
-      await browser.deleteSession();
-    }
+    };
+    return name === "safari"
+      ? read({ target: "mac" })
+      : onDevice(root, async (device) => read({ target: "ios", device }));
   });
 }
 
