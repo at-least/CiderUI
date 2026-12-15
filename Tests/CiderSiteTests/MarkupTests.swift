@@ -138,12 +138,51 @@ func noExampleWritesAThemeSlotsUtility(set: String) throws {
   )
 }
 
-/// An attribute no rule of the set names is the page's own (a button's `ScriptData`), and not read.
 @Test(arguments: ["site", "console"])
 func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
-  let css = try repositoryFile("dist/\(set).css")
+  let read = dataValuesNoRuleSelects(
+    css: try repositoryFile("dist/\(set).css"),
+    markup: try markup(of: set))
+  #expect(read.rules > 0, "no data-* selector read from dist/\(set).css")
+  #expect(
+    read.unread == [],
+    "dist/\(set).css has [data-*] selectors not on a .cui- class's compound, which this test does not read: read their form in dataValuesNoRuleSelects"
+  )
+  #expect(
+    read.unselected == [],
+    "a data-* value no rule of the element's classes in dist/\(set).css selects: give the part's enum a case the stylesheet selects, or the stylesheet a rule for it"
+  )
+}
+
+@Test func aDataValueOfADrawingNameNoRuleOfTheSetNamesIsRefused() {
+  let read = dataValuesNoRuleSelects(
+    css: ".cui-a[data-variant=filled]{color:red}",
+    markup: [
+      (
+        "planted.html",
+        startTags(
+          in:
+            #"<a class="cui-a" data-variant="filled" data-color="error" data-confirm-color="x"><b class="cui-a" data-variant="danger">"#
+        )
+      )
+    ])
+  #expect(
+    read.unselected == [
+      #"planted.html: <a class="cui-a" data-color="error">: none of its classes takes data-color"#,
+      #"planted.html: <b class="cui-a" data-variant="danger">: cui-a takes "filled""#,
+    ])
+}
+
+/// What `eachDataValueOnAKitClassIsOneThatClassSelects` finds. A name of `drawingNames`, or one a rule of the sheet
+/// names, is read on every element of a kit class, so a value no rule selects draws the default silently and is
+/// refused; any other attribute is the page's own (a button's `ScriptData`, a confirm's script data) and not read.
+func dataValuesNoRuleSelects(css: String, markup: [(path: String, tags: [StartTag])])
+  -> (
+    unread: [String], unselected: [String], rules: Int
+  )
+{
   var selected: Set<String> = []
-  var named: Set<String> = []
+  var named: Set<String> = drawingNames
   var takes: [String: Set<String>] = [:]
   let compounds = css.matches(
     of: /\.(cui-[a-z0-9-]+)((?:\.cui-[a-z0-9-]+)*)((?:\[data-[a-z-]+(?:=[^\]]*)?\])+)/)
@@ -151,11 +190,12 @@ func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
   let unread = css.matches(of: /\[data-([a-z-]+)/).filter { attribute in
     !["label", "empty"].contains(attribute.output.1)
       && !read.contains { $0.contains(attribute.range.lowerBound) }
+  }.map { attribute in
+    let from =
+      css.index(attribute.range.lowerBound, offsetBy: -40, limitedBy: css.startIndex)
+      ?? css.startIndex
+    return String(css[from..<attribute.range.upperBound])
   }
-  #expect(
-    unread.isEmpty,
-    "dist/\(set).css has a [data-*] selector not on a .cui- class's compound, which this test does not read: read its form here"
-  )
   for selector in compounds {
     let classes =
       [String(selector.output.1)]
@@ -172,9 +212,8 @@ func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
       }
     }
   }
-  #expect(!named.isEmpty, "no data-* selector read from dist/\(set).css")
   var unselected: [String] = []
-  for (path, tags) in try markup(of: set) {
+  for (path, tags) in markup {
     for tag in tags {
       let kit = tag.classes.filter { $0.hasPrefix("cui-") }
       guard !kit.isEmpty else { continue }
@@ -196,11 +235,11 @@ func eachDataValueOnAKitClassIsOneThatClassSelects(set: String) throws {
       }
     }
   }
-  #expect(
-    unselected == [],
-    "a data-* value no rule of the element's classes in dist/\(set).css selects: give the part's enum a case the stylesheet selects, or the stylesheet a rule for it"
-  )
+  return (unread, unselected, compounds.count)
 }
+
+/// The data-* names a part writes for its look, each value of which draws through a rule of its own.
+let drawingNames: Set<String> = ["data-variant", "data-size", "data-color", "data-state"]
 
 /// `eachKitClassAnExampleWritesIsOneOfItsSets` reads a class's set off its folder.
 @Test func noClassIsNamedByBothSetsParts() throws {
