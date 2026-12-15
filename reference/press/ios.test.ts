@@ -45,11 +45,31 @@ test("apple.com's pills draw no :active under a held finger, and its pages carry
   }
 });
 
-test("the home hero's pills match :hover under the finger and draw their hover's fill, which rule 5 keeps behind (hover: hover)", () => {
-  for (const probe of ["button", "button.secondary"]) {
-    for (const reading of readings(page("home"), probe)) {
-      assert.equal(reading.held.hover, true);
-      assert.equal(reading.held.styles["background-color"], "rgb(0, 118, 223)");
+test("apple.com's pills match neither :active nor :hover under a held finger and draw what they draw at rest, held and lifted", () => {
+  for (const name of ["home", "store"]) {
+    const read = page(name);
+    for (const probe of Object.keys(read.probes)) {
+      for (const reading of readings(read, probe)) {
+        assert.equal(reading.held.hover, false, `${reading.html}: :hover under the finger`);
+        assert.deepEqual(
+          reading.held.styles,
+          reading.rest.styles,
+          `${reading.html}: held, it draws other than at rest`,
+        );
+        assert.deepEqual(
+          reading.lifted.styles,
+          reading.rest.styles,
+          `${reading.html}: lifted, it draws other than at rest`,
+        );
+      }
+    }
+  }
+});
+
+test("the control's button matches :hover under the finger and after it, so apple.com's pills matching none is their page's", () => {
+  for (const name of ["control-listening", "control-silent"]) {
+    for (const reading of readings(page(name), "button")) {
+      assert.equal(reading.lifted.hover, true, `${name}: no :hover after the lift`);
     }
   }
 });

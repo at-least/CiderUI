@@ -257,8 +257,17 @@ async function readPage(browser: Browser, spec: Spec): Promise<PageReading> {
   for (const target of spec.targets) {
     const readings: (Reading | null)[] = [];
     for (let attempt = 0; attempt < tries; attempt += 1) {
+      // said before each step, so a run Safari ends names the page and the target it was on
+      const at = `${spec.name} ${target.probe} try ${String(attempt + 1)} of ${String(tries)}`;
+      console.error(`ios: ${at}: loading ${spec.url}`);
       await load(browser, spec);
-      readings.push(await readTarget(browser, target));
+      const reading = await readTarget(browser, target);
+      console.error(
+        reading === null
+          ? `ios: ${at}: no element matches ${target.select}`
+          : `ios: ${at}: held ${String(reading.heldMs)} ms, :active ${String(reading.held.active)} held, ${String(reading.lifted.active)} lifted`,
+      );
+      readings.push(reading);
     }
     probes[target.probe] = readings;
   }
