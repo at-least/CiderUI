@@ -1,0 +1,24 @@
+https://github.com/at-least/CiderUI/actions/runs/49687225745
+-- Linux
+Fetching https://github.com/at-least/OneGate.git
+Fetching https://github.com/swiftlang/swift-syntax.git
+[1/1152] Fetching onegate
+[1153/83970] Fetching onegate, swift-syntax
+Fetched https://github.com/at-least/OneGate.git (4.08s)
+Fetched https://github.com/swiftlang/swift-syntax.git (4.12s)
+Creating working copy for https://github.com/at-least/OneGate.git
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Working copy of https://github.com/at-least/OneGate.git resolved at 0.27.1
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 604.0.0
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the files meet the standard (21s)
+gate: its own tests passed (7s)
+ciderui: packages passed (3s)
+ciderui: source-rules passed (0s)
+ciderui: dist passed (1s)
+ciderui: build passed (77s)
+ciderui: test-list passed (0s)
+it came to no end of its own: it was ended after 60 minutes, or failed before its steps
+-- macOS
+macOS, Swift 6.4.2: ciderui; left to Linux: ciderui/browsers ciderui/linux
+it passed
