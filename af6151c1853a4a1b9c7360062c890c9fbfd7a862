@@ -1,0 +1,44 @@
+https://github.com/at-least/CiderUI/actions/runs/49685508731
+-- macOS
+Fetching https://github.com/at-least/OneGate.git
+Fetching https://github.com/swiftlang/swift-syntax.git
+[1/1137] Fetching onegate
+[832/83955] Fetching onegate, swift-syntax
+Fetched https://github.com/at-least/OneGate.git (1.17s)
+[7454/82818] Fetching swift-syntax
+Fetched https://github.com/swiftlang/swift-syntax.git (5.15s)
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Creating working copy for https://github.com/at-least/OneGate.git
+Working copy of https://github.com/at-least/OneGate.git resolved at 0.27.0
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 604.0.0
+Downloading package prebuilt https://download.swift.org/prebuilts/swift-syntax/604.0.0/swiftlang-6.4.2.1.9-macosx27.2-MacroSupport.zip
+Downloaded https://download.swift.org/prebuilts/swift-syntax/604.0.0/swiftlang-6.4.2.1.9-macosx27.2-MacroSupport.zip (0.21s)
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the files meet the standard (46s)
+gate: its own tests passed (24s)
+ciderui: packages passed (9s)
+ciderui: source-rules passed (0s)
+ciderui: dist passed (2s)
+ciderui: build passed (103s)
+ciderui: test-list passed (4s)
+ciderui: unit passed (8s)
+ciderui: audit passed (0s)
+ciderui: examples passed (1s)
+ciderui: AcceptanceTests: 169 tests ran
+ciderui: AcceptanceTests passed (2s)
+ciderui: CiderConsoleTests: 15 tests ran
+ciderui: CiderConsoleTests passed (2s)
+ciderui: CiderIconsTests: 9 tests ran
+ciderui: CiderIconsTests passed (3s)
+ciderui: CiderSiteTests: 50 tests ran
+ciderui: CiderSiteTests passed (3s)
+ciderui: SourceRulesTests: 26 tests ran
+ciderui: SourceRulesTests passed (11s)
+ciderui: compile-fail passed (45s)
+ciderui: plugin passed (48s)
+ciderui: browsers failed after 2s: Cannot read properties of undefined (reading 'trim')
+npm run pw ended with exit status 1 and left no report.json the gate reads (Error Domain=NSCocoaErrorDomain Code=260 "The file “report.json” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/var/folders/5n/5t77mfb93jd7q8v9s6f0dn0m0000gn/T/gate-CiderUI-1245-ciderui-DDE550E5-4E95-4D3E-8920-27D5FFF599CE/report.json, NSURL=file:///var/folders/5n/5t77mfb93jd7q8v9s6f0dn0m0000gn/T/
+ciderui: linux failed after 0s: all it printed: /Users/runner/.cache/onegate/failures/CiderUI-2026-12-16-004755-6046.txt
+linux: missing the swift.org toolchain 6.4.2 at /Users/runner/Library/Developer/Toolchains/swift-6.4.2-RELEASE.xctoolchain: install it from https://www.swift.org/install/macos/
+scripts/linux.sh ended with exit status 1: the products do not cross-compile with the Static Linux SDK, or the tests fail in Docker's swift image
+gate: failed at ciderui/browsers ciderui/linux
