@@ -5,6 +5,22 @@ import OneGate
 let distRewrote = "dist: rewrote "
 
 /// dist/, the Zola theme's sheet and CiderLint's tables of slots and kit names, built from the tree: one it wrote again was stale.
+/// The packages package-lock.json pins, installed by `npm ci` where node_modules was installed from another lockfile or
+/// none, as in a fresh worktree: every check and step past this one reads them. OneGate installs them with its standard,
+/// which a run skips when the files met it already, and `gate reads` skips always. The lockfile it installed from is
+/// kept beside them, so an unchanged one installs nothing.
+func installTheLockedPackages() throws {
+  let lock = "package-lock.json"
+  let installedFrom = "node_modules/.ciderui-installed-from-package-lock.json"
+  let wanted = try Data(contentsOf: URL(fileURLWithPath: lock))
+  if (try? Data(contentsOf: URL(fileURLWithPath: installedFrom))) == wanted {
+    return
+  }
+  _ = try passing(
+    ["npm", "ci", "--no-audit", "--no-fund"], fix: "npm ci failed: mend what it printed above")
+  try wanted.write(to: URL(fileURLWithPath: installedFrom))
+}
+
 func refuseAStaleDist() throws {
   let output = try passing(
     ["node", "scripts/dist.ts"], fix: "npm run dist failed: mend the error above")

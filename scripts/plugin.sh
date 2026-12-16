@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # Decision 104: a site's target taking CiderLint fails its build on a cui- name and on a theme slot's utility, each
 # line naming what to write, and on nothing else. TypedHTML decision 60: a target building with CiderSite that applies
-# TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. Run by the Swift gate
-# on macOS and by linux.sh in the container. A test target applying both builds with a cui- class the kit writes and a
+# TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. Run by the gate's
+# plugin step on each system. A test target applying both builds with a cui- class the kit writes and a
 # planted one on a marked line; one naming a class the kit renamed fails at it.
 set -euo pipefail
 # -P: the compiler names the file by its physical path, so a checkout reached through a symlink compares that one.
 cd -P "$(dirname "$0")/.."
 fixture=Tests/LintFixture
 page=$(grep -n 'name: "Page"' "$fixture/Package.swift" | cut -d: -f1)
+# SwiftPM names a package reached by its path after its folder, lowercased: a worktree's own folder name, not ciderui
+kit=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
 want=(
   "$fixture/Sources/Site/Planted.swift:2: error: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
   "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"
   "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer (0.10.0) and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
-  "$fixture/Package.swift:$page: error: target Page depends on ciderui, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"ciderui\") to its plugins:"
+  "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins:"
 )
 if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target SiteTests 2>&1); then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
