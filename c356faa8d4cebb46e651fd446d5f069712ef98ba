@@ -1,0 +1,70 @@
+https://github.com/at-least/CiderUI/actions/runs/49775244875
+-- Linux
+Linux, Swift 6.4.3: ciderui; left to macOS: ciderui/unit-mac
+it passed
+-- macOS
+ciderui: unit failed after 15s: all it printed: /Users/runner/.cache/onegate/failures/CiderUI-2026-12-16-103406-DEF2.txt
+-- its last lines
+solved at 0.28.0
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 604.0.0
+Downloading package prebuilt https://download.swift.org/prebuilts/swift-syntax/604.0.0/swiftlang-6.4.2.1.9-macosx27.2-MacroSupport.zip
+Downloaded https://download.swift.org/prebuilts/swift-syntax/604.0.0/swiftlang-6.4.2.1.9-macosx27.2-MacroSupport.zip (1.05s)
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the files meet the standard (43s)
+gate: its own tests passed (18s)
+ciderui: packages passed (5s)
+ciderui: source-rules passed (0s)
+ciderui: dist passed (1s)
+ciderui: build passed (91s)
+ciderui: test-list passed (4s)
+ciderui: unit failed after 15s: all it printed: /Users/runner/.cache/onegate/failures/CiderUI-2026-12-16-103406-DEF2.txt
+(246 of the 276 lines printed are left out, 0 of them marked as a failure's)
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13966.425625
+
+✖ failing tests:
+
+test at browser/harness/run.test.ts:349:1
+✖ a held press is judged where its read came within the bound, and taken again where it did not, its spans the failure (1155.458375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record was/. Input:
+
+  'Error: console-table fixture at 1200px: td pressed: each press was down 360, 433, 357 ms before its read, past the 300 ms the press record was, where Safari draws a long press: no answer about the part'
+
+      at async TestContext.<anonymous> (file:///Users/runner/work/CiderUI/CiderUI/browser/harness/run.test.ts:358:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: console-table fixture at 1200px: td pressed: each press was down 360, 433, 357 ms before its read, past the 300 ms the press record was, where Safari draws a long press: no answer about the part
+        at heldPress (file:///Users/runner/work/CiderUI/CiderUI/browser/harness/run.ts:115:9)
+        at async runCase (file:///Users/runner/work/CiderUI/CiderUI/browser/harness/run.ts:74:16)
+        at async runOn (file:///Users/runner/work/CiderUI/CiderUI/browser/harness/run.test.ts:266:3)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (file:///Users/runner/work/CiderUI/CiderUI/browser/harness/run.test.ts:358:3)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    expected: /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record was/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+node --test browser/docs/pointers.test.ts browser/docs/readme.test.ts browser/harness/built.test.ts browser/harness/harness.test.ts browser/harness/names.test.ts browser/harness/run.test.ts browser/harness/select.test.ts browser/lucide/lucide.test.ts browser/pictures/verdict.test.ts browser/rules/verdict.test.ts and 11 more words ended with exit status 1: fix what each failing test names (✖ above)
+ciderui: unit-mac passed (4s)
+ciderui: audit passed (1s)
+ciderui: examples passed (2s)
+ciderui: AcceptanceTests: 169 tests ran
+ciderui: AcceptanceTests passed (2s)
+ciderui: CiderConsoleTests: 15 tests ran
+ciderui: CiderConsoleTests passed (3s)
+ciderui: CiderIconsTests: 9 tests ran
+ciderui: CiderIconsTests passed (3s)
+ciderui: CiderSiteTests: 50 tests ran
+ciderui: CiderSiteTests passed (3s)
+ciderui: SourceRulesTests: 26 tests ran
+ciderui: SourceRulesTests passed (14s)
+ciderui: compile-fail passed (57s)
+ciderui: plugin passed (57s)
+ciderui: browsers not run here, as it is left to Linux
+ciderui: linux not run here, as it is left to Linux
+gate: failed at ciderui/unit
