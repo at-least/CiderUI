@@ -7,7 +7,7 @@ import OneGate
     gateMain(
       on: [.linux, .macOS],
       test: TestCommand { _ in
-        // the browsers' container, the Swift builds and the Linux volume share the machine's cores
+        // the browsers' container and the Swift builds share the machine's cores
         try holdTheGateLock(named: "ciderui")
         return [ciderui]
       })
