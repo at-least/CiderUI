@@ -344,7 +344,12 @@ test("a target's line holds its commit, its tree and its tally with each skip's 
 
 test("each target's run appends its line, a tally's, a locked screen's or a thrown error's, and the error is thrown on", async (context) => {
   const record = join(scratch(context), "safari.jsonl");
-  const run = { record, target: "mac", checkout: { head: "c0ffee", tree: "7ee", changed: false } } as const;
+  const run = {
+    record,
+    target: "mac",
+    checkout: { head: "c0ffee", tree: "7ee", changed: false },
+    now: () => new Date(),
+  } as const;
   const tally = (failed: number): Tally => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
   assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(0) })), true);
   assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(1) })), false);
@@ -368,16 +373,23 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
   );
 });
 
-test("a target's record holds the seconds its run took, to a tenth", async (context) => {
+test("a target's record holds when its run started and the seconds it took, to a tenth", async (context) => {
   const record = join(scratch(context), "safari.jsonl");
-  const run = { record, target: "mac", checkout: { head: "c", tree: "t", changed: false } } as const;
+  let time = new Date("2026-01-02T03:04:05.000Z");
+  const run = {
+    record,
+    target: "mac",
+    checkout: { head: "c", tree: "t", changed: false },
+    now: () => time,
+  } as const;
   await recordTarget(run, async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 250);
-    });
-    return { refused: lockedScreen };
+    time = new Date("2026-01-02T03:05:06.460Z");
+    return Promise.resolve({ refused: lockedScreen });
   });
-  assert.match(readFileSync(record, "utf8"), /"seconds":0\.[23],/);
+  assert.equal(
+    readFileSync(record, "utf8"),
+    `{"started":"2026-01-02T03:04:05.000Z","head":"c","tree":"t","changed":false,"target":"mac","seconds":61.5,"refused":${JSON.stringify(lockedScreen)}}\n`,
+  );
 });
 
 test("a target whose record cannot be written is refused naming the file, the error that ended the run said with it", async (context) => {
@@ -387,6 +399,7 @@ test("a target whose record cannot be written is refused naming the file, the er
     record: join(dir, "file", "safari.jsonl"),
     target: "mac",
     checkout: { head: "c", tree: "t", changed: false },
+    now: () => new Date(),
   } as const;
   await assert.rejects(
     recordTarget(run, async () => Promise.reject(new Error("safaridriver did not answer in 120s"))),
@@ -561,11 +574,13 @@ test("on the iPhone each case reads in a session of its own, so a finger one cas
 
 test("a command the driver never answers is given up after the bound, naming the case, its step and the command", async (t) => {
   const driver = await standInDriver(t);
+  // the session opens and ends within a bound no slow machine reaches: the short one is the unanswered command's alone
+  const ample = 60_000;
   const bound = 400;
   const failures: string[] = [];
   const started = performance.now();
   await readEachCase(
-    driver.open(bound),
+    driver.open(ample),
     "one each",
     [
       {
@@ -573,7 +588,17 @@ test("a command the driver never answers is given up after the bound, naming the
         read: async (browser, step) => {
           driver.state.stall = true;
           step("readying the page, a warm-up touch on a bare corner included");
-          await browser.performActions(touch("pointerDown"));
+          assert.equal(
+            browser.options.connectionRetryTimeout,
+            ample,
+            "the session does not carry the bound it opened with",
+          );
+          browser.options.connectionRetryTimeout = bound;
+          try {
+            await browser.performActions(touch("pointerDown"));
+          } finally {
+            browser.options.connectionRetryTimeout = ample;
+          }
         },
       },
     ],

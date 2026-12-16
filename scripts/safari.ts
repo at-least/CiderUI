@@ -272,11 +272,13 @@ interface Recorded {
   readonly record: string;
   readonly target: Target;
   readonly checkout: Checkout;
+  // read as the run starts and as it ends, for the line's start and its seconds
+  readonly now: () => Date;
 }
 
 // the target's own result is said before its line is appended, so a record not written hides neither
 export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>): Promise<boolean> {
-  const started = new Date();
+  const started = recorded.now();
   let outcome: Outcome;
   let thrown: unknown;
   try {
@@ -285,7 +287,7 @@ export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>)
     thrown = error;
     outcome = { error: error instanceof Error ? error.message : String(error) };
   }
-  const seconds = Math.round((Date.now() - started.getTime()) / 100) / 10;
+  const seconds = Math.round((recorded.now().getTime() - started.getTime()) / 100) / 10;
   if ("tally" in outcome) {
     report(recorded.target, outcome.tally, seconds);
   } else if ("refused" in outcome) {
@@ -323,7 +325,7 @@ async function runTarget(
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
-  return recordTarget({ record: safariRecord, target, checkout }, async () =>
+  return recordTarget({ record: safariRecord, target, checkout, now: () => new Date() }, async () =>
     onScreen(screen, stopSignals, async (held) => {
       if (macScreenLocked()) {
         return { refused: lockedScreen };
