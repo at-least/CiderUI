@@ -92,7 +92,9 @@ test("a scratch directory is removed when its test ends", () => {
 });
 
 test("no test makes a directory under the system's temporary one but through scratchDirectory, which removes it", () => {
-  const own = globSync("{test,reference}/**/*.ts", { cwd: root }).filter(
+  const read = globSync("{browser,reference}/**/*.ts", { cwd: root });
+  assert.ok(read.includes("browser/scripts/scripts.test.ts"), "the glob reads no test file: point it at the tests");
+  const own = read.filter(
     (file) => file !== "browser/harness/scratch.ts" && /\btmpdir\(/.test(readFileSync(join(root, file), "utf8")),
   );
   assert.deepEqual(own, [], "write scratchDirectory(context, prefix) (browser/harness/scratch.ts) in each");
