@@ -1,0 +1,46 @@
+https://github.com/at-least/CiderUI/actions/runs/49697093557
+-- Linux
+Fetching https://github.com/swiftlang/swift-syntax.git
+Fetching https://github.com/at-least/OneGate.git
+[1/1161] Fetching onegate
+[1162/83979] Fetching onegate, swift-syntax
+Fetched https://github.com/at-least/OneGate.git (4.39s)
+Fetched https://github.com/swiftlang/swift-syntax.git (4.42s)
+Creating working copy for https://github.com/at-least/OneGate.git
+Creating working copy for https://github.com/swiftlang/swift-syntax.git
+Working copy of https://github.com/at-least/OneGate.git resolved at 0.27.1
+Working copy of https://github.com/swiftlang/swift-syntax.git resolved at 604.0.0
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the files meet the standard (24s)
+gate: its own tests passed (10s)
+ciderui: source-rules passed (0s)
+ciderui: dist passed (1s)
+ciderui: build passed (109s)
+ciderui: test-list passed (0s)
+ciderui: unit passed (4s)
+ciderui: unit-mac not run here, as it is left to macOS
+ciderui: audit passed (0s)
+ciderui: examples passed (0s)
+ciderui: AcceptanceTests: 169 tests ran
+ciderui: AcceptanceTests passed (0s)
+ciderui: CiderConsoleTests: 15 tests ran
+ciderui: CiderConsoleTests passed (0s)
+ciderui: CiderIconsTests: 9 tests ran
+ciderui: CiderIconsTests passed (1s)
+ciderui: CiderSiteTests: 50 tests ran
+ciderui: CiderSiteTests passed (1s)
+ciderui: SourceRulesTests: 26 tests ran
+ciderui: SourceRulesTests passed (11s)
+ciderui: compile-fail failed after 11s: all it printed: /home/runner/.cache/onegate/failures/CiderUI-2026-12-16-020133-92F3.txt
+sysctl: cannot stat /proc/sys/hw/ncpu: No such file or directory
+scripts/compile-fail.sh ended with exit status 1: a refusal moved or a row of docs/compile-errors.md is missing
+ciderui: plugin passed (46s)
+ciderui: 1344 browser tests passed, 1146 skipped in 591s
+ciderui: browsers passed (618s)
+ciderui: linux failed after 0s: all it printed: /home/runner/.cache/onegate/failures/CiderUI-2026-12-16-021239-818F.txt
+linux: missing the swift.org toolchain 6.4.2 at /home/runner/Library/Developer/Toolchains/swift-6.4.2-RELEASE.xctoolchain: install it from https://www.swift.org/install/macos/
+scripts/linux.sh ended with exit status 1: the products do not cross-compile with the Static Linux SDK, or the tests fail in Docker's swift image
+gate: failed at ciderui/compile-fail ciderui/linux
+-- macOS
+macOS, Swift 6.4.2: ciderui; left to Linux: ciderui/browsers ciderui/linux
+it passed
