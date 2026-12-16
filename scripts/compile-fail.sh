@@ -28,7 +28,7 @@ check() {
     echo "$snippet: first line is not // error: <text>"
     return
   fi
-  if got=$(xcrun swiftc -swift-version 6 -warnings-as-errors -typecheck -I "$modules" "$snippet" 2>&1); then
+  if got=$(swiftc -swift-version 6 -warnings-as-errors -typecheck -I "$modules" "$snippet" 2>&1); then
     echo "$snippet: compiled, want error: $want"
     return
   fi
