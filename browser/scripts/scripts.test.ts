@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
-import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { rewrote } from "../../scripts/dist.ts";
-import { container, containerPathOf, git, playwrightArgs, readCheckout, runRecord } from "../../scripts/pw.ts";
+import {
+  container,
+  containerPathOf,
+  git,
+  keepWhileTheCheckoutExists,
+  playwrightArgs,
+  readCheckout,
+  runArguments,
+  runRecord,
+} from "../../scripts/pw.ts";
 import { appendRecord, safariRecord } from "../../scripts/records.ts";
 import { failuresFile } from "../harness/environment.ts";
 import { staleProject } from "../harness/page.ts";
@@ -35,6 +47,38 @@ test("a record is a JSON line appended, its file's directory made, kept in this 
   appendRecord(record, { n: 2, text: "two\nlines" });
   assert.equal(readFileSync(record, "utf8"), '{"n":1}\n{"n":2,"text":"two\\nlines"}\n');
   assert.equal(safariRecord, join(homedir(), "Library", "Caches", "ciderui", "safari.jsonl"));
+});
+
+test("a pw container runs with --rm and the command that watches its checkout, so it goes once the checkout does", () => {
+  const args = runArguments("/somewhere/checkout");
+  assert.ok(args.includes("--rm"), `docker run's arguments have no --rm: ${args.join(" ")}`);
+  assert.ok(args.includes("/somewhere/checkout:/src/ciderui:ro"), `the checkout is not mounted: ${args.join(" ")}`);
+  assert.deepEqual(args.slice(-6), keepWhileTheCheckoutExists("/src/ciderui", 60));
+});
+
+test("the command that watches a checkout ends once the checkout's .git is gone", async (context) => {
+  const folder = join(scratchDirectory(context, "ciderui-checkout-"), "checkout");
+  mkdirSync(folder);
+  writeFileSync(join(folder, ".git"), "gitdir: elsewhere\n");
+  const [program, ...args] = keepWhileTheCheckoutExists(folder, 0.05);
+  assert.ok(program !== undefined, "keepWhileTheCheckoutExists returned no program");
+  const child = spawn(program, args, { stdio: "ignore" });
+  const ended = once(child, "close").then(([status]: unknown[]) => status);
+  try {
+    assert.equal(
+      await Promise.race([ended, delay(300, "running")]),
+      "running",
+      "the command ended while its checkout was there",
+    );
+    rmSync(folder, { recursive: true, force: true });
+    assert.equal(
+      await Promise.race([ended, delay(5000, "still running")]),
+      0,
+      "the command kept running 5 s after its checkout was removed",
+    );
+  } finally {
+    child.kill();
+  }
 });
 
 test("run.json names who ran the browsers: the gate with its commit, npm run pw with the commit, the working tree and whether it is HEAD's", () => {

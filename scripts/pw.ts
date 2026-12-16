@@ -1,5 +1,5 @@
-// npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout, so a run
-// after the first starts in a second
+// npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout while that
+// checkout exists, so a run after the first starts in a second
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -72,11 +72,19 @@ export function readCheckout(who: string): Checkout {
   return { head: git(["rev-parse", "HEAD"], who), tree, changed: tree !== git(["rev-parse", "HEAD^{tree}"], who) };
 }
 
+// the container's own command: it ends once the checkout's .git (a worktree's file, a clone's folder) is gone from its
+// mount, and docker run's --rm then removes the container, so a removed worktree leaves no container running
+export function keepWhileTheCheckoutExists(checkout: string, seconds: number): string[] {
+  return ["sh", "-c", 'while [ -e "$1/.git" ]; do sleep "$2"; done', "pw-checkout-watch", checkout, String(seconds)];
+}
+
+const containerCommand = keepWhileTheCheckoutExists(workdir, 60);
+
 function docker(args: readonly string[]): { status: number; stdout: string } {
   const result = spawnSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
   if (result.error !== undefined) {
     throw new Error(
-      `pw: docker could not be started (${result.error.message}): the browsers run in Playwright's image, which needs Docker on this machine (OrbStack on a Mac)`,
+      `pw: docker could not be started (${result.error.message}): the browsers run in Playwright's image, which needs Docker on this machine`,
     );
   }
   return { status: result.status ?? 1, stdout: result.stdout.trim() };
@@ -98,31 +106,50 @@ export interface Container {
   write: (path: string, text: string) => string | undefined;
 }
 
+// docker run's arguments: --rm with keepWhileTheCheckoutExists, so the container goes once its checkout does
+export function runArguments(checkout: string): string[] {
+  return [
+    "run",
+    "--detach",
+    "--rm",
+    "--init",
+    "--ipc=host",
+    "--name",
+    container,
+    "--volume",
+    `${checkout}:${workdir}:ro`,
+    "--workdir",
+    workdir,
+    image,
+    ...containerCommand,
+  ];
+}
+
+// a checkout removed and made again at its path (OneGate's background worktree made anew, a worktree's name used
+// again) has the old container's name, and that container's mount still holds the removed, empty folder
+function mountsTheCheckout(): boolean {
+  return spawnSync("docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
+}
+
 export function openContainer(): Container {
-  const wanted = `true ${image}`;
-  const running = inspect("{{.State.Running}} {{.Config.Image}}");
-  if (running !== wanted) {
-    if (running !== "" && docker(["rm", "-f", container]).status !== 0) {
-      throw new Error(`pw: docker rm -f ${container} failed: its output is above`);
+  // a container started by an older pw, with another command, is replaced
+  const wanted = `true ${image} ${JSON.stringify(containerCommand)}`;
+  const state = "{{.State.Running}} {{.Config.Image}} {{json .Config.Cmd}}";
+  const running = inspect(state);
+  const reusable = running === wanted && mountsTheCheckout();
+  if (!reusable) {
+    if (running !== "") {
+      console.log(
+        `pw: ${container} replaced: it was "${running}"${running === wanted ? " with its checkout gone from its mount" : ""}, wanted "${wanted}"; its earlier runs' output goes with it`,
+      );
+      if (docker(["rm", "-f", container]).status !== 0) {
+        throw new Error(`pw: docker rm -f ${container} failed: its output is above`);
+      }
     }
-    const started = docker([
-      "run",
-      "--detach",
-      "--init",
-      "--ipc=host",
-      "--name",
-      container,
-      "--volume",
-      `${root}:${workdir}:ro`,
-      "--workdir",
-      workdir,
-      image,
-      "sleep",
-      "infinity",
-    ]);
+    const started = docker(runArguments(root));
     // another run of this checkout may have started it first
-    if (started.status !== 0 && inspect("{{.State.Running}} {{.Config.Image}}") !== wanted) {
-      throw new Error(`pw: docker run ${image} failed: is Docker (OrbStack) running?`);
+    if (started.status !== 0 && inspect(state) !== wanted) {
+      throw new Error(`pw: docker run ${image} failed: its output is above; is Docker running?`);
     }
   }
   return {
