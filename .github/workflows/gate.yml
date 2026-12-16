@@ -1,0 +1,11 @@
+name: gate
+on:
+  push:
+    branches: [ci-trial]
+permissions:
+  contents: write
+jobs:
+  gate:
+    uses: at-least/OneGate/.github/workflows/gate-on-github.yml@v0.27.0
+    with:
+      systems: '["macOS"]'
