@@ -258,7 +258,10 @@ test("a check wanted at rest wants what its target reads before the press, with 
   const [restful] = await verdicts({ check, wants, atRest: "at rest: a test's reason" });
   expect(restful?.pass).toBe(false);
   expect(restful?.message).toMatch(
-    new RegExp(`^  background-color .* ${at.replaceAll(/[()]/g, "\\$&")}  at rest: a test's reason$`, "m"),
+    new RegExp(
+      `^  background-color .* ${at.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}  at rest: a test's reason$`,
+      "m",
+    ),
   );
   const [pressed] = await verdicts({ check, wants });
   expect(pressed?.message).toMatch(/^ {2}background-color .* red +kit: any$/m);

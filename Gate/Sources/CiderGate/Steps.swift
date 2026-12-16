@@ -5,21 +5,6 @@ import OneGate
 let distRewrote = "dist: rewrote "
 
 /// dist/, the Zola theme's sheet and CiderLint's tables of slots and kit names, built from the tree: one it wrote again was stale.
-/// The packages package-lock.json pins, installed by `npm ci` where node_modules was installed from another lockfile or
-/// none, as on a fresh clone: every check and step past this one reads them. The lockfile it was installed from is kept
-/// beside them, so an unchanged one installs nothing.
-func installTheLockedPackages() throws {
-  let lock = "package-lock.json"
-  let installedFrom = "node_modules/.ciderui-installed-from-package-lock.json"
-  let wanted = try Data(contentsOf: URL(fileURLWithPath: lock))
-  if (try? Data(contentsOf: URL(fileURLWithPath: installedFrom))) == wanted {
-    return
-  }
-  _ = try passing(
-    ["npm", "ci", "--no-audit", "--no-fund"], fix: "npm ci failed: mend what it printed above")
-  try wanted.write(to: URL(fileURLWithPath: installedFrom))
-}
-
 func refuseAStaleDist() throws {
   let output = try passing(
     ["node", "scripts/dist.ts"], fix: "npm run dist failed: mend the error above")
@@ -37,11 +22,25 @@ func staleFiles(in output: String) -> [String] {
   }
 }
 
-/// node's test runner over browser/ and reference/, refused when it ran none.
-func runUnitTests() throws {
+/// The unit tests of the Mac's Safari run alone: its screen's lock is macOS's lockf and its appearance osascript's.
+let macUnitTests = ["browser/safari/safari.test.ts"]
+
+/// Every unit test file under browser/ and reference/ but the Mac's, which the step on macOS runs.
+func unitTestFiles() throws -> [String] {
+  try ["browser", "reference"].flatMap { folder in
+    guard let found = FileManager.default.enumerator(atPath: folder) else {
+      throw Refused("\(folder)/ cannot be read, which holds unit tests")
+    }
+    return found.compactMap { $0 as? String }.filter { $0.hasSuffix(".test.ts") }.map {
+      "\(folder)/\($0)"
+    }
+  }.filter { !macUnitTests.contains($0) && !$0.contains("/node_modules/") }.sorted()
+}
+
+/// node's test runner over `files`, refused when it ran none.
+func runUnitTests(_ files: [String]) throws {
   let output = try passing(
-    ["node", "--test", "browser/**/*.test.ts", "reference/**/*.test.ts"],
-    fix: "fix what each failing test names (✖ above)")
+    ["node", "--test"] + files, fix: "fix what each failing test names (✖ above)")
   guard unitTestsRan(output) > 0 else {
     throw Refused(
       "node --test ran no test, or printed no \"ℹ tests <n>\" line: read its output and match its form here"

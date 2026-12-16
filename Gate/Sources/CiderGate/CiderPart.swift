@@ -33,10 +33,9 @@ let linuxReads =
     "scripts/test-failures.sh", "scripts/plugin.sh",
   ]
 
-/// ciderui's one part: the standard (OneGate's), npm's packages, the two rules of this repository and dist/ end the gate
-/// where they fail, then the build; past them each test step runs to its end.
+/// ciderui's one part: the standard (OneGate's), the two rules of this repository and dist/ end the gate where they
+/// fail, then the build; past them each test step runs to its end.
 public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
-  try steps.check("packages") { try installTheLockedPackages() }
   try steps.check("source-rules") { try refuseWhatTheSourceRulesFind(repository: ".") }
   try steps.check("dist") { try refuseAStaleDist() }
   try steps.check("build") {
@@ -49,7 +48,8 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
   }
 
   // the unit tests take seconds and read the whole repository, the documents' pointers among it
-  try steps.step("unit") { try runUnitTests() }
+  try steps.step("unit") { try runUnitTests(try unitTestFiles()) }
+  try steps.step("unit-mac", on: .macOS) { try runUnitTests(macUnitTests) }
   try steps.step("audit", reads: ["package-lock.json"]) {
     try passing(
       ["npm", "audit"],

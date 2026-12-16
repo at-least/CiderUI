@@ -15,11 +15,20 @@ interface Asset {
 
 const release = `https://github.com/getzola/zola/releases/download/v${zolaVersion}/zola-v${zolaVersion}`;
 
-// the one machine a gate runs on: the theme's site is built on the mini's host, before the image's run
+// the machines a gate runs on, by node's platform and arch: the mini, GitHub's Linux and lab; the theme's site is built
+// on the host, before the image's run
 export const zolaAssets: Readonly<Record<string, Asset>> = {
   "darwin-arm64": {
     url: `${release}-aarch64-apple-darwin.tar.gz`,
     sha256: "cbffbd29b3f59c3f52633507c8cb945a7a02d8b1399b43b235f5932912297aa3",
+  },
+  "linux-x64": {
+    url: `${release}-x86_64-unknown-linux-gnu.tar.gz`,
+    sha256: "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4",
+  },
+  "linux-arm64": {
+    url: `${release}-aarch64-unknown-linux-gnu.tar.gz`,
+    sha256: "266448fffbf7c7004ca399d0e76dd699541771096d8a42aede98cebe2a029d02",
   },
 };
 

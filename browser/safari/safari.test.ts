@@ -220,9 +220,13 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
   const exited = new Promise<number | null>((resolve) => {
     run.once("exit", resolve);
   });
-  await new Promise<void>((resolve) => {
+  // a run that ends before it switched would leave this waiting for a line it never prints
+  await new Promise<void>((resolve, reject) => {
     run.stdout.once("data", () => {
       resolve();
+    });
+    void exited.then((code) => {
+      reject(new Error(`the run exited ${String(code)} before it switched`));
     });
   });
   assert.equal(readFileSync(mac, "utf8"), "light", "the run did not hold the Mac light");
