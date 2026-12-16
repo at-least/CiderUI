@@ -1,4 +1,5 @@
-// npm run generate (decisions 78, 104): in this order, as each step reads what the last wrote
+// npm run generate (decisions 78, 99, 104): in this order, as each step reads what the last wrote; dist/ is built first
+// too, as swift run builds the sets, whose lint refuses a class dist/ does not have yet
 import { spawnSync } from "node:child_process";
 import { root } from "../browser/harness/parts.ts";
 import { runDist } from "./dist.ts";
@@ -14,6 +15,7 @@ function swift(product: string): void {
 
 if (import.meta.main) {
   try {
+    runDist();
     swift("examples");
     runDist();
     swift("generate");

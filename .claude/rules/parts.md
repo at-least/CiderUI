@@ -29,19 +29,21 @@ that writes it (`PillButton`: `pill-button`, `cui-pill-button`, `pill-button.loo
 
 ## Changing a part, in order
 
-1. The Swift part (`Sources/CiderSite/<Part>.swift` or
+1. The part's CSS, with a rule for each new class, and `npm run dist`: the Swift build refuses a class of a set that
+   its `dist/<set>.css` does not have (decision 99).
+2. The Swift part (`Sources/CiderSite/<Part>.swift` or
    `Sources/CiderConsole/Console<Part>.swift`, named by decision 98), and its fixture in
    `Sources/examples/SiteExamples.swift` or `ConsoleExamples.swift`; a `cui-` class or id
    written only in its module's `Kit.swift` (decision 83). `swift test`.
-2. `npm run generate`, and read the diff of what it wrote.
-3. The part's browser cases: `npm run pw -- --part=<name> --project=chromium`.
+3. `npm run generate`, and read the diff of what it wrote.
+4. The part's browser cases: `npm run pw -- --part=<name> --project=chromium`.
    A failure's table names the stylesheet to mend, or the want's source when the look moved on
    purpose. A change to the confirm contract (`ConsoleConfirm`, `ConsoleConfirmDialog`, the
    dialog's or the button's names the script reads, decision 135) also runs
    `npm run pw -- browser/confirm --project=chromium`, the script under htmx.
-4. A new or changed example has no value yet: its look table's is written in it, with its reason
+5. A new or changed example has no value yet: its look table's is written in it, with its reason
    or its record; its pictures are compared at integration by `npm run pictures` (AGENTS.md).
-5. `gate test`, then one commit for the step (rule 14).
+6. `gate test`, then one commit for the step (rule 14).
 
 ## Pitfalls
 

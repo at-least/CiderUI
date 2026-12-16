@@ -27,7 +27,8 @@ let package = Package(
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/at-least/TypedHTML.git", from: "0.11.0")
+    // Decision 77: its next minor version may refuse what this one takes, so a site gets it with the kit made for it.
+    .package(url: "https://github.com/at-least/TypedHTML.git", .upToNextMinor(from: "0.13.0"))
   ],
   targets: [
     .target(

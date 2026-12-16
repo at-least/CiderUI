@@ -363,3 +363,13 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
       == counts,
     "the rows give \(counts)")
 }
+
+/// Decision 77: a minor version of TypedHTML's may refuse what the last one took, and its lint judges this kit's sources
+/// in a site's checkout, so an open range breaks the builds of sites on a kit already tagged.
+@Test func theKitTakesNoMinorVersionOfTypedHTMLItWasNotMadeFor() throws {
+  let manifest = try read(repositoryRoot.appendingPathComponent("Package.swift"))
+  #expect(
+    manifest.contains(#/TypedHTML\.git", \.upToNextMinor\(from: "[0-9.]+"\)\)/#),
+    "Package.swift's range for TypedHTML goes past its next minor version: write .upToNextMinor(from: \"<version>\")"
+  )
+}

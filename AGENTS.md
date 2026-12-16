@@ -38,9 +38,10 @@ is written for agents.
   refuses one that is not, naming the paths); it fails unless HEAD's message has `Pictures-changed:` lines naming
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
-- `npm run generate` — every generated file, after changing a part: `swift run examples`, then
-  `dist/`, the Zola theme's sheet and CiderLint's tables of slots and kit names (`npm run dist`, decision 104), then
-  `swift run generate`; read the diff of what it wrote.
+- `npm run generate` — every generated file, after changing a part: `dist/`, the Zola theme's sheet and CiderLint's
+  tables of slots and kit names (`npm run dist`, decision 104), as the Swift build refuses a class `dist/` does not have
+  (decision 99); then `swift run examples`, `dist/` again from the examples it wrote, and `swift run generate`; read
+  the diff of what it wrote.
 - `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on the mini's
   host, then on an iOS simulator's iPhone that `gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock

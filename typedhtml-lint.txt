@@ -1,0 +1,4 @@
+--stylesheet CiderSite: dist/site.css, built by npm run dist
+--stylesheet CiderConsole: dist/console.css, built by npm run dist
+--unstyled examples: their stylesheet is built from the HTML this target's program writes, after it is built
+--unstyled AcceptanceTests: the classes are the tests' own, drawn by nothing

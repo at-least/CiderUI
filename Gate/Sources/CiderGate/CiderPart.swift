@@ -1,8 +1,12 @@
 import Foundation
 public import OneGate
 
-/// The Swift kit's package and what every Swift step reads with it.
-let swiftKit = ["Sources", "Plugins", "Tests", "Package.swift", "Package.resolved"]
+/// The Swift kit's package and what every Swift step reads with it: each build runs TypedHTML's lint, which reads its
+/// lines and the stylesheets they name.
+let swiftKit = [
+  "Sources", "Plugins", "Tests", "Package.swift", "Package.resolved", "typedhtml-lint.txt",
+  "dist/site.css", "dist/console.css",
+]
 
 /// What each Swift test target reads past the kit's sources: the stylesheets its generated Swift is compared with, the
 /// examples, the fonts and Lucide's lockfile. SourceRulesTests reads every document, TypeScript file and stylesheet
