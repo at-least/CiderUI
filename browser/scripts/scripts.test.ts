@@ -37,13 +37,11 @@ test("a record is a JSON line appended, its file's directory made, kept in this 
   assert.equal(safariRecord, join(homedir(), "Library", "Caches", "ciderui", "safari.jsonl"));
 });
 
-test("run.json names who ran the browsers, the gate or npm run pw, with the checkout's commit, tree and state", () => {
-  assert.deepEqual(runRecord({ caller: "gate", args: [], firefox: false }, checkout, 0), {
+test("run.json names who ran the browsers: the gate with its commit, npm run pw with the commit, the working tree and whether it is HEAD's", () => {
+  assert.deepEqual(runRecord({ caller: "gate", args: [], firefox: false }, { head: "c0ffee" }, 0), {
     caller: "gate",
     args: [],
     head: "c0ffee",
-    tree: "7ee",
-    changed: false,
     firefox: false,
     status: 0,
   });

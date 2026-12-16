@@ -16,9 +16,14 @@ let swiftTestReads: [String: [String]?] = [
 ]
 
 /// What the browsers read: every part's stylesheet, examples and look table, the sweeps, the records, the Zola theme's
-/// test site, and the TypeScript scripts that build and run them (the shell scripts beside them are the Swift steps').
+/// test site, and the TypeScript scripts that build and run them (the shell scripts beside them are the Swift steps'),
+/// and what npm run dist, which the run calls first, reads and writes of the Swift kit: the sets' Kit.swift and the
+/// lint rules' two generated files.
 let browserReads = [
   "components", "dist", "fonts", "styles", "browser", "reference", "zola", "scripts/dist.ts",
+  "Sources/CiderSite/Kit.swift", "Sources/CiderConsole/Kit.swift",
+  "Sources/CiderLintRules/KitNames.generated.swift",
+  "Sources/CiderLintRules/SlotUtilities.generated.swift",
   "scripts/generate.ts",
   "scripts/pictures.ts", "scripts/pw.ts", "scripts/records.ts", "scripts/safari.ts",
   "scripts/zola.ts",
@@ -47,7 +52,7 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
   // the unit tests take seconds and read the whole repository, the documents' pointers among it
   try steps.step("unit") { try runUnitTests(try unitTestFiles()) }
   try steps.step("unit-mac", on: .macOS) { try runUnitTests(macUnitTests) }
-  try steps.step("audit", reads: ["package-lock.json"]) {
+  try steps.step("audit", reads: ["package.json", "package-lock.json"]) {
     try passing(
       ["npm", "audit"],
       fix:
@@ -73,7 +78,7 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
       ["scripts/compile-fail.sh"],
       fix: "a refusal moved or a row of docs/compile-errors.md is missing")
   }
-  try steps.step("plugin", reads: swiftKit + ["scripts/plugin.sh"]) {
+  try steps.step("plugin", reads: swiftKit + ["scripts/plugin.sh", "typedhtml-kit.txt"]) {
     try passing(
       ["scripts/plugin.sh"],
       fix: "CiderLint does not refuse what the fixture plants, or refuses more")

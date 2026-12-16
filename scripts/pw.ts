@@ -45,6 +45,15 @@ export interface Checkout {
   readonly changed: boolean;
 }
 
+// The checkout a run names: by hand its HEAD and the working tree's own tree, which hashing opens every file of the
+// tree; under the gate HEAD alone, as the gate keeps the contents of the files its browsers step passed for, and its
+// step opens only what the browsers read (gate reads judges that)
+export type RunCheckout = Checkout | Pick<Checkout, "head">;
+
+export function readHead(who: string): Pick<Checkout, "head"> {
+  return { head: git(["rev-parse", "HEAD"], who) };
+}
+
 // a run made before its commit is found by that commit's tree
 function readWorkingTree(who: string): string {
   const scratch = mkdtempSync(join(tmpdir(), "ciderui-index-"));
@@ -184,9 +193,9 @@ function printReport(box: Container, inContainer: string, kept: string | undefin
 
 export function runRecord(
   run: Pick<Run, "caller" | "args" | "firefox">,
-  checkout: Checkout,
+  checkout: RunCheckout,
   status: number,
-): Pick<Run, "caller" | "args" | "firefox"> & Checkout & { readonly status: number } {
+): Pick<Run, "caller" | "args" | "firefox"> & RunCheckout & { readonly status: number } {
   return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox, status };
 }
 
@@ -196,7 +205,7 @@ interface Ran {
 }
 
 // run.json beside the run's output, so a trace there is read without rerunning
-export async function playwright(run: Run, checkout: Checkout, started: Date): Promise<Ran> {
+export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
   const runDir = `/tmp/ciderui-run-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
   const box = openContainer();
   const status = await box.playwright(run.args, {
@@ -245,13 +254,14 @@ if (import.meta.main) {
     runDist();
     const testSite = await buildTestSite();
     const report = readEnvironment("report");
+    const byHand = report === undefined || report === "";
     process.exit(
       (
         await playwright(
-          report === undefined || report === ""
+          byHand
             ? { caller: "pw", args, firefox, testSite, report: undefined }
             : { caller: "gate", args, firefox, testSite, report },
-          readCheckout("pw"),
+          byHand ? readCheckout("pw") : readHead("pw"),
           new Date(),
         )
       ).status,
