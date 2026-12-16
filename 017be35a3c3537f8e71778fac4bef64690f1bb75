@@ -1,0 +1,33 @@
+https://github.com/at-least/CiderUI/actions/runs/49700147339
+-- Linux
+in call; got:
+Tests/CompileFail/console-dialog-id-from-string.swift: want first error: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token; got:
+Tests/CompileFail/text-field-autocomplete-from-string.swift: want first error: autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on; got:
+Tests/CompileFail/text-field-error-and-invalid.swift: want first error: extra argument 'invalid' in call; got:
+Tests/CompileFail/text-field-error-string.swift: want first error: an error is validity: .error("…"), which draws the invalid edge with it; got:
+Tests/CompileFail/text-field-help-from-string.swift: want first error: help takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; got:
+Tests/CompileFail/text-field-id-from-string.swift: want first error: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token; got:
+Tests/CompileFail/text-field-label-from-string.swift: want first error: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; got:
+Tests/CompileFail/text-field-name.swift: want first error: extra argument 'name' in call; got:
+Tests/CompileFail/text-field-password.swift: want first error: 'password' is unavailable: TextField draws apple.com's text, email and tel fields, and has no password field; got:
+Tests/CompileFail/text-field-placeholder.swift: want first error: extra argument 'placeholder' in call; got:
+Tests/CompileFail/text-field-prefix-from-string.swift: want first error: prefix takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; got:
+Tests/CompileFail/text-field-type-from-string.swift: want first error: a TextField.Kind is .email or .tel; a text field leaves type out; got:
+Tests/CompileFail/text-field-type-text.swift: want first error: 'text' is unavailable: a text input is the default: leave type out; got:
+Tests/CompileFail/text-field-type.swift: want first error: type takes a TextField.Kind, the fields apple.com draws: .email or .tel, or a text field with type left out; got:
+Tests/CompileFail/text-field-validity-error-from-string.swift: want first error: error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; got:
+Tests/CompileFail/text-field-without-label.swift: want first error: missing argument for parameter 'label' in call; got:
+Tests/CompileFail/type-style-as-class-member.swift: want first error: type 'Array<Class>.ArrayLiteralElement' (aka 'Class') has no member 'headline'; got:
+Tests/CompileFail/type-style-as-class.swift: want first error: cannot convert value of type '[TypeStyle]' to expected argument type '[Class]'; got:
+Tests/CompileFail/type-style-h1.swift: want first error: 'h1' is unavailable: TypeStyle's rungs are sizes, not a heading's level: a site's heading takes .headline, .eyebrow or another rung; h1 to h6 are the console's ConsoleTypeStyle; got:
+Tests/CompileFail/type-style-heading-level.swift: want first error: 'h2' is unavailable: TypeStyle's rungs are sizes, not a heading's level: a site's heading takes .headline, .eyebrow or another rung; h1 to h6 are the console's ConsoleTypeStyle; got:
+Tests/CompileFail/words-from-string.swift: want first error: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; got:
+scripts/compile-fail.sh ended with exit status 1: a refusal moved or a row of docs/compile-errors.md is missing
+ciderui: plugin passed (47s)
+ciderui: 1344 browser tests passed, 1146 skipped in 620s
+ciderui: browsers passed (649s)
+ciderui: linux passed (159s)
+gate: failed at ciderui/compile-fail
+-- macOS
+macOS, Swift 6.4.2: ciderui; left to Linux: ciderui/browsers ciderui/linux
+it passed
