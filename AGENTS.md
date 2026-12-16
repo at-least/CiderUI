@@ -41,7 +41,7 @@ is written for agents.
 - `npm run generate` — every generated file, after changing a part: `swift run examples`, then
   `dist/`, the Zola theme's sheet and CiderLint's tables of slots and kit names (`npm run dist`, decision 104), then
   `swift run generate`; read the diff of what it wrote.
-- `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on this Mac's
+- `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on the mini's
   host, then on an iOS simulator's iPhone that `gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
@@ -77,14 +77,24 @@ is written for agents.
 ## Working here
 
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
-- Parallel agents get a worktree each, in the one directory git, OneGate's standard (a hidden folder), Playwright,
-  the pointers test and the Linux copy skip
-  (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A worktree
-  iterates narrow with what is named for its checkout: its Playwright container, its Linux build
-  volume. The full gate runs once, at integration: its Swift builds (macOS
-  and two Linux architectures) and every look table in three engines share the one machine's CPU
-  with whatever else runs. Remove a worktree only after its commits are on `main`.
+- Parallel agents get a worktree each, in the one directory git, OneGate's standard (a hidden folder), Playwright
+  and the pointers test skip (`git worktree add --detach .claude/worktrees/<task> main`, then `npm ci` in it). A
+  worktree iterates narrow with the Playwright container named for its checkout. Remove a worktree only after its
+  commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.
 - A commit is one change. Its subject says what now holds, as a sentence ("ConsoleButton: a nil confirm
   asks nothing", "Decision 135: the kit ships the confirm dialog's script"); its body says why and what
   was weighed, not which files were edited.
+
+## On macOS
+
+CiderUI is developed on lab, in `~/projects/CiderUI`. What only the mini can do runs in the mini's checkout,
+`/Volumes/projects/CiderUI`, asked from lab with `ask-mini CiderUI "<message>"`, the message naming the pushed commit
+and the command to run:
+
+- `npm run safari`.
+- The probes that read Safari: `node reference/press/ios.ts`, and `node reference/tracking/probe.ts`'s `safari` and
+  `ios` runs.
+- `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
+- The gate's `unit-mac` step, which a `gate test` on lab leaves to the Mac: GitHub's on a push, or the mini's
+  `gate test`.
