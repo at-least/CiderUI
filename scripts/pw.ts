@@ -65,6 +65,11 @@ export function readCheckout(who: string): Checkout {
 
 function docker(args: readonly string[]): { status: number; stdout: string } {
   const result = spawnSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+  if (result.error !== undefined) {
+    throw new Error(
+      `pw: docker could not be started (${result.error.message}): the browsers run in Playwright's image, which needs Docker on this machine (OrbStack on a Mac)`,
+    );
+  }
   return { status: result.status ?? 1, stdout: result.stdout.trim() };
 }
 

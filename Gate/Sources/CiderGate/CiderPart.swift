@@ -81,10 +81,11 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
       ["scripts/plugin.sh"],
       fix: "CiderLint does not refuse what the fixture plants, or refuses more")
   }
-  try steps.step("browsers", reads: browserReads) {
+  // Playwright's image and Docker's swift image need Docker, which GitHub's Mac has none of
+  try steps.step("browsers", on: .linux, reads: browserReads) {
     steps.say(try runBrowsers(report: "\(try steps.folder)/report.json"))
   }
-  try steps.step("linux", reads: linuxReads) {
+  try steps.step("linux", on: .linux, reads: linuxReads) {
     try passing(
       ["scripts/linux.sh"],
       fix:
