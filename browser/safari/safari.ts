@@ -125,6 +125,7 @@ function safariDriver(browser: Browser, target: Target): Driver {
   const driver: Driver = {
     stickyHover: target === "ios",
     pressBound: target === "ios" ? recordedPressBound(iosPress.pages) : null,
+    now: () => performance.now(),
     evaluate: async <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R> =>
       executeScript<R>(`return ${call(fn, arg)}`, []),
     hover: async (selector) => {

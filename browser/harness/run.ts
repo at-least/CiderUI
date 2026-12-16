@@ -101,11 +101,11 @@ async function heldPress(
   const spans: number[] = [];
   while (spans.length < pressTries) {
     await driver.hover(target);
-    const from = performance.now();
+    const from = driver.now();
     await driver.down();
     await settle(driver);
     const verdict = await read();
-    const span = Math.round(performance.now() - from);
+    const span = Math.round(driver.now() - from);
     await release(driver, "press");
     if (span <= bound) {
       return verdict;

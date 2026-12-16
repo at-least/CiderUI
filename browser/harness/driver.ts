@@ -10,6 +10,8 @@ export interface Driver {
   // gives none; null where no bound applies. Safari on the iPhone draws :active under a finger held longer, as a long
   // press, at a moment that varies
   readonly pressBound: PressBound | null;
+  // milliseconds by the clock a held press is timed with against pressBound, from any start, never running backwards
+  now: () => number;
   hover: (selector: string) => Promise<void>;
   click: (selector: string) => Promise<void>;
   down: () => Promise<void>;

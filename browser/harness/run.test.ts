@@ -41,8 +41,14 @@ class LoggedDriver implements Driver {
   readonly log: string[] = [];
   stickyHover = false;
   pressBound: PressBound | null = null;
-  // a finger that lands this late, as a fresh iPhone's
-  downDelay = 0;
+  // the clock a press is timed by: it stands still but where a test has a step take time, so no test waits on the
+  // machine or fails on a slow one
+  clock = 0;
+  // the ms the pointer takes to reach a target, and a finger to lift
+  hoverTakes = 0;
+  liftTakes = 0;
+  // the ms each finger takes to land, the first press's first, and none once the list is empty
+  readonly landings: number[] = [];
   private readonly standIns = new Map<unknown, unknown>();
 
   constructor() {
@@ -82,18 +88,21 @@ class LoggedDriver implements Driver {
   }
 
   async hover(selector: string): Promise<void> {
+    this.clock += this.hoverTakes;
     return this.logged(`hover ${selector}`);
   }
   async click(selector: string): Promise<void> {
     return this.logged(`click ${selector}`);
   }
+  now(): number {
+    return this.clock;
+  }
   async down(): Promise<void> {
-    await new Promise((resolve) => {
-      setTimeout(resolve, this.downDelay);
-    });
+    this.clock += this.landings.shift() ?? 0;
     return this.logged("down");
   }
   async up(): Promise<void> {
+    this.clock += this.liftTakes;
     return this.logged("up");
   }
   async move(x: number, y: number): Promise<void> {
@@ -346,29 +355,72 @@ test("on an iPhone a page's first touch lands on a bare corner before any press 
   assert.deepEqual(driver.log.slice(-5), ["bareCorner", "move 0 0", "down", "up", "settleFrames"]);
 });
 
-test("a held press is judged where its read came within the bound, and taken again where it did not, its spans the failure", async () => {
-  const quick = new LoggedDriver();
-  quick.pressBound = { ms: 300 };
-  const verdicts = await runOn(quick, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] });
-  assert.equal(verdicts.length, 1, "a press read within the bound is judged once");
-  assert.equal(quick.log.filter((line) => line === "down").length, 1);
-  const late = new LoggedDriver();
-  late.pressBound = { ms: 300 };
-  late.downDelay = 350;
-  await assert.rejects(
-    runOn(late, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] }),
-    /td pressed: each press was down 3\d\d, 3\d\d, 3\d\d ms before its read, past the 300 ms the press record was/,
+async function pressed(driver: LoggedDriver): Promise<Verdict[]> {
+  return runOn(driver, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] });
+}
+
+function pointers(driver: LoggedDriver): string[] {
+  return driver.log.filter((line) => line === "hover td" || line === "down" || line === "up");
+}
+
+test("a held press read at the bound's last millisecond is judged, the pointer's way there and the lift not counted", async () => {
+  const driver = new LoggedDriver();
+  driver.pressBound = { ms: 300 };
+  driver.hoverTakes = 1000;
+  driver.liftTakes = 1000;
+  driver.landings.push(300);
+  const verdicts = await pressed(driver);
+  assert.deepEqual(
+    verdicts.map((verdict) => verdict.message),
+    ["console-table fixture at 1200px: td pressed: every property is its want"],
   );
-  assert.equal(late.log.filter((line) => line === "down").length, 3, "the press is taken three times");
-  assert.equal(late.log.filter((line) => line === "up").length, 3, "each press is lifted");
+  assert.deepEqual(pointers(driver), ["hover td", "down", "up"]);
+});
+
+test("a held press read past the bound is lifted and taken again, and the read that came within it alone is judged", async () => {
+  const driver = new LoggedDriver();
+  driver.pressBound = { ms: 300 };
+  driver.landings.push(301, 120);
+  let reads = 0;
+  driver.standIn(readValues, () => {
+    reads++;
+    return { display: reads === 1 ? "a long press's" : "table" };
+  });
+  const verdicts = await pressed(driver);
+  assert.deepEqual(
+    verdicts.map((verdict) => verdict.message),
+    ["console-table fixture at 1200px: td pressed: every property is its want"],
+  );
+  const press = ["hover td", "down", "up"];
+  assert.deepEqual(pointers(driver), [...press, ...press]);
+});
+
+test("a held press read past the bound three times is the failure, naming each span, each finger lifted", async () => {
+  const driver = new LoggedDriver();
+  driver.pressBound = { ms: 300 };
+  driver.landings.push(360, 433, 357);
+  await assert.rejects(
+    pressed(driver),
+    /td pressed: each press was down 360, 433, 357 ms before its read, past the 300 ms the press record was/,
+  );
+  const press = ["hover td", "down", "up"];
+  assert.deepEqual(pointers(driver), [...press, ...press, ...press]);
+});
+
+test("a held press's span holds the time its read took", async () => {
+  const driver = new LoggedDriver();
+  driver.pressBound = { ms: 300 };
+  driver.landings.push(200, 200, 200);
+  driver.standIn(readValues, () => {
+    driver.clock += 150;
+    return { display: "table" };
+  });
+  await assert.rejects(pressed(driver), /td pressed: each press was down 350, 350, 350 ms before its read/);
 });
 
 test("a press is judged within the record's span, and where the record holds none it is refused, naming how to record it", async () => {
   const unrecorded = new LoggedDriver();
   unrecorded.pressBound = { missing: "no span: record it" };
-  await assert.rejects(
-    runOn(unrecorded, "chromium", { widths: [1200], checks: [{ target: "td", state: "press", want }] }),
-    /td pressed: no span: record it$/,
-  );
+  await assert.rejects(pressed(unrecorded), /td pressed: no span: record it$/);
   assert.equal(unrecorded.log.includes("down"), false, "no finger goes down to read what cannot be judged");
 });
