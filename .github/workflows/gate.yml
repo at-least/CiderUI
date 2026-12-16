@@ -1,7 +1,7 @@
 name: gate
 on:
   push:
-    branches: [ci-trial]
+    branches: [main, "mac/**"]
 permissions:
   contents: write
 jobs:
