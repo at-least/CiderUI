@@ -1,6 +1,7 @@
 // npm run dist (decisions 34, 104, 106)
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { manifestPath, readBuilds, readBuiltHash, readSources } from "../browser/harness/built.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browser/harness/lint.ts";
@@ -10,8 +11,13 @@ import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors
 
 export const rewrote = "dist: rewrote ";
 
-function tailwind(input: string, output: string): void {
+// run in `empty`, a folder holding nothing, outside the repository: Tailwind's CLI scans the folder it runs in for class
+// names where an entry does not import tailwindcss with source(none), as the Zola theme's sheet imports none, and in
+// the repository's root it opened every file of the tree, which the gate counts as the browsers step's reads; in a
+// folder inside the repository it still read the .gitignore above it
+function tailwind(input: string, output: string, empty: string): void {
   const result = spawnSync(join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
+    cwd: empty,
     encoding: "utf8",
   });
   if (result.error !== undefined || result.status !== 0) {
@@ -40,6 +46,7 @@ export function runDist(): void {
   mkdirSync(cache, { recursive: true });
   mkdirSync(sweepDir, { recursive: true });
   const work = mkdtempSync(join(cache, "ciderui-dist-"));
+  const empty = mkdtempSync(join(tmpdir(), "ciderui-tailwind-"));
   try {
     const built = readBuilds().map((build, i) => {
       // hashed before Tailwind reads them, so a file changed during the build is stale after it
@@ -51,7 +58,7 @@ export function runDist(): void {
         input = join(root, build.entry.file);
       }
       const from = join(work, `${String(i)}.css`);
-      tailwind(input, from);
+      tailwind(input, from, empty);
       return { build, from, sources, css: readFileSync(from, "utf8") };
     });
     const changed: string[] = [];
@@ -94,6 +101,7 @@ export function runDist(): void {
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
+    rmSync(empty, { recursive: true, force: true });
   }
 }
 

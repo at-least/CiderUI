@@ -18,9 +18,10 @@ let swiftTestReads: [String: [String]?] = [
 /// What the browsers read: every part's stylesheet, examples and look table, the sweeps, the records, the Zola theme's
 /// test site, and the TypeScript scripts that build and run them (the shell scripts beside them are the Swift steps'),
 /// and what npm run dist, which the run calls first, reads and writes of the Swift kit: the sets' Kit.swift and the
-/// lint rules' two generated files.
+/// lint rules' two generated files; and .gitignore, which Tailwind's scan of each part's examples reads for what to skip.
 let browserReads = [
   "components", "dist", "fonts", "styles", "browser", "reference", "zola", "scripts/dist.ts",
+  ".gitignore",
   "Sources/CiderSite/Kit.swift", "Sources/CiderConsole/Kit.swift",
   "Sources/CiderLintRules/KitNames.generated.swift",
   "Sources/CiderLintRules/SlotUtilities.generated.swift",
