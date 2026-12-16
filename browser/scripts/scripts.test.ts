@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -99,50 +98,6 @@ test("no test makes a directory under the system's temporary one but through scr
     (file) => file !== "browser/harness/scratch.ts" && /\btmpdir\(/.test(readFileSync(join(root, file), "utf8")),
   );
   assert.deepEqual(own, [], "write scratchDirectory(context, prefix) (browser/harness/scratch.ts) in each");
-});
-
-test("a failed swift test's lines keep each issue's comment and values, the host's and the container's through one filter", () => {
-  const output = [
-    "Build complete! (1.44 sec)",
-    "◇ Test run started.",
-    "↳ Testing Library Version: 2403",
-    "◇ Test aPartWritesItsExample() started.",
-    "✔ Test aPartWritesItsExample() passed after 0.001 seconds.",
-    "◇ Test scratchFailing() started.",
-    '✘ Test scratchFailing() recorded an issue at Scratch.swift:5:3: Expectation failed: got == "right"',
-    "↳ the comment an expectation carries: fix it so",
-    '↳ got == "right" → false',
-    '↳   got → "left',
-    '    second line"',
-    "✘ Test scratchFailing() failed after 0.003 seconds with 1 issue.",
-    "✘ Test run with 2 tests in 0 suites failed after 0.003 seconds with 1 issue.",
-    "Test Suite 'All tests' started at 2026-01-02 03:04:05.000.",
-    "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds",
-    "",
-  ];
-  const filter = (input: string): SpawnSyncReturns<string> =>
-    spawnSync(join(root, "scripts", "test-failures.sh"), { input, encoding: "utf8" });
-  const kept = filter(output.join("\n"));
-  assert.equal(kept.status, 0, kept.stderr);
-  assert.deepEqual(kept.stdout.split("\n"), [
-    "Build complete! (1.44 sec)",
-    "↳ Testing Library Version: 2403",
-    ...output.slice(6, 13),
-    "",
-  ]);
-  assert.deepEqual(
-    [filter("✔ Test run with 2 tests in 0 suites passed after 0.003 seconds.\n")].map((run) => [
-      run.status,
-      run.stdout,
-    ]),
-    [[0, ""]],
-    "a run whose every line is dropped is no failure of the filter",
-  );
-  for (const script of ["linux.sh"]) {
-    const text = readFileSync(join(root, "scripts", script), "utf8");
-    assert.match(text, /scripts\/test-failures\.sh <<<"\$out" >&2/, `scripts/${script} filters its own way`);
-    assert.doesNotMatch(text, /grep -vE/, `scripts/${script} filters its own way`);
-  }
 });
 
 test("npm run pw's --part=<name> is the part's look table alone, every other argument Playwright's unchanged", () => {

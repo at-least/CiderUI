@@ -50,7 +50,8 @@ if [[ -n "$only" ]]; then
   exit 0
 fi
 fixtures=(Tests/CompileFail/*.swift)
-cpus=$(sysctl -n hw.ncpu)
+# the online processors, as macOS and Linux both answer it
+cpus=$(getconf _NPROCESSORS_ONLN)
 failures=$(printf '%s\0' "${fixtures[@]}" | xargs -0 -P "$cpus" -I {} bash -c 'check "$1"' _ {} | sort)
 table=docs/compile-errors.md
 # the first table's rows: | mistake | code | before | now | named |

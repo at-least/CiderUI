@@ -14,11 +14,14 @@ is written for agents.
   probe, and no browser package imported by the files that load in node with no browser; `dist`, which fails where a
   committed generated file was stale; the Swift build), then every test step to its end (the unit tests of `browser/` and
   `reference/`, the Zola theme's with its pinned Zola; `npm audit`, which needs the network; the examples; each Swift
-  test target; the compile-fail fixtures; the CiderLint plugin; every look table and sweep in Playwright's image,
-  Chromium, WebKit and Firefox; the Linux build and tests). `gate test` runs the test steps whose `reads` hold a change
-  since the last commit every step passed for and names the ones it skipped; `gate test --all` runs them all and
-  records the pass for the tree in git's folder (`gate-records/<tree>`), so a tree that passed runs nothing again. Run
-  `gate test --all` once, at integration, for a stack of finished changes; whoever writes a change runs what it
+  test target; the compile-fail fixtures; the CiderLint plugin; on Linux alone, as GitHub's Mac has no Docker, every
+  look table and sweep in Playwright's image, Chromium, WebKit and Firefox, and the cross-compile with the Static Linux
+  SDK; on macOS alone the Safari harness's unit tests, `browser/safari/safari.test.ts`). `gate test` runs the test
+  steps whose `reads` hold a change and names the ones it skipped and the ones it left to the other system.
+  `gate test --all --note` runs on GitHub's Linux and Mac for each push to main or to a branch `mac/<subject>`
+  (`.github/workflows/gate.yml`), and `gate passed` reads the notes it leaves; a change whose steps left to Linux it
+  touches (the browsers, the cross-compile) is pushed to `mac/<subject>` first, and main fast-forwards to it once both
+  systems passed. By hand `gate test --all` runs only before a release. Whoever writes a change runs what it
   touched (`gate test`, or its format, build, rule checks, its own tests and their neighbours) and names in `Gate:`
   the tests that ran and their count (a `swift test --filter` that matches nothing passes too). `npm ci` first in a
   new checkout, which the Swift tests need too (Lucide is npm's). Iterate narrow:
@@ -59,9 +62,8 @@ is written for agents.
   `scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
   `Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
   `docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
-  it); `scripts/linux.sh`, the products cross-compiled with
-  the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
-  and the SDK it names); `swift run generate` rewrites
+  it); `scripts/linux.sh`, on Linux, the products cross-compiled with
+  the Static Linux SDK of the machine's Swift, whose sha256 it pins (decision 91); `swift run generate` rewrites
   `Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
   `Sources/*/*Stylesheet.generated.swift` from `dist/`,
   `Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,

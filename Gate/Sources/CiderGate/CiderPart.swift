@@ -25,13 +25,8 @@ let browserReads = [
   "playwright.config.ts", "package.json", "package-lock.json",
 ]
 
-/// The Linux build and tests: the kit and the data its tests read; the documents SourceRulesTests reads are read the
-/// same on either system, and the host's run reads them every time.
-let linuxReads =
-  swiftKit + [
-    "components", "dist", "fonts", "styles", "README.md", "package-lock.json", "scripts/linux.sh",
-    "scripts/test-failures.sh", "scripts/plugin.sh",
-  ]
+/// The cross-compile with the Static Linux SDK: the kit and the script.
+let linuxReads = swiftKit + ["scripts/linux.sh"]
 
 /// ciderui's one part: the standard (OneGate's), the two rules of this repository and dist/ end the gate where they
 /// fail, then the build; past them each test step runs to its end.
@@ -81,15 +76,16 @@ public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
       ["scripts/plugin.sh"],
       fix: "CiderLint does not refuse what the fixture plants, or refuses more")
   }
-  // Playwright's image and Docker's swift image need Docker, which GitHub's Mac has none of
+  // Playwright's image needs Docker, which GitHub's Mac has none of
   try steps.step("browsers", on: .linux, reads: browserReads) {
     steps.say(try runBrowsers(report: "\(try steps.folder)/report.json"))
   }
+  // the Static Linux SDK of the Linux machine's own Swift
   try steps.step("linux", on: .linux, reads: linuxReads) {
     try passing(
       ["scripts/linux.sh"],
       fix:
-        "the products do not cross-compile with the Static Linux SDK, or the tests fail in Docker's swift image"
+        "the products do not cross-compile with the Static Linux SDK: mend what swift build printed above"
     )
   }
 }
