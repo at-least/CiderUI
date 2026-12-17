@@ -227,7 +227,7 @@ export const table = look(import.meta.dirname, [
       {
         target: ".cui-console-button",
         want: kit(
-          "a control keeps its size beside a field that fills the row: its label stays on one line in its 30px (squashed, the label wrapped out of it; muse wrote shrink-0 on seven buttons); its white-space App Store Connect's normal",
+          "a control keeps its size beside a field that fills the row: its label stays on one line in its 30px (squashed, the label wrapped out of it; the media project wrote shrink-0 on seven buttons); its white-space App Store Connect's normal",
           {
             "flex-shrink": "0",
             "box-height": "30px",

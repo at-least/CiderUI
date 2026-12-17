@@ -32,7 +32,7 @@ export const table = look(import.meta.dirname, [
       {
         target: `${header}-detail`,
         chromiumAlone: "a measure in ch, the width of Inter's 0, which WebKit draws a fraction wider",
-        want: kit("a readable measure (the shape crashcart and totality wrote with utilities)", {
+        want: kit("a readable measure (the shape crashcart and the store server wrote with utilities)", {
           "max-width": { 1200: "533.076px", 390: "654.062px" },
         }),
       },

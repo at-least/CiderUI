@@ -59,7 +59,7 @@ export const table = look(import.meta.dirname, [
       {
         target: `${content}-main`,
         want: kit(
-          "the page 32px under the window's top and 64px over its foot: crashcart's and totality's own (pt-8, pb-16), App Store Connect's unread",
+          "the page 32px under the window's top and 64px over its foot: crashcart's and the store server's own (pt-8, pb-16), App Store Connect's unread",
           { "padding-top": "32px", "padding-bottom": "64px" },
         ),
       },
@@ -176,7 +176,7 @@ export const table = look(import.meta.dirname, [
       {
         target: `${content}-main`,
         want: kit(
-          "the page's head and its sections 40px apart, the room crashcart and totality each wrote (gap-10); a grid, so a part the page hides leaves no room",
+          "the page's head and its sections 40px apart, the room crashcart and the store server each wrote (gap-10); a grid, so a part the page hides leaves no room",
           { display: "grid", "row-gap": "40px" },
         ),
       },
