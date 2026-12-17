@@ -12,7 +12,8 @@ is written for agents.
   then the gate's own tests, then the part `ciderui` (`Gate/Sources/CiderGate/CiderPart.swift`): its checks, which end
   the gate where one fails (the two rules of this repository, `source-rules`: no `newCDPSession` but in apple.com's
   probe, and no browser package imported by the files that load in node with no browser; `dist`, which fails where a
-  committed generated file was stale; the Swift build), then every test step to its end (the unit tests of `browser/` and
+  committed generated file was stale; `go-last-names`, which fails where `docs/go-last-names.txt` was, rewriting it as
+  `scripts/go-last-names.sh` does; the Swift build), then every test step to its end (the unit tests of `browser/` and
   `reference/`, the Zola theme's with its pinned Zola; `npm audit`, which needs the network; the examples; each Swift
   test target; the compile-fail fixtures; the CiderLint plugin; on Linux alone, as GitHub's Mac has no Docker, every
   look table and sweep in Playwright's image, Chromium, WebKit and Firefox, and the cross-compile with the Static Linux

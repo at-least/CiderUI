@@ -32,6 +32,23 @@ func refuseAStaleDist() throws {
   }
 }
 
+/// docs/go-last-names.txt, written again by scripts/go-last-names.sh from the Go kit's history and the documents:
+/// one it changed was stale, as a document gained or lost a word of that history since it was last written.
+func refuseStaleGoLastNames() throws {
+  let file = URL(fileURLWithPath: "docs/go-last-names.txt")
+  let before = try? Data(contentsOf: file)
+  _ = try passing(
+    ["scripts/go-last-names.sh"],
+    fix:
+      "scripts/go-last-names.sh failed: mend the error above (it reads the tag go-last, which "
+      + "git fetch origin tag go-last brings to a checkout that lacks it)")
+  guard (try? Data(contentsOf: file)) == before else {
+    throw Refused(
+      "docs/go-last-names.txt was stale and is written again now: keep it with the change (git diff "
+        + "docs/go-last-names.txt shows the words the documents gained or lost)")
+  }
+}
+
 func staleFiles(in output: String) -> [String] {
   output.split(separator: "\n").filter { $0.hasPrefix(distRewrote) }.map {
     String($0.dropFirst(distRewrote.count))

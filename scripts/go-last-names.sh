@@ -4,6 +4,9 @@
 # that test reads as the Go names a document may cite in a sentence that says they are gone (decision 100). Run after a
 # document cites a Go name the file lacks; a misspelt name is in no Go and stays refused.
 set -euo pipefail
+# one byte order on every machine: comm needs its two inputs sorted alike, and lab's and the mini's sort order
+# words apart in their own locales (min_version and mini)
+export LC_ALL=C
 cd "$(dirname "$0")/.."
 go=$(mktemp)
 trap 'rm -f "$go"' EXIT

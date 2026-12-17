@@ -38,13 +38,14 @@ let browserReads = [
 /// The cross-compile with the Static Linux SDK: the kit and the script.
 let linuxReads = swiftKit + ["scripts/linux.sh"]
 
-/// ciderui's one part: the standard (OneGate's), npm's packages, the two rules of this repository and dist/ end the gate
-/// where they fail, then the build; past them each test step runs to its end.
+/// ciderui's one part: the standard (OneGate's), npm's packages, the two rules of this repository, dist/ and
+/// docs/go-last-names.txt end the gate where they fail, then the build; past them each test step runs to its end.
 public let ciderui = Part("ciderui") { (steps) throws(PartStopped) in
   // first, as every check and step past it reads node_modules
   try steps.check("packages") { try installTheLockedPackages() }
   try steps.check("source-rules") { try refuseWhatTheSourceRulesFind(repository: ".") }
   try steps.check("dist") { try refuseAStaleDist() }
+  try steps.check("go-last-names") { try refuseStaleGoLastNames() }
   try steps.check("build") {
     try passing(
       ["swift", "build", "--build-tests"],
