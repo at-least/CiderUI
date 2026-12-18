@@ -1,0 +1,14 @@
+# CiderUI's Homebrew formulae: those its macOS gate needs beyond Xcode and what macOS carries. Every word not
+# after a # is a formula. Sections are headed by a line that is only `# build` or `# run`:
+#   build   what `gate test` runs on macOS; the Mac that runs the macOS gate installs them
+#   run     what a release loads or reads at run time
+
+# build
+# fnm, for node and npm: the gate's npm ci, its node scripts/dist.ts, its step audit (npm audit), its step unit-mac
+# (node --test, Gate/Sources/CiderGate/CiderPart.swift and Steps.swift), and OneGate's standard, which gate test checks
+# before the parts, running tsc and Stylelint by node. No formula is node: the node on the macOS gate's
+# PATH is fnm's default, which must meet package.json's engines, and this list names no version.
+fnm
+
+# run
+# none: a site takes the kit as a Swift package, its stylesheets built and committed in dist/
