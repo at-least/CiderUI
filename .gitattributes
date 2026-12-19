@@ -1,0 +1,19 @@
+# What a program wrote is marked, so that a review and GitHub's counts leave it out. Only a pattern no file written by
+# hand can match stands here: components/*/*/examples/ holds both kinds, so its files are not marked.
+# Written by `swift run generate` and `npm run dist`, as each file's first line says.
+/Sources/*/*.generated.swift linguist-generated
+# Written by `npm run dist` and, the script, by `swift run examples`.
+/dist/*.css linguist-generated
+/dist/console-confirm.js linguist-generated
+/zola/static/ciderui-zola.css linguist-generated
+# Written by the probes beside them from what a browser read; reference/records.ts and scripts/records.ts are ours.
+/reference/apple.com/records/*.ts linguist-generated
+/reference/asc/records/*.ts linguist-generated
+/reference/press/records.ts linguist-generated
+/reference/press/ios-records.ts linguist-generated
+/reference/tracking/results/*.json linguist-generated
+/reference/tracking/table.ts linguist-generated
+# Written by scripts/go-last-names.sh.
+/docs/go-last-names.txt linguist-generated
+# Written by npm.
+/package-lock.json linguist-generated
