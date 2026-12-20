@@ -8,7 +8,7 @@ import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
 import { image } from "../../scripts/pw.ts";
 import { fontsOrigin, html, readSheet, readShipped, sweepDocument } from "./document.ts";
-import { runDirOf, switchOn } from "./environment.ts";
+import { environment, runDirOf, switchOn } from "./environment.ts";
 import { verdict } from "./judge.ts";
 import { same } from "./normalize.ts";
 import { chromiumArgs, engineProjects, staleProject } from "./page.ts";
@@ -16,7 +16,7 @@ import { framed, ignoredDirs, on, readExamples, readParts, readThemeParts, root,
 import { look, type PlannedCase } from "./plan.ts";
 import { readValues } from "./read.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
-import { alone, failureRecords, readReport, reportLines, rerun, summary, type Tally } from "./report.ts";
+import { alone, type Report, readReport, refusal, reportLines, rerun, summary, type Tally } from "./report.ts";
 import { checkLabel } from "./run.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { caseTitle, partsPattern, readLookFiles, tableOf, tables } from "./tables.ts";
@@ -299,6 +299,18 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
   );
 });
 
+test("the gate's whole run is in that image, its browsers started there, with Swift and node beside them", () => {
+  const dockerfile = readFileSync(join(root, "onegate.Dockerfile"), "utf8").split("\n");
+  assert.deepEqual(
+    dockerfile.filter((line) => line.startsWith("FROM ")),
+    [`FROM ${image}`],
+  );
+  assert.ok(
+    dockerfile.includes(`ENV ${environment.inImage}=1`),
+    `onegate.Dockerfile has no line ENV ${environment.inImage}=1: npm run pw would ask for Docker, which that container has none of`,
+  );
+});
+
 test("apple.com's probe of the pages only Chrome plays runs on that image, Chrome beside its Chromium", () => {
   const dockerfile = readFileSync(join(root, "reference", "chrome.Dockerfile"), "utf8");
   assert.deepEqual(
@@ -483,7 +495,7 @@ test("a run's report.json is read into its failures, each with its rerun and tra
                   {
                     projectName: "webkit",
                     status: "unexpected",
-                    results: [result(2000, ["a wrong color"], "/tmp/t.zip")],
+                    results: [result(2000, ["a wrong color\nwant red"], "/tmp/t.zip")],
                   },
                 ],
               },
@@ -506,7 +518,7 @@ test("a run's report.json is read into its failures, each with its rerun and tra
       line: 40,
       project: "webkit",
       title: "pill-button default",
-      messages: ["a wrong color"],
+      messages: ["a wrong color\nwant red"],
       traces: ["/tmp/t.zip"],
     },
   ]);
@@ -518,25 +530,43 @@ test("a run's report.json is read into its failures, each with its rerun and tra
   assert.deepEqual([...report.tally.files], [["browser/look/look.spec.ts pill-button", 3000]]);
   assert.deepEqual(reportLines(report), [
     "",
-    "✘ [webkit] pill-button default (browser/look/look.spec.ts)",
-    "a wrong color",
-    "rerun: npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'",
-    "trace: /tmp/t.zip (the container's; npx playwright show-trace reads it)",
+    "✘ [webkit] pill-button default (browser/look/look.spec.ts:40)",
+    "↳ a wrong color",
+    "↳ want red",
+    "↳ rerun: npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'",
+    "↳ trace: /tmp/t.zip (the container's; npx playwright show-trace reads it)",
     "",
     "✘ outside any test: a setup's import failed",
     "",
     "pw: 1 passed, 1 failed, 1 skipped in 5.4s; slowest: browser/look/look.spec.ts pill-button 3.0s",
   ]);
-  assert.deepEqual(failureRecords(report), [
-    {
-      place: "browser/look/look.spec.ts:40",
-      title: "[webkit] pill-button default",
-      messages: ["a wrong color"],
-      rerun: "npm run pw -- browser/look/look.spec.ts --project=webkit -g ' pill-button default$'",
-    },
-    { place: "outside any test", title: "", messages: ["a setup's import failed"], rerun: "npm run pw" },
-  ]);
   assert.throws(() => readReport({ suites: {} }), /report\.json: the report's suites is not a list/);
+});
+
+test("a run is refused for an error outside any test, a test that failed or passed on a retry alone, and no engine's test that passed", () => {
+  const report = (errors: readonly string[], ...ran: readonly (readonly [project: string, status: string])[]): Report =>
+    readReport({
+      suites: [
+        {
+          title: "browser/axe/axe.spec.ts",
+          specs: ran.map(([projectName, status]) => ({
+            title: "list",
+            line: 9,
+            tests: [{ projectName, status, results: [] }],
+          })),
+        },
+      ],
+      errors: errors.map((message) => ({ message })),
+      stats: { duration: 1 },
+    });
+  const passed = ["chromium", "expected"] as const;
+  const stale = ["stale", "expected"] as const;
+  assert.equal(refusal(report([], stale, passed, ["webkit", "skipped"])), undefined);
+  assert.equal(report([], stale, passed).tally.passed, 1);
+  assert.equal(refusal(report(["x"], passed)), "1 errors outside any test");
+  assert.equal(refusal(report([], passed, ["webkit", "unexpected"])), "1 tests failed");
+  assert.equal(refusal(report([], passed, ["webkit", "flaky"])), "1 tests failed");
+  assert.equal(refusal(report([], stale, ["webkit", "skipped"])), "no test of an engine's project passed");
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {

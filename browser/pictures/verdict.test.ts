@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { keptHolds, line, named, pictureName, renamed, tally, uncommitted, verdict } from "./verdict.ts";
 
 const message = (pictures: string): string =>
-  `components/site/pill-button: a lighter border.\n\nThe body.\n\n${pictures}\nGate: gate test (gate: passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
+  `components/site/pill-button: a lighter border.\n\nThe body.\n\n${pictures}\nGate: onegate test (gate: passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
 
 const btn390 = pictureName("btn", "default", 390);
 const btn900 = pictureName("btn", "default", 900);

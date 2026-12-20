@@ -213,7 +213,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 34 | thtml: Go's shapes: a literal without field names, `new`, a pointer, a part declared by embedding, a pointer receiver, an `HTML` method missing, a `Render` never called, a `FlowPart` used as a value, a `Group` that only adds a level | Go's; a Swift part is a struct of TypedHTML's part protocols, which the compiler holds | dropped |
 
 The Go parts' own refusals (`go/internal/need`, `attr.Dataset`, `document.Page`'s) are the two sets' tables above, a
-row each; `go/internal/glyph` refuses nothing; `go/internal/example`'s `Check` (an example equal to what its Go part writes) is the Swift gate's `swift run examples` step (decision 78). `ciderui check`'s other Go tests (`TestExitCodeIsThreeForADiagnosticAndOneForAFailure`
+row each; `go/internal/glyph` refuses nothing; `go/internal/example`'s `Check` (an example equal to what its Go part writes) is the gate's `examples` step, `swift run examples` (decision 78). `ciderui check`'s other Go tests (`TestExitCodeIsThreeForADiagnosticAndOneForAFailure`
 and the rest) are the tool's, not rules.
 
 ## Each part's API

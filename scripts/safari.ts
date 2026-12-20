@@ -23,12 +23,11 @@ function run(command: string, args: readonly string[]): string {
 // an iPhone that lays out 390px wide, apple.com's phone width
 export const simulatorDevice = "iPhone 17e";
 
-// the simulator's id a run on the iPhone is given: OneGate's `gate simulator` makes the device for that run alone and
+// the simulator's id a run on the iPhone is given: `onegate simulator` makes the device for that run alone and
 // deletes it after, however the run ended
 export const deviceFlag = "--ios-device=";
 
-// the script again under `gate simulator`, which hands it the new iPhone's id: whether that run passed
-// the iPhone `gate simulator` gave this run, if it was given one
+// the iPhone `onegate simulator` gave this run, if it was given one
 export function givenDevice(args: readonly string[]): string | undefined {
   return args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
 }
@@ -37,10 +36,13 @@ export function simulatorWords(node: string, script: string, args: readonly stri
   return ["simulator", simulatorDevice, "newest", "--", node, script, `${deviceFlag}{udid}`, ...args];
 }
 
+// the script again under `onegate simulator`, which hands it the new iPhone's id: whether that run passed
 export function onNewSimulator(script: string, args: readonly string[]): boolean {
-  const result = spawnSync("gate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
+  const result = spawnSync("onegate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
   if (result.error !== undefined) {
-    throw new Error(`safari: gate simulator did not start (${result.error.message}): install OneGate's gate on PATH`);
+    throw new Error(
+      `safari: onegate simulator did not start (${result.error.message}): install OneGate's onegate on PATH`,
+    );
   }
   return result.status === 0;
 }
@@ -227,7 +229,7 @@ export function parseArguments(args: readonly string[]): Arguments {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
   if (device !== undefined && (device === "" || flags.includes("--mac"))) {
-    throw new Error(`safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which gate simulator gives it`);
+    throw new Error(`safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which onegate simulator gives it`);
   }
   // the iPhone given is an --ios run's
   const only: Target[] =

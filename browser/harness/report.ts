@@ -1,5 +1,8 @@
 // What a run's report.json (Playwright's JSON reporter, playwright.config.ts) says: each failure with the line that
-// reruns it alone, and the tally with the slowest files; npm run pw prints it, and the gate reads the same file's stats.
+// reruns it alone, the tally with the slowest files, and why the run is refused; npm run pw prints them, by hand and in
+// the gate.
+import { staleProject } from "./page.ts";
+
 const slowestShown = 3;
 
 export interface Failure {
@@ -12,6 +15,7 @@ export interface Failure {
 }
 
 export interface Tally {
+  // the stale project's one test, which passes in any run, is not counted
   readonly passed: number;
   readonly failed: number;
   readonly skipped: number;
@@ -92,6 +96,7 @@ function walk(suite: unknown, file: string, describes: readonly string[], into: 
     const specTitle = text(field(spec, "title", `a spec of ${inFile}`), `a spec of ${inFile}`);
     for (const one of list(field(spec, "tests", `${specTitle}'s tests`), `${specTitle}'s tests`)) {
       const status = text(field(one, "status", `${specTitle}'s status`), `${specTitle}'s status`);
+      const project = text(field(one, "projectName", `${specTitle}'s project`), `${specTitle}'s project`);
       const results = list(field(one, "results", `${specTitle}'s results`), `${specTitle}'s results`);
       for (const result of results) {
         into.files.set(
@@ -102,13 +107,13 @@ function walk(suite: unknown, file: string, describes: readonly string[], into: 
       if (status === "skipped") {
         into.skipped++;
       } else if (status === "expected") {
-        into.passed++;
+        into.passed += project === staleProject.name ? 0 : 1;
       } else {
         into.failed++;
         into.failures.push({
           file: inFile,
           line: count(field(spec, "line", `${specTitle}'s line`), `${specTitle}'s line`),
-          project: text(field(one, "projectName", `${specTitle}'s project`), `${specTitle}'s project`),
+          project,
           title: specTitle,
           messages: results.flatMap((result) =>
             messages(field(result, "errors", "a result's errors"), "a result's errors"),
@@ -162,14 +167,28 @@ export function summary(tally: Tally): string {
   return `pw: ${String(tally.passed)} passed, ${String(tally.failed)} failed${skipped} in ${(tally.ms / 1000).toFixed(1)}s; slowest: ${slowest}`;
 }
 
+// why the run is refused whatever status Playwright ended with, or undefined
+export function refusal(report: Report): string | undefined {
+  if (report.errors.length > 0) {
+    return `${String(report.errors.length)} errors outside any test`;
+  }
+  if (report.tally.failed > 0) {
+    return `${String(report.tally.failed)} tests failed`;
+  }
+  return report.tally.passed === 0 ? "no test of an engine's project passed" : undefined;
+}
+
+// the mark OneGate shows a failed program's lines by, so that its refusal holds what each failure says
+const marked = (said: string): string[] => said.split("\n").map((line) => `↳ ${line}`);
+
 // each failure, with the line that reruns it alone and its trace, the container's; then the tally
 export function reportLines(report: Report): string[] {
   const failures = report.failures.flatMap((failure) => [
     "",
-    `✘ [${failure.project}] ${failure.title} (${failure.file})`,
-    ...failure.messages,
-    `rerun: ${rerun(failure.file, failure.project, failure.title)}`,
-    ...failure.traces.map((trace) => `trace: ${trace} (the container's; npx playwright show-trace reads it)`),
+    `✘ [${failure.project}] ${failure.title} (${failure.file}:${String(failure.line)})`,
+    ...failure.messages.flatMap(marked),
+    `↳ rerun: ${rerun(failure.file, failure.project, failure.title)}`,
+    ...failure.traces.map((trace) => `↳ trace: ${trace} (the container's; npx playwright show-trace reads it)`),
   ]);
   const errors = report.errors.flatMap((error) => ["", `✘ outside any test: ${error}`]);
   return [...failures, ...errors, "", summary(report.tally)];
@@ -184,25 +203,4 @@ export function rerun(file: string, project: string, title: string): string {
 // anchored at both ends, so neither a title another starts nor one another ends runs too (btn's and console-btn's)
 export function alone(title: string): string {
   return ` ${title.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
-}
-
-// what the gate refuses a failed run with (Gate/Sources/CiderGate/Steps.swift decodes it): each failure's place, its
-// messages and the line that reruns it, and each error outside any test
-export interface FailureRecord {
-  readonly place: string;
-  readonly title: string;
-  readonly messages: readonly string[];
-  readonly rerun: string;
-}
-
-export function failureRecords(report: Report): FailureRecord[] {
-  return [
-    ...report.failures.map((failure) => ({
-      place: `${failure.file}:${String(failure.line)}`,
-      title: `[${failure.project}] ${failure.title}`,
-      messages: failure.messages,
-      rerun: rerun(failure.file, failure.project, failure.title),
-    })),
-    ...report.errors.map((error) => ({ place: "outside any test", title: "", messages: [error], rerun: "npm run pw" })),
-  ];
 }

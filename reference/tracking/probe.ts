@@ -137,7 +137,7 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
       return read({ target: "mac" });
     }
     if (iosDevice === undefined) {
-      throw new Error("tracking: ios runs on the iPhone gate simulator gives: run it without --ios-device=");
+      throw new Error("tracking: ios runs on the iPhone onegate simulator gives: run it without --ios-device=");
     }
     prepareDevice(iosDevice);
     return read({ target: "ios", device: iosDevice });
@@ -212,7 +212,7 @@ async function main(step: string | undefined, browser: string | undefined, mode:
   }
 }
 
-// ios's iPhone, which gate simulator makes for the run: a run without one starts itself again under it
+// ios's iPhone, which onegate simulator makes for the run: a run without one starts itself again under it
 const iosDevice = givenDevice(process.argv.slice(2));
 
 if (import.meta.main) {

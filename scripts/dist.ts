@@ -9,11 +9,9 @@ import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
 
-export const rewrote = "dist: rewrote ";
-
 // run in `empty`, a folder holding nothing, outside the repository: Tailwind's CLI scans the folder it runs in for class
 // names where an entry does not import tailwindcss with source(none), as the Zola theme's sheet imports none, and in
-// the repository's root it opened every file of the tree, which the gate counts as the browsers step's reads; in a
+// the repository's root it opened every file of the tree, which onegate reads counts as the browsers step's reads; in a
 // folder inside the repository it still read the .gitignore above it
 function tailwind(input: string, output: string, empty: string): void {
   const result = spawnSync(join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
@@ -97,7 +95,7 @@ export function runDist(): void {
       changed.push(kitNamesPath);
     }
     for (const path of changed) {
-      console.log(`${rewrote}${path}`);
+      console.log(`dist: rewrote ${path}`);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });

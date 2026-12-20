@@ -6,22 +6,44 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { rewrote } from "../../scripts/dist.ts";
+import { installLocked } from "../../scripts/packages.ts";
 import {
+  callerOf,
   container,
   containerPathOf,
   git,
   keepWhileTheCheckoutExists,
+  openHere,
   playwrightArgs,
   readCheckout,
   runArguments,
   runRecord,
+  statusOfRun,
 } from "../../scripts/pw.ts";
 import { appendRecord, safariRecord } from "../../scripts/records.ts";
-import { failuresFile } from "../harness/environment.ts";
-import { staleProject } from "../harness/page.ts";
+import { readBuilds } from "../harness/built.ts";
+import { kitNamesPath } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
+import type { Report } from "../harness/report.ts";
 import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
+import { sweepDir } from "../harness/sheets.ts";
+import { slotTablePath } from "../harness/slots.ts";
+
+// each check of onegate.json's parts, with what it leaves unchanged
+function checksOf(gate: unknown): { readonly name: unknown; readonly unchanged: readonly string[] }[] {
+  const held = (from: unknown, key: string): unknown =>
+    typeof from === "object" && from !== null ? Reflect.get(from, key) : undefined;
+  const list = (from: unknown, key: string): unknown[] => {
+    const value = held(from, key);
+    return Array.isArray(value) ? value : [];
+  };
+  return list(gate, "parts")
+    .flatMap((part) => list(part, "checks"))
+    .map((check) => ({
+      name: held(check, "check"),
+      unchanged: list(check, "leaves-unchanged").filter((path) => typeof path === "string"),
+    }));
+}
 
 // before any test reads the checkout
 const indexAtStart = git(["write-tree"], "test");
@@ -189,26 +211,70 @@ test("a pictures run removes the trees of a run no longer going and keeps a runn
   ]);
 });
 
-test("the gate reads the failures npm run pw writes beside its report", () => {
-  const gate = readFileSync(join(root, "Gate/Sources/CiderGate/Steps.swift"), "utf8");
-  assert.ok(
-    gate.includes(`let failuresFile = ${JSON.stringify(failuresFile)}`),
-    `Gate/Sources/CiderGate/Steps.swift's failuresFile is not browser/harness/environment.ts's (${failuresFile}): write the one in the other`,
-  );
+test("a run ends with Playwright's status, and with 1 where that is 0 and it left no report or one that is refused", () => {
+  const report = (passed: number): Report => ({
+    failures: [],
+    errors: [],
+    tally: { passed, failed: 0, skipped: 0, files: new Map(), ms: 1 },
+  });
+  assert.equal(statusOfRun(0, report(1)), 0);
+  assert.equal(statusOfRun(0, report(0)), 1);
+  assert.equal(statusOfRun(0, undefined), 1);
+  assert.equal(statusOfRun(130, report(1)), 130);
 });
 
-test("the gate counts no test of the stale project as a browser test", () => {
-  const gate = readFileSync(join(root, "Gate/Sources/CiderGate/Steps.swift"), "utf8");
-  assert.ok(
-    gate.includes(`let staleProject = ${JSON.stringify(staleProject.name)}`),
-    `Gate/Sources/CiderGate/Steps.swift's staleProject is not browser/harness/page.ts's (${staleProject.name}): write the one in the other`,
-  );
+test("a run is the gate's where onegate.json says so, by hand else, and any other caller is refused", () => {
+  assert.equal(callerOf("gate"), "gate");
+  assert.equal(callerOf(""), "pw");
+  assert.equal(callerOf(undefined), "pw");
+  assert.throws(() => callerOf("ci"), /^Error: CIDERUI_CALLER=ci is refused: /);
 });
 
-test("the gate's dist check reads the line npm run dist prints for each file it wrote again", () => {
-  const gate = readFileSync(join(root, "Gate/Sources/CiderGate/Steps.swift"), "utf8");
-  assert.ok(
-    gate.includes(`let distRewrote = ${JSON.stringify(rewrote)}`),
-    `Gate/Sources/CiderGate/Steps.swift's distRewrote is not scripts/dist.ts's rewrote (${JSON.stringify(rewrote)}): a stale dist/ would pass the gate; write the one in the other`,
+test("in Playwright's image a run's files are written, copied and removed in place, an error returned", (context) => {
+  const folder = scratchDirectory(context, "ciderui-here-");
+  const box = openHere(folder);
+  const written = join(folder, "run", "run.json");
+  assert.equal(box.place, "");
+  assert.equal(box.write(written, "{}\n"), undefined);
+  assert.equal(box.copyFrom(written, join(folder, "copy.json")), undefined);
+  assert.equal(readFileSync(join(folder, "copy.json"), "utf8"), "{}\n");
+  box.remove(join(folder, "run"));
+  assert.match(box.copyFrom(written, join(folder, "copy.json")) ?? "copied", /^ENOENT/);
+});
+
+test("npm's packages are installed where node_modules is of another lockfile or none, and a failed install is tried again", (context) => {
+  const folder = scratchDirectory(context, "ciderui-packages-");
+  const installs: string[] = [];
+  const install =
+    (status: number): (() => number) =>
+    () => {
+      mkdirSync(join(folder, "node_modules"), { recursive: true });
+      installs.push(readFileSync(join(folder, "package-lock.json"), "utf8"));
+      return status;
+    };
+  writeFileSync(join(folder, "package-lock.json"), "1");
+  assert.throws(() => installLocked(folder, install(1)), /^Error: packages: npm ci ended with 1: /);
+  assert.equal(installLocked(folder, install(0)), "packages: node_modules installed from package-lock.json");
+  assert.match(installLocked(folder, install(0)), /nothing installed$/);
+  writeFileSync(join(folder, "package-lock.json"), "2");
+  installLocked(folder, install(0));
+  assert.deepEqual(installs, ["1", "1", "2"]);
+});
+
+test("the gate's dist check holds every file of git's that npm run dist writes", () => {
+  const gate: unknown = JSON.parse(readFileSync(join(root, "onegate.json"), "utf8"));
+  const held = checksOf(gate).find(({ name }) => name === "dist")?.unchanged ?? [];
+  const written = [
+    ...readBuilds()
+      .map(({ output }) => output)
+      .filter((output) => !join(root, output).startsWith(sweepDir)),
+    slotTablePath,
+    kitNamesPath,
+  ];
+  assert.ok(written.includes("dist/site.css"), `npm run dist writes no dist/site.css: ${written.join(" ")}`);
+  assert.deepEqual(
+    written.filter((path) => !held.some((place) => path === place || path.startsWith(`${place}/`))),
+    [],
+    'a stale one would pass the gate: add each to "leaves-unchanged" of the check dist in onegate.json',
   );
 });

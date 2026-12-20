@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The products cross-compiled with the Static Linux SDK of this machine's Swift, for x86_64 and aarch64 musl. The gate
-# runs it on Linux alone (its linux step is on: .linux), where the Swift steps already built and tested the kit with the
+# runs it on Linux alone, where the Swift steps already built and tested the kit with the
 # machine's own Swift.
 set -euo pipefail
 cd "$(dirname "$0")/.."

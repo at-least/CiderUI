@@ -1,20 +1,19 @@
 // npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout while that
 // checkout exists, so a run after the first starts in a second
-import { spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import {
   environment,
-  failuresFile,
   inheritedEnvironment,
   readEnvironment,
   reportFile,
   switchOn,
 } from "../browser/harness/environment.ts";
 import { root } from "../browser/harness/parts.ts";
-import { failureRecords, readReport, reportLines } from "../browser/harness/report.ts";
+import { type Report, readReport, refusal, reportLines } from "../browser/harness/report.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
@@ -47,7 +46,7 @@ export interface Checkout {
 
 // The checkout a run names: by hand its HEAD and the working tree's own tree, which hashing opens every file of the
 // tree; under the gate HEAD alone, as the gate keeps the contents of the files its browsers step passed for, and its
-// step opens only what the browsers read (gate reads judges that)
+// step opens only what the browsers read (onegate reads judges that)
 export type RunCheckout = Checkout | Pick<Checkout, "head">;
 
 export function readHead(who: string): Pick<Checkout, "head"> {
@@ -98,6 +97,8 @@ function inspect(format: string): string {
 
 // each use of the container is a method of what openContainer returns, so none is done before it runs
 export interface Container {
+  // what a path of the container's is written after, to be found from outside it
+  readonly place: string;
   playwright: (args: readonly string[], env: Readonly<Record<string, string>>) => Promise<number>;
   // the error docker cp printed, or undefined where it copied
   copyFrom: (path: string, to: string) => string | undefined;
@@ -131,6 +132,57 @@ function mountsTheCheckout(): boolean {
   return spawnSync("docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
 }
 
+async function statusOf(child: ChildProcess): Promise<number> {
+  return new Promise((resolve) => {
+    child.on("error", (error) => {
+      console.error(`pw: ${child.spawnfile} could not be started: ${error.message}`);
+      resolve(1);
+    });
+    child.on("close", (status) => {
+      resolve(status ?? 1);
+    });
+  });
+}
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+// this machine as the container, where the script runs in Playwright's image already: the gate's whole run is in a
+// container made from it (onegate.Dockerfile), which has no Docker to start another with
+export function openHere(checkout: string): Container {
+  return {
+    place: "",
+    async playwright(args, env) {
+      return statusOf(
+        spawn("npx", ["playwright", "test", ...args], {
+          cwd: checkout,
+          env: inheritedEnvironment(env),
+          stdio: "inherit",
+        }),
+      );
+    },
+    copyFrom(path, to) {
+      try {
+        copyFileSync(path, to);
+        return undefined;
+      } catch (error) {
+        return messageOf(error);
+      }
+    },
+    remove(path) {
+      rmSync(path, { recursive: true, force: true });
+    },
+    write(path, text) {
+      try {
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, text);
+        return undefined;
+      } catch (error) {
+        return messageOf(error);
+      }
+    },
+  };
+}
+
 export function openContainer(): Container {
   // a container started by an older pw, with another command, is replaced
   const wanted = `true ${image} ${JSON.stringify(containerCommand)}`;
@@ -153,19 +205,12 @@ export function openContainer(): Container {
     }
   }
   return {
+    place: `${container}:`,
     async playwright(args, env) {
       const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
-      const child = spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
-        stdio: "inherit",
-      });
-      return new Promise((resolve) => {
-        child.on("error", () => {
-          resolve(1);
-        });
-        child.on("close", (status) => {
-          resolve(status ?? 1);
-        });
-      });
+      return statusOf(
+        spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], { stdio: "inherit" }),
+      );
     },
     copyFrom(path, to) {
       const result = spawnSync("docker", ["cp", `${container}:${path}`, to], { encoding: "utf8" });
@@ -194,28 +239,28 @@ interface Run {
   readonly args: readonly string[];
   readonly firefox: boolean;
   readonly testSite: string;
-  // where the run's report.json is copied, for the gate to read; a scratch directory's, removed once printed, if none
-  readonly report: string | undefined;
 }
 
-// each failure with its rerun line, then the tally; a run that wrote no report (a config that did not load) says so
-function printReport(box: Container, inContainer: string, kept: string | undefined): void {
+// the run's report.json, or undefined where it wrote none (a config that did not load), which it says
+function takeReport(box: Container, inContainer: string): Report | undefined {
   const scratch = mkdtempSync(join(tmpdir(), "ciderui-report-"));
-  const path = kept ?? join(scratch, reportFile);
+  const path = join(scratch, reportFile);
   try {
     const uncopied = box.copyFrom(inContainer, path);
     if (uncopied !== undefined) {
       console.error(`pw: the run wrote no ${reportFile}: ${uncopied.trim()}`);
-      return;
+      return undefined;
     }
-    const report = readReport(JSON.parse(readFileSync(path, "utf8")));
-    console.log(reportLines(report).join("\n"));
-    if (kept !== undefined) {
-      writeFileSync(join(dirname(kept), failuresFile), `${JSON.stringify(failureRecords(report))}\n`);
-    }
+    return readReport(JSON.parse(readFileSync(path, "utf8")));
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+// the status the run ends with: Playwright's, and 1 where that is 0 and no report, or what the report says, refuses it
+export function statusOfRun(ended: number, report: Report | undefined): number {
+  const refused = report === undefined || refusal(report) !== undefined;
+  return ended === 0 && refused ? 1 : ended;
 }
 
 export function runRecord(
@@ -234,22 +279,43 @@ interface Ran {
 // run.json beside the run's output, so a trace there is read without rerunning
 export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
   const runDir = `/tmp/ciderui-run-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
-  const box = openContainer();
-  const status = await box.playwright(run.args, {
+  const inImage = switchOn(environment.inImage, readEnvironment("inImage"), "in Playwright's image");
+  const box = inImage ? openHere(root) : openContainer();
+  const ended = await box.playwright(run.args, {
     [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
     [environment.testSite]: run.testSite,
   });
+  const report = takeReport(box, `${runDir}/${reportFile}`);
+  const status = statusOfRun(ended, report);
   const record = runRecord(run, checkout, status);
   const unwritten = box.write(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
-  const output = `${container}:${runDir}`;
-  printReport(box, `${runDir}/${reportFile}`, run.report);
+  const output = `${box.place}${runDir}`;
+  if (report !== undefined) {
+    console.log(reportLines(report).join("\n"));
+    const refused = refusal(report);
+    if (refused !== undefined) {
+      console.error(`pw: refused: ${refused}`);
+    }
+  }
   console.log(
     unwritten === undefined
       ? `pw: the run's output is ${output}, its caller, arguments and commit in run.json`
       : `pw: the run's output is ${output}; its run.json was not written: ${unwritten.trim()}`,
   );
   return { status, output };
+}
+
+export function callerOf(value: string | undefined): Run["caller"] {
+  if (value === undefined || value === "") {
+    return "pw";
+  }
+  if (value === "gate") {
+    return value;
+  }
+  throw new Error(
+    `${environment.caller}=${value} is refused: onegate.json sets it to gate, and by hand it is left empty`,
+  );
 }
 
 const partFlag = "--part";
@@ -280,19 +346,9 @@ if (import.meta.main) {
     const firefox = switchOn(environment.firefox, readEnvironment("firefox"), "at integration");
     runDist();
     const testSite = await buildTestSite();
-    const report = readEnvironment("report");
-    const byHand = report === undefined || report === "";
-    process.exit(
-      (
-        await playwright(
-          byHand
-            ? { caller: "pw", args, firefox, testSite, report: undefined }
-            : { caller: "gate", args, firefox, testSite, report },
-          byHand ? readCheckout("pw") : readHead("pw"),
-          new Date(),
-        )
-      ).status,
-    );
+    const caller = callerOf(readEnvironment("caller"));
+    const checkout = caller === "gate" ? readHead("pw") : readCheckout("pw");
+    process.exit((await playwright({ caller, args, firefox, testSite }, checkout, new Date())).status);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

@@ -1,0 +1,260 @@
+{
+  "systems": ["linux", "macOS"],
+  "lock": "ciderui",
+  "parts": [
+    {
+      "part": "ciderui",
+      "checks": [
+        {
+          "check": "packages",
+          "why": "every check and step past it reads node_modules",
+          "run": ["node", "scripts/packages.ts"],
+          "fix": "npm ci failed: mend what it printed above"
+        },
+        {
+          "check": "real-input",
+          "why": "a state is put on by real input, never forced through the DevTools protocol (decision 102); the apple.com probe alone forces on apple.com's page what no real input reaches, a :focus-visible with no keyboard path",
+          "refuse-lines": {
+            "pattern": "newCDPSession",
+            "among": ["."],
+            "endings": [".ts"],
+            "except": ["reference/apple.com/probe.ts"]
+          },
+          "fix": "put the state on by real input (decision 102), not through the DevTools protocol"
+        },
+        {
+          "check": "browser-packages",
+          "why": "these files load in node with no browser, so the tables, the planning and the judge run without one and Safari's run loads no Playwright",
+          "refuse-lines": {
+            "pattern": "(from |import |import\\()[\"'](@playwright/|(playwright|playwright-core|webdriverio)[\"'/])",
+            "among": ["browser/harness", "browser/safari", "browser/zola", "components", "scripts"],
+            "endings": [".ts"],
+            "except": [
+              "browser/harness/fonts.spec.ts",
+              "browser/harness/input.spec.ts",
+              "browser/harness/page.ts",
+              "browser/harness/stale.setup.ts",
+              "browser/harness/sweep.ts",
+              "browser/safari/safari.ts",
+              "browser/zola/layout.spec.ts"
+            ]
+          },
+          "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in onegate.json, to which a new .spec.ts is added"
+        },
+        {
+          "check": "dist",
+          "run": ["node", "scripts/dist.ts"],
+          "leaves-unchanged": [
+            "dist",
+            "zola/static/ciderui-zola.css",
+            "Sources/CiderLintRules/KitNames.generated.swift",
+            "Sources/CiderLintRules/SlotUtilities.generated.swift"
+          ],
+          "fix": "mend the error above, or keep the files it wrote again with the change (npm run generate writes every generated file)"
+        },
+        {
+          "check": "go-last-names",
+          "run": ["scripts/go-last-names.sh"],
+          "leaves-unchanged": ["docs/go-last-names.txt"],
+          "fix": "mend the error above (it reads the tag go-last, which git fetch origin tag go-last brings to a checkout that lacks it), or keep the file it wrote again with the change: its diff is the words the documents gained or lost"
+        },
+        {
+          "check": "build",
+          "run": ["swift", "build", "--build-tests"],
+          "fix": "the Swift kit does not build: mend the errors above"
+        }
+      ],
+      "steps": [
+        {
+          "step": "unit",
+          "why": "its tests read the whole repository, the documents' pointers among it",
+          "node-test": { "among": ["browser", "reference"], "except": ["browser/safari/safari.test.ts"] },
+          "always-runs": true
+        },
+        {
+          "step": "unit-mac",
+          "why": "Safari's run locks the Mac's screen by macOS's lockf and sets its appearance by osascript",
+          "node-test": { "among": ["browser/safari"] },
+          "only-on": "macOS",
+          "always-runs": true
+        },
+        {
+          "step": "audit",
+          "run": ["npm", "audit"],
+          "reads": ["package.json", "package-lock.json"],
+          "fix": "an advisory in a package the lockfile pins: a fixed version (package.json's overrides, tried with what needs it) or the reason it stays; npm audit needs the network"
+        },
+        {
+          "step": "acceptance",
+          "swift-test": { "package": ".", "targets": ["AcceptanceTests"] },
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist",
+            "fonts"
+          ]
+        },
+        {
+          "step": "console",
+          "swift-test": { "package": ".", "targets": ["CiderConsoleTests"] },
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "components",
+            "dist"
+          ]
+        },
+        {
+          "step": "icons",
+          "swift-test": { "package": ".", "targets": ["CiderIconsTests"] },
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist/site.css",
+            "dist/console.css",
+            "fonts",
+            "package-lock.json"
+          ]
+        },
+        {
+          "step": "site",
+          "swift-test": { "package": ".", "targets": ["CiderSiteTests"] },
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "components",
+            "dist",
+            "fonts",
+            "README.md",
+            "styles"
+          ]
+        },
+        {
+          "step": "source-rules",
+          "why": "its tests read every document, TypeScript file and stylesheet (decision 100)",
+          "swift-test": { "package": ".", "targets": ["SourceRulesTests"] },
+          "always-runs": true
+        },
+        {
+          "step": "examples",
+          "run": ["swift", "run", "--skip-build", "examples"],
+          "tested-by": ["console", "site"],
+          "prints": ["/components/ and dist/console-confirm.js"],
+          "leaves-unchanged": ["components", "dist/console-confirm.js"],
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "components",
+            "dist"
+          ],
+          "fix": "mend the part it names, or look at the change and keep it with the part's (decision 78)"
+        },
+        {
+          "step": "compile-fail",
+          "run": ["scripts/compile-fail.sh"],
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist/site.css",
+            "dist/console.css",
+            "scripts/compile-fail.sh",
+            "docs/compile-errors.md"
+          ],
+          "fix": "a refusal moved or a row of docs/compile-errors.md is missing"
+        },
+        {
+          "step": "plugin",
+          "run": ["scripts/plugin.sh"],
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist/site.css",
+            "dist/console.css",
+            "scripts/plugin.sh",
+            "typedhtml-kit.txt"
+          ],
+          "fix": "CiderLint does not refuse what the fixture plants, or refuses more"
+        },
+        {
+          "step": "browsers",
+          "why": "every look table and sweep in Playwright's image, Chromium, WebKit and Firefox; a whole run is in that image already, and a run on the machine starts it by Docker, which the Mac has none of",
+          "run": ["node", "scripts/pw.ts"],
+          "environment": { "CIDERUI_CALLER": "gate", "CIDERUI_FIREFOX": "1" },
+          "only-on": "linux",
+          "says": "pw: ",
+          "reads": [
+            "components",
+            "dist",
+            "fonts",
+            "styles",
+            "browser",
+            "reference",
+            "zola",
+            "scripts/dist.ts",
+            ".gitignore",
+            "Sources/CiderSite/Kit.swift",
+            "Sources/CiderConsole/Kit.swift",
+            "Sources/CiderLintRules/KitNames.generated.swift",
+            "Sources/CiderLintRules/SlotUtilities.generated.swift",
+            "scripts/generate.ts",
+            "scripts/pictures.ts",
+            "scripts/pw.ts",
+            "scripts/records.ts",
+            "scripts/safari.ts",
+            "scripts/zola.ts",
+            "playwright.config.ts",
+            "package.json",
+            "package-lock.json"
+          ],
+          "fix": "mend what each failure above says, whose rerun line runs it alone"
+        },
+        {
+          "step": "linux",
+          "why": "it is what a site deploys, cross-compiled by the Static Linux SDK of this machine's Swift (decision 91)",
+          "run": ["scripts/linux.sh"],
+          "only-on": "linux",
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist/site.css",
+            "dist/console.css",
+            "scripts/linux.sh"
+          ],
+          "fix": "the products do not cross-compile with the Static Linux SDK: mend what swift build printed above"
+        }
+      ]
+    }
+  ]
+}

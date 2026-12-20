@@ -526,6 +526,7 @@ Role
 Row
 Rows
 Rules
+Run
 SDK
 SF
 SHA
@@ -1445,7 +1446,6 @@ lucide
 mac
 macOS
 machine
-machines
 macos
 made
 main
@@ -1807,7 +1807,6 @@ returns
 reveal
 reverse
 rewrites
-rewriting
 rgb
 ribbon
 ring

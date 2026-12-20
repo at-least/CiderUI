@@ -12,9 +12,6 @@ private func readSwiftNames() throws -> SwiftNames {
     repositoryRoot.appendingPathComponent("Sources"),
     repositoryRoot.appendingPathComponent("Tests"),
     repositoryRoot.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
-    repositoryRoot.appendingPathComponent("Gate/Sources"),
-    // OneGate's gate builds Gate/ before it runs any step, so its checkout is there for this test
-    repositoryRoot.appendingPathComponent("Gate/.build/checkouts/OneGate/Sources"),
   ]
   // the compile-fail snippets hold names that do not compile, so a removed one would stay found
   let sources = try folders.flatMap {

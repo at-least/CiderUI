@@ -6,8 +6,10 @@ export const environment = {
   // the parts HEAD's message names renamed, as JSON: the base's part, the part HEAD draws it as
   picturesRenamed: "CIDERUI_PICTURES_RENAMED",
   testSite: "CIDERUI_TEST_SITE",
-  // where npm run pw copies the run's report.json from the container, for the gate to read
-  report: "CIDERUI_REPORT",
+  // "gate" where onegate.json's browsers step runs npm run pw's script, which run.json then names
+  caller: "CIDERUI_CALLER",
+  // "1" in the image onegate.Dockerfile makes, which is Playwright's, so the browsers run where the script does
+  inImage: "CIDERUI_IN_IMAGE",
 } as const;
 
 // the one place the process's environment is read (OneGate's standard refuses process.env elsewhere): a variable of
@@ -23,9 +25,6 @@ export function inheritedEnvironment(extra: Readonly<Record<string, string>>): R
 
 // Playwright's JSON report, in the run's directory
 export const reportFile = "report.json";
-
-// beside the report the gate names: each failure as report.ts's failureRecords gives it, for the gate to refuse with
-export const failuresFile = "failures.json";
 
 export function switchOn(name: string, value: string | undefined, when: string): boolean {
   if (value === undefined || value === "") {
