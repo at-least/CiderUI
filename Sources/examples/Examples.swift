@@ -15,14 +15,19 @@ enum WriteExamples {
     // Every example is made before any is written, so a throw leaves the directory as it was.
     let markups =
       try everyExample.map { (path: $0.path, text: try $0.markup()) } + [confirmScript]
+    // A file that holds its text already is left as it is, so its stat stays the index's: SwiftPM's `git status`, run
+    // by every later build's manifest load, then opens none of them, and a step after this one reads no example.
+    var written = 0
     for markup in markups {
       let file = directory.appending(path: markup.path)
+      if (try? String(contentsOf: file, encoding: .utf8)) == markup.text { continue }
       try FileManager.default.createDirectory(
         at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
       try markup.text.write(to: file, atomically: true, encoding: .utf8)
+      written += 1
     }
     print(
-      "wrote \(everyExample.count) examples under \(directory.path)/components/ and \(confirmScript.path)"
+      "wrote \(written) of \(markups.count) files, the \(everyExample.count) examples under \(directory.path)/components/ and \(confirmScript.path); each other one held its text already"
     )
   }
 }
