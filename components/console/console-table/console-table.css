@@ -76,7 +76,7 @@
     }
 
     @media (hover: hover) {
-      :where(tbody tr:has(a[href])):hover {
+      :where(tbody tr:has(a[href]):hover) {
         background-color: var(--cui-c-console-neutral-fill-quinary);
       }
     }

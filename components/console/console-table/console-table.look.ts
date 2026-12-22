@@ -163,6 +163,14 @@ export const table = look(import.meta.dirname, [
         ),
       },
       {
+        target: "tbody tr:first-child",
+        state: "hover",
+        want: kit(
+          "a selected row that is a link keeps its selected fill under the pointer: the hovered row's gray in its place read as a row not selected (App Store Connect's hovered selected row not read)",
+          { "background-color": "oklch(0.542 0.162 251.9 / 0.08)" },
+        ),
+      },
+      {
         target: "tbody tr:first-child > :first-child",
         want: kit(
           "a selected row no bar, its first cell flush as another's: its checkbox's check, a shape, says it is selected beside the fill (the HIG's Color: not by color alone), the toolkit's selected row a fill alone",
