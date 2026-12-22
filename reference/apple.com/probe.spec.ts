@@ -137,3 +137,24 @@ test("a state forced on a shadow root's host is read at its end inside that root
     },
   });
 });
+
+test("markup a probe adds is gone before the next probe's click, and before what it sets", async ({ browser }) => {
+  const body = `<div id="before"></div>
+  <button class="b" id="own" onclick="this.dataset.clicked = ''">own</button>`;
+  const made = { inject: '<button class="b">made</button>', into: "#before", props: ["display"] };
+  const read = await readAt900(browser, body, [
+    { name: "made", ...made },
+    { name: "clicked", click: ".b", afterClickMs: 0, select: "#own", matches: ["[data-clicked]"] },
+    { name: "made again", ...made },
+    {
+      name: "set",
+      set: [{ kind: "addClass", selector: ".b", value: "set" }],
+      select: "#own",
+      matches: [".set"],
+    },
+  ]);
+  expect(read).toMatchObject({
+    clicked: { matches: { "[data-clicked]": true } },
+    set: { matches: { ".set": true } },
+  });
+});

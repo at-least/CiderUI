@@ -42,7 +42,6 @@ const place = `async (probe) => {
     root.querySelectorAll('[data-cui-probe]').forEach(e => e.removeAttribute('data-cui-probe'));
     root.querySelectorAll('[data-cui-state]').forEach(e => e.removeAttribute('data-cui-state'));
   }
-  document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove());
   let scope = document;
   let el;
   if (probe.inject) {
@@ -358,7 +357,6 @@ interface Null {
 
 class Reading {
   private readonly taken = new Set<string>();
-  private readonly frames = new Set<Frame>();
   readonly nulls: Null[] = [];
 
   private readonly page: Page;
@@ -383,9 +381,10 @@ class Reading {
       }
       const frame = frameOf(this.session, probe);
       got[probe.name] = await this.probe(frame, probe, width);
-    }
-    for (const frame of this.frames) {
-      await call(frame, removeInjected, null);
+      // gone before the next probe's action, which it could take
+      if (probe.inject !== undefined) {
+        await call(frame, removeInjected, null);
+      }
     }
     return got;
   }
@@ -402,7 +401,6 @@ class Reading {
       await call(frame, watchAnimations, probe.animations);
     }
     await this.perform(frame, probe, action, width);
-    this.frames.add(frame);
     const head = await call(frame, place, given(probe));
     if (head === null || head === undefined) {
       if (watched) {
