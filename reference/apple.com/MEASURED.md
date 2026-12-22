@@ -9,6 +9,7 @@ Measured 2026-10-19 in Playwright's Chromium 151 on Linux, with `--font-render-h
 `pages/<name>.ts` is a page's spec: its address, its widths (`spec.ts`'s `defaultWidths`, one inside each of apple.com's bands, where it names none), what it opens and what it reads, and in its comments why that page and what a reading of it leaves. A record holds the date and the browser of its reading. What neither says:
 
 - `localnav` is MacBook Air's page as its bar is the one most product pages carry, light, and `localnav-dark` MacBook Pro's as its is dark. `airpods` is there for a large stat and a footnote's mark, `store-tw`, `home-tw` and `buy-tw` for the line heights and letter-spacing the Traditional Chinese pages set of their own (the store's larger sizes differ, some with no letter-spacing), `support-prose` for `cui-prose` (decision 48).
+- `store`'s shared buttons were those of the store's own stylesheet `common-css@1.3.3` when read, 2026-10-19.
 - `docc-lines` was read 2026-10-29, light. The tutorial's listings were hidden as read (their boxes 0 by 0), so its values are computed styles, no box.
 - `forums-pager` reads what `../developer-forums/` read in the owner's Chrome on 2026-10-28.
 - `giftcard` was read again 2026-11-13: no style changed, its delivery section 97px taller to 900px.
@@ -16,7 +17,7 @@ Measured 2026-10-19 in Playwright's Chromium 151 on Linux, with `--font-render-h
 
 ## Read again 2026-11-13
 
-Every spec was read again in the same browsers. The results stay those of the dates above, except `tv-player*`, `ribbon` and `giftcard`, written again. These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
+Every spec was read again in the same browsers. Each result stays the one of its earlier date, except `tv-player*`, `ribbon` and `giftcard`, written again; the date is in the page's record or, for a page with none, the `Date` of its `results/<name>.go` in git history at da87749d. These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
 
 | spec | what is gone |
 | --- | --- |
