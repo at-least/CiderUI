@@ -54,32 +54,21 @@ fixtures=(Tests/CompileFail/*.swift)
 cpus=$(getconf _NPROCESSORS_ONLN)
 failures=$(printf '%s\0' "${fixtures[@]}" | xargs -0 -P "$cpus" -I {} bash -c 'check "$1"' _ {} | sort)
 table=docs/compile-errors.md
-# the first table's rows: | mistake | code | before | now | named |
-rows=$(sed -n '/^| Mistake | Code | Before | Now | Named |$/,/^$/p' "$table" | tail -n +3)
+# the first table's rows: | mistake | before | named |, where named is yes or no, before and now, a no now with its reason
+rows=$(sed -n '/^| Mistake | Before | Named |$/,/^$/p' "$table" | tail -n +3)
 for snippet in "${fixtures[@]}"; do
   name=$(basename "$snippet" .swift)
-  row=$(grep "^| $name |" <<<"$rows" || true)
-  want=$(head -n 1 "$snippet" | sed -n 's|^// error: ||p')
-  if [[ -z "$row" ]]; then
-    failures+=$'\n'"$snippet: no row in $table"
-    continue
-  fi
-  now=$(awk -F ' [|] ' '{ print ($4 == "same" ? $3 : $4) }' <<<"$row")
-  grep -qF -- "$want" <<<"$now" || failures+=$'\n'"$table: $name's Now does not hold its fixture's error: $want"
+  grep -qE "^\| $name \| .+ \| ((yes|no) → yes|no → no: .+) \|$" <<<"$rows" ||
+    failures+=$'\n'"$snippet: $table has no row | $name | <first error before, or same> | <yes or no> → <yes, or no: why it cannot> |"
 done
 names=$(awk -F ' [|] ' '{ sub(/^[|] /, "", $1); print $1 }' <<<"$rows")
 while read -r name; do
   [[ -e "Tests/CompileFail/$name.swift" ]] || failures+=$'\n'"$table: row $name has no fixture"
 done <<<"$names"
-lines=$(wc -l <<<"$rows")
-total=$((lines))
-before=$(grep -c '| yes → ' <<<"$rows" || true)
-after=$(grep -c ' → yes' <<<"$rows" || true)
-grep -qF "Named the fix: $before of $total before, $after of $total now. The $((total - after)) left" "$table" ||
-  failures+=$'\n'"$table: its counts are not its rows': write Named the fix: $before of $total before, $after of $total now. The $((total - after)) left"
 failures=${failures#$'\n'}
 if [[ -n "$failures" ]]; then
   echo "$failures" >&2
   exit 1
 fi
-echo "compile-fail: ${#fixtures[@]} refusals held"
+named=$(grep -c ' → yes |$' <<<"$rows")
+echo "compile-fail: ${#fixtures[@]} refusals held, $named of them naming the fix, the others' reasons in $table"

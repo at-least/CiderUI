@@ -1,257 +1,258 @@
-# Compile errors: each common mistake writing pages with the kit, and its first error
+# Compile errors: each common mistake writing pages with the kit, and what names its fix
 
-Decision 107, TypedHTML decision 45's method applied to `CiderSite`, `CiderConsole`, `CiderIcons` and `CiderFonts`
-(a route's rows, decision 130). Each row is a mistake an agent makes writing pages with the kit or serving its files, the fixture
-`Tests/CompileFail/<mistake>.swift` (its code), and the compiler's first error under `-warnings-as-errors`
-before its refusal was added (by decision 107, or by the later decision that added it) and now; `scripts/compile-fail.sh`
-holds each fixture's first error to its first line and to its row's Now (its Before where Now is "same"), each row to
-a fixture, and the counts below to the Named column. A first error names the fix
-when it says what to write, or when the change is plain from it alone: wrap a value in a list, drop an argument, take
-a label it names, call a function, write the type it names as the given one is written, or give a missing parameter
-whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
-before an unavailable init's message.
+Decision 107, TypedHTML decision 45's method applied to `CiderSite`, `CiderConsole`, `CiderIcons` and `CiderFonts` (a
+route's rows, decision 130). Each row is a mistake an agent makes writing pages with the kit or serving its files, and
+is the fixture `Tests/CompileFail/<mistake>.swift`: its code is the mistake, its first line what the compiler's first
+error says now, under `-warnings-as-errors`. A row holds only what the fixture cannot: the first error before the
+mistake's refusal was added (by decision 107, or by the later decision that added it), "same" where none was needed or
+none can be, and whether the first error named the fix then and names it now, with the reason where it cannot.
+`scripts/compile-fail.sh` holds each fixture's first error to its first line, each fixture to a row and each row to a
+fixture, and prints how many name the fix. A first error names the fix when it says what to write, or when the change
+is plain from it alone: wrap a value in a list, drop an argument, take a label it names, call a function, write the
+type it names as the given one is written, or give a missing parameter whose value is a literal (a `String`, `Words`,
+an `ID`, a URL). `init(…)` stands for the label list the compiler prints before an unavailable init's message.
 
-Named the fix: 61 of 236 before, 228 of 236 now. The 8 left cannot be improved, each for the reason in its row. A new
-mistake gets a fixture and a row here, its refusal added before the code that makes it (AGENTS.md).
+A new mistake gets a fixture and a row here, its refusal added before the code that makes it (AGENTS.md).
 
-| Mistake | Code | Before | Now | Named |
-|---|---|---|---|---|
-| accordion-item-go-name | `let item = AccordionItem(title: "Delivery?", children: [P(children: ["Two days."])])` | cannot find 'AccordionItem' in scope | 'AccordionItem' has been renamed to 'Accordion.Item' | no → yes |
-| accordion-item-title-from-string | `let title = "Delivery?" / let item = Accordion.Item(title: title, children: [])` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| aria-state-from-string | `let state = "pgae" / let link = A(href: "/", aria: ARIA(current: state), children: ["Home"])` | cannot convert value of type 'String' to expected argument type 'ARIACurrent' | same | no → no: TypedHTML's `ARIA`, whose states take no `String` refusal: TypedHTML's to name |
-| btn-go-name | `let pill = Btn(label: "Buy", action: .button())` | cannot find 'Btn' in scope | 'Btn' has been renamed to 'PillButton' | no → yes |
-| console-back-href-first | `let back = ConsoleContent.Back(href: "/jobs", label: "Jobs")` | compiled: the back's order before decision 129 | argument 'label' must precede argument 'href' | no → yes |
-| console-back-without-label | `let back = ConsoleContent.Back(href: "/jobs")` | missing argument for parameter 'label' in call | same | yes → yes |
-| console-badge-neutral | `let badge = ConsoleBadge(label: "Idle", color: .neutral)` | type 'ConsoleColor?' has no member 'neutral' | 'neutral' is unavailable: neutral is no color: leave color out where a part takes none (ConsoleBadge); a banner and a status take one of .info, .success, .warning or .error | no → yes |
-| console-badge-words | `let badge = ConsoleBadge("Idle")` | missing argument label 'label:' in call | same | yes → yes |
-| console-banner-color-of-no-rule | `let banner = ConsoleBanner(color: .purple, title: "Saved")` | type 'ConsoleColor' has no member 'purple' | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
-| console-banner-neutral | `let banner = ConsoleBanner(color: nil, title: "Saved")` | 'nil' is not compatible with expected argument type 'ConsoleColor' | init(…) is unavailable: a banner has a color, .info, .success, .warning or .error: neutral is a badge's, color left out | no → yes |
-| console-banner-title-without-color | `let banner = ConsoleBanner(title: "Saved")` | missing argument for parameter 'color' in call | init(…) is unavailable: ConsoleBanner requires color: .info, .success, .warning or .error | no → yes |
-| console-btn-go-name | `let button = ConsoleBtn(label: "Open", action: .button())` | cannot find 'ConsoleBtn' in scope | 'ConsoleBtn' has been renamed to 'ConsoleButton' | no → yes |
-| console-button-action-from-string | `let button = ConsoleButton(label: "Open", action: "/jobs")` | cannot convert value of type 'String' to expected argument type 'ConsoleButton.Action' | init(…) is unavailable: an Action is .link("/path"), .button(), .submit() or .command(.showModal, for: id) | no → yes |
-| console-button-action-uncalled | `let button = ConsoleButton(label: "Save", action: .button)` | member 'button(disabled:)' is a function that produces expected type 'ConsoleButton.Action'; did you mean to call it? | same | yes → yes |
-| console-button-children | `let button = ConsoleButton(label: "Open", action: .button(), children: ["Open"])` | extra argument 'children' in call | same | yes → yes |
-| console-button-command-for-string | `let dialog = "confirm" / let button = ConsoleButton(label: "Delete", action: .command(.showModal, for: dialog))` | cannot convert value of type 'String' to expected argument type 'ID' | 'command(_:for:disabled:)' is unavailable: command's for takes an ID, not a String: pass along the dialog's ID, or write "\(text)" for a String known to be one token | no → yes |
-| console-button-command-from-string | `let button = ConsoleButton(label: "Delete", action: .command("show-modal", for: "confirm"))` | compiled: a command was a `String` (decision 93), and wrote any word | 'init(stringLiteral:)' is unavailable: a ButtonCommand is a case, as .showModal or .togglePopover, or .custom("--…") for a custom command | no → yes |
-| console-button-command-type | `let command: ConsoleButton.Command = .showModal` | compiled: the kit's enum before TypedHTML's `ButtonCommand` (its decision 55) | 'Command' has been renamed to 'ButtonCommand' | no → yes |
-| console-button-confirm-without-hx | `let button = ConsoleButton( / label: "Delete", action: .button(), / confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"))` | missing argument for parameter 'hx' in call | init(…) is unavailable: ConsoleButton requires hx: the request the button asks before, hx: Hx(request: .post("/path")), on which confirm: writes its question as hx-confirm | no → yes |
-| console-button-dataset | `let button = ConsoleButton( / label: "Save", action: .button(), dataset: [DataAttribute(name: "variant", value: "filled")])` | extra argument 'dataset' in call | init(…) is unavailable: a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)] | no → yes |
-| console-button-destructive-variant | `let button = ConsoleButton(label: "Delete", action: .button(), variant: .destructive)` | type 'ConsoleButton.Variant?' has no member 'destructive' | 'destructive' is unavailable: a destructive button is destructive: true, beside its variant | no → yes |
-| console-button-disabled-link | `let button = ConsoleButton(label: "Open", action: .link("/open", disabled: true))` | extra argument 'disabled' in call | same | yes → yes |
-| console-button-gray-variant | `let button = ConsoleButton(label: "Open", action: .button(), variant: .gray)` | 'gray' is unavailable: the gray button is the default: leave variant out | same | yes → yes |
-| console-button-href | `let button = ConsoleButton(label: "Open", href: "/jobs")` | extra argument 'href' in call | init(…) is unavailable: a console button links by action: .link("/path"); .button(), .submit() and .command(_:for:) are buttons | no → yes |
-| console-button-icon-from-span | `let button = ConsoleButton(action: .button(), icon: Span(children: ["+"]), id: "add")` | compiled: icon: took any phrasing (decision 73), and wrote the span | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| console-button-icon-from-string | `let button = ConsoleButton(label: "Add", action: .button(), icon: "plus")` | compiled: icon: took any phrasing (decision 73), and wrote the word | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| console-button-icon-not-called | `let button = ConsoleButton(label: "Add", action: .button(), icon: Lucide.plus)` | function produces expected type 'SVG'; did you mean to call it with '()'? | same | yes → yes |
-| console-button-label-children | `let button = ConsoleButton(label: [Span(children: ["Open"])], action: .button())` | cannot convert value of type '[Span]' to expected argument type 'Words' | init(…) is unavailable: a console button's words are label: Words, its glyph icon:, and it holds nothing else | no → yes |
-| console-button-label-from-string | `let label = "Open" / let button = ConsoleButton(label: label, action: .button())` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-button-link-from-string-variable | `let path = "/jobs" / let button = ConsoleButton(label: "Open", action: .link(path))` | cannot convert value of type 'String' to expected argument type 'URLValue' | 'link' is unavailable: link takes a URLValue, not a String: write .link(URLValue(text)) for a URL made at run time | no → yes |
-| console-button-link-value | `let button = ConsoleButton(label: "Open", action: .link("/open", value: "ok"))` | extra argument 'value' in call | same | yes → yes |
-| console-button-medium-size | `let button = ConsoleButton(label: "Open", action: .button(), size: .medium)` | 'medium' is unavailable: the medium button is the default: leave size out | same | yes → yes |
-| console-button-secondary-variant | `let button = ConsoleButton(label: "Open", action: .button(), variant: .secondary)` | type 'ConsoleButton.Variant?' has no member 'secondary' | 'secondary' is unavailable: secondary is the site's PillButton: a console button is gray with variant left out, or .filled or .plain | no → yes |
-| console-button-without-action | `let button = ConsoleButton(label: "Open")` | missing argument for parameter 'action' in call | init(…) is unavailable: ConsoleButton requires action: .link("/path"), .button(), .submit() or .command(.showModal, for: id) | no → yes |
-| console-button-without-label-or-id | `let button = ConsoleButton(action: .button())` | missing argument for parameter 'label' in call | same | yes → yes |
-| console-card-children-not-a-list | `let card = ConsoleCard(children: P(children: ["Hello"]))` | cannot convert value of type 'P' to expected argument type '[any Flow]' | same | yes → yes |
-| console-card-title-from-string | `let card = ConsoleCard(title: "Jobs")` | cannot convert value of type 'String' to expected argument type '[any Phrasing]' | same | yes → yes |
-| console-chart-bar-fill | `let bar = ConsoleChart.Bar(title: "Oct 22: 8", value: 8, fill: .currentColor)` | extra argument 'fill' in call | same | yes → yes |
-| console-chart-bar-geometry | `let bar = ConsoleChart.Bar(title: "Oct 22: 8", x: 3, y: 95, width: 80, height: 45)` | compiled: a bar took its geometry before decision 117 | init(…) is unavailable: a bar is its words and its value, ConsoleChart.Bar(title:value:): the chart lays out every bar | no → yes |
-| console-chart-peak-label-words | `let chart = ConsoleChart( / ariaLabel: "Events: 8", peakLabel: "peak 8", axis: ConsoleChart.Axis(start: "Mon", end: "Sun"), / bars: [ConsoleChart.Bar(title: "Mon: 8", value: 8)])` | cannot convert value of type 'String' to expected argument type '(Int) -> Words' | init(…) is unavailable: peakLabel writes the words at the peak from the peak the chart reads off its bars: peakLabel: { "peak \($0)" } | no → yes |
-| console-chart-plot | `let chart = ConsoleChart( / ariaLabel: "Events: 8", axis: ConsoleChart.Axis(start: "Mon", end: "Sun"), / plot: ConsoleChart.Plot( / viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140), height: .number(140)), / bars: [ConsoleChart.Bar(title: "Mon: 8", value: 8)])` | compiled: the page gave the plot's geometry before decision 117 | init(…) is unavailable: the chart lays out its bars and writes its scale from them: leave plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { "peak \($0)" } | no → yes |
-| console-chart-scale | `let scale = ConsoleChart.Scale(peak: "peak 24", half: "12")` | compiled: the page wrote the scale's words before decision 117 | 'init(peak:half:fileID:line:)' is unavailable: the chart writes its scale from its bars: peakLabel: { "peak \($0)" } gives the words at the peak, and the chart writes the half | no → yes |
-| console-chart-without-aria-label | `let chart = ConsoleChart(axis: ConsoleChart.Axis(start: "Mon", end: "Sun"), bars: [])` | missing argument for parameter 'ariaLabel' in call | same | yes → yes |
-| console-chart-without-axis | `let chart = ConsoleChart(ariaLabel: "Events: 0", bars: [])` | missing argument for parameter 'axis' in call | init(…) is unavailable: ConsoleChart requires axis: ConsoleChart.Axis(start:end:), the words under the plot's ends | no → yes |
-| console-checkbox-name-from-string | `let name = "mute" / let box = ConsoleCheckbox(label: "Mute", name: name)` | cannot convert value of type 'String' to expected argument type 'FormName' | init(…) is unavailable: name takes a FormName, not a String: write FormName(id) for the name an ID spells, or "\(text)" | no → yes |
-| console-checkbox-type | `let box = ConsoleCheckbox(label: "Mute", name: "mute", type: .radio)` | extra argument 'type' in call | same | yes → yes |
-| console-checkbox-without-label | `let box = ConsoleCheckbox(name: "mute")` | missing argument for parameter 'label' in call | same | yes → yes |
-| console-code-dataset | `let code = ConsoleCode(dataset: [DataAttribute(name: "date", value: "20261211")], children: ["B1"])` | extra argument 'dataset' in call | init(…) is unavailable: a page's data-* on a code is its script's: scriptData: [ConsoleCode.ScriptData(name:value:)] | no → yes |
-| console-color-from-string | `let banner = ConsoleBanner(color: "error", title: "Failed")` | cannot convert value of type 'String' to expected argument type 'ConsoleColor' | init(…) is unavailable: a ConsoleColor is .info, .success, .warning or .error | no → yes |
-| console-confirm-color | `let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete", color: .error)` | extra argument 'color' in call | init(…) is unavailable: a go-ahead that destroys is destructive: true, written data-confirm-color="error", the one color the dialog's button takes | no → yes |
-| console-confirm-dataset-on-a-form | `let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete") / let form = Form( / hx: Hx(request: .post("/jobs/12/delete"), confirm: "Delete job 12?"), dataset: ask.dataset, / children: [ConsoleButton(label: "Delete", action: .submit())])` | compiled: a form asked so before decision 132, and could be given the question without the data | 'dataset' is unavailable: a form that asks is ConsoleForm(hx:confirm:children:), which writes the question as hx-confirm and the dialog's data-confirm-* together | no → yes |
-| console-confirm-detail-from-string | `let detail = "The job's runs are deleted too." / let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: detail)` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: detail takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-confirm-hx-on-a-form | `let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete") / let form = Form( / hx: ask.hx(Hx(request: .post("/jobs/12/delete"))), dataset: ask.dataset, / children: [ConsoleButton(label: "Delete", action: .submit())])` | compiled: a form asked so before decision 132, and could be given the question without the data | 'hx(_:fileID:line:)' is unavailable: a form that asks is ConsoleForm(hx:confirm:children:), which writes the question as hx-confirm and the dialog's data-confirm-* together | no → yes |
-| console-confirm-question-in-hx | `let button = ConsoleButton( / label: "Delete", action: .button(), / hx: Hx(request: .post("/jobs/12/delete"), confirm: "Delete job 12?"), / confirm: ConsoleConfirm(action: "Delete"))` | missing argument for parameter 'question' in call | init(…) is unavailable: a ConsoleConfirm holds its question: ConsoleConfirm(question: "Delete job 12?", action: …), which ConsoleButton(hx:confirm:) and ConsoleForm(hx:confirm:children:) write as hx-confirm: leave confirm: out of the Hx | yes → yes |
-| console-confirm-script-text | `let body = ConsoleConfirmScript.text` | cannot find 'ConsoleConfirmScript' in scope | 'text' is unavailable: a response carries its body, gzip or plain by the request's Accept-Encoding: a route sends file.response(acceptEncoding).body of each file in ConsoleConfirmScript.servedFiles | no → yes |
-| console-confirm-without-question | `let ask = ConsoleConfirm(action: "Delete")` | missing argument for parameter 'question' in call | init(…) is unavailable: a ConsoleConfirm holds its question: ConsoleConfirm(question: "Delete job 12?", action: …), which ConsoleButton(hx:confirm:) and ConsoleForm(hx:confirm:children:) write as hx-confirm: leave confirm: out of the Hx | yes → yes |
-| console-content-title-from-string | `let title = "Jobs" / let content = ConsoleContent(title: title)` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-dialog-actions-list | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", / actions: [ / ConsoleButton(label: "Delete", action: .submit()), / ConsoleButton(label: "Cancel", action: .submit()), / ])` | incorrect argument label in call (have 'id:title:actions:', expected 'id:title:action:') | init(…) is unavailable: ConsoleDialog takes action: the first and otherActions: the rest, so it has one at least | no → yes |
-| console-dialog-aria | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()), / aria: ARIA(labelledby: ["other"]))` | extra argument 'aria' in call | same | yes → yes |
-| console-dialog-id-from-string | `let id = "confirm" / let dialog = ConsoleDialog( / id: id, title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))` | cannot convert value of type 'String' to expected argument type 'ID' | init(…) is unavailable: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token | no → yes |
-| console-dialog-open | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()), open: true / )` | extra argument 'open' in call | same | yes → yes |
-| console-dialog-script-titled | `let dialog = ConsoleDialog( / scriptTitledID: "confirm", action: ConsoleButton(label: "Cancel", action: .submit()))` | compiled: the page wrote the confirm dialog and its script before decision 135 | init(…) is unavailable: the confirm dialog and its script are the kit's: ConsolePage(confirmDialog: ConsoleConfirmDialog(cancel:)) writes both | no → yes |
-| console-dialog-title-from-string | `let title = "Delete job 12?" / let dialog = ConsoleDialog( / id: "confirm", title: title, action: ConsoleButton(label: "OK", action: .submit()))` | compiled: the title was a `String`, `""` an empty heading (decision 126) | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-dialog-without-action | `let dialog = ConsoleDialog(id: "delete", title: "Delete?")` | missing argument for parameter 'action' in call | init(…) is unavailable: ConsoleDialog requires action: the first ConsoleButton(label:action:), otherActions: the rest | no → yes |
-| console-dialog-without-id | `let dialog = ConsoleDialog(title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))` | missing argument for parameter 'id' in call | same | yes → yes |
-| console-dl-go-name | `let list = ConsoleDl(items: [])` | cannot find 'ConsoleDl' in scope | 'ConsoleDl' has been renamed to 'ConsoleDescriptionList' | no → yes |
-| console-empty-go-name | `let empty = ConsoleEmpty(size: .small, title: "No Jobs")` | cannot find 'ConsoleEmpty' in scope | 'ConsoleEmpty' has been renamed to 'ConsoleEmptyState' | no → yes |
-| console-empty-state-medium | `let empty = ConsoleEmptyState(size: .medium, title: "No Jobs")` | type 'ConsoleEmptyState.Size' has no member 'medium' | 'medium' is unavailable: an empty state is .small or .large: none is between | no → yes |
-| console-empty-state-without-size | `let empty = ConsoleEmptyState(title: "No Jobs")` | missing argument for parameter 'size' in call | init(…) is unavailable: ConsoleEmptyState requires size: .small or .large | no → yes |
-| console-field-aria | `let field = ConsoleField( / label: "Name", error: "Give a name.", id: "name", control: .input(), / aria: ARIA(describedby: ["hint"]))` | extra argument 'aria' in call | same | yes → yes |
-| console-field-autocomplete-from-string | `let field = ConsoleField( / label: "Password", id: "password", / control: .input(type: .password, autocomplete: "current-password"))` | compiled: autocomplete: took any String (decision 114) | 'input(type:value:placeholder:autocomplete:pattern:)' is unavailable: autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on | no → yes |
-| console-field-error-from-string | `let error = "Enter a URL that starts with https://." / let field = ConsoleField(label: "Webhook URL", error: error, id: "url", control: .input())` | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | init(…) is unavailable: error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-field-input-autofocus | `let field = ConsoleField( / label: "Serial", id: "serial", control: .input(type: .search, autofocus: true))` | extra argument 'autofocus' in call | 'input(type:value:placeholder:autocomplete:pattern:autofocus:)' is unavailable: autofocus is the field's: ConsoleField(..., autofocus: true) | no → yes |
-| console-field-input-min | `let field = ConsoleField( / label: "Count", id: "n", control: .input(type: .number, min: "1", max: "100"))` | extra arguments at positions #2, #3 in call | 'input(type:value:placeholder:autocomplete:pattern:min:max:)' is unavailable: min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100) | no → yes |
-| console-field-input-text | `let field = ConsoleField(label: "Name", id: "name", control: .input(type: .text))` | type 'ConsoleField.InputKind?' has no member 'text' | 'text' is unavailable: a text input is the default: leave type out | no → yes |
-| console-field-invalid | `let field = ConsoleField(label: "Name", id: "name", control: .input(), invalid: true)` | extra argument 'invalid' in call | same | yes → yes |
-| console-field-name-from-string | `let name = "title" / let field = ConsoleField(label: "Title", id: "title", control: .input(), name: name)` | cannot convert value of type 'String' to expected argument type 'FormName' | init(…) is unavailable: name takes a FormName, not a String: write FormName(id) for the name an ID spells, or "\(text)" | no → yes |
-| console-field-number-min-max | `let field = ConsoleField( / label: "Count", id: "n", control: .input(type: .number(min: 1, max: 100)))` | enum case 'number' has no associated values | 'number(min:max:)' is unavailable: a number's bounds are a range: .number(1...100), .number(1...) or .number(...100) | no → yes |
-| console-field-pattern | `let field = ConsoleField( / label: "Suffix", id: "suffix", control: .input(), pattern: "[A-Za-z0-9]{1,40}")` | extra argument 'pattern' in call | init(…) is unavailable: pattern is the input's: control: .input(pattern: "…") | no → yes |
-| console-field-without-control | `let field = ConsoleField(label: "Name", id: "name")` | missing argument for parameter 'control' in call | init(…) is unavailable: ConsoleField requires control: .input(), .textarea() or .select(options: [...]) | no → yes |
-| console-field-without-label | `let field = ConsoleField(id: "name", control: .input())` | missing argument for parameter 'label' in call | same | yes → yes |
-| console-form-without-confirm | `let form = ConsoleForm( / hx: Hx(request: .post("/jobs/12/delete")), / children: [ConsoleButton(label: "Delete", action: .submit())])` | missing argument for parameter 'confirm' in call | init(…) is unavailable: ConsoleForm requires confirm: ConsoleConfirm(question:action:), the question and the words of the page's confirm dialog; a form that does not ask is TypedHTML's Form | no → yes |
-| console-form-without-hx | `let form = ConsoleForm( / confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"), / children: [ConsoleButton(label: "Delete", action: .submit())])` | missing argument for parameter 'hx' in call | init(…) is unavailable: ConsoleForm requires hx: the request the form asks before, hx: Hx(request: .post("/path")), on which confirm: writes its question as hx-confirm | no → yes |
-| console-kit-class | `let card = Div(class: [Kit.card], children: [])` | cannot find 'Kit' in scope | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
-| console-link-download-bool | `let link = ConsoleLink(href: "/batches/B1", download: true, children: ["Download"])` | extra argument 'download' in call | init(…) is unavailable: download takes the file's name, as "report.txt", or "" for the name the URL gives | no → yes |
-| console-list-row-go-name | `let row = ConsoleListRow(title: "Backup")` | cannot find 'ConsoleListRow' in scope | 'ConsoleListRow' has been renamed to 'ConsoleList.Row' | no → yes |
-| console-menu-item-go-name | `let item = ConsoleMenuItem(label: "Jobs", href: "/jobs")` | cannot find 'ConsoleMenuItem' in scope | 'ConsoleMenuItem' has been renamed to 'ConsoleSidebar.Item' | no → yes |
-| console-menu-section-go-name | `let section = ConsoleMenuSection(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs"))` | cannot find 'ConsoleMenuSection' in scope | 'ConsoleMenuSection' has been renamed to 'ConsoleSidebar.Section' | no → yes |
-| console-message-blocks-in-line | `let message = ConsoleMessage(content: .line([Div(children: [])]))` | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | 'line' is unavailable: a line takes phrasing content: flow content is .blocks([...]), written in a <div> | no → yes |
-| console-message-dataset | `let message = ConsoleMessage( / content: .line([]), dataset: [DataAttribute(name: "state", value: "error")])` | extra argument 'dataset' in call | same | yes → yes |
-| console-message-error-label | `let message = ConsoleMessage(content: .line(["Failed."]), error: true)` | compiled: the Bool was `error:` (decision 76) | init(…) is unavailable: an error message is isError: true, written role="alert" and drawn in the error color | no → yes |
-| console-message-hx-preserve | `let message = ConsoleMessage(content: .line([]), id: "result", hx: Hx(preserve: true))` | extra argument 'hx' in call | init(…) is unavailable: a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:) | no → yes |
-| console-message-preserve | `let message = ConsoleMessage(content: .line([]), id: "result", preserve: true)` | extra argument 'preserve' in call | init(…) is unavailable: a message htmx keeps through a swap is ConsoleMessage(content:preservedID:), the id htmx keeps it by | no → yes |
-| console-message-preserve-without-id | `let message = ConsoleMessage(content: .line([]), preserve: true)` | extra argument 'preserve' in call | init(…) is unavailable: a message htmx keeps through a swap is ConsoleMessage(content:preservedID:), the id htmx keeps it by | no → yes |
-| console-message-role | `let message = ConsoleMessage(content: .line([]), role: .alert)` | extra argument 'role' in call | same | yes → yes |
-| console-message-text | `let message = ConsoleMessage(text: "Saved")` | extra argument 'text' in call | init(…) is unavailable: a message's words are content: .line(["…"]) | no → yes |
-| console-message-without-content | `let message = ConsoleMessage(isError: true)` | missing argument for parameter 'content' in call | init(…) is unavailable: ConsoleMessage requires content: .line([...]) for phrasing, or .blocks([...]) for flow | no → yes |
-| console-page-content-go-name | `let content = ConsolePageContent(title: "Jobs")` | cannot find 'ConsolePageContent' in scope | 'ConsolePageContent' has been renamed to 'ConsoleContent' | no → yes |
-| console-page-content-list | `let page = ConsolePage(lang: "en", content: [P(children: ["none"])])` | cannot convert value of type '[P]' to expected argument type 'ConsoleContent' | init(…) is unavailable: content is ConsoleContent(title:children:): the page's title, then its children | no → yes |
-| console-page-lang-from-string | `let lang = "en" / let page = ConsolePage( / lang: lang, content: ConsoleContent(title: "Jobs"))` | cannot convert value of type 'String' to expected argument type 'LanguageTag' | init(…) is unavailable: lang takes a LanguageTag, not a String: write it as a literal, as "en", or "\(text)" for a String known to be a language tag | no → yes |
-| console-page-render | `let html = ConsolePage(lang: "en", content: ConsoleContent(title: "Jobs")).render()` | value of type 'ConsolePage' has no member 'render' | 'render()' is unavailable: a ConsolePage's markup is page.document.render().html | no → yes |
-| console-page-stylesheet | `let page = ConsolePage( / lang: "en", stylesheet: "/site.css", content: ConsoleContent(title: "Jobs"))` | extra argument 'stylesheet' in call | same | yes → yes |
-| console-page-title-and-children | `let page = ConsolePage(lang: "en", title: "Jobs", children: [P(children: ["none"])])` | extra arguments at positions #2, #3 in call | init(…) is unavailable: ConsolePage takes its title and children in content: ConsoleContent(title:children:), which the sidebar's wordmark joins in the page's title | no → yes |
-| console-page-without-content | `let page = ConsolePage(lang: "en")` | missing argument for parameter 'content' in call | init(…) is unavailable: ConsolePage requires content: ConsoleContent(title:children:), the page's title and its children | no → yes |
-| console-scheme-class | `let page = Div(class: [ConsoleScheme.light.class], children: [])` | 'class' is inaccessible due to 'internal' protection level | same | no → no: `class` is `ConsoleScheme`'s internal member: a public unavailable one would redeclare it |
-| console-scheme-dark | `let page = ConsolePage(lang: "en", scheme: .dark, content: ConsoleContent(title: "Jobs"))` | type 'ConsoleScheme?' has no member 'dark' | 'dark' is unavailable: the console follows the system's appearance with scheme left out; .light holds it light, and no scheme holds it dark | no → yes |
-| console-section-title-from-string | `let title = "Jobs" / let section = ConsoleSection(title: title, children: [])` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| console-sidebar-aria-label-first | `let sidebar = ConsoleSidebar( / ariaLabel: "Console", home: "/", wordmark: "Acme", skipLabel: "Skip to Content", / openAriaLabel: "Menu", closeAriaLabel: "Close", / section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")))` | compiled: the sidebar's order before decision 118 | incorrect argument labels in call (have 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:section:', expected 'wordmark:home:section:otherSections:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:footer:current:fileID:line:') | no → yes |
-| console-sidebar-item-href-first | `let item = ConsoleSidebar.Item(href: "/jobs", label: "Jobs")` | compiled: the item's order before decision 129 | argument 'label' must precede argument 'href' | no → yes |
-| console-sidebar-item-icon-from-string | `let item = ConsoleSidebar.Item(label: "Alerts", href: "/alerts", icon: "bell")` | cannot convert value of type 'String' to expected argument type 'Lucide.Icon' (aka '@Sendable (Array<Class>, StaticString, UInt) -> SVG') | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| console-sidebar-item-icon-not-called | `let item = ConsoleSidebar.Item(label: "Alerts", href: "/alerts", icon: Lucide.bell)` | compiled: icon: took a Lucide function uncalled, which the menu called with its own class (decision 93) | function produces expected type 'SVG'; did you mean to call it with '()'? | no → yes |
-| console-sidebar-section-items-list | `let section = ConsoleSidebar.Section( / title: "Projects", items: [ConsoleSidebar.Item(label: "A", href: "/a")])` | incorrect argument label in call (have 'title:items:', expected 'title:item:') | init(…) is unavailable: ConsoleSidebar.Section takes item: the first and otherItems: the rest, so it has one at least | no → yes |
-| console-sidebar-section-without-item | `let section = ConsoleSidebar.Section(title: "Projects")` | missing argument for parameter 'item' in call | init(…) is unavailable: ConsoleSidebar.Section requires item: the first ConsoleSidebar.Item(label:href:), otherItems: the rest | no → yes |
-| console-sidebar-sections-list | `let sidebar = ConsoleSidebar( / wordmark: "Acme", home: "/", / sections: [ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs"))], / ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu", / closeAriaLabel: "Close")` | incorrect argument label in call (have 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:sections:', expected 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:section:') | init(…) is unavailable: ConsoleSidebar takes section: the first and otherSections: the rest, so it has one at least | no → yes |
-| console-sidebar-without-aria-label | `let sidebar = ConsoleSidebar( / wordmark: "Acme", home: "/", / section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")), / skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close")` | missing argument for parameter 'ariaLabel' in call | same | yes → yes |
-| console-sidebar-without-section | `let sidebar = ConsoleSidebar( / wordmark: "Acme", home: "/", ariaLabel: "Console", skipLabel: "Skip to Content", / openAriaLabel: "Menu", closeAriaLabel: "Close")` | missing argument for parameter 'section' in call | init(…) is unavailable: ConsoleSidebar requires section: the first ConsoleSidebar.Section(title:item:), otherSections: the rest | no → yes |
-| console-status-neutral | `let status = ConsoleStatus(label: "Idle", color: nil)` | 'nil' is not compatible with expected argument type 'ConsoleColor' | init(…) is unavailable: a status has a color, .info, .success, .warning or .error: neutral is a badge's, color left out | no → yes |
-| console-status-without-color | `let status = ConsoleStatus(label: "Running")` | missing argument for parameter 'color' in call | init(…) is unavailable: ConsoleStatus requires color: .info, .success, .warning or .error | no → yes |
-| console-stylesheet-cache-control | `let header = ("Cache-Control", ConsoleStylesheet.cacheControl)` | compiled: a site's route read it before decision 130 | 'cacheControl' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-stylesheet-content-encoding | `let header = ("Content-Encoding", ConsoleStylesheet.contentEncoding)` | compiled: a site's route read it before decision 130 | 'contentEncoding' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-stylesheet-content-type | `let header = ("Content-Type", ConsoleStylesheet.contentType)` | compiled: a site's route read it before decision 130 | 'contentType' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-stylesheet-gzipped | `let body = ConsoleStylesheet.gzipped` | compiled: a site's route read it before decision 130 | 'gzipped' is unavailable: a response carries its body, gzip or plain by the request's Accept-Encoding: a route sends file.response(acceptEncoding).body of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-stylesheet-text | `let body = ConsoleStylesheet.text` | compiled: a site's route read it before decision 130 | 'text' is unavailable: a response carries its body, gzip or plain by the request's Accept-Encoding: a route sends file.response(acceptEncoding).body of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-stylesheet-vary | `let header = ("Vary", ConsoleStylesheet.vary)` | compiled: a site's route read it before decision 130 | 'vary' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in ConsoleStylesheet.servedFiles | no → yes |
-| console-tab-go-name | `let tab = ConsoleTab(label: "Jobs", href: "/jobs")` | cannot find 'ConsoleTab' in scope | 'ConsoleTab' has been renamed to 'ConsoleTabs.Tab' | no → yes |
-| console-table-body-children | `let body = ConsoleTableBody(id: "jobs", rows: [])` | extra argument 'rows' in call | same | yes → yes |
-| console-table-body-property | `let table = ConsoleTable( / column: ConsoleTableColumn(label: "Job") { (job: String) in job }, rows: ["backup"]) / let reply = table.body.render()` | value of type 'ConsoleTable<String>' has no member 'body' | 'body' is unavailable: a table's <tbody> alone, for a reply that swaps its rows, is tbody; body: is what its init takes, a ConsoleTableBody | no → yes |
-| console-table-cell-href-first | `let cell = ConsoleTableCell(href: "/jobs/12", label: "Backup")` | compiled: the cell's order before decision 129 | argument 'label' must precede argument 'href' | no → yes |
-| console-table-cell-returns-int | `struct Job { let runs: Int } / let column = ConsoleTableColumn(label: "Runs") { (job: Job) in job.runs }` | conformance of 'Int' to 'Flow' is unavailable: a number is no text: write "\(number)", or the words it counts | same | yes → yes |
-| console-table-column-figure-label | `let column = ConsoleTableColumn(label: "Runs", figure: true) { (runs: Int) in "\(runs)" }` | compiled: the Bool was `figure:` (decision 97) | init(…) is unavailable: a figure column is isFigure: true, its cells aligned to the end | no → yes |
-| console-table-column-of-another-row | `let table = ConsoleTable( / column: ConsoleTableColumn(label: "Runs") { (runs: Int) in "\(runs)" }, rows: ["backup"])` | cannot convert value of type 'String' to expected element type 'Int' | same | yes → yes |
-| console-table-column-row-not-annotated | `let column = ConsoleTableColumn(label: "Job") { $0.name }` | cannot infer type of closure parameter '$0' without a type annotation | same | yes → yes |
-| console-table-column-without-cell | `let column = ConsoleTableColumn<String>(label: "Job")` | missing argument for parameter 'cell' in call | init(…) is unavailable: ConsoleTableColumn requires cell: a closure writing the cell of a record, { (row: Row) in ... } | no → yes |
-| console-table-columns-list | `let name = ConsoleTableColumn(label: "Job") { (job: String) in job } / let table = ConsoleTable(columns: [name], rows: ["backup"])` | incorrect argument label in call (have 'columns:rows:', expected 'column:rows:') | init(…) is unavailable: ConsoleTable takes column: the first and otherColumns: the rest, so it has one at least | no → yes |
-| console-table-without-column | `let table = ConsoleTable(rows: ["backup"])` | missing argument for parameter 'column' in call | init(…) is unavailable: ConsoleTable requires column: the first ConsoleTableColumn(label:) { (row: Row) in ... }, otherColumns: the rest | no → yes |
-| console-tabs-current-from-string | `let path = "/jobs" / let tabs = ConsoleTabs( / ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Jobs", href: "/jobs"), current: path)` | cannot convert value of type 'String' to expected argument type 'URLValue' | init(…) is unavailable: current takes a URLValue, not a String: write URLValue(text) for a URL made at run time | no → yes |
-| console-tabs-tabs-list | `let tabs = ConsoleTabs(ariaLabel: "Project", tabs: [ConsoleTabs.Tab(label: "Jobs", href: "/jobs")])` | incorrect argument label in call (have 'ariaLabel:tabs:', expected 'ariaLabel:tab:') | init(…) is unavailable: ConsoleTabs takes tab: the first and otherTabs: the rest, so it has one at least | no → yes |
-| console-tabs-without-aria-label | `let tabs = ConsoleTabs(tab: ConsoleTabs.Tab(label: "Jobs", href: "/jobs"))` | missing argument for parameter 'ariaLabel' in call | same | yes → yes |
-| console-tabs-without-tab | `let tabs = ConsoleTabs(ariaLabel: "Project")` | missing argument for parameter 'tab' in call | init(…) is unavailable: ConsoleTabs requires tab: the first ConsoleTabs.Tab(label:href:), otherTabs: the rest | no → yes |
-| description-list-children | `let list = DescriptionList(items: [], groups: [])` | extra argument 'groups' in call | same | yes → yes |
-| description-list-details-from-string | `let item = DescriptionList.Item(term: "Model", details: "Air")` | cannot convert value of type 'String' to expected argument type '[any Flow]' | same | yes → yes |
-| dl-item-go-name | `let item = DlItem(term: "Model", details: ["Air"])` | cannot find 'DlItem' in scope | 'DlItem' has been renamed to 'DescriptionList.Item' | no → yes |
-| font-all | `let paths = Font.all.map(\.path)` | compiled: a site's route read it before decision 130 | 'all' is unavailable: the faces are Font.servedFiles, each a path and its response: a route sends file.response(acceptEncoding).headers and .body at file.path | no → yes |
-| font-bytes | `func body(of font: Font) -> [UInt8] { font.bytes }` | compiled: a site's route read it before decision 130 | 'bytes' is unavailable: a face is a file of Font.servedFiles: its bytes are file.response(acceptEncoding).body | no → yes |
-| font-cache-control | `let header = ("Cache-Control", Font.cacheControl)` | compiled: a site's route read it before decision 130 | 'cacheControl' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in Font.servedFiles | no → yes |
-| font-content-type | `let header = ("Content-Type", Font.contentType)` | compiled: a site's route read it before decision 130 | 'contentType' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in Font.servedFiles | no → yes |
-| font-path | `func route(of font: Font) -> String { font.path }` | compiled: a site's route read it before decision 130 | 'path' is unavailable: a face is a file of Font.servedFiles: its route is file.path | no → yes |
-| globalfooter-without-href | `let footer = GlobalFooter(copyright: "Copyright 2026 Acme")` | missing argument for parameter 'href' in call | init(…) is unavailable: GlobalFooter requires href: the legal page the copyright links to, or nil for none | no → yes |
-| globalnav-link-action-from-string | `let link = GlobalNav.Link(label: "Store", action: "/store")` | cannot convert value of type 'String' to expected argument type 'GlobalNav.Action' | init(…) is unavailable: an Action is .link("/path"), or .post("/path") for a change a GET must not make | no → yes |
-| globalnav-link-go-name | `let link = GlobalNavLink(label: "Store", action: .link("/store"))` | cannot find 'GlobalNavLink' in scope | 'GlobalNavLink' has been renamed to 'GlobalNav.Link' | no → yes |
-| globalnav-link-href | `let link = GlobalNav.Link(label: "Store", href: "/store")` | extra argument 'href' in call | init(…) is unavailable: a nav link goes by action: .link("/path"), or .post("/path") | no → yes |
-| globalnav-link-without-action | `let link = GlobalNav.Link(label: "Store")` | missing argument for parameter 'action' in call | init(…) is unavailable: GlobalNav.Link requires action: .link("/path"), or .post("/path") for a change a GET must not make | no → yes |
-| globalnav-links-list | `let nav = GlobalNav( / wordmark: "Cider", home: "/", links: [GlobalNav.Link(label: "Store", action: .link("/store"))], / ariaLabel: "Global", skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close")` | incorrect argument label in call (have 'wordmark:home:links:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:', expected 'wordmark:home:link:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:') | init(…) is unavailable: GlobalNav takes link: the first and otherLinks: the rest, so it has one at least | no → yes |
-| globalnav-post-from-string-variable | `let path = "/sign-out" / let link = GlobalNav.Link(label: "Sign Out", action: .post(path))` | cannot convert value of type 'String' to expected argument type 'URLValue' | 'post' is unavailable: post takes a URLValue, not a String: write .post(URLValue(text)) for a URL made at run time | no → yes |
-| globalnav-without-links | `let nav = GlobalNav( / wordmark: "Cider", home: "/", ariaLabel: "Global", skipLabel: "Skip to Content", / openAriaLabel: "Menu", / closeAriaLabel: "Close")` | missing argument for parameter 'link' in call | init(…) is unavailable: GlobalNav requires link: the first GlobalNav.Link(label:action:), otherLinks: the rest | no → yes |
-| globalnav-without-skip-label | `let nav = GlobalNav( / wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")), / ariaLabel: "Global", openAriaLabel: "Menu", closeAriaLabel: "Close")` | missing argument for parameter 'skipLabel' in call | same | yes → yes |
-| hx-preserve | `let result = Div(id: "result", hx: Hx(preserve: true), children: [])` | extra argument 'preserve' in call | 'init(preserve:)' is unavailable: TypedHTML's Hx has no hx-preserve: a message htmx keeps through a swap is ConsoleMessage(content:preservedID:) | no → yes |
-| icon-class-from-string | `let icon = Lucide.check(class: "inline")` | cannot convert value of type 'String' to expected argument type '[Class]' | same | yes → yes |
-| icon-from-img | `let pill = PillButton(label: "Sign in", action: .button(), icon: Img(alt: .decorative, src: "/google.svg"))` | compiled: icon: took any phrasing (decision 73), and wrote the image | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| icon-from-span | `let pill = PillButton(label: "Added", action: .button(), icon: Span(children: ["check"]))` | compiled: icon: took any phrasing (decision 73), and wrote the span | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| icon-from-string | `let pill = PillButton(label: "Added", action: .button(), icon: "check")` | compiled: icon: took any phrasing (decision 73), and wrote the word | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
-| icon-not-called | `let pill = PillButton(label: "Added", action: .button(), icon: Lucide.check)` | function produces expected type 'SVG'; did you mean to call it with '()'? | same | yes → yes |
-| kit-class | `let card = Div(class: [Kit.btn], children: [])` | cannot find 'Kit' in scope | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
-| message-blocks-in-line | `let result = Message(content: .line([Div(children: [])]))` | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | 'line' is unavailable: a line takes phrasing content: flow content is .blocks([...]), written in a <div> | no → yes |
-| message-dataset | `let result = Message(content: .line([]), dataset: [DataAttribute(name: "state", value: "error")])` | extra argument 'dataset' in call | same | yes → yes |
-| message-error-label | `let message = Message(content: .line(["Failed."]), error: true)` | compiled: the Bool was `error:` (decision 76) | init(…) is unavailable: an error message is isError: true, written role="alert" and drawn in the error color | no → yes |
-| message-line-not-a-list | `let message = Message(content: .line("Saved"))` | cannot convert value of type 'String' to expected argument type '[any Phrasing]' | same | yes → yes |
-| message-role | `let result = Message(content: .line([]), role: .alert)` | extra argument 'role' in call | same | yes → yes |
-| message-text | `let message = Message(text: "Saved")` | extra argument 'text' in call | init(…) is unavailable: a message's words are content: .line(["…"]) | no → yes |
-| message-without-content | `let message = Message(isError: true)` | missing argument for parameter 'content' in call | init(…) is unavailable: Message requires content: .line([...]) for phrasing, or .blocks([...]) for flow | no → yes |
-| option-checked | `let group = OptionGroup(name: "model", value: nil, options: [], checked: true)` | extra argument 'checked' in call | same | yes → yes |
-| option-group-name-from-string | `let name = "model" / let group = OptionGroup(name: name, value: nil, options: [])` | cannot convert value of type 'String' to expected argument type 'ID' | init(…) is unavailable: name takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token | no → yes |
-| option-group-option-detail-from-string | `let detail = "Most chosen" / let option = OptionGroup.Option(value: "512", title: "512GB", detail: detail)` | compiled: detail: took a String, an empty one left out (decision 128) | init(…) is unavailable: detail takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| option-group-option-hx | `let option = OptionGroup.Option( / value: "personal", title: "Personal", hx: Hx(request: .post("/invoice")))` | extra argument 'hx' in call | init(…) is unavailable: htmx is the group's: OptionGroup(hx:), which writes it on each radio | no → yes |
-| option-group-option-title-from-string | `let title = "256GB" / let option = OptionGroup.Option(value: "256", title: title)` | compiled: title: took a String, an empty one an empty label of its radio (decision 128) | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| option-group-options-from-strings | `let group = OptionGroup(name: "model", value: nil, options: ["Air", "Pro"])` | cannot convert value of type '[String]' to expected argument type '[OptionGroup.Option]' | init(…) is unavailable: an option is OptionGroup.Option(value:title:) | no → yes |
-| option-group-without-value | `let group = OptionGroup(name: "model", options: [OptionGroup.Option(value: "air", title: "Air")])` | missing argument for parameter 'value' in call | init(…) is unavailable: OptionGroup requires value: the checked option's value, or nil for none checked | no → yes |
-| option-id | `let group = OptionGroup(name: "model", value: nil, options: [], id: "other")` | extra argument 'id' in call | same | yes → yes |
-| option-type | `let group = OptionGroup(name: "model", value: nil, options: [], type: .checkbox)` | extra argument 'type' in call | same | yes → yes |
-| page-check | `let refusals = Page(lang: "en", title: "Store", main: []).check()` | value of type 'Page' has no member 'check' | 'check()' is unavailable: a Page is checked as page.document.check() | no → yes |
-| page-children | `let page = Page(lang: "en", title: "Store", children: [Main(id: "main", children: ["Hi"])])` | compiled: Page took children: and wrote no `<main>` of its own (decision 111) | init(…) is unavailable: Page writes the <main id="main" tabindex="-1"> itself: its content is main: [...], what stands before it (the GlobalNav, a Ribbon) beforeMain: [...], what follows it (the GlobalFooter, scripts, dialogs) afterMain: [...] | no → yes |
-| page-console-content | `let page = Page(lang: "en", title: "Jobs", content: ConsoleContent(title: "Jobs"))` | extra argument 'content' in call | init(…) is unavailable: Page takes main: [...] of the site set's parts; a console page is CiderConsole's ConsolePage(lang:content:) | no → yes |
-| page-lang-from-string | `let lang = "en" / let page = Page(lang: lang, title: "Store", main: [])` | cannot convert value of type 'String' to expected argument type 'LanguageTag' | init(…) is unavailable: lang takes a LanguageTag, not a String: write it as a literal, as "en", or "\(text)" for a String known to be a language tag | no → yes |
-| page-main-element | `let page = Page(lang: "en", title: "Store", main: Main(id: "main", children: ["Hi"]))` | extra argument 'main' in call | init(…) is unavailable: Page writes the <main> itself: main: takes what it holds, [...], and mainClass: its classes | no → yes |
-| page-render | `let html = Page(lang: "en", title: "Store", main: []).render()` | value of type 'Page' has no member 'render' | 'render()' is unavailable: a Page's markup is page.document.render().html | no → yes |
-| pill-action-from-string | `let pill = PillButton(label: "Buy", action: "/buy")` | cannot convert value of type 'String' to expected argument type 'PillButton.Action' | init(…) is unavailable: an Action is .link("/path"), .button() or .submit() | no → yes |
-| pill-action-uncalled | `let pill = PillButton(label: "Buy", action: .submit)` | member 'submit(disabled:)' is a function that produces expected type 'PillButton.Action'; did you mean to call it? | same | yes → yes |
-| pill-button-children | `let pill = PillButton(label: "Buy", action: .button(), children: ["Buy"])` | extra argument 'children' in call | same | yes → yes |
-| pill-dataset | `let pill = PillButton( / label: "Buy", action: .button(), dataset: [DataAttribute(name: "variant", value: "x")])` | extra argument 'dataset' in call | init(…) is unavailable: a page's data-* on a pill is its script's: scriptData: [PillButton.ScriptData(name:value:)] | yes → yes |
-| pill-destructive | `let pill = PillButton(label: "Delete", action: .button(), destructive: true)` | extra argument 'destructive' in call | same | yes → yes |
-| pill-disabled-link | `let pill = PillButton(label: "Buy", action: .link("#buy", disabled: true))` | extra argument 'disabled' in call | same | yes → yes |
-| pill-filled-variant | `let pill = PillButton(label: "Buy", action: .button(), variant: .filled)` | type 'PillButton.Variant?' has no member 'filled' | 'filled' is unavailable: filled is the console's ConsoleButton: a pill is the filled primary pill with variant left out, or .secondary or .secondaryNeutral | no → yes |
-| pill-href | `let pill = PillButton(label: "Buy", href: "/buy")` | extra argument 'href' in call | init(…) is unavailable: a pill links by action: .link("/path"); .button() and .submit() are buttons | no → yes |
-| pill-label-children | `let pill = PillButton(label: [Span(children: ["Buy"])], action: .button())` | cannot convert value of type '[Span]' to expected argument type 'Words' | init(…) is unavailable: a pill's words are label: Words, its glyph icon:, and it holds nothing else | no → yes |
-| pill-link-children | `let pill = PillButton(label: "Buy", action: .link("#buy"), children: ["Buy"])` | extra argument 'children' in call | same | yes → yes |
-| pill-link-from-string-variable | `let path = "/buy" / let pill = PillButton(label: "Buy", action: .link(path))` | cannot convert value of type 'String' to expected argument type 'URLValue' | 'link' is unavailable: link takes a URLValue, not a String: write .link(URLValue(text)) for a URL made at run time | no → yes |
-| pill-link-labeled-href | `let pill = PillButton(label: "Buy", action: .link(href: "/buy"))` | extraneous argument label 'href:' in call | same | yes → yes |
-| pill-medium-size | `let pill = PillButton(label: "Buy", action: .button(), size: .medium)` | 'medium' is unavailable: the medium pill is the default: leave size out | same | yes → yes |
-| pill-primary-variant | `let pill = PillButton(label: "Buy", action: .button(), variant: .primary)` | 'primary' is unavailable: the primary pill is the default: leave variant out | same | yes → yes |
-| pill-script-data-from-data-attribute | `let pill = PillButton( / label: "Copy link", action: .button(), / scriptData: [DataAttribute(name: "copy", value: "https://example.com/redeem")])` | extra argument 'scriptData' in call | cannot convert value of type '[DataAttribute]' to expected argument type '[PillButton.ScriptData]' | no → yes |
-| pill-without-action | `let pill = PillButton(label: "Buy")` | missing argument for parameter 'action' in call | init(…) is unavailable: PillButton requires action: .link("/path"), .button() or .submit() | no → yes |
-| pill-without-label | `let pill = PillButton(action: .button())` | missing argument for parameter 'label' in call | same | yes → yes |
-| prose-children-not-a-list | `let prose = Prose(children: P(children: ["Hello"]))` | cannot convert value of type 'P' to expected argument type '[any Flow]' | same | yes → yes |
-| scheme-as-class | `let section = Section(class: [Scheme.dark], children: [])` | cannot convert value of type '[Scheme]' to expected argument type '[Class]' | same | no → no: as `type-style-as-class`: `Section` is TypedHTML's, and a scheme's class is its `class` |
-| site-dl-go-name | `let list = Dl(items: [DescriptionList.Item(term: "Model", details: ["Air"])])` | extraneous argument label 'items:' in call | init(…) is unavailable: the kit's description list is DescriptionList(items:) | no → yes |
-| site-field-go-name | `let field = Field(id: "email", type: .email, label: "Email")` | cannot find 'Field' in scope | 'Field' has been renamed to 'TextField' | no → yes |
-| site-footer-go-name | `let footer = Footer(copyright: "Copyright 2026 Acme", href: nil)` | extraneous argument labels 'copyright:href:' in call | init(…) is unavailable: the kit's footer is GlobalFooter(copyright:href:) | no → yes |
-| site-link-go-name | `let link = Link(href: "/docs", children: ["Docs"])` | incorrect argument label in call (have 'href:children:', expected 'href:hidden:') | init(…) is unavailable: Link is the head's <link>: a link in text is TextLink(href:children:) | no → yes |
-| site-stylesheet-cache-control | `let header = ("Cache-Control", SiteStylesheet.cacheControl)` | compiled: a site's route read it before decision 130 | 'cacheControl' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in SiteStylesheet.servedFiles | no → yes |
-| site-stylesheet-content-encoding | `let header = ("Content-Encoding", SiteStylesheet.contentEncoding)` | compiled: a site's route read it before decision 130 | 'contentEncoding' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in SiteStylesheet.servedFiles | no → yes |
-| site-stylesheet-content-type | `let header = ("Content-Type", SiteStylesheet.contentType)` | compiled: a site's route read it before decision 130 | 'contentType' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in SiteStylesheet.servedFiles | no → yes |
-| site-stylesheet-gzipped | `let body = SiteStylesheet.gzipped` | compiled: a site's route read it before decision 130 | 'gzipped' is unavailable: a response carries its body, gzip or plain by the request's Accept-Encoding: a route sends file.response(acceptEncoding).body of each file in SiteStylesheet.servedFiles | no → yes |
-| site-stylesheet-text | `let body = SiteStylesheet.text` | compiled: a site's route read it before decision 130 | 'text' is unavailable: a response carries its body, gzip or plain by the request's Accept-Encoding: a route sends file.response(acceptEncoding).body of each file in SiteStylesheet.servedFiles | no → yes |
-| site-stylesheet-vary | `let header = ("Vary", SiteStylesheet.vary)` | compiled: a site's route read it before decision 130 | 'vary' is unavailable: a response carries its headers: a route sends file.response(acceptEncoding).headers of each file in SiteStylesheet.servedFiles | no → yes |
-| stylesheet-path-as-url | `let link = Link(href: SiteStylesheet.path, rel: "stylesheet")` | init(…) is unavailable: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time | same | yes → yes |
-| text-field-aria | `let field = TextField( / id: "email", type: .email, label: "Email", help: "Once a month.", / aria: ARIA(describedby: ["note"]))` | extra argument 'aria' in call | same | yes → yes |
-| text-field-autocomplete-from-string | `let field = TextField(id: "email", type: .email, label: "Email", autocomplete: "email")` | compiled: autocomplete: took any String (decision 114) | init(…) is unavailable: autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on | no → yes |
-| text-field-error-and-invalid | `let field = TextField( / id: "email", type: .email, label: "Email", validity: .error("Wrong."), invalid: true)` | extra argument 'invalid' in call | same | yes → yes |
-| text-field-error-string | `let field = TextField(id: "email", type: .email, label: "Email", error: "Wrong.")` | extra argument 'error' in call | init(…) is unavailable: an error is validity: .error("…"), which draws the invalid edge with it | no → yes |
-| text-field-help-from-string | `let help = "Once a month." / let field = TextField(id: "email", type: .email, label: "Email", help: help)` | compiled: help: took a String, an empty one writing an empty line (decision 113) | init(…) is unavailable: help takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| text-field-id-from-string | `let id = "email" / let field = TextField(id: id, type: .email, label: "Email")` | cannot convert value of type 'String' to expected argument type 'ID' | init(…) is unavailable: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token | no → yes |
-| text-field-label-from-string | `let label = "Email" / let field = TextField(id: "email", type: .email, label: label)` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| text-field-name | `let field = TextField(id: "email", type: .email, label: "Email", name: "other")` | extra argument 'name' in call | same | yes → yes |
-| text-field-password | `let field = TextField(id: "secret", type: .password, label: "Password")` | type 'TextField.Kind' has no member 'password' | 'password' is unavailable: TextField draws apple.com's text, email and tel fields, and has no password field | no → yes |
-| text-field-placeholder | `let field = TextField(id: "email", type: .email, label: "Email", placeholder: "you@example.com")` | extra argument 'placeholder' in call | same | yes → yes |
-| text-field-prefix-from-string | `let currency = "$" / let field = TextField(id: "amount", label: "Amount", prefix: currency)` | init(…) is unavailable: TextField requires type: .text, .email or .tel | init(…) is unavailable: prefix takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| text-field-type | `let field = TextField(id: "email", type: InputType.radio, label: "Email")` | cannot convert value of type 'InputType' to expected argument type 'TextField.Kind' | init(…) is unavailable: type takes a TextField.Kind, the fields apple.com draws: .email or .tel, or a text field with type left out | no → yes |
-| text-field-type-from-string | `let field = TextField(id: "email", type: "email", label: "Email")` | cannot convert value of type 'String' to expected argument type 'TextField.Kind' | init(…) is unavailable: a TextField.Kind is .email or .tel; a text field leaves type out | no → yes |
-| text-field-type-text | `let field = TextField(id: "name", type: .text, label: "Name")` | compiled: `.text` wrote `type="text"`, a second spelling of the default (decision 112) | 'text' is unavailable: a text input is the default: leave type out | no → yes |
-| text-field-validity-error-from-string | `let message = "Too short." / let field = TextField(id: "invoice", label: "Invoice", validity: .error(message))` | compiled: .error took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | 'error' is unavailable: error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
-| text-field-without-label | `let field = TextField(id: "email", type: .email)` | missing argument for parameter 'label' in call | same | yes → yes |
-| type-style-as-class | `let title = H1(class: [TypeStyle.headline], children: ["Store"])` | cannot convert value of type '[TypeStyle]' to expected argument type '[Class]' | same | no → no: `H1` is TypedHTML's: naming it takes an unavailable init taking `[TypeStyle]` beside each of its elements' (806); the error names both types, and a style's class is its `class` |
-| type-style-as-class-member | `let title = H1(class: [.headline], children: ["Store"])` | type 'Array<Class>.ArrayLiteralElement' (aka 'Class') has no member 'headline' | same | no → no: `Class` is TypedHTML's: an unavailable member per rung of both ladders would clash in a file importing both sets (`body` is both) |
-| type-style-h1 | `let title = H1(class: [TypeStyle.h1.class], children: ["Store"])` | type 'TypeStyle' has no member 'h1' | 'h1' is unavailable: TypeStyle's rungs are sizes, not a heading's level: a site's heading takes .headline, .eyebrow or another rung; h1 to h6 are the console's ConsoleTypeStyle | no → yes |
-| type-style-heading-level | `let title = H1(class: [TypeStyle.h2.class], children: ["Store"])` | type 'TypeStyle' has no member 'h2' | 'h2' is unavailable: TypeStyle's rungs are sizes, not a heading's level: a site's heading takes .headline, .eyebrow or another rung; h1 to h6 are the console's ConsoleTypeStyle | no → yes |
-| words-from-string | `let label = "Buy" / let pill = PillButton(label: label, action: .button())` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank" | no → yes |
+| Mistake | Before | Named |
+|---|---|---|
+| accordion-item-go-name | cannot find 'AccordionItem' in scope | no → yes |
+| accordion-item-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| aria-state-from-string | same | no → no: TypedHTML's `ARIA`, whose states take no `String` refusal: TypedHTML's to name |
+| btn-go-name | cannot find 'Btn' in scope | no → yes |
+| console-back-href-first | compiled: the back's order before decision 129 | no → yes |
+| console-back-without-label | same | yes → yes |
+| console-badge-neutral | type 'ConsoleColor?' has no member 'neutral' | no → yes |
+| console-badge-words | same | yes → yes |
+| console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
+| console-banner-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
+| console-banner-title-without-color | missing argument for parameter 'color' in call | no → yes |
+| console-btn-go-name | cannot find 'ConsoleBtn' in scope | no → yes |
+| console-button-action-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleButton.Action' | no → yes |
+| console-button-action-uncalled | same | yes → yes |
+| console-button-children | same | yes → yes |
+| console-button-command-for-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
+| console-button-command-from-string | compiled: a command was a `String` (decision 93), and wrote any word | no → yes |
+| console-button-command-type | compiled: the kit's enum before TypedHTML's `ButtonCommand` (its decision 55) | no → yes |
+| console-button-confirm-without-hx | missing argument for parameter 'hx' in call | no → yes |
+| console-button-dataset | extra argument 'dataset' in call | no → yes |
+| console-button-destructive-variant | type 'ConsoleButton.Variant?' has no member 'destructive' | no → yes |
+| console-button-disabled-link | same | yes → yes |
+| console-button-gray-variant | same | yes → yes |
+| console-button-href | extra argument 'href' in call | no → yes |
+| console-button-icon-from-span | compiled: icon: took any phrasing (decision 73), and wrote the span | no → yes |
+| console-button-icon-from-string | compiled: icon: took any phrasing (decision 73), and wrote the word | no → yes |
+| console-button-icon-not-called | same | yes → yes |
+| console-button-label-children | cannot convert value of type '[Span]' to expected argument type 'Words' | no → yes |
+| console-button-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-button-link-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
+| console-button-link-value | same | yes → yes |
+| console-button-medium-size | same | yes → yes |
+| console-button-secondary-variant | type 'ConsoleButton.Variant?' has no member 'secondary' | no → yes |
+| console-button-without-action | missing argument for parameter 'action' in call | no → yes |
+| console-button-without-label-or-id | same | yes → yes |
+| console-card-children-not-a-list | same | yes → yes |
+| console-card-title-from-string | same | yes → yes |
+| console-chart-bar-fill | same | yes → yes |
+| console-chart-bar-geometry | compiled: a bar took its geometry before decision 117 | no → yes |
+| console-chart-peak-label-words | cannot convert value of type 'String' to expected argument type '(Int) -> Words' | no → yes |
+| console-chart-plot | compiled: the page gave the plot's geometry before decision 117 | no → yes |
+| console-chart-scale | compiled: the page wrote the scale's words before decision 117 | no → yes |
+| console-chart-without-aria-label | same | yes → yes |
+| console-chart-without-axis | missing argument for parameter 'axis' in call | no → yes |
+| console-checkbox-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
+| console-checkbox-type | same | yes → yes |
+| console-checkbox-without-label | same | yes → yes |
+| console-code-dataset | extra argument 'dataset' in call | no → yes |
+| console-color-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleColor' | no → yes |
+| console-confirm-color | extra argument 'color' in call | no → yes |
+| console-confirm-dataset-on-a-form | compiled: a form asked so before decision 132, and could be given the question without the data | no → yes |
+| console-confirm-detail-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-confirm-hx-on-a-form | compiled: a form asked so before decision 132, and could be given the question without the data | no → yes |
+| console-confirm-question-in-hx | missing argument for parameter 'question' in call | yes → yes |
+| console-confirm-script-text | cannot find 'ConsoleConfirmScript' in scope | no → yes |
+| console-confirm-without-question | missing argument for parameter 'question' in call | yes → yes |
+| console-content-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-dialog-actions-list | incorrect argument label in call (have 'id:title:actions:', expected 'id:title:action:') | no → yes |
+| console-dialog-aria | same | yes → yes |
+| console-dialog-id-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
+| console-dialog-open | same | yes → yes |
+| console-dialog-script-titled | compiled: the page wrote the confirm dialog and its script before decision 135 | no → yes |
+| console-dialog-title-from-string | compiled: the title was a `String`, `""` an empty heading (decision 126) | no → yes |
+| console-dialog-without-action | missing argument for parameter 'action' in call | no → yes |
+| console-dialog-without-id | same | yes → yes |
+| console-dl-go-name | cannot find 'ConsoleDl' in scope | no → yes |
+| console-empty-go-name | cannot find 'ConsoleEmpty' in scope | no → yes |
+| console-empty-state-medium | type 'ConsoleEmptyState.Size' has no member 'medium' | no → yes |
+| console-empty-state-without-size | missing argument for parameter 'size' in call | no → yes |
+| console-field-aria | same | yes → yes |
+| console-field-autocomplete-from-string | compiled: autocomplete: took any String (decision 114) | no → yes |
+| console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
+| console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
+| console-field-input-min | extra arguments at positions #2, #3 in call | no → yes |
+| console-field-input-text | type 'ConsoleField.InputKind?' has no member 'text' | no → yes |
+| console-field-invalid | same | yes → yes |
+| console-field-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
+| console-field-number-min-max | enum case 'number' has no associated values | no → yes |
+| console-field-pattern | extra argument 'pattern' in call | no → yes |
+| console-field-without-control | missing argument for parameter 'control' in call | no → yes |
+| console-field-without-label | same | yes → yes |
+| console-form-without-confirm | missing argument for parameter 'confirm' in call | no → yes |
+| console-form-without-hx | missing argument for parameter 'hx' in call | no → yes |
+| console-kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
+| console-link-download-bool | extra argument 'download' in call | no → yes |
+| console-list-row-go-name | cannot find 'ConsoleListRow' in scope | no → yes |
+| console-menu-item-go-name | cannot find 'ConsoleMenuItem' in scope | no → yes |
+| console-menu-section-go-name | cannot find 'ConsoleMenuSection' in scope | no → yes |
+| console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
+| console-message-dataset | same | yes → yes |
+| console-message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
+| console-message-hx-preserve | extra argument 'hx' in call | no → yes |
+| console-message-preserve | extra argument 'preserve' in call | no → yes |
+| console-message-preserve-without-id | extra argument 'preserve' in call | no → yes |
+| console-message-role | same | yes → yes |
+| console-message-text | extra argument 'text' in call | no → yes |
+| console-message-without-content | missing argument for parameter 'content' in call | no → yes |
+| console-page-content-go-name | cannot find 'ConsolePageContent' in scope | no → yes |
+| console-page-content-list | cannot convert value of type '[P]' to expected argument type 'ConsoleContent' | no → yes |
+| console-page-lang-from-string | cannot convert value of type 'String' to expected argument type 'LanguageTag' | no → yes |
+| console-page-render | value of type 'ConsolePage' has no member 'render' | no → yes |
+| console-page-stylesheet | same | yes → yes |
+| console-page-title-and-children | extra arguments at positions #2, #3 in call | no → yes |
+| console-page-without-content | missing argument for parameter 'content' in call | no → yes |
+| console-scheme-class | same | no → no: `class` is `ConsoleScheme`'s internal member: a public unavailable one would redeclare it |
+| console-scheme-dark | type 'ConsoleScheme?' has no member 'dark' | no → yes |
+| console-section-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-sidebar-aria-label-first | compiled: the sidebar's order before decision 118 | no → yes |
+| console-sidebar-item-href-first | compiled: the item's order before decision 129 | no → yes |
+| console-sidebar-item-icon-from-string | cannot convert value of type 'String' to expected argument type 'Lucide.Icon' (aka '@Sendable (Array<Class>, StaticString, UInt) -> SVG') | no → yes |
+| console-sidebar-item-icon-not-called | compiled: icon: took a Lucide function uncalled, which the menu called with its own class (decision 93) | no → yes |
+| console-sidebar-section-items-list | incorrect argument label in call (have 'title:items:', expected 'title:item:') | no → yes |
+| console-sidebar-section-without-item | missing argument for parameter 'item' in call | no → yes |
+| console-sidebar-sections-list | incorrect argument label in call (have 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:sections:', expected 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:section:') | no → yes |
+| console-sidebar-without-aria-label | same | yes → yes |
+| console-sidebar-without-section | missing argument for parameter 'section' in call | no → yes |
+| console-status-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
+| console-status-without-color | missing argument for parameter 'color' in call | no → yes |
+| console-stylesheet-cache-control | compiled: a site's route read it before decision 130 | no → yes |
+| console-stylesheet-content-encoding | compiled: a site's route read it before decision 130 | no → yes |
+| console-stylesheet-content-type | compiled: a site's route read it before decision 130 | no → yes |
+| console-stylesheet-gzipped | compiled: a site's route read it before decision 130 | no → yes |
+| console-stylesheet-text | compiled: a site's route read it before decision 130 | no → yes |
+| console-stylesheet-vary | compiled: a site's route read it before decision 130 | no → yes |
+| console-tab-go-name | cannot find 'ConsoleTab' in scope | no → yes |
+| console-table-body-children | same | yes → yes |
+| console-table-body-property | value of type 'ConsoleTable<String>' has no member 'body' | no → yes |
+| console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
+| console-table-cell-returns-int | same | yes → yes |
+| console-table-column-figure-label | compiled: the Bool was `figure:` (decision 97) | no → yes |
+| console-table-column-of-another-row | same | yes → yes |
+| console-table-column-row-not-annotated | same | yes → yes |
+| console-table-column-without-cell | missing argument for parameter 'cell' in call | no → yes |
+| console-table-columns-list | incorrect argument label in call (have 'columns:rows:', expected 'column:rows:') | no → yes |
+| console-table-without-column | missing argument for parameter 'column' in call | no → yes |
+| console-tabs-current-from-string | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
+| console-tabs-tabs-list | incorrect argument label in call (have 'ariaLabel:tabs:', expected 'ariaLabel:tab:') | no → yes |
+| console-tabs-without-aria-label | same | yes → yes |
+| console-tabs-without-tab | missing argument for parameter 'tab' in call | no → yes |
+| description-list-children | same | yes → yes |
+| description-list-details-from-string | same | yes → yes |
+| dl-item-go-name | cannot find 'DlItem' in scope | no → yes |
+| font-all | compiled: a site's route read it before decision 130 | no → yes |
+| font-bytes | compiled: a site's route read it before decision 130 | no → yes |
+| font-cache-control | compiled: a site's route read it before decision 130 | no → yes |
+| font-content-type | compiled: a site's route read it before decision 130 | no → yes |
+| font-path | compiled: a site's route read it before decision 130 | no → yes |
+| globalfooter-without-href | missing argument for parameter 'href' in call | no → yes |
+| globalnav-link-action-from-string | cannot convert value of type 'String' to expected argument type 'GlobalNav.Action' | no → yes |
+| globalnav-link-go-name | cannot find 'GlobalNavLink' in scope | no → yes |
+| globalnav-link-href | extra argument 'href' in call | no → yes |
+| globalnav-link-without-action | missing argument for parameter 'action' in call | no → yes |
+| globalnav-links-list | incorrect argument label in call (have 'wordmark:home:links:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:', expected 'wordmark:home:link:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:') | no → yes |
+| globalnav-post-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
+| globalnav-without-links | missing argument for parameter 'link' in call | no → yes |
+| globalnav-without-skip-label | same | yes → yes |
+| hx-preserve | extra argument 'preserve' in call | no → yes |
+| icon-class-from-string | same | yes → yes |
+| icon-from-img | compiled: icon: took any phrasing (decision 73), and wrote the image | no → yes |
+| icon-from-span | compiled: icon: took any phrasing (decision 73), and wrote the span | no → yes |
+| icon-from-string | compiled: icon: took any phrasing (decision 73), and wrote the word | no → yes |
+| icon-not-called | same | yes → yes |
+| kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
+| message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
+| message-dataset | same | yes → yes |
+| message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
+| message-line-not-a-list | same | yes → yes |
+| message-role | same | yes → yes |
+| message-text | extra argument 'text' in call | no → yes |
+| message-without-content | missing argument for parameter 'content' in call | no → yes |
+| misspelled-part | same | no → no: a type no module has: the compiler names no candidate, and no declaration stands for every misspelling (TypedHTML's `misspelled-element`) |
+| option-checked | same | yes → yes |
+| option-group-name-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
+| option-group-option-detail-from-string | compiled: detail: took a String, an empty one left out (decision 128) | no → yes |
+| option-group-option-hx | extra argument 'hx' in call | no → yes |
+| option-group-option-title-from-string | compiled: title: took a String, an empty one an empty label of its radio (decision 128) | no → yes |
+| option-group-options-from-strings | cannot convert value of type '[String]' to expected argument type '[OptionGroup.Option]' | no → yes |
+| option-group-without-value | missing argument for parameter 'value' in call | no → yes |
+| option-id | same | yes → yes |
+| option-type | same | yes → yes |
+| page-check | value of type 'Page' has no member 'check' | no → yes |
+| page-children | compiled: Page took children: and wrote no `<main>` of its own (decision 111) | no → yes |
+| page-console-content | extra argument 'content' in call | no → yes |
+| page-lang-from-string | cannot convert value of type 'String' to expected argument type 'LanguageTag' | no → yes |
+| page-main-element | extra argument 'main' in call | no → yes |
+| page-render | value of type 'Page' has no member 'render' | no → yes |
+| pill-action-from-string | cannot convert value of type 'String' to expected argument type 'PillButton.Action' | no → yes |
+| pill-action-uncalled | same | yes → yes |
+| pill-button-children | same | yes → yes |
+| pill-dataset | extra argument 'dataset' in call | yes → yes |
+| pill-destructive | same | yes → yes |
+| pill-disabled-link | same | yes → yes |
+| pill-filled-variant | type 'PillButton.Variant?' has no member 'filled' | no → yes |
+| pill-href | extra argument 'href' in call | no → yes |
+| pill-label-children | cannot convert value of type '[Span]' to expected argument type 'Words' | no → yes |
+| pill-link-children | same | yes → yes |
+| pill-link-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
+| pill-link-labeled-href | same | yes → yes |
+| pill-medium-size | same | yes → yes |
+| pill-primary-variant | same | yes → yes |
+| pill-script-data-from-data-attribute | extra argument 'scriptData' in call | no → yes |
+| pill-without-action | missing argument for parameter 'action' in call | no → yes |
+| pill-without-label | same | yes → yes |
+| prose-children-not-a-list | same | yes → yes |
+| scheme-as-class | same | no → no: as `type-style-as-class`: `Section` is TypedHTML's, and a scheme's class is its `class` |
+| site-dl-go-name | extraneous argument label 'items:' in call | no → yes |
+| site-field-go-name | cannot find 'Field' in scope | no → yes |
+| site-footer-go-name | extraneous argument labels 'copyright:href:' in call | no → yes |
+| site-link-go-name | incorrect argument label in call (have 'href:children:', expected 'href:hidden:') | no → yes |
+| site-stylesheet-cache-control | compiled: a site's route read it before decision 130 | no → yes |
+| site-stylesheet-content-encoding | compiled: a site's route read it before decision 130 | no → yes |
+| site-stylesheet-content-type | compiled: a site's route read it before decision 130 | no → yes |
+| site-stylesheet-gzipped | compiled: a site's route read it before decision 130 | no → yes |
+| site-stylesheet-text | compiled: a site's route read it before decision 130 | no → yes |
+| site-stylesheet-vary | compiled: a site's route read it before decision 130 | no → yes |
+| stylesheet-path-as-url | same | yes → yes |
+| text-field-aria | same | yes → yes |
+| text-field-autocomplete-from-string | compiled: autocomplete: took any String (decision 114) | no → yes |
+| text-field-error-and-invalid | same | yes → yes |
+| text-field-error-string | extra argument 'error' in call | no → yes |
+| text-field-help-from-string | compiled: help: took a String, an empty one writing an empty line (decision 113) | no → yes |
+| text-field-id-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
+| text-field-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| text-field-name | same | yes → yes |
+| text-field-password | type 'TextField.Kind' has no member 'password' | no → yes |
+| text-field-placeholder | same | yes → yes |
+| text-field-prefix-from-string | init(…) is unavailable: TextField requires type: .text, .email or .tel | no → yes |
+| text-field-type | cannot convert value of type 'InputType' to expected argument type 'TextField.Kind' | no → yes |
+| text-field-type-from-string | cannot convert value of type 'String' to expected argument type 'TextField.Kind' | no → yes |
+| text-field-type-text | compiled: `.text` wrote `type="text"`, a second spelling of the default (decision 112) | no → yes |
+| text-field-validity-error-from-string | compiled: .error took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
+| text-field-without-label | same | yes → yes |
+| type-style-as-class | same | no → no: `H1` is TypedHTML's: naming it takes an unavailable init taking `[TypeStyle]` beside each of its elements' (806); the error names both types, and a style's class is its `class` |
+| type-style-as-class-member | same | no → no: `Class` is TypedHTML's: an unavailable member per rung of both ladders would clash in a file importing both sets (`body` is both) |
+| type-style-h1 | type 'TypeStyle' has no member 'h1' | no → yes |
+| type-style-heading-level | type 'TypeStyle' has no member 'h2' | no → yes |
+| words-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 
 ## Mistakes that compile
 
@@ -259,7 +260,6 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 
 | Mistake | Code | Refused |
 |---|---|---|
-| misspelled-part | `let pill = PilButton(label: "Buy", action: .button())` | "cannot find 'PilButton' in scope": the compiler names no candidate, and no declaration stands for every misspelling (TypedHTML's `misspelled-element`) |
 | site-part-in-console-page | `ConsoleContent(title: "Jobs", children: [PillButton(label: "Buy", action: .button())])` | nothing: both sets' parts are TypedHTML's `Flow`, and no site made it (decision 101, the markup rules' row 4) |
 | kit-class-literal | `Div(class: ["cui-pill-button"], children: [])` | CiderLint at the site's build, naming the part that writes the class (decision 104) |
 | kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])` | CiderLint at the site's build; a class made at run time is refused where the part is written and left out of its markup (decisions 85 and 131) |
