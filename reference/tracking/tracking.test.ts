@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -208,6 +209,18 @@ test("a mode is one of the three, never a default", () => {
   assert.equal(modeOf("inter"), "inter");
   assert.throws(() => modeOf(""), { message: "no mode: one of measure, verify, inter" });
   assert.throws(() => modeOf("tables"), { message: "mode tables: one of measure, verify, inter" });
+});
+
+test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {
+  const probe = join(import.meta.dirname, "probe.ts");
+  const run = (...args: string[]): { status: number | null; stderr: string } =>
+    spawnSync(process.execPath, [probe, "run", "ios", ...args], { encoding: "utf8" });
+  const unnamed = run("measure", "--ios-device=");
+  assert.match(unnamed.stderr, /^safari: --ios-device=<udid> names the iPhone of an --ios run, .*without the flag\n$/);
+  assert.equal(unnamed.status, 1);
+  const noMode = run("widths");
+  assert.equal(noMode.stderr, "mode widths: one of measure, verify, inter\n");
+  assert.equal(noMode.status, 1);
 });
 
 test("an analysis refuses a result of no rows", () => {
