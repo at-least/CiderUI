@@ -397,6 +397,9 @@ class Reading {
     this.frames.add(frame);
     const head = await call(frame, place, given(probe));
     if (head === null || head === undefined) {
+      if (watched) {
+        await call(frame, animationsWatched, null);
+      }
       this.nulls.push({ width, probe });
       return null;
     }

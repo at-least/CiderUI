@@ -1,6 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
 import { lines, measure } from "./probe.ts";
-import type { Page } from "./spec.ts";
+import type { Page, Probe } from "./spec.ts";
+
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "the probe reads in Chromium, through its DevTools protocol",
+);
 
 const html = `<!doctype html><html><head><style>
   body { margin: 0 }
@@ -15,9 +20,7 @@ const html = `<!doctype html><html><head><style>
 
 test("the probe reads a page's probes at each width, forces a state, and names what matched nothing", async ({
   browser,
-  browserName,
 }) => {
-  test.skip(browserName !== "chromium", "the probe reads in Chromium, through its DevTools protocol");
   const page: Page = {
     url: `data:text/html,${encodeURIComponent(html)}`,
     widths: [900, 390],
@@ -60,4 +63,30 @@ test("the probe reads a page's probes at each width, forces a state, and names w
     "NULL 390px gone: .nothing   ",
     `own: 5 probes at 900, 390px, 1 null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ]);
+});
+
+async function readAt900(browser: Browser, body: string, probes: readonly Probe[]): Promise<unknown> {
+  const url = `data:text/html,${encodeURIComponent(`<!doctype html><html><body>${body}</body></html>`)}`;
+  const { raw } = await measure(browser, { url, widths: [900], settleMs: 0, probes });
+  const widths = raw["widths"];
+  return typeof widths === "object" && widths !== null ? Object.values(widths)[0] : undefined;
+}
+
+test("a probe's animations are its own click's, where the probe before it watched others and matched nothing", async ({
+  browser,
+}) => {
+  const body = `<style>
+    @keyframes one { from { opacity: 0.2 } to { opacity: 1 } }
+    @keyframes two { from { opacity: 0.5 } to { opacity: 1 } }
+    #a.go { animation: one 200ms linear }
+    #b.go { animation: two 200ms linear }
+  </style>
+  <p id="a">a</p><p id="b">b</p>
+  <button id="first">1</button>
+  <button id="second" onclick="for (const p of document.querySelectorAll('p')) p.className = 'go'">2</button>`;
+  const read = await readAt900(browser, body, [
+    { name: "nothing", click: "#first", afterClickMs: 0, animations: "#a", select: ".nothing" },
+    { name: "b", click: "#second", afterClickMs: 100, animations: "#b", select: "#b" },
+  ]);
+  expect(read).toMatchObject({ nothing: null, b: { animations: [{ what: "two", on: "p#b.go" }] } });
 });
