@@ -90,6 +90,10 @@
     position: absolute;
     top: 1px;
     left: 0;
+    /* words wider than a sign take the room at their sides evenly, short of the value's start at 69px */
+    display: flex;
+    justify-content: center;
+    max-width: 60px;
     height: 54px;
     padding: 17px 16px 0;
     border-right: 1px solid var(--cui-c-border);
@@ -99,6 +103,7 @@
     letter-spacing: var(--cui-tracking-17);
     color: var(--cui-c-text-2);
     background-color: var(--cui-c-field-prefix);
+    white-space: nowrap;
     pointer-events: none;
   }
 

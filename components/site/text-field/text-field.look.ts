@@ -328,4 +328,22 @@ export const table = look(import.meta.dirname, [
       { target: prefix, want: kit("the fitted letter-spacing", { "letter-spacing": "0.0493px" }) },
     ],
   },
+  {
+    name: "prefix of more than a sign",
+    example: "prefix-words",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: `#mobile-prefix`,
+        want: kit(
+          "a calling code ends short of the value and the label, which start at apple.com's place for a sign (giftcard:prefix.input, prefix.label), 69px and 70px in",
+          { "box-left": "0px", "box-width": "60px" },
+        ),
+      },
+      {
+        target: `#price-prefix`,
+        want: kit("a currency's three characters too", { "box-width": "60px" }),
+      },
+    ],
+  },
 ]);

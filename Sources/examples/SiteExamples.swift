@@ -100,6 +100,17 @@ let siteExamples: [Example] = [
   Example(site: "text-field", id: "prefix") {
     [TextField(id: "amount", label: "Other Amount", prefix: "$")]
   },
+  Example(site: "text-field", id: "prefix-words") {
+    [
+      Div(
+        class: ["grid", "gap-4"],
+        children: [
+          TextField(id: "price", label: "Price", value: "1,290", prefix: "NT$"),
+          TextField(
+            id: "mobile", type: .tel, label: "Mobile Number", value: "912 345 678", prefix: "+886"),
+        ])
+    ]
+  },
   Example(site: "text-field", id: "help") {
     [
       TextField(
