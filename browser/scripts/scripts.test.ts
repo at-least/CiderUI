@@ -201,6 +201,8 @@ test("a pictures run removes the trees of a run no longer going and keeps a runn
     "1-2026-12-13T00-00-00-000Z",
     "99999999-2026-12-12T00-00-00-000Z",
     "loose",
+    "-no-pid",
+    "0-no-pid",
   ]) {
     mkdirSync(join(cache, entry));
   }

@@ -26,8 +26,9 @@ function isRunning(pid: number): boolean {
 
 export function removeLeftBehind(cache: string): void {
   for (const entry of existsSync(cache) ? readdirSync(cache) : []) {
-    const pid = Number(entry.split("-")[0]);
-    if (!Number.isInteger(pid) || !isRunning(pid)) {
+    // no pid is 0, which process.kill takes for the caller's own group, always there
+    const pid = /^([1-9]\d*)-/.exec(entry)?.[1];
+    if (pid === undefined || !isRunning(Number(pid))) {
       rmSync(join(cache, entry), { recursive: true, force: true });
     }
   }
