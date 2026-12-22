@@ -188,15 +188,17 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
     !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
     'not so: !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`)',
   );
-  got = analyzeVerify(
-    "Safari",
-    one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500 }),
-    stack,
-    families,
-  );
-  assert.ok(
-    !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:"),
-    'not so: !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:")',
+  assert.throws(
+    () =>
+      analyzeVerify(
+        "Safari",
+        one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500 }),
+        stack,
+        families,
+      ),
+    {
+      message: `tracking: Safari measured no width in ${stack}, only in system-ui | -apple-system | BlinkMacSystemFont: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
+    },
   );
 });
 
@@ -270,6 +272,14 @@ test("the font stack is the kit's --cui-font after the three system names", () =
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
+});
+
+test("the iPhone's recorded verify is judged at the stack tokens.css has, on however many lines it is written", () => {
+  const css = readFileSync(join(root, "styles", "tokens.css"), "utf8");
+  const measuredOnIos = load(resultsDir, "ios-verify");
+  const { pass, report } = analysis("verify", measuredOnIos.browser, measuredOnIos, fontStack(css));
+  assert.ok(pass && !report.includes("NaN"), report);
+  assert.equal(fontStack(':root {\n  --cui-font:\n    -apple-system,\n    "A B";\n}').stack, '-apple-system, "A B"');
 });
 
 test("measure reports each row against its cut and fails when one is off", () => {

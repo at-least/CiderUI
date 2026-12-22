@@ -55,7 +55,8 @@ const verifyTolerance = 0.0015;
 
 export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
   const match = /--cui-font:\s*([^;]+);/.exec(tokensCSS);
-  const stack = match?.[1];
+  // one line, as a result's keys hold it, however the stylesheet's layout breaks it
+  const stack = match?.[1]?.replace(/\s+/g, " ");
   if (stack === undefined) {
     throw new Error("tokens.css: no --cui-font declaration");
   }
@@ -215,7 +216,13 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
   for (const row of measured.rows) {
     let cells = "";
     for (const family of families) {
-      const delta = emDelta((row.fams[family] ?? NaN) - row.web, row.size);
+      const width = row.fams[family];
+      if (width === undefined) {
+        throw new Error(
+          `tracking: ${label} measured no width in ${family}, only in ${Object.keys(row.fams).join(" | ")}: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
+        );
+      }
+      const delta = emDelta(width - row.web, row.size);
       worst.set(family, Math.max(worst.get(family) ?? 0, Math.abs(delta)));
       cells += padStart(signed(delta), 20);
     }
