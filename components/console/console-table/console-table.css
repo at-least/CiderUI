@@ -184,6 +184,11 @@
         :where(tbody tr) {
           border-color: Canvas;
         }
+
+        /* the bar's room, which :where(td)'s padding took */
+        :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked) > :first-child) {
+          padding-inline-start: 5px;
+        }
       }
 
       /* more specific than :where(td)'s padding: the checkbox keeps its room on a touch screen */

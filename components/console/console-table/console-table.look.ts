@@ -586,7 +586,7 @@ export const table = look(import.meta.dirname, [
   {
     name: "table forced colors",
     example: "selected",
-    widths: [1200],
+    widths: [1200, 390],
     forcedColors: true,
     checks: [
       {
