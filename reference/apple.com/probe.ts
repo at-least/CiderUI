@@ -184,7 +184,7 @@ interface Session {
 
 interface DomNode {
   readonly nodeId?: number;
-  readonly attributes?: readonly string[];
+  readonly attributeNames?: readonly string[];
   readonly children?: readonly DomNode[];
   readonly shadowRoots?: readonly DomNode[];
   readonly contentDocument?: DomNode;
@@ -205,7 +205,8 @@ export function domNode(value: unknown): DomNode {
   const content = value["contentDocument"];
   return {
     ...(typeof nodeId === "number" ? { nodeId } : {}),
-    ...(Array.isArray(attributes) ? { attributes: attributes.map(String) } : {}),
+    // the protocol's one list of each attribute's name, then its value
+    ...(Array.isArray(attributes) ? { attributeNames: attributes.filter((_, i) => i % 2 === 0).map(String) } : {}),
     ...(children === undefined ? {} : { children }),
     ...(shadowRoots === undefined ? {} : { shadowRoots }),
     ...(content === undefined ? {} : { contentDocument: domNode(content) }),
@@ -217,7 +218,7 @@ export function find(
   attribute: string,
   keys: readonly ("children" | "shadowRoots" | "contentDocument")[],
 ): DomNode | undefined {
-  if (node.attributes?.includes(attribute) === true) {
+  if (node.attributeNames?.includes(attribute) === true) {
     return node;
   }
   for (const key of keys) {

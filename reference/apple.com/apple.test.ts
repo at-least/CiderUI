@@ -237,11 +237,11 @@ test("a keyframes rule the page lacks is named, each in its order", () => {
   assert.deepEqual(keyframeNulls({ keyframes: "none" }), []);
 });
 
-test("the tagged node is found down the keys named, through a frame's document", () => {
+test("the tagged node is found by its attribute's name, never another's value, down the keys named, through a frame's document", () => {
   const tree = domNode({
     nodeId: 1,
     children: [
-      { nodeId: 2, attributes: ["class", "a"] },
+      { nodeId: 2, attributes: ["class", "data-cui-state", "id", "data-cui-frame"] },
       { nodeId: 3, shadowRoots: [{ nodeId: 4, children: [{ nodeId: 5, attributes: ["data-cui-state", ""] }] }] },
       { nodeId: 6, attributes: ["data-cui-frame", ""], contentDocument: { nodeId: 7 } },
     ],
