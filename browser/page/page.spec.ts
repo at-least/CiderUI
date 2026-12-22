@@ -1,6 +1,8 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
+import { product } from "../../reference/apple.com/records/product.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
+import { tracking } from "../../reference/tracking/table.ts";
 import { fontStack, readShipped, sweepDocument } from "../harness/document.ts";
 import { focus } from "../harness/input.ts";
 import { same } from "../harness/normalize.ts";
@@ -9,7 +11,8 @@ import { sets } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { sweepSheet } from "../harness/sheets.ts";
 import { one, style } from "../harness/sweep.ts";
-import { record } from "../harness/want.ts";
+import { record, type Wanted } from "../harness/want.ts";
+import { outline } from "../rules/verdict.ts";
 
 const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
 <section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
@@ -27,8 +30,17 @@ const desktop: PageOptions = {
   reducedMotion: false,
 };
 
-const light = { color: "rgb(29, 29, 31)", "background-color": "rgb(255, 255, 255)" };
-const dark = { color: "rgb(245, 245, 247)", "background-color": "rgb(0, 0, 0)" };
+const recorded = (want: Wanted, prop: string): string => want.at(1200).get(prop)?.value ?? "";
+
+// apple.com's, the records tokens.css's --cui-c-text and --cui-c-bg are held to (browser/tokens/)
+const light = {
+  color: recorded(record(home, "page.body", ["color"]), "color"),
+  "background-color": recorded(record(home, "page.body", ["background-color"]), "background-color"),
+};
+const dark = {
+  color: recorded(record(home, "tile.dark-headline", ["color"]), "color"),
+  "background-color": recorded(record(product, "page.body", ["background-color"]), "background-color"),
+};
 
 async function kitPage(browser: Browser, options: PageOptions = desktop, settings?: Settings): Promise<Page> {
   return openDocument(browser, sweepDocument(sweepSheet("kit"), markup), options, settings);
@@ -64,8 +76,11 @@ test("the body draws apple.com's text in the kit's stack", async ({ browser, bro
     "body declares no -moz-osx-font-smoothing: grayscale, which apple.com's stylesheets do",
   ).toMatch(/(^|[}\s])body\{[^}]*-moz-osx-font-smoothing:grayscale/);
   expect(
-    Math.abs(Number.parseFloat(body["letter-spacing"] ?? "") - 17 * 0.0029),
-    "body letter-spacing is the 17px fitted value",
+    Math.abs(
+      Number.parseFloat(body["letter-spacing"] ?? "") -
+        17 * (tracking.find(({ size }) => size === 17)?.em ?? Number.NaN),
+    ),
+    "body letter-spacing is the 17px value reference/tracking/table.ts fits",
   ).toBeLessThanOrEqual(0.001);
   wanted("font-family", fontStack, body["font-family"] ?? "", "body font-family is the stack");
   wanted("font-family", fontStack, await one(page, "#sans", "font-family"), "font-sans is the stack, not Tailwind's");
@@ -81,8 +96,6 @@ test("strong and b are apple.com's bold weight", async ({ browser }) => {
   await page.context().close();
 });
 
-const ring = ["outline-style", "outline-color", "outline-width", "outline-offset"];
-
 test("the focus ring is apple.com's on keyboard focus alone, and a utility drops it", async ({ browser }) => {
   const page = await kitPage(browser);
   expect(await one(page, "#button", "outline-style"), "no ring at rest").toBe("none");
@@ -91,9 +104,9 @@ test("the focus ring is apple.com's on keyboard focus alone, and a utility drops
   expect(await page.evaluate(() => document.activeElement?.matches(":focus-visible")), "Tab draws :focus-visible").toBe(
     true,
   );
-  const read = await style(page, "#button", ring);
-  const homeFocus = record(home, "button", ring, { state: "focus-visible" }).at(1200);
-  for (const prop of ring) {
+  const read = await style(page, "#button", outline);
+  const homeFocus = record(home, "button", outline, { state: "focus-visible" }).at(1200);
+  for (const prop of outline) {
     const want = homeFocus.get(prop);
     wanted(prop, want?.value ?? "", read[prop] ?? "", `the focus ring's ${prop} is ${want?.source ?? ""}`);
   }
