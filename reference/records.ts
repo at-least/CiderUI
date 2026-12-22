@@ -127,8 +127,21 @@ export function tsString(text: string): string {
   return doubles > singles ? `'${json.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'` : json;
 }
 
+const lineWidth = 120;
+
+// a property and its value on one line, the value on the line under it where the two are wider than a line
+export function valueLine(indent: string, key: string, value: string): string {
+  const line = `${indent}${tsKey(key)}: ${tsString(value)},`;
+  return line.length <= lineWidth ? line : `${indent}${tsKey(key)}:\n${indent}  ${tsString(value)},`;
+}
+
+// an object of lines already written, its closing brace at the indent
+export function block(indent: string, lines: readonly string[]): string {
+  return lines.length === 0 ? "{}" : ["{", ...lines, `${indent}}`].join("\n");
+}
+
 // a value read from a page as the records lay it out: each object over lines, an array of names on one line where
-// it fits the line (120 columns, from the column the value starts at)
+// it fits the line, from the column the value starts at
 export function tsLiteral(value: unknown, indent: string, column: number): string {
   if (typeof value === "string") {
     return tsString(value);
@@ -142,7 +155,7 @@ export function tsLiteral(value: unknown, indent: string, column: number): strin
       return "[]";
     }
     const flat = `[${items.map((item) => tsLiteral(item, indent, 0)).join(", ")}]`;
-    if (!flat.includes("\n") && column + flat.length <= 120) {
+    if (!flat.includes("\n") && column + flat.length <= lineWidth) {
       return flat;
     }
     const inner = `${indent}  `;

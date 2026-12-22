@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { ident, isObject, tsKey, tsString } from "../records.ts";
+import { block, ident, isObject, tsKey, valueLine } from "../records.ts";
 
 export const recordsDir = join(import.meta.dirname, "records");
 
@@ -110,21 +110,11 @@ export function readingOf(name: string, raw: unknown): Reading {
   };
 }
 
-// as the records were laid out before they were marked generated: a value past it is on a line of its own
-const lineWidth = 120;
-
-function block(indent: string, lines: readonly string[]): string {
-  return lines.length === 0 ? "{}" : ["{", ...lines, `${indent}}`].join("\n");
-}
-
 function styles(indent: string, list: ReadonlyMap<string, Style>): string {
   // a picture (an icon's shapes) is no text a check compares
   const lines = [...list]
     .filter((entry): entry is [string, string] => typeof entry[1] === "string")
-    .map(([property, value]) => {
-      const line = `${indent}  ${tsKey(property)}: ${tsString(value)},`;
-      return line.length <= lineWidth ? line : `${indent}  ${tsKey(property)}:\n${indent}    ${tsString(value)},`;
-    });
+    .map(([property, value]) => valueLine(`${indent}  `, property, value));
   return block(indent, lines);
 }
 

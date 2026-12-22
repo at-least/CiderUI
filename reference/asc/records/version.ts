@@ -11,21 +11,21 @@ export const version = {
   probes: {
     "tab.button": {
       styles: {
-        "border-bottom-color": "rgba(0, 0, 0, 0)",
-        "border-bottom-style": "solid",
-        "border-bottom-width": "2px",
         height: "50px",
         "padding-bottom": "12px",
+        "border-bottom-width": "2px",
+        "border-bottom-style": "solid",
+        "border-bottom-color": "rgba(0, 0, 0, 0)",
       },
       box: { width: 116.102, height: 50 },
     },
     "tab.button.current": {
       styles: {
-        "border-bottom-color": "rgb(51, 51, 51)",
-        "border-bottom-style": "solid",
-        "border-bottom-width": "2px",
         height: "50px",
         "padding-bottom": "12px",
+        "border-bottom-width": "2px",
+        "border-bottom-style": "solid",
+        "border-bottom-color": "rgb(51, 51, 51)",
       },
       box: { width: 73.18, height: 50 },
     },

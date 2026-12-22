@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ident, isObject, type Reads, tsKey, tsString, writeRecord } from "../records.ts";
+import { block, ident, isObject, type Reads, tsKey, valueLine, writeRecord } from "../records.ts";
 import type { Probe, Spec } from "./pages.ts";
 
 const here = import.meta.dirname;
@@ -232,8 +232,10 @@ export function readOf(name: string, file: Readonly<Record<string, unknown>>): R
 }
 
 function styles(indent: string, list: ReadonlyMap<string, string>): string {
-  const lines = [...list].map(([property, value]) => `${indent}  ${tsKey(property)}: ${tsString(value)},`);
-  return ["{", ...lines, `${indent}}`].join("\n");
+  return block(
+    indent,
+    [...list].map(([property, value]) => valueLine(`${indent}  `, property, value)),
+  );
 }
 
 export function pageRecord(read: Read, probes: ReadonlySet<string>): string {
@@ -282,7 +284,7 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
     `  browser: ${JSON.stringify(read.browser)},`,
     `  date: ${JSON.stringify(read.date)},`,
     "  tokens: {",
-    ...named.map(([token, value]) => `    ${tsKey(token)}: ${tsString(value)},`),
+    ...named.map(([token, value]) => valueLine("    ", token, value)),
     "  },",
     "} as const satisfies AscTokens;",
     "",

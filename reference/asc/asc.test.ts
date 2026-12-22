@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
-import { ident, readsIn } from "../records.ts";
+import { ident, isObject, readsIn } from "../records.ts";
 import {
   canonical,
   digest,
@@ -224,6 +224,50 @@ test("every record is what its readers read: each page a reader imports, each pr
       `${file}: node reference/asc/probe.ts --run ${file.replace(/\.ts$/, "")}`,
     );
   }
+});
+
+async function recorded(file: string): Promise<Record<string, unknown>> {
+  const module: unknown = await import(pathToFileURL(join(recordsDir, file)).href);
+  const page = isObject(module) ? module[ident(file.replace(/\.ts$/, ""))] : undefined;
+  assert.ok(isObject(page), `records/${file}: no page or tokens`);
+  return page;
+}
+
+test("a record is, to the character, what the probe writes of its values, so a page read again changes those alone", async () => {
+  for (const file of readdirSync(recordsDir)) {
+    const name = file.replace(/\.ts$/, "");
+    const record = await recorded(file);
+    const { probes = {}, tokens = {} } = record;
+    assert.ok(isObject(probes) && isObject(tokens), `records/${file}: its probes or its tokens`);
+    // a record of tokens keeps neither the page they were read on nor its width
+    const read = readOf(name, { path: "", ...record, window: [record["width"] ?? 0, 0, 1] });
+    const text =
+      "tokens" in record
+        ? tokensRecord(read, new Set(Object.keys(tokens)))
+        : pageRecord(read, new Set(Object.keys(probes)));
+    const written = (text ?? "").split("\n");
+    const held = readFileSync(join(recordsDir, file), "utf8").split("\n");
+    const other = written.findIndex((line, i) => line !== held[i]);
+    assert.equal(written[other], held[other], `records/${file}:${String(other + 1)}`);
+    assert.equal(written.length, held.length, `records/${file}: its lines`);
+  }
+});
+
+test("a record holds each probe's properties in the order its spec reads them, so a page read again moves no line", async () => {
+  const moved: string[] = [];
+  for (const file of readdirSync(recordsDir).filter((one) => one !== "tokens.ts")) {
+    const name = file.replace(/\.ts$/, "");
+    const { probes } = await recorded(file);
+    for (const [probe, entry] of Object.entries(isObject(probes) ? probes : {})) {
+      assert.ok(isObject(entry) && isObject(entry["styles"]), `records/${file}: ${probe}'s styles`);
+      const held = Object.keys(entry["styles"]).join(", ");
+      const read = specs[name]?.probes?.find((one) => one.name === probe)?.props.join(", ");
+      if (held !== read) {
+        moved.push(`${name}:${probe}: held ${held}; read ${read ?? "by no probe"}`);
+      }
+    }
+  }
+  assert.deepEqual(moved, []);
 });
 
 test("every spec reads a probe or a token prefix", () => {
