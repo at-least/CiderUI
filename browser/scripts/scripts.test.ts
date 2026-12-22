@@ -278,6 +278,30 @@ test("a script given a word it does not know refuses it, saying how it is called
     assert.equal(ran.status, 2, `${script}: ${ran.stderr}`);
     assert.ok(ran.stderr.startsWith(`${script}: ${said}`), ran.stderr);
   }
+  for (const [script, words, said] of [
+    ["dist", ["site"], "no word site is known: call npm run dist with none, and it builds every sheet"],
+    [
+      "generate",
+      ["icons"],
+      "no word icons is known: call npm run generate with none, and it writes every generated file",
+    ],
+    [
+      "packages",
+      ["--force"],
+      "no word --force is known: call node scripts/packages.ts with none, and it installs what package-lock.json pins",
+    ],
+    [
+      "pictures",
+      ["HEAD~1", "HEAD"],
+      "no word HEAD is known: call npm run pictures -- <base> with one commit, or with none for origin/main",
+    ],
+  ] as const) {
+    const ran = spawnSync(process.execPath, [join(root, "scripts", `${script}.ts`), ...words], {
+      encoding: "utf8",
+      env: { PATH: "" },
+    });
+    assert.deepEqual([ran.status, ran.stderr], [1, `${said}\n`], script);
+  }
 });
 
 test("the gate's dist check holds every file of git's that npm run dist writes", () => {

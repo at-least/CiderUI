@@ -253,6 +253,7 @@
             "scripts/pw.ts",
             "scripts/records.ts",
             "scripts/safari.ts",
+            "scripts/words.ts",
             "scripts/zola.ts",
             "playwright.config.ts",
             "tsconfig.json",

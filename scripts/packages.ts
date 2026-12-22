@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "../browser/harness/parts.ts";
+import { refuseWords } from "./words.ts";
 
 export function installLocked(checkout: string, install: () => number): string {
   const lock = readFileSync(join(checkout, "package-lock.json"), "utf8");
@@ -23,6 +24,10 @@ export function installLocked(checkout: string, install: () => number): string {
 
 if (import.meta.main) {
   try {
+    refuseWords(
+      process.argv.slice(2),
+      "node scripts/packages.ts with none, and it installs what package-lock.json pins",
+    );
     const install = (): number =>
       spawnSync("npm", ["ci", "--no-audit", "--no-fund"], { cwd: root, stdio: "inherit" }).status ?? 1;
     console.log(installLocked(root, install));
