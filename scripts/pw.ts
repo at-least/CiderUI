@@ -278,7 +278,7 @@ interface Ran {
 
 // run.json beside the run's output, so a trace there is read without rerunning
 export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
-  const runDir = `/tmp/ciderui-run-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
+  const runDir = `/tmp/ciderui-run-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
   const inImage = switchOn(environment.inImage, readEnvironment("inImage"), "in Playwright's image");
   const box = inImage ? openHere(root) : openContainer();
   const ended = await box.playwright(run.args, {

@@ -78,13 +78,14 @@ function readDrawnByHash(): string {
 }
 
 async function takePictures(base: string, renames: ReadonlyMap<string, string>): Promise<Kept | undefined> {
-  const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
+  // two runs may start in one millisecond
+  const run = `${String(process.pid)}-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
   removeLeftBehind(cache);
-  const trees = join(cache, `${String(process.pid)}-${stamp}`);
-  const out = join(tmpdir(), `ciderui-pictures-${stamp}`);
-  const inContainer = `/tmp/ciderui-pictures-${stamp}`;
+  const trees = join(cache, run);
+  const out = join(tmpdir(), `ciderui-pictures-${run}`);
+  const inContainer = `/tmp/ciderui-pictures-${run}`;
   const box = openContainer();
   try {
     for (const [side, rev] of [
