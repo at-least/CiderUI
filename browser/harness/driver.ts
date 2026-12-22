@@ -22,6 +22,10 @@ export interface Driver {
   resize: (width: number, height: number) => Promise<void>;
 }
 
+// thrown by resize where the screen holds no window of the size: nothing is read at that width, which is no failure of
+// the part's
+export class WindowRefused extends Error {}
+
 export type PressBound = { readonly ms: number } | { readonly missing: string };
 
 export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): string {

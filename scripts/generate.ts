@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { root } from "../browser/harness/parts.ts";
 import { runDist } from "./dist.ts";
+import { refuseWords } from "./words.ts";
 
 function swift(product: string): void {
   const result = spawnSync("swift", ["run", product], { cwd: root, stdio: ["ignore", "inherit", "inherit"] });
@@ -15,6 +16,7 @@ function swift(product: string): void {
 
 if (import.meta.main) {
   try {
+    refuseWords(process.argv.slice(2), "npm run generate with none, and it writes every generated file");
     runDist();
     swift("examples");
     runDist();

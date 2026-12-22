@@ -65,6 +65,14 @@ test("each attribute naming an id is held to the page's ids, a bare # naming non
   ]);
 });
 
+test("spaces around a list of ids name none, and a list of spaces alone is one id the page lacks", () => {
+  const page = `<p id="a"></p><p id="b"></p><p aria-describedby=" a  b " aria-labelledby="\na" aria-controls="b "></p>`;
+  assert.deepEqual(markupProblems(page, classes), []);
+  assert.deepEqual(markupProblems(`<p aria-describedby="  "></p>`, classes), [
+    `<p aria-describedby="  ">: names the id , which the page lacks`,
+  ]);
+});
+
 test("every interactive element inside a link or a button is refused; a self-closed or a stray closing tag opens and closes nothing", () => {
   for (const inner of ["a", "button", "select", "textarea", "input", "label", "details", "iframe", "embed"]) {
     assert.deepEqual(markupProblems(`<button><${inner}></button>`, classes), [

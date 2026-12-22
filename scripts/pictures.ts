@@ -11,6 +11,7 @@ import { removeLeftBehind } from "../browser/harness/scratch.ts";
 import { widths } from "../browser/harness/want.ts";
 import { drawn, keptHolds, type Manifest, renamed, tally, uncommitted, verdict } from "../browser/pictures/verdict.ts";
 import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
+import { refuseWords } from "./words.ts";
 
 function untar(archive: string, dir: string): void {
   const result = spawnSync("tar", ["-x", "-f", archive, "-C", dir], { encoding: "utf8" });
@@ -185,6 +186,7 @@ async function main(base: string): Promise<number> {
 
 if (import.meta.main) {
   try {
+    refuseWords(process.argv.slice(3), "npm run pictures -- <base> with one commit, or with none for origin/main");
     process.exit(await main(process.argv[2] ?? "origin/main"));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

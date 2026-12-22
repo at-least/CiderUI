@@ -3,6 +3,10 @@
 # runs it on Linux alone, where the Swift steps already built and tested the kit with the
 # machine's own Swift.
 set -euo pipefail
+if (($# > 0)); then
+  echo "linux: no word $1 is known: call scripts/linux.sh with none, and it cross-compiles every product for x86_64 and aarch64" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 version=$(swift --version 2>&1 | sed -n 's/.*Swift version \([0-9][0-9.]*\).*/\1/p' | head -n 1)
 # each Swift's SDK by its artifact bundle's sha256, as swift sdk install checks it

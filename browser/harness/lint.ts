@@ -8,8 +8,12 @@ export const kitNamesPath = "Sources/CiderLintRules/KitNames.generated.swift";
 
 export const kitSources = ["Sources/CiderSite/Kit.swift", "Sources/CiderConsole/Kit.swift"] as const;
 
+export function drawnNames(css: string): string[] {
+  return [...css.matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name);
+}
+
 export function kitNames(sheets: readonly string[], sources: readonly string[]): string[] {
-  const drawn = sheets.flatMap((css) => [...css.matchAll(/\.(cui-[a-z0-9-]*[a-z0-9])/g)].map(([, name = ""]) => name));
+  const drawn = sheets.flatMap(drawnNames);
   const written = sources.flatMap((swift) =>
     [...swift.matchAll(/"(cui-[a-z0-9-]+)(?:"|\\\()/g)].map(([, name = ""]) => name),
   );

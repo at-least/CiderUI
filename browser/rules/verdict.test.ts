@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readExamples } from "../harness/parts.ts";
 import {
   contrast,
+  exampleOn,
   focusVerdict,
   idleExceptions,
+  insideAt,
+  letOffExamples,
   noRing,
   type OutlineRead,
   outlineVerdict,
@@ -11,6 +15,7 @@ import {
   type RGB,
   type Ring,
   ringInside,
+  shortOnADarkCardsBanner,
   type TabStop,
 } from "./verdict.ts";
 
@@ -52,13 +57,21 @@ const stop = (own: string[], inside: string, focused: Partial<Ring>): TabStop =>
 });
 
 test("a stop at an edge that clips draws the ring its own width inside, using its exception", () => {
-  const [sidebar = ""] = ringInside;
+  const sidebar = ".cui-console-sidebar-footer .cui-console-button";
   for (const [name, read, off] of [
     ["its own width in", stop([], sidebar, { "outline-offset": "-2px" }), []],
     ["outside", stop([], sidebar, {}), ["outline-offset 1px"]],
   ] as const) {
     assert.deepEqual(focusVerdict(read, ring), { off, used: [sidebar] }, name);
   }
+});
+
+test("a console tab draws the ring inside where its row scrolls, to 640px, and a sidebar's footer button at every width", () => {
+  const sidebar = ".cui-console-sidebar-footer .cui-console-button";
+  const tab = ".cui-console-tabs > .cui-console-tab";
+  assert.deepEqual(insideAt(390), [sidebar, tab]);
+  assert.deepEqual(insideAt(640), [sidebar, tab]);
+  assert.deepEqual(insideAt(641), [sidebar]);
 });
 
 test("a site's text field is let off the ring, using its exception only where it draws another", () => {
@@ -73,9 +86,9 @@ test("a site's text field is let off the ring, using its exception only where it
 
 test("an exception no stop used is idle", () => {
   const [field = ""] = noRing;
-  const [sidebar = ""] = ringInside;
-  assert.deepEqual(idleExceptions(new Set([field])), [...ringInside]);
-  assert.deepEqual(idleExceptions(new Set([field, sidebar])), []);
+  const inside = ringInside.map(({ selector }) => selector);
+  assert.deepEqual(idleExceptions(new Set([field])), inside);
+  assert.deepEqual(idleExceptions(new Set([field, ...inside])), []);
 });
 
 const accent: RGB = [0, 113, 227];
@@ -153,6 +166,24 @@ test("a stop the list lets off is let off only while its outline is under 3:1", 
     { failures: [], letOffAs: "" },
     "at 3:1 or more",
   );
+});
+
+test("a let-off outline is its own part's example's, not that of another part's example of one id", () => {
+  const banner = { part: "console-banner", id: "colors" };
+  const status = { part: "console-status", id: "colors" };
+  const letOff = [`${exampleOn(banner, "card dark")}: a.cui-console-link`];
+  assert.deepEqual(letOffExamples(letOff, [banner, status]), [banner]);
+  const painted = { ground: tint, outline: accent, fill: black };
+  const short = (example: string): OutlineRead => read(example, "a.cui-console-link", "solid", "2px", painted);
+  assert.deepEqual(outlineVerdict(short(exampleOn(banner, "card dark")), letOff).failures, []);
+  assert.equal(outlineVerdict(short(exampleOn(status, "card dark")), letOff).failures.length, 1);
+});
+
+test("every outline listed as short names an example the console has", () => {
+  const examples = readExamples();
+  for (const known of shortOnADarkCardsBanner) {
+    assert.equal(letOffExamples([known], examples).length, 1, known);
+  }
 });
 
 test("a focused outline in its own fill fails", () => {

@@ -1,3 +1,5 @@
+import type { Example } from "../harness/parts.ts";
+
 export const outline = ["outline-style", "outline-color", "outline-width", "outline-offset"] as const;
 
 export type Ring = Readonly<Record<(typeof outline)[number], string>>;
@@ -6,7 +8,20 @@ export type Ring = Readonly<Record<(typeof outline)[number], string>>;
 export const noRing: readonly string[] = ["cui-text-field-input"];
 
 // rule 9's moved rings: a control at an edge that clips draws the ring inside itself, its own width in
-export const ringInside: readonly string[] = [".cui-console-sidebar-footer .cui-console-button"];
+interface InsideRing {
+  readonly selector: string;
+  // the last width it is drawn inside at, none where it is at every one
+  readonly upTo?: number;
+}
+
+export const ringInside: readonly InsideRing[] = [
+  { selector: ".cui-console-sidebar-footer .cui-console-button" },
+  { selector: ".cui-console-tabs > .cui-console-tab", upTo: 640 },
+];
+
+export function insideAt(width: number): string[] {
+  return ringInside.filter(({ upTo }) => upTo === undefined || width <= upTo).map(({ selector }) => selector);
+}
 
 export interface TabStop {
   readonly own: readonly string[];
@@ -31,7 +46,7 @@ export function focusVerdict(stop: TabStop, ring: Ring): { off: string[]; used: 
 }
 
 export function idleExceptions(used: ReadonlySet<string>): string[] {
-  return [...noRing, ...ringInside].filter((name) => !used.has(name));
+  return [...noRing, ...ringInside.map(({ selector }) => selector)].filter((name) => !used.has(name));
 }
 
 export type RGB = readonly [number, number, number];
@@ -54,10 +69,21 @@ export const focusContrast = 3;
 // accent is one color in both schemes, and no fitting of it is decided. Each entry fails once its ring stands 3:1, so
 // the list holds only what is short.
 export const shortOnADarkCardsBanner: readonly string[] = [
-  "banner on card dark: a.cui-console-link",
-  "banner on card dark: a.cui-console-button[data-size=sm]",
-  "colors on card dark: a.cui-console-link",
+  "console-banner/banner on card dark: a.cui-console-link",
+  "console-banner/banner on card dark: a.cui-console-button[data-size=sm]",
+  "console-banner/colors on card dark: a.cui-console-link",
 ];
+
+type Named = Pick<Example, "part" | "id">;
+
+// two parts' examples may have one id (console-banner's colors and console-status's)
+export function exampleOn(example: Named, surface: string): string {
+  return `${example.part}/${example.id} on ${surface}`;
+}
+
+export function letOffExamples<E extends Named>(letOff: readonly string[], examples: readonly E[]): E[] {
+  return examples.filter((example) => letOff.some((known) => known.startsWith(exampleOn(example, ""))));
+}
 
 export interface Painted {
   readonly ground: RGB;
@@ -66,7 +92,7 @@ export interface Painted {
 }
 
 export interface OutlineRead {
-  // "<example> on <surface>"
+  // exampleOn's
   readonly example: string;
   readonly width: number;
   readonly stop: string;

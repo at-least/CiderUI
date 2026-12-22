@@ -5,6 +5,10 @@
 # plugin step on each system. A test target applying both builds with a cui- class the kit writes and a
 # planted one on a marked line; one naming a class the kit renamed fails at it.
 set -euo pipefail
+if (($# > 0)); then
+  echo "plugin: no word $1 is known: call scripts/plugin.sh with none, and it builds every target of Tests/LintFixture" >&2
+  exit 2
+fi
 # -P: the compiler names the file by its physical path, so a checkout reached through a symlink compares that one.
 cd -P "$(dirname "$0")/.."
 fixture=Tests/LintFixture

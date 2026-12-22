@@ -2,16 +2,13 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { withoutComments } from "./css.ts";
 import { readParts, root, sets } from "./parts.ts";
-import { readSweepEntries, sweepDir } from "./sheets.ts";
+import { readSweepEntries, readUtilities, sweepDir } from "./sheets.ts";
 
 export interface Build {
   readonly output: string;
   readonly entry: { readonly text: string } | { readonly file: string };
-}
-
-function utilities(sheet: string): string[] {
-  return [...readFileSync(join(root, sheet), "utf8").matchAll(/^@utility (cui-[\w-]+)/gm)].map(([, name = ""]) => name);
 }
 
 // decision 34
@@ -19,7 +16,7 @@ function setEntry(set: string): string {
   const own = readParts().filter((part) => part.set === set);
   // the site set's type is apple.com's; the console's is console-page.css's
   const sheets = [...(set === "site" ? ["styles/type.css"] : []), ...own.map((part) => `${part.dir}/${part.name}.css`)];
-  const classes = sheets.flatMap(utilities).join(" ");
+  const classes = sheets.flatMap(readUtilities).join(" ");
   return [
     `@import "tailwindcss" source(none);`,
     `@source inline(${JSON.stringify(classes)});`,
@@ -53,7 +50,7 @@ const hash = (text: string | Buffer): string => createHash("sha256").update(text
 
 // a form this does not follow is refused, so no file Tailwind reads is left out of the hashes
 function readBy(css: string, from: string, found: Set<string>): void {
-  for (const [statement, path = ""] of css.matchAll(/@(?:import|source)\s+(?:"([^"]*)")?[^;]*;/g)) {
+  for (const [statement, path = ""] of withoutComments(css).matchAll(/@(?:import|source)\s+(?:"([^"]*)")?[^;]*;/g)) {
     if (path.startsWith("tailwindcss") || /^@source\s+inline\(/.test(statement)) {
       continue;
     }

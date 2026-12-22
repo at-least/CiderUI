@@ -8,6 +8,7 @@ import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browse
 import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
+import { refuseWords } from "./words.ts";
 
 // run in `empty`, a folder holding nothing, outside the repository: Tailwind's CLI scans the folder it runs in for class
 // names where an entry does not import tailwindcss with source(none), as the Zola theme's sheet imports none, and in
@@ -105,6 +106,7 @@ export function runDist(): void {
 
 if (import.meta.main) {
   try {
+    refuseWords(process.argv.slice(2), "npm run dist with none, and it builds every sheet");
     runDist();
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

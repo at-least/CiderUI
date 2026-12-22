@@ -22,7 +22,6 @@ const sourced: unique symbol = Symbol("sourced");
 
 export interface Wanted {
   readonly [sourced]: true;
-  readonly props: readonly string[];
   readonly widths: readonly Width[];
   at: (width: Width) => ReadonlyMap<string, Want>;
 }
@@ -63,10 +62,9 @@ export function record<P extends ApplePage>(
   props: readonly string[],
   options: RecordOptions = {},
 ): Wanted {
-  refuseWidths(`record(${page.name}, "${probe}")`, props);
+  refuseWidths(`record(${page.name}, "${probe}")`, [...props, ...Object.values(options.as ?? {})]);
   return {
     [sourced]: true,
-    props,
     widths: widthKeys(options.at ?? {}),
     at(width) {
       const recordWidth = options.at?.[width] ?? width;
@@ -108,7 +106,6 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   }
   const lengths: Record<string, number | undefined> = {
     "box-height": box.height,
-    "box-width": box.width,
     "box-top": box.top,
     "box-left": box.left,
     "box-right": box.left === undefined ? undefined : box.left + box.width,
@@ -130,7 +127,6 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   const props = Object.keys(values);
   return {
     [sourced]: true,
-    props,
     widths: [...new Set(Object.values(values).flatMap((value) => (typeof value === "string" ? [] : widthKeys(value))))],
     at(width) {
       const wants = new Map<string, Want>();
@@ -172,7 +168,6 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
   refuseWidths(`asc(${page.name}, "${probe}")`, props);
   return {
     [sourced]: true,
-    props,
     widths: [],
     at(width) {
       const read = band(page.width);
@@ -224,7 +219,6 @@ export function tb<T extends AscTokens>(page: T, byProp: Readonly<Record<string,
   const props = Object.keys(byProp);
   return {
     [sourced]: true,
-    props,
     widths: [],
     at() {
       const wants = new Map<string, Want>();

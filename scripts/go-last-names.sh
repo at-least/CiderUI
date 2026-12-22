@@ -4,6 +4,10 @@
 # that test reads as the Go names a document may cite in a sentence that says they are gone (decision 100). Run after a
 # document cites a Go name the file lacks; a misspelt name is in no Go and stays refused.
 set -euo pipefail
+if (($# > 0)); then
+  echo "go-last-names: no word $1 is known: call scripts/go-last-names.sh with none, and it writes docs/go-last-names.txt" >&2
+  exit 2
+fi
 # one byte order on every machine: comm needs its two inputs sorted alike, and boss's and the mini's sort order
 # words apart in their own locales (min_version and mini)
 export LC_ALL=C

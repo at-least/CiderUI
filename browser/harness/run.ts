@@ -5,6 +5,7 @@ import {
   listenForCancelledClicks,
   matchesMedia,
   type PressBound,
+  WindowRefused,
 } from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
 import { judge, type Verdict } from "./judge.ts";
@@ -49,6 +50,7 @@ export function checkLabel(part: string, caseName: string, width: Width, check: 
   return `${part} ${caseName} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`;
 }
 
+// a width after the first whose window is refused goes to `refused` and the next width is read; without it, it is thrown
 export async function runCase(
   driver: Driver,
   table: Pick<PlannedLook, "part" | "css">,
@@ -56,12 +58,21 @@ export async function runCase(
   opened: Width,
   steps: ReadonlyMap<Width, readonly Reading[]>,
   judged: (verdict: Verdict) => void,
+  refused?: (refusal: WindowRefused) => void,
 ): Promise<void> {
   await give(driver, testCase.inputs, testCase.firstFrame);
   let at = opened;
   for (const [width, readings] of steps) {
     if (width !== at) {
-      await driver.resize(width, testCase.height);
+      try {
+        await driver.resize(width, testCase.height);
+      } catch (error) {
+        if (error instanceof WindowRefused && refused !== undefined) {
+          refused(error);
+          continue;
+        }
+        throw error;
+      }
       await settle(driver);
       at = width;
     }
@@ -86,7 +97,8 @@ const pressTries = 3;
 
 // timed from just before the finger goes down to just after the read, as reference/press/ios.ts times its own: a read
 // past the record's span is no answer about the part, so the finger is lifted and the press taken again, and after the
-// last the spans are the failure
+// last the spans are the failure. Which press is judged is by its time alone, never by what it read, and one taken again is
+// said
 async function heldPress(
   driver: Driver,
   target: string,
@@ -111,6 +123,11 @@ async function heldPress(
       return verdict;
     }
     spans.push(span);
+    if (spans.length < pressTries) {
+      console.error(
+        `${label}: press ${String(spans.length)} of at most ${String(pressTries)} was down ${String(span)} ms before its read, past the ${String(bound)} ms the press record was: not judged, taken again`,
+      );
+    }
   }
   throw new Error(
     `${label}: each press was down ${spans.join(", ")} ms before its read, past the ${String(bound)} ms the press record was, where Safari draws a long press: no answer about the part`,

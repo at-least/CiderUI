@@ -1,6 +1,7 @@
 // scripts/dist.ts builds each on the host: the image runs no Tailwind of its own.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withoutComments } from "./css.ts";
 import { root } from "./parts.ts";
 
 function kitEntry(imports: readonly string[], classes: string): string {
@@ -21,10 +22,16 @@ function ownEntry(classes: string): string {
   ].join("\n");
 }
 
+export function utilities(css: string): string[] {
+  return [...withoutComments(css).matchAll(/@utility (cui-[\w-]+)/g)].map(([, name = ""]) => name);
+}
+
+export function readUtilities(sheet: string): string[] {
+  return utilities(readFileSync(join(root, sheet), "utf8"));
+}
+
 export function readTypeClasses(): string[] {
-  return [...readFileSync(join(root, "styles", "type.css"), "utf8").matchAll(/@utility (cui-[a-z-]+)/g)].map(
-    ([, name = ""]) => name,
-  );
+  return readUtilities("styles/type.css");
 }
 
 type SweepSheet = "type" | "kit" | "own" | "breakpoints" | "padding";

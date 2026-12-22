@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { root, sets } from "../harness/parts.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
@@ -17,8 +18,16 @@ function partStylesheets(): string[] {
   return paths;
 }
 
-// rule 5: a touch screen never matches (hover: hover)
-function hoverOutsideItsQuery(css: string): string[] {
+// rule 5: a touch screen never matches (hover: hover), but may match a query that negates it or offers another beside it
+function needsHover(prelude: string): boolean {
+  return (
+    prelude.startsWith("@media") &&
+    prelude.split(",").every((query) => /\(\s*hover\s*:\s*hover\s*\)/.test(query) && !/\b(not|or)\b/.test(query))
+  );
+}
+
+function hoverOutsideItsQuery(sheet: string): string[] {
+  const css = withoutCommentsAndStrings(sheet);
   const enclosing: string[] = [];
   const found: string[] = [];
   let start = 0;
@@ -27,7 +36,7 @@ function hoverOutsideItsQuery(css: string): string[] {
     if (char === "{") {
       const prelude = css.slice(start, at).trim();
       enclosing.push(prelude);
-      const gated = enclosing.some((one) => one.replaceAll(" ", "").includes("(hover:hover)"));
+      const gated = enclosing.some(needsHover);
       if (!prelude.startsWith("@") && prelude.includes(":hover") && !gated) {
         found.push(prelude);
       }
@@ -54,6 +63,24 @@ test("a :hover outside (hover: hover) is found, minified or nested, and one insi
     "a prelude after a declaration",
   );
   assert.deepEqual(hoverOutsideItsQuery("@supports selector(:hover){a{color:red}}"), [], "an at-rule's condition");
+});
+
+test("a query a touch screen may match holds no :hover, and a brace in a string or a comment opens and closes nothing", () => {
+  for (const query of [
+    "not (hover: hover)",
+    "not all and (hover:hover)",
+    "(hover: hover), (pointer: coarse)",
+    "(hover: hover) or (pointer: coarse)",
+  ]) {
+    assert.deepEqual(hoverOutsideItsQuery(`@media ${query}{a:hover{color:red}}`), ["a:hover"], query);
+  }
+  for (const query of ["(hover: hover) and (width >= 834px)", "screen and (hover:hover)", "( hover : hover )"]) {
+    assert.deepEqual(hoverOutsideItsQuery(`@media ${query}{a:hover{color:red}}`), [], query);
+  }
+  for (const inside of [`a::before{content:"{"}`, `a::before{content:'\\'{'}`, "/* { */a{color:red}"]) {
+    assert.deepEqual(hoverOutsideItsQuery(`@media (hover:hover){${inside}}b:hover{color:red}`), ["b:hover"], inside);
+  }
+  assert.deepEqual(hoverOutsideItsQuery(`@media (hover:hover){a::before{content:"}"}b:hover{color:red}}`), []);
 });
 
 test("every :hover a set ships sits inside (hover: hover) (rule 5)", () => {
@@ -291,6 +318,15 @@ test("two utilities for one prefix and slot are refused, in a set or between the
   );
 });
 
+test("a set's variable bound to a slot and to anything else is refused, whichever comes first", () => {
+  const and = (value: string): string[] => [
+    `site.css: --cui-set-text-secondary is bound to --cui-c-text-2 and to ${value}, which is no --cui-c-* slot: give the slot that value and leave --cui-set-text-secondary bound to it alone`,
+  ];
+  assert.deepEqual(refusals(theme, `${binding}.cui-dark{--cui-set-text-secondary:red}`), and("red"));
+  assert.deepEqual(refusals(theme, `.a{--cui-set-text-secondary:var(--mine)}${binding}`), and("var(--mine)"));
+  assert.deepEqual(refusals(theme, `${binding}/*;--cui-set-text-secondary:red*/`), []);
+});
+
 test("each set binds every theme color theme.css reads to one slot, and no slot has two utilities, in a set or both", () => {
   const colors = themeColors(read("styles/theme.css"));
   assert.ok(colors.length > 0, "theme.css names no color utility reading a --cui-set-* variable");
@@ -319,10 +355,10 @@ test("CiderLint's table of each slot's utility is the one the built sheets give"
 
 test("the kit's names are each class a sheet draws and each cui- name a Kit.swift writes, an interpolated one as its prefix", () => {
   const names = kitNames(
-    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}"],
+    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}.cui-a_c{}"],
     ['static let a = "cui-x"', 'static func b(_ p: String) -> String { "cui-y-\\(p)" }'],
   );
-  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-x", "cui-y-"]);
+  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-a_c", "cui-x", "cui-y-"]);
   assert.match(kitNamesSwift(names), /^ {2}"cui-y-",$/m, "a prefix is a row of the table");
 });
 

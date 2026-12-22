@@ -12,13 +12,13 @@ export const fontStack =
 // a url left unmoved would fail to load with no error, the text drawn in a fallback face
 function served(css: string, named: string, fonts: string): string {
   const moved = css.replaceAll("url(fonts/", `url(${fonts}`);
-  if (/url\(["']?(\.\.\/)*fonts\//.test(moved)) {
+  if (/url\(\s*["']?(?:\.{0,2}\/)*fonts\//.test(moved)) {
     throw new Error(`${named} names its fonts in a form document.ts does not move to ${fonts}`);
   }
   return moved;
 }
 
-const sheetFiles = (name: Sheet): string[] =>
+export const sheetFiles = (name: Sheet): string[] =>
   name === "zola" ? ["dist/site.css", "zola/static/ciderui-zola.css"] : [`dist/${name}.css`];
 
 export function readSheet(name: Sheet, fonts: string): string {

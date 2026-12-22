@@ -15,7 +15,7 @@ function throughGround({ field }: { field: string }): string[] {
   return [...document.body.querySelectorAll("*")].flatMap((e) =>
     [null, "::before", "::after"].flatMap((pseudo) => {
       const cs = getComputedStyle(e, pseudo);
-      const name = `${e.tagName.toLowerCase()}.${e.className}${pseudo ?? ""}`;
+      const name = `${[e.tagName.toLowerCase(), ...e.classList].join(".")}${pseudo ?? ""}`;
       const alpha = Number(
         /, ([\d.]+)\)$/.exec(cs.backgroundColor)?.[1] ?? /\/ ([\d.]+)\)$/.exec(cs.backgroundColor)?.[1] ?? 1,
       );
@@ -45,6 +45,17 @@ test.use({
 
 // a Chromium switch: WebKit refuses it at launch, so the file skips the other engines before a browser starts
 test.skip(({ browserName }) => browserName !== "chromium", chromiumAlone);
+
+// the control: a sweep that finds nothing passes every example
+test("what blurs or shows through is found and named by its tag and classes, an <svg> too", async ({ browser }) => {
+  const page = await setPage(browser, "site");
+  await page.evaluate(() => {
+    document.body.innerHTML = `<svg class="a b" style="backdrop-filter: blur(1px)"></svg><p style="background-color: rgb(0 0 0 / 0.8); height: 24px"></p>`;
+  });
+  const found = await page.evaluate(throughGround, { field: "" });
+  await page.context().close();
+  expect(found).toEqual(["svg.a.b blurs", "p on rgba(0, 0, 0, 0.8)"]);
+});
 
 for (const set of sets) {
   test(`nothing shows through any ${set} example`, async ({ browser }) => {

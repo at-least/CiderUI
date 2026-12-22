@@ -5,6 +5,10 @@
 # Usage: scripts/compile-fail.sh [<fixture>]: every fixture, or the one of Tests/CompileFail/<fixture>.swift
 # alone (its first error, the table's rows left unread).
 set -euo pipefail
+if (($# > 1)); then
+  echo "compile-fail: ${*:2} after $1: call scripts/compile-fail.sh with one fixture's name, or with none for every fixture" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 only=${1:-}
 if [[ -n "$only" && ! -f "Tests/CompileFail/$only.swift" ]]; then
