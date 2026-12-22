@@ -137,6 +137,13 @@ test("a record reads no width: apple.com's text is SF, the image's Inter", () =>
     /^Error: record\(test, "button"\): a record reads no width \(box-width\): it is the text's: write it kit\(reason, \{ … \}\)$/,
   );
   assert.throws(() => record(page, "button", ["width"]), /a record reads no width \(width\)/);
+  for (const theirs of ["width", "box-width"]) {
+    assert.throws(
+      () => record(page, "button", ["min-width"], { as: { "min-width": theirs } }),
+      new RegExp(`a record reads no width \\(${theirs}\\)`),
+      `${theirs}, read as min-width`,
+    );
+  }
 });
 
 test("a kit value needs its reason, and a value at each width the case reads", () => {

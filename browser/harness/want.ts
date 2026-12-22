@@ -63,7 +63,7 @@ export function record<P extends ApplePage>(
   props: readonly string[],
   options: RecordOptions = {},
 ): Wanted {
-  refuseWidths(`record(${page.name}, "${probe}")`, props);
+  refuseWidths(`record(${page.name}, "${probe}")`, [...props, ...Object.values(options.as ?? {})]);
   return {
     [sourced]: true,
     props,
@@ -108,7 +108,6 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   }
   const lengths: Record<string, number | undefined> = {
     "box-height": box.height,
-    "box-width": box.width,
     "box-top": box.top,
     "box-left": box.left,
     "box-right": box.left === undefined ? undefined : box.left + box.width,
