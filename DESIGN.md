@@ -2,7 +2,7 @@
 
 ciderui is apple.com's look for websites: a Tailwind CSS v4 theme on a small token contract, apple.com's parts as CSS classes (`cui-pill-button`, `cui-text-field`, `cui-global-nav`, …), a Swift package that writes their markup on TypedHTML and carries the stylesheets and fonts (`Sources/`, "The Swift kit"), and a Zola theme (`zola/`). The last Go kit is the tag go-last (decision 106). This file holds what is decided and why; a value lives in the file that holds it, its source in the check that holds it, and this file copies neither.
 
-*Measured* means read off a live page or a browser, recorded in `reference/` with its probe, page, browser and date; *guessed* is nobody's measurement.
+*Measured* means read off a live page or a browser, recorded in `reference/` with its probe, page, browser and date; a run's date is its record's, in UTC, but some readings of `reference/apple.com/`, `reference/asc/`, `reference/flyout/`, `reference/icons/` and `reference/press/` are dated a day later or earlier, most by the day in Taipei; *guessed* is nobody's measurement.
 
 ## Who it is for
 
@@ -138,7 +138,7 @@ The kit needs `light-dark()` (Chrome 123, Safari 17.5, Firefox 120). Beyond it, 
 - a tap opens the menu and leaves no hover behind the query (`reference/tap/`);
 - forced colors: the option shows its state (`reference/forced/`: Chromium's emulation and Firefox's override; WebKit has none), and so do the console's current tab, page and selected row, its disabled checkbox, its rules and hairlines, its fill-bounded surfaces, prose's listings and quotes, and the sidebar's sheet.
 
-Measured in Safari 27.2 on macOS 27.2 and on iOS 27.2's simulator (every look table, 2026-12-11, decision 66), Safari 27.0.1 on macOS 27.0.1, Safari 26.5 on the iOS 26.5 simulator, Chrome 155 on macOS (156 for the flyouts), Chromium 151 on Linux, and Playwright's Firefox 153 on Linux (2026-10-22). Not in Firefox on macOS (the body's `-moz-osx-font-smoothing: grayscale`, apple.com's, is for it, unmeasured), not on a real iPhone or iPad, not on Windows or Android.
+Measured in Safari 27.2 on macOS 27.2 and on iOS 27.2's simulator (every look table, 2026-12-11, decision 66), Safari 27.0.1 on macOS 27.0.1, Safari 26.5 on the iOS 26.5 simulator, Chrome 155 on macOS (156 for the flyouts), Chromium 151 on Linux, and Playwright's Firefox 153 on Linux (2026-10-21 to 2026-10-23). Not in Firefox on macOS (the body's `-moz-osx-font-smoothing: grayscale`, apple.com's, is for it, unmeasured), not on a real iPhone or iPad, not on Windows or Android.
 
 Firefox reports values otherwise than it draws them, each read as drawn in every engine by `browser/harness/read.ts` (Firefox 153, 2026-12-11): an SVG shape's box is its geometry's (`getBBox()` through `getScreenCTM()`), where Firefox's `getBoundingClientRect()` holds its stroke (the chart's 1px gridline 69.5px down for 70px), and an SVG shape not drawn reads its box as any element's, as Firefox refuses its `getBBox()`; a `content` of `attr(<name>)` is the attribute's value, which Firefox reports unresolved; a `user-select` of `auto` is its nearest ancestor's not `auto`, where Firefox reports `auto` and selects as Chromium and WebKit do.
 

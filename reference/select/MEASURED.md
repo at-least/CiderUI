@@ -32,7 +32,7 @@ On the iOS simulator, by XCUITest (its taps, its keyboard and a long press), eac
 | Chromium 151, Linux | ok | not run |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | not run |
 
-Measured 2026-10-22 (results/). In Safari on the Mac the buttons are pressed as `../search/` presses them, by the keyboard (a button focused, Return), the double-clicks and keys WebDriver's (the Go probe's); Playwright's elsewhere.
+Measured 2026-10-21 (results/). In Safari on the Mac the buttons are pressed as `../search/` presses them, by the keyboard (a button focused, Return), the double-clicks and keys WebDriver's (the Go probe's); Playwright's elsewhere.
 
 What the probe found:
 
