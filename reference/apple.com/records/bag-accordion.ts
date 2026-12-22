@@ -6,7 +6,7 @@ export const bagAccordion = {
   name: "bag-accordion",
   url: "https://www.apple.com/shop/bag",
   browser: "chromium 151.0.7922.34 on linux",
-  date: "2026-10-19T08:43:19.032Z",
+  date: "2026-12-22T13:09:13.421Z",
   probes: {
     "compact.answer": {
       390: {
@@ -23,7 +23,7 @@ export const bagAccordion = {
           "padding-left": "0px",
         },
         states: {},
-        box: { width: 341.25, height: 168 },
+        box: { width: 341.25, height: 128 },
       },
       900: {
         styles: {
@@ -39,7 +39,7 @@ export const bagAccordion = {
           "padding-left": "0px",
         },
         states: {},
-        box: { width: 851.65625, height: 88 },
+        box: { width: 851.65625, height: 68 },
       },
       1200: {
         styles: {
@@ -55,7 +55,7 @@ export const bagAccordion = {
           "padding-left": "0px",
         },
         states: {},
-        box: { width: 851.65625, height: 88 },
+        box: { width: 851.65625, height: 68 },
       },
       1600: {
         styles: {
@@ -71,7 +71,7 @@ export const bagAccordion = {
           "padding-left": "0px",
         },
         states: {},
-        box: { width: 851.65625, height: 88 },
+        box: { width: 851.65625, height: 68 },
       },
     },
     "compact.button": {
@@ -267,7 +267,7 @@ export const bagAccordion = {
           "transition-timing-function": "ease-in-out",
         },
         states: {},
-        box: { width: 341.25, height: 168 },
+        box: { width: 341.25, height: 128 },
       },
       900: {
         styles: {
@@ -277,7 +277,7 @@ export const bagAccordion = {
           "transition-timing-function": "ease-in-out",
         },
         states: {},
-        box: { width: 980, height: 88 },
+        box: { width: 980, height: 68 },
       },
       1200: {
         styles: {
@@ -287,7 +287,7 @@ export const bagAccordion = {
           "transition-timing-function": "ease-in-out",
         },
         states: {},
-        box: { width: 980, height: 88 },
+        box: { width: 980, height: 68 },
       },
       1600: {
         styles: {
@@ -297,7 +297,7 @@ export const bagAccordion = {
           "transition-timing-function": "ease-in-out",
         },
         states: {},
-        box: { width: 980, height: 88 },
+        box: { width: 980, height: 68 },
       },
     },
     "compact.svg": {
