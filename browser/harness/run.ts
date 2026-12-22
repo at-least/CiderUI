@@ -50,6 +50,43 @@ export function checkLabel(part: string, caseName: string, width: Width, check: 
   return `${part} ${caseName} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`;
 }
 
+interface Opened {
+  readonly width: Width;
+  readonly steps: ReadonlyMap<Width, readonly Reading[]>;
+}
+
+// the window at the first of the case's widths the screen holds, and the steps from there on; each width before it goes to
+// `refused`, and all of them where none is held. An input is given at the case's first width, so with that refused none of
+// a case that gives one is read
+export async function openCase(
+  driver: Driver,
+  testCase: Pick<PlannedCase, "height" | "inputs">,
+  steps: ReadonlyMap<Width, readonly Reading[]>,
+  refused: (refusal: WindowRefused) => void,
+): Promise<Opened | undefined> {
+  const widths = [...steps.keys()];
+  for (const [i, width] of widths.entries()) {
+    try {
+      await driver.resize(width, testCase.height);
+      return { width, steps: new Map([...steps].slice(i)) };
+    } catch (error) {
+      if (!(error instanceof WindowRefused)) {
+        throw error;
+      }
+      refused(error);
+      if (testCase.inputs.length > 0) {
+        for (const _later of widths.slice(i + 1)) {
+          refused(
+            new WindowRefused(`the case's inputs are given at ${String(width)}px, its first width: ${error.message}`),
+          );
+        }
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
 // a width after the first whose window is refused goes to `refused` and the next width is read; without it, it is thrown
 export async function runCase(
   driver: Driver,

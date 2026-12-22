@@ -19,7 +19,7 @@ import {
 import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
-import { ready, runCase } from "../harness/run.ts";
+import { openCase, ready, runCase } from "../harness/run.ts";
 import { type Selection, type Target as SelectTarget, select } from "../harness/select.ts";
 
 export type Target = Extract<SelectTarget, "mac" | "ios">;
@@ -201,14 +201,9 @@ async function readCase(
   const refused = (refusal: WindowRefused): void => {
     skip(tally, `a window the Mac's screen does not hold: ${refusal.message}`);
   };
-  try {
-    await driver.resize(selection.first, testCase.height);
-  } catch (error) {
-    if (error instanceof WindowRefused) {
-      refused(error);
-      return;
-    }
-    throw error;
+  const opened = await openCase(driver, testCase, selection.steps, refused);
+  if (opened === undefined) {
+    return;
   }
   for (const { reason } of selection.unread) {
     skip(tally, reason);
@@ -221,14 +216,14 @@ async function readCase(
     await rest(driver);
   }
   const failures: string[] = [];
-  step(`reading its checks at ${[...selection.steps.keys()].join(", ")}px`);
+  step(`reading its checks at ${[...opened.steps.keys()].join(", ")}px`);
   const judge = async (): Promise<void> =>
     runCase(
       driver,
       look,
       testCase,
-      selection.first,
-      selection.steps,
+      opened.width,
+      opened.steps,
       ({ pass, message }) => {
         if (!pass) {
           failures.push(message);

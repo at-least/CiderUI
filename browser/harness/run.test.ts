@@ -27,7 +27,7 @@ import { judge, type Verdict } from "./judge.ts";
 import { root } from "./parts.ts";
 import { type Case, look } from "./plan.ts";
 import { computeTokens, readValues } from "./read.ts";
-import { ready, runCase } from "./run.ts";
+import { openCase, ready, runCase } from "./run.ts";
 import { select, type Target } from "./select.ts";
 import { kit, type Want } from "./want.ts";
 
@@ -345,6 +345,50 @@ test("a later width whose window is refused is told and passed over, the widths 
     ["console-table fixture at 390px", "console-table fixture at 1200px"],
   );
   await assert.rejects(runOn(driver, "chromium", checked), /^Error: no window 900px wide$/, "with nobody to tell");
+});
+
+test("a case opens at the first width whose window is held, each refused one before it told, and is read from there", async () => {
+  const opens = async (
+    refuses: readonly number[],
+    given: Pick<Case, "inputs"> = {},
+  ): Promise<readonly [readonly number[] | undefined, string[]]> => {
+    const driver = new LoggedDriver();
+    for (const width of refuses) {
+      driver.refuses.add(width);
+    }
+    const checks = [{ target: "td", want }] as const;
+    const [planned] = look(dir, [
+      { name: "fixture", example: "table", widths: [1600, 1200, 390], checks, ...given },
+    ]).cases;
+    if (planned === undefined) {
+      throw new Error("look planned no case");
+    }
+    const selection = select(planned, "chromium");
+    if ("skip" in selection) {
+      throw new Error(selection.skip);
+    }
+    const refusals: string[] = [];
+    const opened = await openCase(driver, planned, selection.steps, ({ message }) => {
+      refusals.push(message);
+    });
+    return [opened === undefined ? undefined : [opened.width, ...opened.steps.keys()], refusals];
+  };
+  assert.deepEqual(await opens([]), [[1600, 1600, 1200, 390], []]);
+  assert.deepEqual(await opens([1600]), [[1200, 1200, 390], ["no window 1600px wide"]]);
+  assert.deepEqual(await opens([1600, 1200]), [
+    [390, 390],
+    ["no window 1600px wide", "no window 1200px wide"],
+  ]);
+  assert.deepEqual(await opens([1600, 1200, 390]), [
+    undefined,
+    ["no window 1600px wide", "no window 1200px wide", "no window 390px wide"],
+  ]);
+  const elsewhere = "the case's inputs are given at 1600px, its first width: no window 1600px wide";
+  assert.deepEqual(
+    await opens([1600], { inputs: [{ key: "Tab" }] }),
+    [undefined, ["no window 1600px wide", elsewhere, elsewhere]],
+    "an input given at another width is another case",
+  );
 });
 
 test("a check read at rest wants what its target reads before its state is put on, the reason its source", async () => {
