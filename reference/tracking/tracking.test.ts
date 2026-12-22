@@ -133,6 +133,28 @@ test("MEASURED.md's set of dates is its records', in UTC", () => {
   );
 });
 
+test("MEASURED.md's commands stand in an order that leaves nothing stale: derive after the measurements it reads, tables after every run", () => {
+  const document = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8");
+  const steps = [...document.matchAll(/^node reference\/tracking\/probe\.ts ([a-z ]*[a-z])/gm)].map(
+    ([, step = ""]) => step,
+  );
+  const place = (step: string): number => {
+    const at = steps.indexOf(step);
+    assert.notEqual(at, -1, `reference/tracking/MEASURED.md's "Running it" has no ${step}, only ${steps.join(", ")}`);
+    return at;
+  };
+  const late = [
+    ...["run safari measure", "run chrome measure"].map((step) => [step, "derive"] as const),
+    ...["run safari verify", "run safari inter"].map((step) => ["derive", step] as const),
+    ...steps.filter((step) => step.startsWith("run ")).map((step) => [step, "tables"] as const),
+  ].filter(([before, after]) => place(before) > place(after));
+  assert.deepEqual(
+    late,
+    [],
+    `reference/tracking/MEASURED.md's "Running it": ${late.map(([before, after]) => `put ${before} before ${after}, which reads what it writes`).join("; ")}`,
+  );
+});
+
 test("the tables write each size's deltas per weight and browser", () => {
   // Safari 0.002em wide at 400 and 0.003em at 600, so a weight's cell is told from the other's
   const base = measured("Safari", 0.002);

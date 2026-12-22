@@ -107,11 +107,11 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 node reference/tracking/probe.ts run safari measure   # safaridriver; Safari's "Allow remote automation" on
 node reference/tracking/probe.ts run ios measure      # safaridriver on an iPhone simulator made for the run
 node reference/tracking/probe.ts run chrome measure   # the installed Google Chrome
+node reference/tracking/probe.ts run chromium measure # the Linux control: in the image scripts/pw.ts names (probe.ts's header)
 node reference/tracking/probe.ts derive               # table.ts
-node reference/tracking/probe.ts tables               # this file's tables
 node reference/tracking/probe.ts run safari verify    # and ios, chrome
 node reference/tracking/probe.ts run safari inter     # and chrome; chromium, firefox (Playwright's) on Linux
-node reference/tracking/probe.ts run chromium measure # the Linux control: in the image scripts/pw.ts names (probe.ts's header)
+node reference/tracking/probe.ts tables               # this file's tables
 node reference/tracking/probe.ts analyze safari measure  # a result's analysis again
 ```
 
