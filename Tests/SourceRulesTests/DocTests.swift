@@ -7,15 +7,21 @@ private func read(_ url: URL) throws -> String {
   try String(contentsOf: url, encoding: .utf8)
 }
 
+private func isRefusals(_ file: URL) -> Bool {
+  file.path.contains(#/\/Sources\/Cider(?:Site|Console)\/Refusals\./#)
+}
+
 private func readSwiftNames() throws -> SwiftNames {
   let folders = [
     repositoryRoot.appendingPathComponent("Sources"),
     repositoryRoot.appendingPathComponent("Tests"),
     repositoryRoot.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
   ]
-  // the compile-fail snippets hold names that do not compile, so a removed one would stay found
+  // the compile-fail snippets and the sets' refusals hold names that do not compile, so a removed one would stay found
   let sources = try folders.flatMap {
-    try files(under: $0, suffix: ".swift").filter { !$0.path.contains("/CompileFail/") }.map(read)
+    try files(under: $0, suffix: ".swift").filter {
+      !$0.path.contains("/CompileFail/") && !isRefusals($0)
+    }.map(read)
   }
   return try SwiftNames(
     sources: sources + [read(repositoryRoot.appendingPathComponent("Package.swift"))])
@@ -51,7 +57,12 @@ private func readOtherNames() throws -> OtherNames {
       try read(repositoryRoot.appendingPathComponent("docs/go-last-names.txt")).split(
         separator: "\n"
       )
-      .map(String.init)))
+      .map(String.init)),
+    refused: SwiftNames(
+      sources: try files(
+        under: repositoryRoot.appendingPathComponent("Sources"), suffix: ".swift"
+      )
+      .filter(isRefusals).map(read)))
 }
 
 func documents() throws -> [String] {
@@ -78,7 +89,8 @@ func everyNameADocumentCitesExists(document: String) throws {
     stale.map(\.description) == [],
     """
     \(document) cites names the code lacks: fix each; a name gone is cited in a clause that says so (Go, go-last, \
-    withdrawn, gone) and, Go's, is in the Go kit's history (run scripts/go-last-names.sh)
+    withdrawn, gone, unavailable) and is refused by a set's Refusals.swift or, Go's, in the Go kit's history (run \
+    scripts/go-last-names.sh)
     """
   )
 }
@@ -140,11 +152,20 @@ func everyNameADocumentCitesExists(document: String) throws {
     - Button`.
     9. Gone: `Btn` (and `Btn`); `Btn`. Then `Btn`.
     10. Names (the Go kit's `Btn`) and `Btn`.
+    11. **Refused**: `Pill` is unavailable; `Pill` alone, and `PillButton(words:)`. `PillButton(words:)` is gone.
     """
   let other = OtherNames(
     typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
     stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
-    go: ["site", "Btn", "Check"])
+    go: ["site", "Btn", "Check"],
+    refused: SwiftNames(sources: [
+      """
+      public typealias Pill = PillButton
+      extension PillButton {
+        public init(words: String) {}
+      }
+      """
+    ]))
   let got = staleNames(in: document, swift: swift, other: other)
   #expect(
     got.map(\.description) == [
@@ -156,6 +177,7 @@ func everyNameADocumentCitesExists(document: String) throws {
       "23: `runCase(of:)`", "23: `Runner`", "23: `.none`", "23: `License`", "29: `Pill\n- Button`",
       "31: `Btn`",
       "32: `Btn`",
+      "33: `Pill`", "33: `PillButton(words:)`",
     ])
 }
 
@@ -188,7 +210,8 @@ func publicTypes(in source: String) -> [String] {
 func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   let swift = SwiftNames(sources: ["public struct PillButton {\n  public init(label: Words) {}\n}"])
   let other = OtherNames(
-    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [], go: ["Btn"])
+    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [], go: ["Btn"],
+    refused: SwiftNames(sources: []))
   #expect(staleNames(in: document, swift: swift, other: other).map(\.description) == stale)
 }
 

@@ -154,7 +154,7 @@ are refused in each element a part builds of them, not counted:
 | 63 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `ConsoleStylesheet.path` (decision 90) | by construction |
 | 64 | `ConsolePage` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | `page.document.check()`; every example checked as a fragment | check() |
 | 65 | the same on `CheckMarkup`'s kit rules | gone, as the site set's row 34 (`console-kit-class`, `console-scheme-class`); rule by rule under "The markup checks' rules" | gone |
-| 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` (a plot's, a bar's, a table body's) holding the kit's class (but `ConsoleTypeStyle`'s) is refused; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
+| 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `ConsoleTypeStyle`'s) is refused; CiderLint refuses the literal itself in a site's sources at build (decision 104) | runtime (kit class) |
 
 ## The markup checks' rules
 
@@ -234,7 +234,7 @@ and the rest) are the tool's, not rules.
 | `site.Type…` | `TypeStyle`; none in Go: `Scheme` |
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
 | `ConsoleColorNeutral`, a badge's color | `ConsoleBadge(label:)`, `color:` left out: neutral is no `ConsoleColor` (`.neutral` refused, `console-badge-neutral`) |
-| `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)`, with `hx:` required beside `confirm:` for a button that asks, and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Command`, `.Variant?`, `.Size?`, `.ScriptData`; `ConsoleConfirm(question:action:detail:destructive:)`, its `hx(_:)` and `dataset` a form's |
+| `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)`, with `hx:` required beside `confirm:` for a button that asks, and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Variant?`, `.Size?`, `.ScriptData`; `ConsoleConfirm(question:action:detail:destructive:)`, and `ConsoleForm(hx:confirm:id:class:children:)` for a form that asks (decision 132) |
 | `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:scriptData:children:)` and `.ScriptData`, `ConsoleLink(href:download:id:class:children:)`, `ConsoleProse(children:)` |
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
@@ -244,7 +244,7 @@ and the rest) are the tool's, not rules.
 | `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:autofocus:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |
 | `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:isError:id:class:)` and `ConsoleMessage(content:isError:preservedID:class:)` for `hx-preserve`, `.Content` |
-| `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:)` |
+| `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:confirmDialog:)` |
 | `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(wordmark:home:section:otherSections:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:footer:current:)`, `.Section(title:item:otherItems:)`, `.Item(label:href:icon:)` |
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `.tbody`, `ConsoleTableColumn<Row>(label:isFigure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(label:href:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |

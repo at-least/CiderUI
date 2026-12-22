@@ -212,7 +212,8 @@ private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, c
     var listed = false
     var marked: Bool {
       listed
-        || words.contains(#/\bGo\b|\bgo-last\b|[Ww]ithdrawn|\b[Gg]one\b/#.wordBoundaryKind(.simple))
+        || words.contains(
+          #/\bGo\b|\bgo-last\b|[Ww]ithdrawn|\b[Gg]one\b|\bunavailable\b/#.wordBoundaryKind(.simple))
     }
   }
   let spans = codeSpansOf(text)
@@ -321,6 +322,8 @@ struct OtherNames {
   var stylesheets: Set<String>
   var rootFiles: Set<String>
   var go: Set<String>
+  /// What each set declares to refuse, cited in a clause that says it is gone or unavailable.
+  var refused: SwiftNames
 }
 
 func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [StaleName] {
@@ -367,7 +370,10 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       switch citing {
       case .swift, .live: { swift.words.contains($0) }
       case .go: { other.go.contains($0) }
-      case .history: { swift.words.contains($0) || other.go.contains($0) }
+      case .history:
+        {
+          swift.words.contains($0) || other.go.contains($0) || other.refused.words.contains($0)
+        }
       }
     if !checked.allSatisfy(found) {
       stale.append(StaleName(line: line, span: span))
@@ -386,6 +392,7 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     if let owner, !swift.types.contains(owner) { continue }
     if owner == nil, standardLibrary.contains(callee) { continue }
     if swift.declares(path, labels: labels) { continue }
+    if citing == .history, other.refused.declares(path, labels: labels) { continue }
     stale.append(StaleName(line: line, span: span))
   }
   return stale
