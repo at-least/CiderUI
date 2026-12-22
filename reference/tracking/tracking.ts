@@ -154,17 +154,53 @@ export interface Recorded extends Result {
 // a date as recordText is given it, by toISOString: its first ten characters are the day in UTC on every machine
 const writtenDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
+function againText({ name, browser, mode }: RecordName): string {
+  return `git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} ${mode})`;
+}
+
+// a verify's worst is every size's only with one row at each, and a width not read on both sides differs by nothing
+function refuseUnread(measured: Result, record: RecordName): void {
+  const at = `reference/tracking/results/${record.name}.json`;
+  const wanted = scale.flatMap(({ size }) => weights.map((weight) => `${String(size)}px and ${String(weight)}`));
+  const found = measured.rows.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`);
+  const missing = wanted.filter((place) => !found.includes(place));
+  if (missing.length > 0) {
+    throw new Error(`${at}: no row at ${missing.join(", ")}: ${againText(record)}`);
+  }
+  const extra = found.filter((place, i) => !wanted.includes(place) || found.indexOf(place) !== i);
+  if (extra.length > 0) {
+    throw new Error(
+      `${at}: a row at ${extra.join(", ")}, a second one there or at no size and weight of tracking.ts's: ${againText(record)}`,
+    );
+  }
+  const unread = measured.rows.flatMap(({ size, weight, web, fams }) =>
+    Object.entries({ [`SF Pro ${scaleAt(size).cut}`]: web, ...fams })
+      .filter(([, width]) => width <= 0)
+      .map(([font]) => `at ${String(size)}px and ${String(weight)} in ${font}`),
+  );
+  if (unread.length > 0) {
+    throw new Error(
+      `${at}: a width absent, null or 0, which the page did not read, ${unread.join("; ")}: ${againText(record)}`,
+    );
+  }
+}
+
 export function load(dir: string, name: string): Recorded {
   const at = `results/${name}.json`;
+  const record = recordName(`${name}.json`);
   const json: unknown = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
   const date = isObject(json) ? json["date"] : undefined;
   if (typeof date !== "string" || !writtenDate.test(date)) {
     const found = date === undefined ? "not there" : JSON.stringify(date);
     throw new Error(
-      `reference/tracking/${at}: its "date" is ${found}, where a run writes one as 2026-12-22T16:12:50.703Z: git checkout reference/tracking/${at}, or read it again (node reference/tracking/probe.ts run ${name.replace("-", " ")})`,
+      `reference/tracking/${at}: its "date" is ${found}, where a run writes one as 2026-12-22T16:12:50.703Z: ${againText(record)}`,
     );
   }
-  return { ...parseResult(json, at), name, date };
+  const measured = parseResult(json, at);
+  if (record.mode === "verify") {
+    refuseUnread(measured, record);
+  }
+  return { ...measured, name, date };
 }
 
 export function find(result: Result, size: number, weight: number): Row {

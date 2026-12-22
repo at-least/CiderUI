@@ -231,6 +231,41 @@ test("a record whose date is not as a run writes it is refused", (context) => {
   }
 });
 
+test("a verify record without one row at each size and weight, or without a width of one, is refused where it is read", (context) => {
+  const dir = scratchDirectory(context, "ciderui-tracking-");
+  const at = "reference/tracking/results/ios-verify.json";
+  const again = `git checkout ${at}, or read it again (node reference/tracking/probe.ts run ios verify)`;
+  const whole = scale.flatMap(({ size }) =>
+    weights.map((weight) => ({ size, weight, web: 500, fams: { "system-ui": 500, [stack]: 500 } })),
+  );
+  const refusalOf = (rows: readonly object[]): string => {
+    writeFileSync(join(dir, "ios-verify.json"), recordText("Safari", "2026-12-22T16:12:50.703Z", { ua: "", rows }));
+    try {
+      verifyRecords(dir);
+      return "";
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  };
+  const atEach = (rows: typeof whole): string =>
+    rows.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`).join(", ");
+  assert.equal(refusalOf(whole), "");
+  assert.equal(refusalOf([]), `${at}: no row at ${atEach(whole)}: ${again}`);
+  assert.equal(
+    refusalOf(whole.filter(({ size, weight }) => size !== 17 || weight !== 600)),
+    `${at}: no row at 17px and 600: ${again}`,
+  );
+  const [first, ...rest] = whole;
+  assert.equal(
+    refusalOf([...whole, { ...first, size: 18 }, { ...first }]),
+    `${at}: a row at 18px and 400, 12px and 400, a second one there or at no size and weight of tracking.ts's: ${again}`,
+  );
+  assert.equal(
+    refusalOf([{ ...first, web: null, fams: { "system-ui": null, [stack]: 0 } }, ...rest]),
+    `${at}: a width absent, null or 0, which the page did not read, at 12px and 400 in SF Pro Text; at 12px and 400 in system-ui; at 12px and 400 in ${stack}: ${again}`,
+  );
+});
+
 test("the tables fail naming what a result or the table lacks", () => {
   const runs = {
     safari: measured("Safari", 0.002),
@@ -402,17 +437,8 @@ test("the font stack is the kit's --cui-font after the three system names, on ho
 for (const { name, browser } of recordNames(resultsDir).filter(({ mode }) => mode === "verify")) {
   test(`results/${name}.json is judged at the stack tokens.css has`, () => {
     const font = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
-    const record = load(resultsDir, name);
-    assert.deepEqual(
-      record.rows.map(({ size, weight }) => `${String(size)}px at ${String(weight)}`),
-      scale.flatMap(({ size }) => weights.map((weight) => `${String(size)}px at ${String(weight)}`)),
-      `results/${name}.json does not hold a row for each size of tracking.ts's scale at each weight, so its worst is not every size's: git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} verify)`,
-    );
-    const { pass, report } = analysis("verify", `results/${name}.json`, record, font);
-    assert.ok(
-      pass && !report.includes("NaN"),
-      `results/${name}.json, by node reference/tracking/probe.ts analyze ${browser} verify:${report}`,
-    );
+    const { pass, report } = analysis("verify", `results/${name}.json`, load(resultsDir, name), font);
+    assert.ok(pass, `results/${name}.json, by node reference/tracking/probe.ts analyze ${browser} verify:${report}`);
   });
 }
 

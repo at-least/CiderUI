@@ -39,7 +39,6 @@ import {
   load,
   type Mode,
   modeOf,
-  parseResult,
   recordedTables,
   recordOf,
   recordText,
@@ -168,9 +167,7 @@ async function run(reader: Reader, mode: Mode): Promise<boolean> {
     throw new Error(`${mode}() gave no object`);
   }
   writeFileSync(join(resultsDir, `${name}-${mode}.json`), recordText(read.label, new Date().toISOString(), got));
-  const { pass, report } = analysis(mode, read.label, parseResult(got, `${name} ${mode}`), readFontOf(mode));
-  process.stdout.write(report);
-  return pass;
+  return reanalyze(name, mode);
 }
 
 function reanalyze(name: BrowserName, mode: Mode): boolean {
