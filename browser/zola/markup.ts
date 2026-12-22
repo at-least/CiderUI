@@ -97,7 +97,12 @@ export function markupProblems(html: string, classes: ReadonlySet<string>): stri
       } else if (referencesOne.includes(key)) {
         references.push([at, value]);
       } else if (referencesMany.includes(key)) {
-        references.push(...value.split(/\s+/).map((id): [string, string] => [at, id]));
+        references.push(
+          ...value
+            .trim()
+            .split(/\s+/)
+            .map((id): [string, string] => [at, id]),
+        );
       }
     }
     if (!voids.has(name) && !whole.endsWith("/>")) {
