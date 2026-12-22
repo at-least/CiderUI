@@ -340,6 +340,7 @@ test("pick gives the probes named in the probes' order, naming each it lacks", (
 test("a page is named by its spec, and the report names a keyframes rule the page lacks", () => {
   assert.equal(specOf("home").url, "https://www.apple.com/");
   assert.throws(() => specOf("gone"), /^Error: no page gone: one of airpods, /);
+  assert.throws(() => specOf("toString"), /^Error: no page toString: one of airpods, /);
   assert.throws(() => specOf(undefined), /^Error: no page: one of /);
   const page: Page = { url: "https://example.com/", probes: [{ name: "row", select: ".r" }] };
   const raw = { browser: "chromium 151 on linux", finalUrl: "https://example.com/" };

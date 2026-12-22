@@ -640,7 +640,7 @@ export function lines(
 }
 
 export function specOf(name: string | undefined): Page {
-  const build = name === undefined ? undefined : specs[name];
+  const build = name !== undefined && Object.hasOwn(specs, name) ? specs[name] : undefined;
   if (build === undefined) {
     throw new Error(`${name === undefined ? "no page" : `no page ${name}`}: one of ${Object.keys(specs).join(", ")}`);
   }

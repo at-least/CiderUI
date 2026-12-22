@@ -28,7 +28,7 @@ import {
   wrongPage,
 } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
-import { commandOf, cookieOf } from "./probe.ts";
+import { commandOf, cookieOf, specOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 
 const probeSpec: Spec = {
@@ -338,4 +338,11 @@ test("the probe's arguments name a command, none, or too many", () => {
   assert.equal(commandOf(["--run"]), undefined);
   assert.equal(commandOf(["--save", "apps"]), undefined);
   assert.throws(() => commandOf(["--save", "apps", "a.json", "b"]), /^Error: usage: node reference\/asc\/probe.ts/);
+});
+
+test("a spec is named by pages.ts, and a name it has none of is refused with those it has", () => {
+  assert.equal(specOf("apps"), specs["apps"]);
+  for (const name of ["gone", "toString"]) {
+    assert.throws(() => specOf(name), new RegExp(`^Error: no spec ${name}: one of analytics, `));
+  }
 });
