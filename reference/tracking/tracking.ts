@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isObject } from "../records.ts";
 
@@ -281,6 +281,32 @@ export function modeOf(named: string): Mode {
     throw new Error(`${named === "" ? "no mode" : `mode ${named}`}: one of ${modes.join(", ")}`);
   }
   return mode;
+}
+
+export interface RecordName {
+  readonly name: string;
+  readonly browser: BrowserName;
+  readonly mode: Mode;
+}
+
+export function recordName(file: string): RecordName {
+  const browser = browsers.find((one) => file.startsWith(`${one}-`));
+  const mode = modes.find((one) => file === `${String(browser)}-${one}.json`);
+  if (browser === undefined || mode === undefined) {
+    throw new Error(
+      `reference/tracking/results/${file}: not a record's name, <browser>-<mode>.json, the browser one of ${browsers.join(", ")} and the mode one of ${modes.join(", ")}: rename it, or take it out of the folder`,
+    );
+  }
+  return { name: `${browser}-${mode}`, browser, mode };
+}
+
+// every record there is, by the folder's listing, so one added later is held with the rest
+export function recordNames(dir: string): RecordName[] {
+  const files = readdirSync(dir).toSorted();
+  if (files.length === 0) {
+    throw new Error(`${dir}: no record in it`);
+  }
+  return files.map(recordName);
 }
 
 export function analysis(

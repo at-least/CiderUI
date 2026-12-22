@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../../browser/harness/parts.ts";
+import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
@@ -19,6 +20,8 @@ import {
   parseResult,
   type Result,
   type Row,
+  recordName,
+  recordNames,
   recordText,
   resultsDir,
   scale,
@@ -280,19 +283,44 @@ test("each mode gives its verdict and report", () => {
   }
 });
 
-test("the font stack is the kit's --cui-font after the three system names", () => {
+test("the font stack is the kit's --cui-font after the three system names, on however many lines it is written", () => {
   const { stack: kit, families } = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
+  assert.equal(fontStack(':root {\n  --cui-font:\n    -apple-system,\n    "A B";\n}').stack, '-apple-system, "A B"');
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
 });
 
-test("the iPhone's recorded verify is judged at the stack tokens.css has, on however many lines it is written", () => {
-  const css = readFileSync(join(root, "styles", "tokens.css"), "utf8");
-  const measuredOnIos = load(resultsDir, "ios-verify");
-  const { pass, report } = analysis("verify", measuredOnIos.browser, measuredOnIos, fontStack(css));
-  assert.ok(pass && !report.includes("NaN"), report);
-  assert.equal(fontStack(':root {\n  --cui-font:\n    -apple-system,\n    "A B";\n}').stack, '-apple-system, "A B"');
+for (const { name, browser } of recordNames(resultsDir).filter(({ mode }) => mode === "verify")) {
+  test(`results/${name}.json is judged at the stack tokens.css has`, () => {
+    const font = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
+    const record = load(resultsDir, name);
+    assert.deepEqual(
+      record.rows.map(({ size, weight }) => `${String(size)}px at ${String(weight)}`),
+      scale.flatMap(({ size }) => weights.map((weight) => `${String(size)}px at ${String(weight)}`)),
+      `results/${name}.json does not hold a row for each size of tracking.ts's scale at each weight, so its worst is not every size's: git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} verify)`,
+    );
+    const { pass, report } = analysis("verify", `results/${name}.json`, record, font);
+    assert.ok(
+      pass && !report.includes("NaN"),
+      `results/${name}.json, by node reference/tracking/probe.ts analyze ${browser} verify:${report}`,
+    );
+  });
+}
+
+test("a record is named by its browser and its mode, and a file of another name is refused", () => {
+  assert.deepEqual(recordName("ios-verify.json"), { name: "ios-verify", browser: "ios", mode: "verify" });
+  assert.deepEqual(recordName("chromium-inter.json"), { name: "chromium-inter", browser: "chromium", mode: "inter" });
+  for (const file of ["edge-verify.json", "safari-verify.json.orig", "safari-tables.json", "verify.json"]) {
+    assert.throws(() => recordName(file), {
+      message: `reference/tracking/results/${file}: not a record's name, <browser>-<mode>.json, the browser one of safari, ios, chrome, chromium, firefox and the mode one of measure, verify, inter: rename it, or take it out of the folder`,
+    });
+  }
+});
+
+test("a folder of no record is refused", (context) => {
+  const empty = scratchDirectory(context, "ciderui-tracking-");
+  assert.throws(() => recordNames(empty), { message: `${empty}: no record in it` });
 });
 
 test("measure reports each row against its cut and fails when one is off", () => {
