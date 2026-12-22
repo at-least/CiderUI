@@ -64,8 +64,7 @@ let package = Package(
     .testTarget(
       name: "CiderSiteTests",
       dependencies: [
-        "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", "Repository", typedHTML,
-        sourceRules,
+        "CiderSite", "CiderFonts", "examples", "generate", "Repository", typedHTML, sourceRules,
       ], swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
