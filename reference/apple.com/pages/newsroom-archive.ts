@@ -26,15 +26,7 @@ export function newsroomArchive(): Page {
       {
         name: "row",
         select: ".result__item",
-        props: [
-          ...boxProps,
-          ...flexProps,
-          ...linkProps,
-          "border-bottom-width",
-          "border-bottom-style",
-          "border-bottom-color",
-          "cursor",
-        ],
+        props: [...boxProps, ...flexProps, ...linkProps, "cursor"],
         box: true,
         states: ["hover", "focus-visible"],
       },

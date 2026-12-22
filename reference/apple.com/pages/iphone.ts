@@ -9,7 +9,7 @@ export function iphone(): Page {
       {
         name: "link.more",
         select: "main a.icon-wrapper:not(.section-header-cta-link)",
-        props: [...typeProps, ...linkProps, ...textProps],
+        props: [...typeProps, ...textProps, "text-decoration-color", "text-underline-offset"],
         states: ["hover", "focus-visible"],
       },
       {

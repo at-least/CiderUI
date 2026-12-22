@@ -36,6 +36,15 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
   }
 });
 
+test("a probe names each property once", () => {
+  const twice = Object.entries(specs).flatMap(([name, build]) =>
+    build().probes.flatMap(({ name: probe, props = [] }) =>
+      props.filter((prop, i) => props.indexOf(prop) !== i).map((prop) => `${name}:${probe} ${prop}`),
+    ),
+  );
+  assert.deepEqual(twice, []);
+});
+
 test("a probe with neither an element to select nor markup to add does not compile", () => {
   // tsc's to hold: with such a probe let through, this line is its error
   const named: { readonly name: string } extends Probe ? "compiles" : "refused" = "refused";

@@ -149,7 +149,7 @@ export function newsroomArticle(): Page {
         props: [...typeProps, "margin-top", "margin-bottom", "text-align"],
       },
       { name: "related.list", select: ".article-list", props: [...space, ...column], box: true },
-      { name: "related.item", select: ".article-list__item", props: [...boxProps, "border-bottom-width"], box: true },
+      { name: "related.item", select: ".article-list__item", props: boxProps, box: true },
       {
         name: "related.link",
         select: ".article-list__item__link",

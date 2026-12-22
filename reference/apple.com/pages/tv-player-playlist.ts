@@ -55,8 +55,6 @@ export function tvPlayerPlaylist(): Page {
           "overflow-x",
           "scroll-snap-type",
           "scroll-padding-left",
-          "padding-left",
-          "padding-right",
         ],
         box: true,
         position: true,
@@ -64,7 +62,7 @@ export function tvPlayerPlaylist(): Page {
       {
         name: "item",
         select: item,
-        props: [...boxProps, "padding-left", "padding-right", "scroll-snap-align"],
+        props: [...boxProps, "scroll-snap-align"],
         box: true,
         position: true,
       },

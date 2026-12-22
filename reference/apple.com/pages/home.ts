@@ -69,19 +69,19 @@ export function home(): Page {
       {
         name: "nav.list",
         select: "#globalnav .globalnav-list",
-        props: [...boxProps, ...flexProps, "margin-left", "margin-right", "padding-left", "padding-right", "height"],
+        props: [...boxProps, ...flexProps, "margin-left", "margin-right", "height"],
         box: true,
       },
       {
         name: "nav.link-box",
         select: "#globalnav .globalnav-item-mac .globalnav-link",
-        props: [...boxProps, ...flexProps, "padding-left", "padding-right", "height", "text-decoration-line"],
+        props: [...boxProps, ...flexProps, "height", "text-decoration-line"],
         box: true,
       },
       {
         name: "nav.logo",
         select: "#globalnav .globalnav-link-apple",
-        props: [...boxProps, ...flexProps, "padding-left", "padding-right", "height", "color", ...motionProps],
+        props: [...boxProps, ...flexProps, "height", "color", ...motionProps],
         box: true,
         position: true,
         states: ["hover"],
@@ -95,7 +95,7 @@ export function home(): Page {
       {
         name: "nav.search",
         select: "#globalnav .globalnav-link-search",
-        props: [...boxProps, ...flexProps, "padding-left", "padding-right", "height", "color", ...motionProps],
+        props: [...boxProps, ...flexProps, "height", "color", ...motionProps],
         box: true,
         position: true,
         states: ["hover"],
@@ -109,7 +109,7 @@ export function home(): Page {
       {
         name: "nav.bag",
         select: "#globalnav .globalnav-link-bag",
-        props: [...boxProps, ...flexProps, "padding-left", "padding-right", "height", "color"],
+        props: [...boxProps, ...flexProps, "height", "color"],
         box: true,
         position: true,
         states: ["hover"],
@@ -489,7 +489,7 @@ export function home(): Page {
       {
         name: "menu.list",
         select: "#globalnav .globalnav-menu-list",
-        props: [...boxProps, "padding-left", "padding-right"],
+        props: boxProps,
         box: true,
         position: true,
         widths: [390],
@@ -497,7 +497,7 @@ export function home(): Page {
       {
         name: "menu.link",
         select: "#globalnav .globalnav-item-mac .globalnav-link",
-        props: [...typeProps, ...boxProps, "padding-left", "padding-right", "height", "display"],
+        props: [...typeProps, ...boxProps, "height", "display"],
         box: true,
         position: true,
         widths: [390],

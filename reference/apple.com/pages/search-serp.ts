@@ -22,8 +22,6 @@ export function searchSerp(): Page {
           "height",
           "border-left-width",
           "border-left-color",
-          "padding-left",
-          "padding-right",
           "border-top-right-radius",
         ],
         box: true,
