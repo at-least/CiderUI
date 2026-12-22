@@ -27,6 +27,11 @@
     border-radius: 32px;
     background-color: var(--cui-c-console-neutral-fill-quinary);
 
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
     .cui-console-empty-state-title {
       margin-bottom: 0.125rem;
       font-size: 14px;

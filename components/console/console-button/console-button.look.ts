@@ -482,6 +482,73 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "button forced colors",
+    example: "variants",
+    forcedColors: true,
+    widths: [1200],
+    checks: [
+      {
+        target: gray,
+        want: kit(
+          "in forced colors, which strip its fill, a line holds the gray button's edge: a border, as its outline is the focus ring",
+          {
+            "border-top-width": "1px",
+            "border-top-style": "solid",
+            "border-top-color": "rgb(0, 0, 0)",
+          },
+        ),
+      },
+      {
+        target: filled,
+        want: kit("the filled button's too", {
+          "border-top-width": "1px",
+          "border-top-style": "solid",
+          "border-top-color": "rgb(0, 0, 0)",
+        }),
+      },
+      { target: plain, want: kit("a plain button is its words, and draws no edge", { "border-top-width": "0px" }) },
+    ],
+  },
+  {
+    name: "button disabled forced colors",
+    example: "disabled",
+    forcedColors: true,
+    widths: [1200],
+    checks: [
+      {
+        target: gray,
+        want: kit("a disabled button's edge GrayText, as its words are", {
+          "border-top-width": "1px",
+          "border-top-style": "solid",
+          "border-top-color": "rgb(96, 0, 0)",
+        }),
+      },
+      { target: gray, want: kit("a disabled button's words GrayText", { color: "rgb(96, 0, 0)" }) },
+    ],
+  },
+  {
+    name: "button aria-disabled forced colors",
+    example: "aria-disabled",
+    forcedColors: true,
+    widths: [1200],
+    checks: [
+      {
+        target: ".cui-console-button",
+        want: kit("a link marked disabled edged as a disabled button, in GrayText", {
+          "border-top-width": "1px",
+          "border-top-style": "solid",
+          "border-top-color": "rgb(96, 0, 0)",
+        }),
+      },
+      {
+        target: ".cui-console-button",
+        want: kit("its words GrayText too: the browser draws a link's in the theme's link color, disabled or not", {
+          color: "rgb(96, 0, 0)",
+        }),
+      },
+    ],
+  },
+  {
     name: "button focus",
     example: "variants",
     widths: [1200],

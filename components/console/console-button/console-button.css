@@ -46,11 +46,23 @@
       color: var(--cui-console-button-label-press);
     }
 
+    /* a border where the other surfaces draw an outline: a button's outline is the focus ring */
+    @media (forced-colors: active) {
+      &:not([data-variant="plain"]) {
+        border: 1px solid ButtonText;
+      }
+    }
+
     &:disabled,
     &[aria-disabled="true"] {
       background-color: var(--cui-console-button-fill-disabled);
       color: var(--cui-console-button-label-disabled);
       cursor: default;
+
+      @media (forced-colors: active) {
+        border-color: GrayText;
+        color: GrayText;
+      }
     }
   }
 

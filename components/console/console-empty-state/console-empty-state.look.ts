@@ -105,6 +105,22 @@ export const table = look(import.meta.dirname, [
   },
   { name: "empty large", example: "large", widths: [1200, 390], checks: large },
   {
+    name: "empty small forced colors",
+    example: "small",
+    forcedColors: true,
+    widths: [1200],
+    checks: [
+      {
+        target: empty,
+        want: kit("in forced colors, which strip its fill, an outline holds the small empty state's edge", {
+          "outline-style": "solid",
+          "outline-width": "1px",
+          "outline-offset": "-1px",
+        }),
+      },
+    ],
+  },
+  {
     name: "empty dark",
     example: "small",
     dark: true,

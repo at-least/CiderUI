@@ -7,6 +7,11 @@
     background-color: var(--cui-c-console-card);
     --cui-console-ground: var(--cui-c-console-card);
     --cui-console-inset: var(--cui-c-console-neutral-background-primary);
+
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
   }
 
   .cui-console-list-row {

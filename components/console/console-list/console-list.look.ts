@@ -103,6 +103,14 @@ export const table = look(import.meta.dirname, [
     widths: [1200],
     checks: [
       {
+        target: ".cui-console-list",
+        want: kit("in forced colors, which strip its ground, an outline holds the list's edge", {
+          "outline-style": "solid",
+          "outline-width": "1px",
+          "outline-offset": "-1px",
+        }),
+      },
+      {
         target: row,
         pseudo: "::before",
         want: kit("the line between rows CanvasText: forced colors draws a border in the text's color", {
