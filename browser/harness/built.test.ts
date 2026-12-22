@@ -6,6 +6,7 @@ import { type TestContext, test } from "node:test";
 import { type Manifest, readBuilds, readBuiltHash, readSources, refuseStale, stale } from "./built.ts";
 import { readParts, root } from "./parts.ts";
 import { scratchDirectory } from "./scratch.ts";
+import { utilities } from "./sheets.ts";
 
 const mend = "run npm run dist";
 
@@ -97,6 +98,23 @@ test("a sheet's sources follow each @import and @source of a quoted path, once e
     join(from, "inner.css"),
     join(from, "parts", "a", "a.html"),
     join(from, "parts", "b.html"),
+  ]);
+});
+
+test("an @import, an @source and an @utility inside a comment are none, and a string's comment marks open none", (context) => {
+  const tree = plantedTree(context);
+  const from = relative(root, tree);
+  writeFileSync(
+    join(tree, "noted.css"),
+    `/* @import "./gone.css"; @source "gone"; */\n@source inline("a/*b");\n@import "./inner.css"; /* c */`,
+  );
+  assert.deepEqual(
+    Object.keys(readSources({ output: "x.css", entry: { file: join(from, "noted.css") } })),
+    ["base.css", "inner.css", "noted.css"].map((file) => join(from, file)),
+  );
+  assert.deepEqual(utilities("/* @utility cui-old {} */\n@utility cui-h1 {}\n@utility cui-body-bold {}"), [
+    "cui-h1",
+    "cui-body-bold",
   ]);
 });
 

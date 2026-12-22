@@ -14,6 +14,7 @@ import { retailDark } from "../../reference/apple.com/records/retail-dark.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { tokens as toolkitRecord } from "../../reference/asc/records/tokens.ts";
 import { tracking } from "../../reference/tracking/table.ts";
+import { withoutComments } from "../harness/css.ts";
 import { fontStack } from "../harness/document.ts";
 import { root } from "../harness/parts.ts";
 import { record, token, type Wanted, type Width } from "../harness/want.ts";
@@ -331,7 +332,6 @@ const named =
   /\b(aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)\b/i;
 
 const oklchColor = /^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/;
-const comment = /\/\*[\s\S]*?\*\//g;
 
 // CSS Color 4's matrices (OKLab to linear sRGB)
 function oklchToSRGB(l: number, c: number, h: number): [number, number, number] {
@@ -379,8 +379,8 @@ function readKitCSS(): KitCSS {
     ...globSync("zola/css/*.css", { cwd: root }).toSorted(),
     ...globSync("components/**/*.css", { cwd: root }).toSorted(),
   ];
-  const sheets = paths.map((path) => ({ path, text: file(path).replaceAll(comment, "") }));
-  const tokens = file("styles/tokens.css").replaceAll(comment, "");
+  const sheets = paths.map((path) => ({ path, text: withoutComments(file(path)) }));
+  const tokens = withoutComments(file("styles/tokens.css"));
   // :root's block alone: a later block (a language's, a setting's) overrides it
   const end = tokens.indexOf("\n}\n");
   assert.ok(end >= 0, "tokens.css has no first block that closes");

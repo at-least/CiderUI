@@ -1,6 +1,8 @@
 // A theme utility reads a --cui-set-* variable each set binds to a slot, so a site's own sheet, built once, draws the
 // colors of whichever set its page links (decision 104).
 
+import { withoutComments } from "./css.ts";
+
 const namespaces: readonly { readonly variablePrefix: string; readonly prefixes: readonly string[] }[] = [
   { variablePrefix: "--text-color-", prefixes: ["text"] },
   { variablePrefix: "--background-color-", prefixes: ["bg"] },
@@ -37,7 +39,7 @@ function themeBlocks(text: string): string[] {
 }
 
 export function themeColors(themeCSS: string): ThemeColor[] {
-  return themeBlocks(themeCSS.replaceAll(/\/\*[\s\S]*?\*\//g, "")).flatMap((block) =>
+  return themeBlocks(withoutComments(themeCSS)).flatMap((block) =>
     declarations(block).flatMap(([themeVar, value]) => {
       const setVar = varOf(value);
       if (setVar === undefined || !setVar.startsWith("--cui-set-")) {
