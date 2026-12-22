@@ -370,3 +370,55 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
     "Package.swift's range for TypedHTML goes past its next minor version: write .upToNextMinor(from: \"<version>\")"
   )
 }
+
+/// The targets of a manifest that no product takes, by itself or through another target, and whose settings are not
+/// `gated`.
+func targetsWithoutBackstop(manifest: String) -> [String] {
+  let parts = manifest.split(separator: "\n  targets: [", maxSplits: 1)
+  guard parts.count == 2 else { return ["no targets: list read in the manifest"] }
+  var dependencies: [String: [String]] = [:]
+  var settings: [String: String] = [:]
+  for target in parts[1].split(separator: #/\n    \.(?=\w+\()/#) {
+    let names = target.matches(of: #/"([^"]+)"/#).map { String($0.output.1) }
+    guard let name = names.first else { continue }
+    dependencies[name] = Array(names.dropFirst())
+    settings[name] =
+      target.hasPrefix("plugin(")
+      ? "gated"
+      : target.firstMatch(of: #/swiftSettings: (\w+)/#).map { String($0.output.1) } ?? "none"
+  }
+  var held = parts[0].matches(of: #/targets: \["([^"]+)"\]/#).map { String($0.output.1) }
+  var read = 0
+  while read < held.count {
+    held += (dependencies[held[read]] ?? []).filter { !held.contains($0) }
+    read += 1
+  }
+  return settings.filter { !held.contains($0.key) && $0.value != "gated" }.keys.sorted()
+}
+
+/// Decision 99.
+@Test func aTargetNoProductHoldsHasTheTypeCheckersBackstop() throws {
+  let manifest = try read(repositoryRoot.appendingPathComponent("Package.swift"))
+  #expect(
+    targetsWithoutBackstop(manifest: manifest) == [],
+    "Package.swift: no product holds these targets: write swiftSettings: gated in each")
+}
+
+@Test func aPlantedTargetWithoutTheBackstopIsFound() {
+  let manifest = """
+      products: [
+        .library(name: "Kit", targets: ["Kit"]),
+        .plugin(name: "Lint", targets: ["Lint"]),
+      ],
+      targets: [
+        .target(name: "Kit", dependencies: ["Base"], swiftSettings: library),
+        .target(name: "Base", swiftSettings: library),
+        .plugin(name: "Lint", capability: .buildTool(), dependencies: ["lint"]),
+        .executableTarget(name: "lint", swiftSettings: strict),
+        .target(name: "Reader", swiftSettings: strict),
+        .testTarget(name: "KitTests", dependencies: ["Kit"]),
+        .testTarget(name: "BaseTests", dependencies: ["Base"], swiftSettings: gated),
+      ]
+    """
+  #expect(targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Reader"])
+}

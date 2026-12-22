@@ -52,7 +52,7 @@ let package = Package(
       name: "ciderui-lint", dependencies: ["CiderLintRules", sourceRules], swiftSettings: strict),
     .plugin(
       name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"]),
-    .target(name: "Repository", swiftSettings: strict),
+    .target(name: "Repository", swiftSettings: gated),
     .executableTarget(
       name: "generate", dependencies: ["Repository", sourceRules],
       swiftSettings: gated),
