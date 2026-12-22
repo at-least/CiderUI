@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readExamples } from "../harness/parts.ts";
 import {
   contrast,
+  exampleOn,
   focusVerdict,
   idleExceptions,
+  letOffExamples,
   noRing,
   type OutlineRead,
   outlineVerdict,
@@ -11,6 +14,7 @@ import {
   type RGB,
   type Ring,
   ringInside,
+  shortOnADarkCardsBanner,
   type TabStop,
 } from "./verdict.ts";
 
@@ -153,6 +157,24 @@ test("a stop the list lets off is let off only while its outline is under 3:1", 
     { failures: [], letOffAs: "" },
     "at 3:1 or more",
   );
+});
+
+test("a let-off outline is its own part's example's, not that of another part's example of one id", () => {
+  const banner = { part: "console-banner", id: "colors" };
+  const status = { part: "console-status", id: "colors" };
+  const letOff = [`${exampleOn(banner, "card dark")}: a.cui-console-link`];
+  assert.deepEqual(letOffExamples(letOff, [banner, status]), [banner]);
+  const painted = { ground: tint, outline: accent, fill: black };
+  const short = (example: string): OutlineRead => read(example, "a.cui-console-link", "solid", "2px", painted);
+  assert.deepEqual(outlineVerdict(short(exampleOn(banner, "card dark")), letOff).failures, []);
+  assert.equal(outlineVerdict(short(exampleOn(status, "card dark")), letOff).failures.length, 1);
+});
+
+test("every outline listed as short names an example the console has", () => {
+  const examples = readExamples();
+  for (const known of shortOnADarkCardsBanner) {
+    assert.equal(letOffExamples([known], examples).length, 1, known);
+  }
 });
 
 test("a focused outline in its own fill fails", () => {

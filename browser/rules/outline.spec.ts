@@ -7,7 +7,9 @@ import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import {
   contrast,
+  exampleOn,
   focusContrast,
+  letOffExamples,
   type OutlineRead,
   outline,
   outlineVerdict,
@@ -114,7 +116,7 @@ async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: 
     // at a phone's width a row of tabs scrolls and the sidebar's button shows
     for (const width of [390, 1200]) {
       await page.setViewportSize({ width, height: defaultHeight });
-      const where = `${example.id} on ${surface.name}`;
+      const where = exampleOn(example, surface.name);
       const read = await readOutlines(page, where, width);
       reads.push(...read.reads);
       unread.push(...read.unread.map((line) => `${where} at ${String(width)}px: ${line}`));
@@ -152,9 +154,8 @@ for (const example of consoleExamples) {
 
 test("every outline listed as short is still read under 3:1", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
-  const listed = new Set(shortOnADarkCardsBanner.map((known) => known.split(" on ")[0] ?? ""));
   const short = new Set<string>();
-  for (const example of consoleExamples.filter((one) => listed.has(one.id))) {
+  for (const example of letOffExamples(shortOnADarkCardsBanner, consoleExamples)) {
     for (const read of (await outlinesOf(browser, example)).reads) {
       const { letOffAs } = outlineVerdict(read, shortOnADarkCardsBanner);
       if (letOffAs !== "") {

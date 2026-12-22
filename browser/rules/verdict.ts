@@ -1,3 +1,5 @@
+import type { Example } from "../harness/parts.ts";
+
 export const outline = ["outline-style", "outline-color", "outline-width", "outline-offset"] as const;
 
 export type Ring = Readonly<Record<(typeof outline)[number], string>>;
@@ -54,10 +56,21 @@ export const focusContrast = 3;
 // accent is one color in both schemes, and no fitting of it is decided. Each entry fails once its ring stands 3:1, so
 // the list holds only what is short.
 export const shortOnADarkCardsBanner: readonly string[] = [
-  "banner on card dark: a.cui-console-link",
-  "banner on card dark: a.cui-console-button[data-size=sm]",
-  "colors on card dark: a.cui-console-link",
+  "console-banner/banner on card dark: a.cui-console-link",
+  "console-banner/banner on card dark: a.cui-console-button[data-size=sm]",
+  "console-banner/colors on card dark: a.cui-console-link",
 ];
+
+type Named = Pick<Example, "part" | "id">;
+
+// two parts' examples may have one id (console-banner's colors and console-status's)
+export function exampleOn(example: Named, surface: string): string {
+  return `${example.part}/${example.id} on ${surface}`;
+}
+
+export function letOffExamples<E extends Named>(letOff: readonly string[], examples: readonly E[]): E[] {
+  return examples.filter((example) => letOff.some((known) => known.startsWith(exampleOn(example, ""))));
+}
 
 export interface Painted {
   readonly ground: RGB;
@@ -66,7 +79,7 @@ export interface Painted {
 }
 
 export interface OutlineRead {
-  // "<example> on <surface>"
+  // exampleOn's
   readonly example: string;
   readonly width: number;
   readonly stop: string;
