@@ -14,12 +14,14 @@ import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
 
+const scrolledTo = `async (y) => {
+  if (window.scrollY === y) return;
+  window.scrollTo(0, y);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
+}`;
+
 const place = `async (probe) => {
-  const y = probe.scroll ?? 0;
-  if (window.scrollY !== y) {
-    window.scrollTo(0, y);
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
-  }
+  await (${scrolledTo})(probe.scroll ?? 0);
   if (probe.blur) document.activeElement?.blur();
   for (const step of probe.set ?? []) {
     const target = document.querySelector(step.selector);
@@ -415,10 +417,7 @@ class Reading {
     switch (action.kind) {
       case "hover": {
         // scrolled first, so what it hovers is in the window
-        if (probe.scroll !== undefined && probe.scroll !== 0) {
-          await call(frame, "(y) => window.scrollTo(0, y)", probe.scroll);
-          await this.settle(900);
-        }
+        await call(frame, scrolledTo, probe.scroll ?? 0);
         let to: readonly [number, number];
         if (action.at !== undefined) {
           to = action.at(width);

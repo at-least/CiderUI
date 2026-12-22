@@ -90,3 +90,19 @@ test("a probe's animations are its own click's, where the probe before it watche
   ]);
   expect(read).toMatchObject({ nothing: null, b: { animations: [{ what: "two", on: "p#b.go" }] } });
 });
+
+test("a hover with no scroll of its own is at the page's top, wherever the probe before it scrolled", async ({
+  browser,
+}) => {
+  const body = `<style>
+    body { margin: 0; height: 3000px }
+    #top { width: 200px; height: 40px; color: rgb(1, 2, 3) }
+    #top:hover { color: rgb(4, 5, 6) }
+  </style>
+  <p id="top" style="margin: 20px">top</p>`;
+  const read = await readAt900(browser, body, [
+    { name: "scrolled", scroll: 1500, select: "body" },
+    { name: "hovered", hover: "#top", hoveredMs: 0, select: "#top", props: ["color"], matches: [":hover"] },
+  ]);
+  expect(read).toMatchObject({ hovered: { styles: { color: "rgb(4, 5, 6)" }, matches: { ":hover": true } } });
+});
