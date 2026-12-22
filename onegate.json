@@ -23,23 +23,47 @@
           "fix": "put the state on by real input (decision 102), not through the DevTools protocol"
         },
         {
-          "check": "browser-packages",
-          "why": "these files load in node with no browser, so the tables, the planning and the judge run without one and Safari's run loads no Playwright",
+          "check": "playwright-imports",
+          "why": "every other file loads in node with no browser, so the tables, the planning and the judges run without one, and Safari's run loads no Playwright (decision 123)",
           "refuse-lines": {
-            "pattern": "(from |import |import\\()[\"'](@playwright/|(playwright|playwright-core|webdriverio)[\"'/])",
-            "among": ["browser/harness", "browser/safari", "browser/zola", "components", "scripts"],
+            "pattern": "(from |import |import\\()[\"'](@playwright/|@axe-core/playwright[\"'/]|(playwright|playwright-core)[\"'/])",
+            "among": ["browser", "components", "scripts"],
             "endings": [".ts"],
             "except": [
+              "browser/assets/assets.spec.ts",
+              "browser/axe/axe.spec.ts",
+              "browser/confirm/confirm.spec.ts",
               "browser/harness/fonts.spec.ts",
               "browser/harness/input.spec.ts",
               "browser/harness/page.ts",
               "browser/harness/stale.setup.ts",
               "browser/harness/sweep.ts",
-              "browser/safari/safari.ts",
+              "browser/look/look.spec.ts",
+              "browser/page/page.spec.ts",
+              "browser/pictures/pictures.spec.ts",
+              "browser/rules/outline.spec.ts",
+              "browser/rules/rules.spec.ts",
+              "browser/settings/settings.spec.ts",
+              "browser/settings/settings.ts",
+              "browser/settings/transparency.spec.ts",
+              "browser/surfaces/surfaces.spec.ts",
+              "browser/touch/touch.spec.ts",
+              "browser/type/type.spec.ts",
               "browser/zola/layout.spec.ts"
             ]
           },
           "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in onegate.json, to which a new .spec.ts is added"
+        },
+        {
+          "check": "webdriverio-imports",
+          "why": "WebdriverIO drives Safari alone, through browser/safari/safari.ts, and no other file loads it (decision 123)",
+          "refuse-lines": {
+            "pattern": "(from |import |import\\()[\"']webdriverio[\"'/]",
+            "among": ["."],
+            "endings": [".ts"],
+            "except": ["browser/safari/safari.ts"]
+          },
+          "fix": "take a Driver (browser/harness/driver.ts), or move the code to browser/safari/safari.ts"
         },
         {
           "check": "dist",
