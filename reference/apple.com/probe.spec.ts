@@ -1,4 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test";
+import { bagAccordion } from "./pages/bag-accordion.ts";
 import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
 import type { Page, Probe } from "./spec.ts";
@@ -169,4 +170,37 @@ test("every property a spec reads is one of CSS's, which an attribute is not", a
     [...new Set(named.map(({ prop }) => prop))],
   );
   expect(named.filter(({ prop }) => !known.includes(prop)).map(({ prop, at }) => `${at} ${prop}`)).toEqual([]);
+});
+
+// a button's click opens or closes what is beside it, as the bag's accordion does
+const accordion = (title: string, id: string, answer: string): string =>
+  `<li class="rc-accordion-item"><h2><button class="rc-accordion-button" aria-expanded="false" onclick="
+    const open = this.getAttribute('aria-expanded') !== 'true';
+    this.setAttribute('aria-expanded', String(open));
+    this.closest('li').querySelector('#${id}').hidden = !open">
+    <span class="rc-accordion-title">${title}</span><span class="rc-accordion-chevrondown">v</span></button></h2>
+    <div id="${id}" class="r-height-transition-enter-done" hidden>${answer}</div></li>`;
+
+test("the bag's compact questions are read closed at every width, whichever of them was opened", async ({
+  browser,
+}) => {
+  const answer = '<p class="rc-accordion-content" style="height: 80px; margin: 0">yes</p>';
+  const compact = ["one", "two", "three"].map((id) => accordion(id, id, answer).replaceAll("h2", "h3")).join("");
+  const outer = accordion("Questions", "faq", `<ul class="rc-accordion-compact">${compact}</ul>`);
+  const { probes } = bagAccordion();
+  const { raw } = await measure(browser, {
+    url: `data:text/html,${encodeURIComponent(`<!doctype html><html><body><ul>${outer}</ul></body></html>`)}`,
+    widths: [1600, 390],
+    settleMs: 0,
+    probes: probes
+      .filter(
+        (probe) => probe.name.startsWith("accordion.open") || /^compact\.(item|button|open|panel)$/.test(probe.name),
+      )
+      .map((probe) => ({ ...probe, afterClickMs: 0 })),
+  });
+  const read = raw["widths"];
+  expect(read).toMatchObject({
+    "1600": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
+    "390": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
+  });
 });
