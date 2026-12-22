@@ -151,11 +151,11 @@
       vertical-align: top;
     }
 
-    & :where(th, td):first-child {
+    & :where(:is(th, td):first-child) {
       padding-inline-start: 0;
     }
 
-    & :where(th, td):last-child {
+    & :where(:is(th, td):last-child) {
       padding-inline-end: 0;
     }
   }

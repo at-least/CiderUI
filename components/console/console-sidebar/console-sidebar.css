@@ -198,7 +198,7 @@
     padding: 3rem 0 9px;
 
     /* its button starts at the sidebar's edge, where the sheet and the window clip a ring outside it */
-    & :where(.cui-console-button):focus-visible {
+    & :where(.cui-console-button:focus-visible) {
       outline-offset: -2px;
     }
   }

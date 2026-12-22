@@ -28,7 +28,7 @@
     text-decoration: none;
     cursor: pointer;
 
-    & > svg {
+    & > :where(svg) {
       flex: none;
       width: 1em;
       height: 1em;

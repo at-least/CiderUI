@@ -39,11 +39,11 @@
       font-weight: inherit;
     }
 
-    :where(th, td):first-child {
+    :where(:is(th, td):first-child) {
       padding-inline-start: 0;
     }
 
-    :where(th, td):last-child {
+    :where(:is(th, td):last-child) {
       padding-inline-end: 0;
     }
 
@@ -52,14 +52,14 @@
        colors drop a shadow. Before the checkbox cell's touch padding, which
        keeps its room */
     @media (forced-colors: active) {
-      :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
+      :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked) > :first-child) {
         padding-inline-start: 5px;
         border-inline-start: 3px solid Highlight;
       }
     }
 
     @media (pointer: coarse) {
-      :where(td):has(> .cui-console-checkbox) {
+      :where(td:has(> .cui-console-checkbox)) {
         padding-inline: 14.5px;
       }
     }
@@ -191,9 +191,9 @@
         }
       }
 
-      /* more specific than :where(td)'s padding: the checkbox keeps its room on a touch screen */
+      /* after :where(td)'s padding and the bar's room: the checkbox keeps its room on a touch screen */
       @media (pointer: coarse) {
-        :where(td):has(> .cui-console-checkbox) {
+        :where(td:has(> .cui-console-checkbox)) {
           padding-inline: 14.5px;
         }
       }

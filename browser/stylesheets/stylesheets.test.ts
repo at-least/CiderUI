@@ -123,6 +123,77 @@ test("pill-button's child fallback adds no specificity (rule 4)", () => {
   );
 });
 
+/** `text` with each bracketed group that begins with `opening` made `left`. */
+function withoutGroups(text: string, opening: string, left: string): string {
+  const at = text.indexOf(opening);
+  if (at < 0) {
+    return text;
+  }
+  let depth = 1;
+  let end = at + opening.length;
+  for (; depth > 0 && end < text.length; end += 1) {
+    const char = text[end] ?? "";
+    if ("([".includes(char)) {
+      depth += 1;
+    } else if (")]".includes(char)) {
+      depth -= 1;
+    }
+  }
+  return text.slice(0, at) + left + withoutGroups(text.slice(end), opening, left);
+}
+
+// rule 4: past a selector's first element, only a class of the kit's own weighs anything outside :where(); a pseudo-element
+// can stand in none, and * weighs nothing
+function insideWithWeight(css: string): string[] {
+  const preludes = [...css.replace(/\/\*[^]*?\*\//g, "").matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
+  return preludes.filter((prelude) => {
+    const weightless = withoutGroups(prelude, ":where(", "*");
+    const bare = withoutGroups(withoutGroups(weightless, "[", "#"), "(", "");
+    return (
+      !prelude.startsWith("@") &&
+      prelude.includes(".cui-") &&
+      bare.split(",").some((selector) =>
+        selector
+          .trim()
+          .split(/\s*[\s>+~]\s*/)
+          .slice(1)
+          .some((inside) => !/^(\.cui-.*|\**(::.*|:before|:after)?)$/.test(inside)),
+      )
+    );
+  });
+}
+
+test("an element inside a part matched outside :where() is found, and a class of the kit's or a pseudo-element is not", () => {
+  for (const found of [
+    ".cui-a>svg",
+    ".cui-a svg",
+    ".cui-a :where(th,td):first-child",
+    ":where(.cui-a) :where(.cui-b):focus-visible",
+    ".cui-a [data-b]",
+    ".cui-a>:not(.cui-b)",
+    ".cui-b,.cui-a>svg",
+  ]) {
+    assert.deepEqual(insideWithWeight(`@layer components{${found}{color:red}}`), [found]);
+  }
+  for (const passed of [
+    ".cui-a>:where(svg)",
+    ".cui-a :where(:is(th,td):first-child)",
+    ".cui-a>*",
+    ".cui-a+.cui-a::before",
+    ".cui-a :where(td)::before",
+    ".cui-a :where(td):before",
+    ".cui-a[data-b='c d']:hover",
+    ":where(.cui-a:not(:popover-open)) .cui-b",
+    "table td",
+  ]) {
+    assert.deepEqual(insideWithWeight(`${passed}{color:red}`), [], passed);
+  }
+});
+
+test("the console set matches what is inside a part behind :where() (rule 4)", () => {
+  assert.deepEqual(insideWithWeight(read("dist/console.css")), [], "dist/console.css");
+});
+
 const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";
 const binding = ":root{--cui-set-text-secondary:var(--cui-c-text-2)}";
 
