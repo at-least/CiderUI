@@ -6,6 +6,7 @@ import {
   exampleOn,
   focusVerdict,
   idleExceptions,
+  insideAt,
   letOffExamples,
   noRing,
   type OutlineRead,
@@ -56,13 +57,21 @@ const stop = (own: string[], inside: string, focused: Partial<Ring>): TabStop =>
 });
 
 test("a stop at an edge that clips draws the ring its own width inside, using its exception", () => {
-  const [sidebar = ""] = ringInside;
+  const sidebar = ".cui-console-sidebar-footer .cui-console-button";
   for (const [name, read, off] of [
     ["its own width in", stop([], sidebar, { "outline-offset": "-2px" }), []],
     ["outside", stop([], sidebar, {}), ["outline-offset 1px"]],
   ] as const) {
     assert.deepEqual(focusVerdict(read, ring), { off, used: [sidebar] }, name);
   }
+});
+
+test("a console tab draws the ring inside where its row scrolls, to 640px, and a sidebar's footer button at every width", () => {
+  const sidebar = ".cui-console-sidebar-footer .cui-console-button";
+  const tab = ".cui-console-tabs > .cui-console-tab";
+  assert.deepEqual(insideAt(390), [sidebar, tab]);
+  assert.deepEqual(insideAt(640), [sidebar, tab]);
+  assert.deepEqual(insideAt(641), [sidebar]);
 });
 
 test("a site's text field is let off the ring, using its exception only where it draws another", () => {
@@ -77,9 +86,9 @@ test("a site's text field is let off the ring, using its exception only where it
 
 test("an exception no stop used is idle", () => {
   const [field = ""] = noRing;
-  const [sidebar = ""] = ringInside;
-  assert.deepEqual(idleExceptions(new Set([field])), [...ringInside]);
-  assert.deepEqual(idleExceptions(new Set([field, sidebar])), []);
+  const inside = ringInside.map(({ selector }) => selector);
+  assert.deepEqual(idleExceptions(new Set([field])), inside);
+  assert.deepEqual(idleExceptions(new Set([field, ...inside])), []);
 });
 
 const accent: RGB = [0, 113, 227];

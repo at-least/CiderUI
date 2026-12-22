@@ -1,6 +1,8 @@
 // Tab passes over a radio of a group (arrow keys reach it), so it is focused after the Tab walk; Chromium puts a scroll
 // box with nothing to focus inside in the tab order, an element no selector names, read as a stop
 import { type Driver, dropTabMark, markTabStart } from "../harness/driver.ts";
+import { settle } from "../harness/input.ts";
+import { defaultHeight } from "../harness/plan.ts";
 
 const keyboardReachable =
   'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
@@ -97,22 +99,41 @@ export function openEverything(): void {
   }
 }
 
+// marks the element that shows a stop's focus [data-cui-outlined]: the stop, or, for an input at opacity 0, what draws an
+// outline of the element after it (a checkbox's box, the label inside a footer section's title), that element where
+// nothing does
+export function markOutlined(index: number): void {
+  const e = document.querySelector(`[data-cui-stop="${String(index)}"]`);
+  if (e === null) {
+    throw new Error(`no stop ${String(index)}`);
+  }
+  let seen = true;
+  for (let n: Element | null = e; n !== null; n = n.parentElement) {
+    seen = seen && getComputedStyle(n).opacity !== "0";
+  }
+  const after = e.nextElementSibling;
+  if (!seen && after === null) {
+    throw new Error("a stop no one sees has no element after it to show its focus");
+  }
+  const drawn =
+    seen || after === null
+      ? e
+      : ([after, ...after.querySelectorAll("*")].find((one) => getComputedStyle(one).outlineStyle !== "none") ?? after);
+  document.querySelector("[data-cui-outlined]")?.removeAttribute("data-cui-outlined");
+  drawn.setAttribute("data-cui-outlined", "");
+}
+
 export interface Unread {
   readonly stop: Stop;
   readonly why: string;
 }
 
 interface Walk {
-  readonly read: readonly Stop[];
   readonly unread: readonly Unread[];
   readonly reachedUnnamed: readonly Stop[];
 }
 
-export async function walk(
-  driver: Driver,
-  read: (stop: Stop) => Promise<void>,
-  wanted: (stop: Stop) => boolean = () => true,
-): Promise<Walk> {
+async function walk(driver: Driver, read: (stop: Stop) => Promise<void>): Promise<Walk> {
   const stops = await driver.evaluate(mark, { selector: keyboardReachable, focusedAt: null });
   const named = stops.length;
   const done = new Set<number>();
@@ -127,9 +148,7 @@ export async function walk(
     if (!now.visible) {
       throw new Error(`${stop.name}, focused by ${how}, does not match :focus-visible`);
     }
-    if (wanted(stop)) {
-      await read(stop);
-    }
+    await read(stop);
     done.add(index);
   };
   await driver.evaluate(markTabStart, undefined);
@@ -146,7 +165,7 @@ export async function walk(
     await visit(now.on === "stop" ? now.index : stops.length - 1, "Tab");
   }
   const unread: Unread[] = [];
-  for (const stop of stops.filter((one) => !done.has(one.index) && wanted(one))) {
+  for (const stop of stops.filter((one) => !done.has(one.index))) {
     const why = await driver.evaluate(whyNoFocus, stop.index);
     if (why !== "") {
       unread.push({ stop, why });
@@ -155,10 +174,57 @@ export async function walk(
     await driver.evaluate(focusStop, stop.index);
     await visit(stop.index, "focus() after Tab");
   }
+  return { unread, reachedUnnamed: stops.slice(named) };
+}
+
+// the page as it comes, then with everything opened, then so at a phone's width, where a sheet's buttons show and a row
+// of tabs scrolls
+const passes = [
+  { width: 1200, opened: false },
+  { width: 1200, opened: true },
+  { width: 390, opened: true },
+] as const;
+
+interface Walks {
+  readonly stops: number;
+  // the stops no pass read
+  readonly unread: readonly Unread[];
+  readonly reachedUnnamed: readonly string[];
+}
+
+// each stop is read once at each width it is reached at, as a stylesheet may draw its focus otherwise at one
+export async function walkEveryPass(
+  driver: Driver,
+  read: (stop: Stop, width: number) => Promise<void>,
+): Promise<Walks> {
+  const key = (stop: Stop): string => `${String(stop.index)} ${stop.name}`;
+  const done = new Set<string>();
+  const doneAtWidth = new Set<string>();
+  const reachedUnnamed = new Set<string>();
+  let unread: readonly Unread[] = [];
+  for (const { width, opened } of passes) {
+    await driver.resize(width, defaultHeight);
+    if (opened) {
+      await driver.evaluate(openEverything, undefined);
+    }
+    await settle(driver);
+    const pass = await walk(driver, async (stop) => {
+      const atWidth = `${String(width)} ${key(stop)}`;
+      if (!doneAtWidth.has(atWidth)) {
+        await read(stop, width);
+        doneAtWidth.add(atWidth);
+        done.add(key(stop));
+      }
+    });
+    for (const stop of pass.reachedUnnamed) {
+      reachedUnnamed.add(stop.name);
+    }
+    unread = pass.unread;
+  }
   return {
-    read: stops.filter((stop) => done.has(stop.index) && wanted(stop)),
-    unread,
-    reachedUnnamed: stops.slice(named),
+    stops: done.size,
+    unread: unread.filter(({ stop }) => !done.has(key(stop))),
+    reachedUnnamed: [...reachedUnnamed],
   };
 }
 

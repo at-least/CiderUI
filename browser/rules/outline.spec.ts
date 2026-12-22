@@ -16,27 +16,9 @@ import {
   type Painted,
   shortOnADarkCardsBanner,
 } from "./verdict.ts";
-import { neverFocused, walk } from "./walk.ts";
+import { markOutlined, neverFocused, type Stop, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
-
-// a checkbox's input, at opacity 0, shows its focus on the element after it
-function markOutlined(stop: string): void {
-  const e = document.querySelector(stop);
-  if (e === null) {
-    throw new Error(`no ${stop}`);
-  }
-  let seen = true;
-  for (let n: Element | null = e; n !== null; n = n.parentElement) {
-    seen = seen && getComputedStyle(n).opacity !== "0";
-  }
-  const drawn = seen ? e : e.nextElementSibling;
-  if (drawn === null) {
-    throw new Error("a stop no one sees has no element after it to show its focus");
-  }
-  document.querySelector("[data-cui-outlined]")?.removeAttribute("data-cui-outlined");
-  drawn.setAttribute("data-cui-outlined", "");
-}
 
 // a canvas lays one color over another as the page does
 function paint({ outlineColor, fill, inside }: { outlineColor: string; fill: string; inside: boolean }): Painted {
@@ -64,40 +46,35 @@ function paint({ outlineColor, fill, inside }: { outlineColor: string; fill: str
   return { ground: over(ground), outline: over([...ground, outlineColor]), fill: over([...under, fill]) };
 }
 
-async function readOutlines(
-  page: Page,
-  example: string,
-  width: number,
-): Promise<{ reads: OutlineRead[]; unread: string[] }> {
-  const reads: OutlineRead[] = [];
-  const { unread } = await walk(playwrightDriver(page), async (stop) => {
-    await page.evaluate(markOutlined, `[data-cui-stop="${String(stop.index)}"]`);
-    const got = await style(page, "[data-cui-outlined]", ["background-color", ...outline]);
-    const [style_, lineWidth, outlineColor, fill, offset] = [
-      got["outline-style"] ?? "",
-      got["outline-width"] ?? "",
-      got["outline-color"] ?? "",
-      got["background-color"] ?? "",
-      got["outline-offset"] ?? "",
-    ];
-    const draws = style_ !== "none" && lineWidth !== "0px";
-    reads.push({
-      example,
-      width,
-      stop: stop.name,
-      style: style_,
-      lineWidth,
-      painted: draws ? await page.evaluate(paint, { outlineColor, fill, inside: offset.startsWith("-") }) : undefined,
-    });
-  });
+async function readOutline(page: Page, stop: Stop, example: string, width: number): Promise<OutlineRead> {
+  await page.evaluate(markOutlined, stop.index);
+  const got = await style(page, "[data-cui-outlined]", ["background-color", ...outline]);
+  const [style_, lineWidth, outlineColor, fill, offset] = [
+    got["outline-style"] ?? "",
+    got["outline-width"] ?? "",
+    got["outline-color"] ?? "",
+    got["background-color"] ?? "",
+    got["outline-offset"] ?? "",
+  ];
+  const draws = style_ !== "none" && lineWidth !== "0px";
   return {
-    reads,
-    unread: unread.filter((one) => !neverFocused(one)).map(({ stop, why }) => `${stop.name}: ${why}`),
+    example,
+    width,
+    stop: stop.name,
+    style: style_,
+    lineWidth,
+    painted: draws ? await page.evaluate(paint, { outlineColor, fill, inside: offset.startsWith("-") }) : undefined,
   };
 }
 
-async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: OutlineRead[]; unread: string[] }> {
-  const page = await openDocument(browser, sweepDocument(readShipped("console"), ""), {
+interface Outlines {
+  readonly reads: readonly OutlineRead[];
+  readonly unread: readonly { readonly where: string; readonly one: Unread }[];
+}
+
+// `planted` is a control's: a rule over the shipped sheet's
+async function outlinesOf(browser: Browser, example: Example, planted = ""): Promise<Outlines> {
+  const page = await openDocument(browser, sweepDocument(readShipped("console") + planted, ""), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -105,7 +82,7 @@ async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: 
     reducedMotion: false,
   });
   const reads: OutlineRead[] = [];
-  const unread: string[] = [];
+  const unread: { where: string; one: Unread }[] = [];
   for (const surface of surfaces.console) {
     await page.evaluate(
       (markup) => {
@@ -113,20 +90,34 @@ async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: 
       },
       on(surface, example),
     );
-    // at a phone's width a row of tabs scrolls and the sidebar's button shows
-    for (const width of [390, 1200]) {
-      await page.setViewportSize({ width, height: defaultHeight });
-      const where = exampleOn(example, surface.name);
-      const read = await readOutlines(page, where, width);
-      reads.push(...read.reads);
-      unread.push(...read.unread.map((line) => `${where} at ${String(width)}px: ${line}`));
-    }
+    const where = exampleOn(example, surface.name);
+    const walked = await walkEveryPass(playwrightDriver(page), async (stop, width) => {
+      reads.push(await readOutline(page, stop, where, width));
+    });
+    unread.push(...walked.unread.map((one) => ({ where, one })));
   }
   await page.context().close();
   return { reads, unread };
 }
 
+const unreadLine = ({ where, one }: Outlines["unread"][number]): string => `${where}: ${one.stop.name}: ${one.why}`;
+
 const consoleExamples = readExamples().filter((example) => example.set === "console");
+
+test("a control inside a closed dialog is read once the dialog is opened, its short outline found", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  const dialog = consoleExamples.find((one) => one.part === "console-dialog" && one.id === "dialog");
+  if (dialog === undefined) {
+    throw new Error("no example console-dialog/dialog: name another with a button inside a closed dialog");
+  }
+  const { reads } = await outlinesOf(browser, dialog, "dialog button:focus-visible{outline-color:transparent}");
+  expect(reads.flatMap((read) => outlineVerdict(read, []).failures).join("\n")).toContain(
+    "console-dialog/dialog on page at 390px: button.cui-console-button focused draws its outline",
+  );
+});
 
 for (const example of consoleExamples) {
   test(`${example.part}/${example.id}: each control's focus outline stands 3:1 off its ground`, async ({
@@ -136,7 +127,7 @@ for (const example of consoleExamples) {
     test.skip(browserName !== "chromium", chromiumAlone);
     const { reads, unread } = await outlinesOf(browser, example);
     test.info().annotations.push(
-      ...unread.map((line) => ({ type: "stop not read", description: line })),
+      ...unread.map((one) => ({ type: "stop not read", description: unreadLine(one) })),
       ...reads.flatMap((read) =>
         read.painted === undefined
           ? []
@@ -149,6 +140,10 @@ for (const example of consoleExamples) {
       ),
     );
     expect(reads.flatMap((read) => outlineVerdict(read, shortOnADarkCardsBanner).failures)).toEqual([]);
+    expect(
+      unread.filter(({ one }) => !neverFocused(one)).map(unreadLine),
+      "a stop no walk focused, at 1200px or 390px with everything opened: read its outline another way",
+    ).toEqual([]);
   });
 }
 

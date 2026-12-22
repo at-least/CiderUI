@@ -3,14 +3,13 @@ import { type Browser, expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
-import { settle } from "../harness/input.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { type Example, framed, readExamples } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
-import { focusVerdict, idleExceptions, noRing, outline, type Ring, ringInside } from "./verdict.ts";
-import { neverFocused, openEverything, type Stop, type Unread, walk } from "./walk.ts";
+import { focusVerdict, idleExceptions, insideAt, noRing, outline, type Ring, ringInside } from "./verdict.ts";
+import { markOutlined, neverFocused, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 
@@ -86,8 +85,9 @@ interface Read {
   readonly reachedUnnamed: readonly string[];
 }
 
-async function readExample(browser: Browser, example: Example): Promise<Read> {
-  const page = await openDocument(browser, sweepDocument(readShipped(example.set), framed(example)), {
+// `planted` is a control's: a rule over the shipped sheet's
+async function readExample(browser: Browser, example: Example, planted = ""): Promise<Read> {
+  const page = await openDocument(browser, sweepDocument(readShipped(example.set) + planted, framed(example)), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -106,46 +106,27 @@ async function readExample(browser: Browser, example: Example): Promise<Read> {
       example.set === "console" ? "the font tracks itself" : "each size its fitted letter-spacing (tokens.css)";
     off.push(...found.spacing.map((line) => `${at}: ${what}: ${line}`));
   }
-  // a sheet's buttons show at a phone's width alone
   const used = new Set<string>();
-  const key = (stop: Stop): string => `${String(stop.index)} ${stop.name}`;
-  const done = new Set<string>();
-  const reachedUnnamed = new Set<string>();
-  let unread: readonly Unread[] = [];
-  const readStop = async (stop: Stop): Promise<void> => {
-    done.add(key(stop));
-    const selector = `[data-cui-stop="${String(stop.index)}"]`;
-    const read = await style(page, selector, outline);
+  const { stops, unread, reachedUnnamed } = await walkEveryPass(playwrightDriver(page), async (stop, width) => {
+    await page.evaluate(markOutlined, stop.index);
+    const read = await style(page, "[data-cui-outlined]", outline);
     const inside = await page.evaluate(
-      ([at, selectors]) => selectors.find((one) => document.querySelector(at)?.matches(one) === true) ?? "",
-      [selector, ringInside] as const,
+      (selectors) =>
+        selectors.find((one) => document.querySelector("[data-cui-outlined]")?.matches(one) === true) ?? "",
+      insideAt(width),
     );
     const verdict = focusVerdict({ own: stop.own, inside, focused: ringOf((prop) => read[prop]) }, ring);
     for (const name of verdict.used) {
       used.add(name);
     }
     if (verdict.off.length > 0) {
-      off.push(`${stop.name}'s focus is base.css's one ring, apple.com's (rule 9): ${verdict.off.join(" ")}`);
+      off.push(
+        `at ${String(width)}px: ${stop.name}'s focus is base.css's one ring, apple.com's (rule 9): ${verdict.off.join(" ")}`,
+      );
     }
-  };
-  for (const [width, opened] of [
-    [1200, false],
-    [1200, true],
-    [390, true],
-  ] as const) {
-    await page.setViewportSize({ width, height: defaultHeight });
-    if (opened) {
-      await page.evaluate(openEverything);
-      await settle(playwrightDriver(page));
-    }
-    const pass = await walk(playwrightDriver(page), readStop, (stop) => !done.has(key(stop)));
-    unread = pass.unread;
-    for (const stop of pass.reachedUnnamed) {
-      reachedUnnamed.add(stop.name);
-    }
-  }
+  });
   await page.context().close();
-  return { off, used, texts, stops: done.size, unread, reachedUnnamed: [...reachedUnnamed] };
+  return { off, used, texts, stops, unread, reachedUnnamed };
 }
 
 const examples = readExamples();
@@ -162,6 +143,46 @@ test("the rules read a button's text and its stop", async ({ browser, browserNam
     const read = await readExample(browser, button);
     expect(read.texts).toBeGreaterThan(0);
     expect(read.stops).toBeGreaterThan(0);
+  }
+});
+
+test("a ring taken away at a phone's width alone, or from what shows an unseen input's focus, is found", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  for (const { part, id, planted, stop, at } of [
+    {
+      part: "pill-button",
+      id: "default",
+      planted: "@media (width <= 640px){.cui-pill-button:focus-visible{outline-width:0}}",
+      stop: "a.cui-pill-button",
+      at: [390],
+    },
+    {
+      part: "option-group",
+      id: "option",
+      planted: ".cui-option-group-label{outline:none!important}",
+      stop: "input.cui-option-group-input",
+      at: [1200, 390],
+    },
+    {
+      part: "global-footer",
+      id: "directory",
+      planted: ".cui-global-footer-title label{outline:none!important}",
+      stop: "input.cui-global-footer-toggle",
+      at: [390],
+    },
+  ]) {
+    const example = examples.find((one) => one.part === part && one.id === id);
+    if (example === undefined) {
+      throw new Error(`no example ${part}/${id}: name another that draws ${stop}`);
+    }
+    const { off } = await readExample(browser, example, planted);
+    const found = off.filter((line) => line.includes(`${stop}'s focus is base.css's one ring`));
+    expect([...new Set(found.map((line) => line.slice(0, line.indexOf(":"))))], `${stop} under ${planted}`).toEqual(
+      at.map((width) => `at ${String(width)}px`),
+    );
   }
 });
 
@@ -193,7 +214,9 @@ test("every part that sets the ring aside or draws it inside is still read in an
 }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
   const used = new Set<string>();
-  const named = [...noRing, ...ringInside].flatMap((selector) => selector.match(/cui-[\w-]+/g) ?? []);
+  const named = [...noRing, ...ringInside.map((one) => one.selector)].flatMap(
+    (selector) => selector.match(/cui-[\w-]+/g) ?? [],
+  );
   const naming = examples.filter((one) => named.some((name) => one.markup.includes(name)));
   for (const example of naming) {
     for (const name of (await readExample(browser, example)).used) {

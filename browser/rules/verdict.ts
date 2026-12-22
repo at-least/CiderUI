@@ -8,7 +8,20 @@ export type Ring = Readonly<Record<(typeof outline)[number], string>>;
 export const noRing: readonly string[] = ["cui-text-field-input"];
 
 // rule 9's moved rings: a control at an edge that clips draws the ring inside itself, its own width in
-export const ringInside: readonly string[] = [".cui-console-sidebar-footer .cui-console-button"];
+interface InsideRing {
+  readonly selector: string;
+  // the last width it is drawn inside at, none where it is at every one
+  readonly upTo?: number;
+}
+
+export const ringInside: readonly InsideRing[] = [
+  { selector: ".cui-console-sidebar-footer .cui-console-button" },
+  { selector: ".cui-console-tabs > .cui-console-tab", upTo: 640 },
+];
+
+export function insideAt(width: number): string[] {
+  return ringInside.filter(({ upTo }) => upTo === undefined || width <= upTo).map(({ selector }) => selector);
+}
 
 export interface TabStop {
   readonly own: readonly string[];
@@ -33,7 +46,7 @@ export function focusVerdict(stop: TabStop, ring: Ring): { off: string[]; used: 
 }
 
 export function idleExceptions(used: ReadonlySet<string>): string[] {
-  return [...noRing, ...ringInside].filter((name) => !used.has(name));
+  return [...noRing, ...ringInside.map(({ selector }) => selector)].filter((name) => !used.has(name));
 }
 
 export type RGB = readonly [number, number, number];
