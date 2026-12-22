@@ -581,6 +581,8 @@ export function widthsOf(page: Page): readonly number[] {
   return page.widths ?? defaultWidths;
 }
 
+// Chrome takes no such argument: its own headless mode sets text unhinted without it, where the headless shell Playwright
+// runs Chromium in sets each glyph a whole pixel wide
 async function launchFor(page: Page): Promise<Browser> {
   return chromium.launch(page.browser === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
 }
