@@ -95,7 +95,7 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 
 ```sh
 node reference/tracking/probe.ts run safari measure   # safaridriver; Safari's "Allow remote automation" on
-node reference/tracking/probe.ts run ios measure      # safaridriver on this checkout's iPhone simulator (npm run safari's)
+node reference/tracking/probe.ts run ios measure      # safaridriver on an iPhone simulator made for the run
 node reference/tracking/probe.ts run chrome measure   # the installed Google Chrome
 node reference/tracking/probe.ts derive               # table.ts
 node reference/tracking/probe.ts tables               # this file's tables
