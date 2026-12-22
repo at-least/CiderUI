@@ -6,7 +6,7 @@ Every date here is in UTC. A run's is the `date` of its record in `results/`, bu
 
 ## The answer
 
-`system-ui` carries Apple's size-specific tracking of its own, the same in Safari and Chrome on macOS and in Safari on iOS. Copying apple.com's letter-spacing onto it would track 17px text twice (−0.022em on top of the font's −0.025em). ciderui's letter-spacing is apple.com's minus that tracking, size by size, and lands `system-ui` on apple.com's widths within 0.0006em a character in all three.
+`system-ui` carries Apple's size-specific tracking of its own, the same in Safari and Chrome on macOS and in Safari on iOS. Copying apple.com's letter-spacing onto it would track 17px text twice (−0.022em on top of the font's −0.025em). ciderui's letter-spacing is apple.com's minus that tracking, size by size, and lands `system-ui` 0.0006em a character off apple.com's text at worst, to the fourth decimal, in all three.
 
 Δ is how much wider `system-ui` is than apple.com's cut at that size, both at `letter-spacing: 0`, in em per character; ciderui's letter-spacing is apple.com's minus Δ, averaged over the two weights and the two macOS browsers (`table.ts`):
 

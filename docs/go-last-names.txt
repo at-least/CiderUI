@@ -958,6 +958,7 @@ day
 decide
 decided
 decides
+decimal
 decimals
 decision
 decisions
@@ -1174,6 +1175,7 @@ forums
 forwards
 found
 four
+fourth
 fraction
 fragment
 frame
@@ -2253,6 +2255,7 @@ workflows
 working
 worktree
 worktrees
+worst
 would
 wrap
 wrapper

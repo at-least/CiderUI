@@ -230,7 +230,7 @@ function verifyDelta(label: string, row: Row, family: string): number {
   return emDelta(width - row.web, row.size);
 }
 
-function worstVerifyDelta(label: string, measured: Result, family: string): number {
+export function worstVerifyDelta(label: string, measured: Result, family: string): number {
   return Math.max(...measured.rows.map((row) => Math.abs(verifyDelta(label, row, family))));
 }
 

@@ -146,7 +146,7 @@ Firefox reports values otherwise than it draws them, each read as drawn in every
 
 1. **The sites do not bind a component's shape.** Every consumer is the owner's; no compatibility is kept.
 2. **apple.com, measured, is the standard for how a part looks.** Its live pages' computed values, recorded with their probes and dates; its CSS never copied. Whether a part or an effect is there is decision 25's.
-3. **SF exact, Inter near.** The letter-spacing is fitted to the system font (within 0.0006em a character of apple.com's text at all 14 sizes in Safari and Chrome on macOS and Safari on iOS); Inter, where the system font is not SF, takes the same values and runs wide, by up to 0.0243em a character at 400 (21px), about 21px over a 60-character line (measured, `reference/tracking/`).
+3. **SF exact, Inter near.** The letter-spacing is fitted to the system font (0.0006em a character off apple.com's text at worst, to the fourth decimal, over all 14 sizes in Safari and Chrome on macOS and Safari on iOS); Inter, where the system font is not SF, takes the same values and runs wide, by up to 0.0243em a character at 400 (21px), about 21px over a 60-character line (measured, `reference/tracking/`).
 4. **The stack names the system font by its two Apple-only names**, so Inter is drawn, and fetched, only where SF is not. Traditional Chinese's fonts follow Arial, for the store.
 5. **Dark is set on any element** (rule 11); no automatic dark mode in the site set (the console's: decision 35).
 6. **The palette is apple.com's, fitted where it falls short**: apple.com's dark secondary text (`#6e6e73`) is 4.1:1 on black and its dark error (`#e30000`) 4.3:1, so tokens.css takes the next gray and Apple's dark red; the token test holds the minimums.

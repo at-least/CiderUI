@@ -33,6 +33,7 @@ import {
   verifyRecords,
   verifyTable,
   weights,
+  worstVerifyDelta,
 } from "./tracking.ts";
 
 const characters = 58;
@@ -101,6 +102,20 @@ test("MEASURED.md holds the tables of the recorded results", () => {
     assert.ok(
       document.includes(`\n\n${table}\n\n`),
       `reference/tracking/MEASURED.md does not hold this table with no row more or less, as node reference/tracking/probe.ts tables gives it: write it so, a blank line before and after:\n${table}`,
+    );
+  }
+});
+
+test("the documents say the verify records' worst, rounded as the table rounds it", () => {
+  const { stack: kit } = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
+  const worst = verifyRecords(resultsDir).flatMap((record) =>
+    ["system-ui", kit].map((family) => worstVerifyDelta(`results/${record.name}.json`, record, family)),
+  );
+  const said = `${Math.max(...worst).toFixed(4)}em a character off apple.com's text at worst, to the fourth decimal`;
+  for (const file of ["DESIGN.md", "reference/tracking/MEASURED.md"]) {
+    assert.ok(
+      readFileSync(join(root, file), "utf8").includes(said),
+      `${file} does not say what the verify records of reference/tracking/results/ give, the worst of system-ui and of the stack: write "${said}"`,
     );
   }
 });
