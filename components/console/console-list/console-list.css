@@ -1,7 +1,6 @@
 @layer components {
   .cui-console-list {
     display: block;
-    list-style: none;
     border-radius: 10px;
     overflow: hidden;
     background-color: var(--cui-c-console-card);

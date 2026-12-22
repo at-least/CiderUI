@@ -19,7 +19,6 @@
     letter-spacing: normal;
     text-decoration: none;
     cursor: pointer;
-    list-style: none;
 
     @media (width > 640px) {
       min-height: 44px;

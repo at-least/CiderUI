@@ -31,12 +31,11 @@
       }
     }
 
-    :where(td, tbody th) {
+    :where(td) {
       padding: 0.9375rem 0.5rem;
       border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
       text-align: left;
       vertical-align: middle;
-      font-weight: inherit;
     }
 
     :where(:is(th, td):first-child) {
