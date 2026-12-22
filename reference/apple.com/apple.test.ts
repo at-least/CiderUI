@@ -132,6 +132,30 @@ test("a record is, to the character, what the probe writes of its values, so a p
   }
 });
 
+test("a record holds each probe's properties in the order its spec reads them, so a page read again moves no line", async () => {
+  const moved: string[] = [];
+  for (const file of readdirSync(recordsDir)) {
+    const name = file.replace(/\.ts$/, "");
+    const page = await recorded(file, ident(name));
+    assert.ok(isObject(page) && isObject(page["probes"]), `records/${file}: no page with probes`);
+    const spec = specs[name]?.();
+    for (const [probe, byWidth] of Object.entries(page["probes"])) {
+      const reads = spec?.probes.find((one) => one.name === probe);
+      const order = [...(reads?.props ?? []), ...(reads?.vars ?? [])];
+      for (const [width, entry] of Object.entries(isObject(byWidth) ? byWidth : {})) {
+        assert.ok(isObject(entry) && isObject(entry["states"]), `records/${file}: ${probe} at ${width}px`);
+        for (const [state, styles] of Object.entries({ rest: entry["styles"], ...entry["states"] })) {
+          const held = Object.keys(isObject(styles) ? styles : {});
+          if (held.join() !== order.join()) {
+            moved.push(`${name}:${probe} at ${width}px, ${state}: held ${held.join(", ")}; read ${order.join(", ")}`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(moved, []);
+});
+
 test("a reading's record holds each probe read at every width it was read at, and refuses one never read", () => {
   const reading = readingOf("buy-tw", {
     url: "https://www.apple.com/tw/",

@@ -22,7 +22,7 @@ export function buy(): Page {
         name: "option.focus",
         select: ".form-selector:not([data-cui-injected]) .form-selector-label",
         stateOn: ".form-selector:not([data-cui-injected]) .form-selector-input",
-        props: [...boxProps, ...focusProps],
+        props: [...boxProps, "outline-color", "outline-style", "outline-width", "outline-offset"],
         states: ["focus-visible", "focus"],
       },
       { name: "option.title", select: ".form-selector-title", props: typeProps },
