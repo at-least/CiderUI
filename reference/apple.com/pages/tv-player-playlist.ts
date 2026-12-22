@@ -16,6 +16,8 @@ export function tvPlayerPlaylist(): Page {
         props: [...typeProps, ...boxProps, "height", "cursor", ...focusProps],
         box: true,
         states: ["hover", "focus-visible"],
+        // chosen from its click on, so at the first width alone
+        widths: [1600],
       },
       {
         name: "paused",

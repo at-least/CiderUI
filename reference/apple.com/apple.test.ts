@@ -36,6 +36,26 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
   }
 });
 
+test("a control a probe clicks is read at rest before it, never at a width after its click", () => {
+  const clicked = Object.entries(specs).flatMap(([name, build]) => {
+    const page = build();
+    const widths = widthsOf(page);
+    return page.probes.flatMap((clicking, i) => {
+      const first = widths.findIndex((width) => clicking.widths?.includes(width) ?? true);
+      return page.probes
+        .slice(0, i)
+        .filter((probe) => clicking.click !== undefined && probe.select === clicking.click)
+        .flatMap((probe) => {
+          const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
+          return after.length === 0
+            ? []
+            : [`${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it`];
+        });
+    });
+  });
+  assert.deepEqual(clicked, []);
+});
+
 test("a probe names each property once", () => {
   const twice = Object.entries(specs).flatMap(([name, build]) =>
     build().probes.flatMap(({ name: probe, props = [] }) =>
