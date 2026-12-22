@@ -20,6 +20,7 @@ import {
   type PressBound,
   setIndeterminate,
   settleFrames,
+  WindowRefused,
 } from "./driver.ts";
 import { focus, give, release, rest } from "./input.ts";
 import { judge, type Verdict } from "./judge.ts";
@@ -49,6 +50,8 @@ class LoggedDriver implements Driver {
   liftTakes = 0;
   // the ms each finger takes to land, the first press's first, and none once the list is empty
   readonly landings: number[] = [];
+  // the widths of a window the screen does not hold
+  readonly refuses = new Set<number>();
   private readonly standIns = new Map<unknown, unknown>();
 
   constructor() {
@@ -112,6 +115,9 @@ class LoggedDriver implements Driver {
     return this.logged(`key ${key}`);
   }
   async resize(width: number, height: number): Promise<void> {
+    if (this.refuses.has(width)) {
+      throw new WindowRefused(`no window ${String(width)}px wide`);
+    }
     return this.logged(`resize ${String(width)}x${String(height)}`);
   }
 
@@ -262,6 +268,7 @@ async function runOn(
   driver: LoggedDriver,
   target: Target,
   testCase: Omit<Case, "name" | "example">,
+  refused?: (refusal: WindowRefused) => void,
 ): Promise<Verdict[]> {
   const [planned] = look(dir, [{ name: "fixture", example: "table", ...testCase }]).cases;
   if (planned === undefined) {
@@ -281,6 +288,7 @@ async function runOn(
     (verdict) => {
       verdicts.push(verdict);
     },
+    refused,
   );
   return verdicts;
 }
@@ -321,6 +329,22 @@ test("a case gives its inputs, then at each width, the window resized where it m
       "console-table fixture at 390px: input focused on label: every property is its want",
     ],
   );
+});
+
+test("a later width whose window is refused is told and passed over, the widths after it read", async () => {
+  const driver = new LoggedDriver();
+  driver.refuses.add(900);
+  const checked = { widths: [390, 900, 1200], checks: [{ target: "td", want }] } as const;
+  const refusals: string[] = [];
+  const verdicts = await runOn(driver, "chromium", checked, ({ message }) => {
+    refusals.push(message);
+  });
+  assert.deepEqual(refusals, ["no window 900px wide"]);
+  assert.deepEqual(
+    verdicts.map(({ message }) => message.split(":")[0]),
+    ["console-table fixture at 390px", "console-table fixture at 1200px"],
+  );
+  await assert.rejects(runOn(driver, "chromium", checked), /^Error: no window 900px wide$/, "with nobody to tell");
 });
 
 test("a check read at rest wants what its target reads before its state is put on, the reason its source", async () => {

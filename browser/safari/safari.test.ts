@@ -24,7 +24,7 @@ import {
   simulatorWords,
   stopSignals,
 } from "../../scripts/safari.ts";
-import { call } from "../harness/driver.ts";
+import { call, WindowRefused } from "../harness/driver.ts";
 import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
@@ -35,6 +35,7 @@ import {
   openWebDriver,
   readEachCase,
   recordedPressBound,
+  safariDriver,
   screenLocked,
   sessionsOf,
   skipLines,
@@ -443,7 +444,8 @@ test("a touch press is judged within the longest span apple.com's pills were hel
 // finger down, and answers no actions command while `stall` is set
 interface StandIn {
   readonly log: string[];
-  readonly state: { stall: boolean };
+  // the window every size asked for comes out as, with no toolbar
+  readonly state: { stall: boolean; window: readonly [number, number] };
   readonly asked: { readonly actions: number };
   // a session's opener for readEachCase, its command bound `timeout` ms
   open: (timeout: number) => () => Promise<Browser>;
@@ -455,7 +457,7 @@ async function standInDriver(t: TestContext): Promise<StandIn> {
   const unanswered: ServerResponse[] = [];
   const asked = { actions: 0 };
   let made = 0;
-  const state = { stall: false };
+  const state: StandIn["state"] = { stall: false, window: [0, 0] };
   const address = { port: 0 };
   const server = createServer((request, response) => {
     let body = "";
@@ -502,6 +504,10 @@ async function standInDriver(t: TestContext): Promise<StandIn> {
       if (command === "actions" && request.method === "DELETE") {
         fingerDown.set(id, false);
         answer(null);
+        return;
+      }
+      if (command === "execute") {
+        answer(body.includes("outerHeight") ? 0 : state.window);
         return;
       }
       // what else WebdriverIO asks (the window's handle, once a session is made) has no bearing here
@@ -570,6 +576,26 @@ test("on the iPhone each case reads in a session of its own, so a finger one cas
     driver.log.map((line) => line.replace(/\d+-s/g, "s")),
     ["made s1", "s1 actions, finger up before", "ended s1", "made s2", "s2 actions, finger up before", "ended s2"],
   );
+});
+
+test("a window of another size is the screen's refusal on the Mac, and on the iPhone, whose window is its own, an error", async (t) => {
+  const driver = await standInDriver(t);
+  const browser = await driver.open(5000)();
+  driver.state.window = [1470, 800];
+  await safariDriver(browser, "mac").resize(1470, 800);
+  await assert.rejects(safariDriver(browser, "mac").resize(1600, 800), WindowRefused);
+  driver.state.window = [390, 664];
+  await safariDriver(browser, "ios").resize(390, 800);
+  driver.state.window = [402, 700];
+  await assert.rejects(
+    safariDriver(browser, "ios").resize(390, 800),
+    (error) =>
+      error instanceof Error &&
+      !(error instanceof WindowRefused) &&
+      error.message ===
+        "Safari's window is 402 by 700px where the case reads 390 by 800px: read an iPhone 390px wide, upright",
+  );
+  await browser.deleteSession();
 });
 
 test("a command the driver never answers is given up after the bound, naming the case, its step and the command", async (t) => {

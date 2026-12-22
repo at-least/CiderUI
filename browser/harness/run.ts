@@ -5,6 +5,7 @@ import {
   listenForCancelledClicks,
   matchesMedia,
   type PressBound,
+  WindowRefused,
 } from "./driver.ts";
 import { give, put, release, settle } from "./input.ts";
 import { judge, type Verdict } from "./judge.ts";
@@ -49,6 +50,7 @@ export function checkLabel(part: string, caseName: string, width: Width, check: 
   return `${part} ${caseName} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`;
 }
 
+// a width after the first whose window is refused goes to `refused` and the next width is read; without it, it is thrown
 export async function runCase(
   driver: Driver,
   table: Pick<PlannedLook, "part" | "css">,
@@ -56,12 +58,21 @@ export async function runCase(
   opened: Width,
   steps: ReadonlyMap<Width, readonly Reading[]>,
   judged: (verdict: Verdict) => void,
+  refused?: (refusal: WindowRefused) => void,
 ): Promise<void> {
   await give(driver, testCase.inputs, testCase.firstFrame);
   let at = opened;
   for (const [width, readings] of steps) {
     if (width !== at) {
-      await driver.resize(width, testCase.height);
+      try {
+        await driver.resize(width, testCase.height);
+      } catch (error) {
+        if (error instanceof WindowRefused && refused !== undefined) {
+          refused(error);
+          continue;
+        }
+        throw error;
+      }
       await settle(driver);
       at = width;
     }

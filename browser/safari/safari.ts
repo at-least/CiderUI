@@ -8,7 +8,14 @@ import type { PageReading } from "../../reference/press/ios.ts";
 import { iosPress } from "../../reference/press/ios-records.ts";
 import type { HeldScreen } from "../../scripts/safari.ts";
 import { html, readSheet } from "../harness/document.ts";
-import { call, centerScrolledIntoView, type Driver, type Json, type PressBound } from "../harness/driver.ts";
+import {
+  call,
+  centerScrolledIntoView,
+  type Driver,
+  type Json,
+  type PressBound,
+  WindowRefused,
+} from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
@@ -99,11 +106,8 @@ export function recordedPressBound(pages: Readonly<Record<string, PageReading>>)
     : { ms: Math.max(...spans) };
 }
 
-// the Mac's screen holds no window so tall; the iPhone's window is its own
-class WindowRefused extends Error {}
-
 // Option-Tab on the Mac: Safari's own Tab skips links by default
-function safariDriver(browser: Browser, target: Target): Driver {
+export function safariDriver(browser: Browser, target: Target): Driver {
   const pointer = async (actions: readonly Record<string, unknown>[]): Promise<void> =>
     browser.performActions([
       {
@@ -157,9 +161,11 @@ function safariDriver(browser: Browser, target: Target): Driver {
       }
       const [innerWidth, innerHeight] = await browser.execute(() => [window.innerWidth, window.innerHeight]);
       if (innerWidth !== width || (target === "mac" && innerHeight !== height)) {
-        throw new WindowRefused(
-          `Safari's window is ${String(innerWidth)} by ${String(innerHeight)}px where the case reads ${String(width)} by ${String(height)}px`,
-        );
+        const message = `Safari's window is ${String(innerWidth)} by ${String(innerHeight)}px where the case reads ${String(width)} by ${String(height)}px`;
+        // the iPhone's window is its own: another width is another iPhone, or one turned, on which no case would be read
+        throw target === "mac"
+          ? new WindowRefused(message)
+          : new Error(`${message}: read an iPhone ${String(width)}px wide, upright`);
       }
     },
   };
@@ -192,11 +198,14 @@ async function readCase(
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
   step("loading its page");
   await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
+  const refused = (refusal: WindowRefused): void => {
+    skip(tally, `a window the Mac's screen does not hold: ${refusal.message}`);
+  };
   try {
     await driver.resize(selection.first, testCase.height);
   } catch (error) {
     if (error instanceof WindowRefused) {
-      skip(tally, `a window the Mac's screen does not hold: ${error.message}`);
+      refused(error);
       return;
     }
     throw error;
@@ -214,11 +223,19 @@ async function readCase(
   const failures: string[] = [];
   step(`reading its checks at ${[...selection.steps.keys()].join(", ")}px`);
   const judge = async (): Promise<void> =>
-    runCase(driver, look, testCase, selection.first, selection.steps, ({ pass, message }) => {
-      if (!pass) {
-        failures.push(message);
-      }
-    });
+    runCase(
+      driver,
+      look,
+      testCase,
+      selection.first,
+      selection.steps,
+      ({ pass, message }) => {
+        if (!pass) {
+          failures.push(message);
+        }
+      },
+      refused,
+    );
   if (sessionsOf(target) === "one each") {
     // a finger the case left down ends with its session
     await judge();
