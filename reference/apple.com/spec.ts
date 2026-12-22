@@ -90,6 +90,10 @@ export interface Page {
 // one inside each of apple.com's width bands
 export const defaultWidths: readonly number[] = [1600, 1200, 900, 390];
 
+// each side of the width the global nav changes its layout at: its flyouts under the bar, its menu a sheet
+export const navWideWidths: readonly number[] = [1600, 1200, 900, 834];
+export const navPhoneWidths: readonly number[] = [833, 390];
+
 export function given(probe: Probe): Record<string, unknown> {
   const fields = [
     "name",
@@ -181,6 +185,16 @@ export const boxProps: readonly string[] = [
   "min-width",
   "min-height",
   "max-width",
+];
+export const spaceProps: readonly string[] = [
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
 ];
 export const motionProps: readonly string[] = [
   "transition-property",

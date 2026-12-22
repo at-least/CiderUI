@@ -1,28 +1,48 @@
-import { animationProps, at, blurProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
+import {
+  animationProps,
+  at,
+  attr,
+  blurProps,
+  focusProps,
+  motionProps,
+  navPhoneWidths,
+  navWideWidths,
+  noAttr,
+  type Page,
+  type SetStep,
+  setValue,
+  spaceProps,
+  typeProps,
+} from "../spec.ts";
+
+const fly = "#globalnav-submenu-search";
+export const searchParts = {
+  fly,
+  input: fly + " .globalnav-searchfield-input",
+  reset: fly + " .globalnav-searchfield-reset",
+  submit: fly + " .globalnav-searchfield-submit",
+};
+
+// the field given a value and its two buttons what apple.com's script gives them while it holds text (its
+// _updateSearchFieldButtons: tabindex 0, no disabled, no aria-hidden), so nothing is typed and no suggestion asked for
+export function searchHolding(text: string): SetStep[] {
+  const { input, reset, submit } = searchParts;
+  return [
+    setValue(input, text),
+    ...[reset, submit].flatMap((b) => [attr(b, "tabindex", "0"), noAttr(b, "disabled"), noAttr(b, "aria-hidden")]),
+  ];
+}
 
 // Clicked open at the first width of each nav layout: it closes where the nav changes, at 833px, and when the
 // pointer leaves it. Read with the locale banner (#ac-localeswitcher) above the nav, 70px from 834px and 135px to
 // 833px, so a box's top is the nav's top plus its own.
 export function search(): Page {
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
-  const fly = "#globalnav-submenu-search";
-  const wide = [1600, 1200, 900, 834];
-  const phone = [833, 390];
   const nav = ["height", "position", "background-color", ...blurProps];
   const navVars = ["--globalnav-background", "--globalnav-backdrop-filter"];
 
   return {
     url: "https://www.apple.com/",
-    widths: [1600, 1200, 900, 834, 833, 390],
+    widths: [...navWideWidths, ...navPhoneWidths],
     waitMs: 2500,
     probes: [
       {
@@ -35,7 +55,7 @@ export function search(): Page {
         vars: navVars,
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "nav.phone",
@@ -47,7 +67,7 @@ export function search(): Page {
         vars: navVars,
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "content",
@@ -87,21 +107,21 @@ export function search(): Page {
       {
         name: "flyout.scroll",
         select: fly + " .globalnav-flyout-scroll-container",
-        props: ["height", "max-height", "overflow-y", ...space],
+        props: ["height", "max-height", "overflow-y", ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "flyout.content",
         select: fly + " .globalnav-flyout-content",
-        props: ["max-width", ...space],
+        props: ["max-width", ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "field",
         select: fly + " .globalnav-searchfield",
-        props: [...space, "height"],
+        props: [...spaceProps, "height"],
         box: true,
         position: true,
       },
@@ -116,7 +136,7 @@ export function search(): Page {
         select: fly + " .globalnav-searchfield-input",
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "height",
           "background-color",
           "border-top-width",
@@ -141,7 +161,7 @@ export function search(): Page {
         name: "field.submit",
         select: fly + " .globalnav-searchfield-submit",
         props: [
-          ...space,
+          ...spaceProps,
           "width",
           "height",
           "position",
@@ -163,7 +183,7 @@ export function search(): Page {
         props: ["width", "height", "fill"],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "field.submit-compact",
@@ -171,7 +191,7 @@ export function search(): Page {
         props: ["width", "height", "fill"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "field.reset",
@@ -180,11 +200,11 @@ export function search(): Page {
         box: true,
         position: true,
       },
-      { name: "results", select: fly + " .globalnav-searchresults", props: space, box: true, position: true },
+      { name: "results", select: fly + " .globalnav-searchresults", props: spaceProps, box: true, position: true },
       {
         name: "results.header",
         select: fly + " .globalnav-searchresults-header",
-        props: [...typeProps, ...space, ...animationProps, "opacity", "transform"],
+        props: [...typeProps, ...spaceProps, ...animationProps, "opacity", "transform"],
         keyframes: true,
         box: true,
         position: true,
@@ -192,28 +212,28 @@ export function search(): Page {
       {
         name: "results.list",
         select: fly + " .globalnav-searchresults-list",
-        props: [...space, "list-style-type"],
+        props: [...spaceProps, "list-style-type"],
         box: true,
         position: true,
       },
       {
         name: "results.item",
         select: fly + " .globalnav-searchresults-list-item:first-child",
-        props: [...space, "display"],
+        props: [...spaceProps, "display"],
         box: true,
         position: true,
       },
       {
         name: "results.item2",
         select: fly + " .globalnav-searchresults-list-item:nth-child(2)",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
       {
         name: "results.icon",
         select: fly + " .globalnav-searchresults-list-icon",
-        props: [...space, "display", "color"],
+        props: [...spaceProps, "display", "color"],
         box: true,
         position: true,
       },
@@ -223,12 +243,12 @@ export function search(): Page {
         props: ["width", "height", "fill"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "results.text",
         select: fly + " .globalnav-searchresults-list-text",
-        props: [...typeProps, ...space],
+        props: [...typeProps, ...spaceProps],
         box: true,
         position: true,
       },
@@ -255,7 +275,7 @@ export function search(): Page {
         select: fly + " .globalnav-searchresults-list-link",
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "display",
           "align-items",
           "text-decoration-line",
@@ -281,7 +301,7 @@ export function search(): Page {
         props: ["width", "height", "fill", ...motionProps],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
         states: ["hover"],
       },
     ],

@@ -1,4 +1,4 @@
-import { boxProps, flexProps, motionProps, type Page, pageProps, typeProps } from "../spec.ts";
+import { boxProps, flexProps, focusProps, motionProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 export function buy(): Page {
   const option =
@@ -22,7 +22,7 @@ export function buy(): Page {
         name: "option.focus",
         select: ".form-selector:not([data-cui-injected]) .form-selector-label",
         stateOn: ".form-selector:not([data-cui-injected]) .form-selector-input",
-        props: [...boxProps, "outline-color", "outline-style", "outline-width", "outline-offset"],
+        props: [...boxProps, ...focusProps],
         states: ["focus-visible", "focus"],
       },
       { name: "option.title", select: ".form-selector-title", props: typeProps },
@@ -138,7 +138,7 @@ export function buy(): Page {
         into: ".colornav-items, .rc-dimension-colornav ul, .rc-dimension-colornav",
         select: ".colornav-link",
         stateOn: "#cui-swatch",
-        props: ["outline-style", "outline-width", "outline-color", "outline-offset", "border-top-color"],
+        props: [...focusProps, "border-top-color"],
         states: ["focus-visible"],
       },
       { name: "accordion.item", select: ".rc-accordion-item", props: boxProps, box: true },

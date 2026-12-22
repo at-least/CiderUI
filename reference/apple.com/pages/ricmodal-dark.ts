@@ -1,4 +1,4 @@
-import { blurProps, type Page } from "../spec.ts";
+import { blurProps, focusProps, type Page } from "../spec.ts";
 
 // Its panel is the larger kind (l2-modal, 1260px), so its colors alone are read. Its scrim is on the layer
 // itself here, its ::after empty. Read only.
@@ -33,7 +33,7 @@ export function ricmodalDark(): Page {
         name: "close.icon-states",
         select: M + " .ric-modal-close-icon",
         stateOn: M + " .ric-modal-close-button",
-        props: ["background-color", "color", "outline-style", "outline-color", "outline-width", "outline-offset"],
+        props: ["background-color", "color", ...focusProps],
         states: ["hover", "active", "focus-visible"],
       },
     ],

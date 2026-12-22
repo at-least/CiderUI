@@ -1,18 +1,8 @@
-import { blurProps, motionProps, type Page } from "../spec.ts";
+import { blurProps, focusProps, motionProps, type Page, spaceProps } from "../spec.ts";
 
 // It steps at the marketing pages' widths, 1069 and 735px. Read only.
 export function ricmodal(): Page {
   const modal = "#trade-in-modal";
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
 
   return {
     url: "https://www.apple.com/iphone/",
@@ -61,14 +51,14 @@ export function ricmodal(): Page {
       {
         name: "container",
         select: modal + " .ric-modal-overlay-container",
-        props: [...space, "display", "align-items", "justify-content", "min-height", "box-sizing"],
+        props: [...spaceProps, "display", "align-items", "justify-content", "min-height", "box-sizing"],
         box: true,
       },
       {
         name: "overlay",
         select: modal + " .ric-modal-overlay",
         props: [
-          ...space,
+          ...spaceProps,
           "width",
           "max-width",
           "border-top-left-radius",
@@ -88,11 +78,17 @@ export function ricmodal(): Page {
       {
         name: "content",
         select: modal + " .ric-modal-content-wrapper",
-        props: [...space, "background-color", "color", "border-top-left-radius"],
+        props: [...spaceProps, "background-color", "color", "border-top-left-radius"],
         box: true,
         position: true,
       },
-      { name: "viewport", select: modal + " .ric-modal-viewport-content", props: space, box: true, position: true },
+      {
+        name: "viewport",
+        select: modal + " .ric-modal-viewport-content",
+        props: spaceProps,
+        box: true,
+        position: true,
+      },
       {
         name: "close.wrapper",
         select: modal + " .ric-modal-close-button-wrapper",
@@ -120,7 +116,7 @@ export function ricmodal(): Page {
         props: [
           "width",
           "height",
-          ...space,
+          ...spaceProps,
           "display",
           "align-items",
           "justify-content",
@@ -162,7 +158,7 @@ export function ricmodal(): Page {
         name: "close.icon-states",
         select: modal + " .ric-modal-close-icon",
         stateOn: modal + " .ric-modal-close-button",
-        props: ["background-color", "color", "outline-style", "outline-color", "outline-width", "outline-offset"],
+        props: ["background-color", "color", ...focusProps],
         states: ["hover", "active", "focus-visible"],
       },
     ],

@@ -1,4 +1,4 @@
-import { animationProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
+import { animationProps, focusProps, motionProps, type Page, spaceProps, typeProps } from "../spec.ts";
 
 // The page is read with its locale banner above the nav (135px), which the opened menu covers.
 export function flyoutPhone(): Page {
@@ -7,16 +7,6 @@ export function flyoutPhone(): Page {
   const group = fly + " .globalnav-submenu-group:nth-child(2)";
   const row = "#globalnav .globalnav-link-mac";
   const back = "#globalnav .globalnav-menuback";
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
   const shown = ["opacity", "visibility", "transform"];
 
   return {
@@ -37,7 +27,7 @@ export function flyoutPhone(): Page {
         hoveredMs: 900,
         animations: "#globalnav .globalnav-item-mac",
         select: row + " .globalnav-link-chevron",
-        props: ["display", "width", "height", ...space, "color", ...shown, ...animationProps, ...motionProps],
+        props: ["display", "width", "height", ...spaceProps, "color", ...shown, ...animationProps, ...motionProps],
         keyframes: true,
         box: true,
         position: true,
@@ -85,14 +75,14 @@ export function flyoutPhone(): Page {
       {
         name: "flyout.scroll",
         select: fly + " .globalnav-flyout-scroll-container",
-        props: ["height", "overflow-y", ...space],
+        props: ["height", "overflow-y", ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "flyout.content",
         select: fly + " .globalnav-flyout-content",
-        props: [...space, "display", "flex-direction"],
+        props: [...spaceProps, "display", "flex-direction"],
         box: true,
         position: true,
       },
@@ -102,55 +92,55 @@ export function flyoutPhone(): Page {
         props: ["background-color", "overflow-y", "height"],
         box: true,
       },
-      { name: "group.elevated", select: elevated, props: [...space, "max-width"], box: true, position: true },
-      { name: "group", select: group, props: [...space, "max-width"], box: true, position: true },
+      { name: "group.elevated", select: elevated, props: [...spaceProps, "max-width"], box: true, position: true },
+      { name: "group", select: group, props: [...spaceProps, "max-width"], box: true, position: true },
       { name: "header.elevated", select: elevated + " .globalnav-submenu-header", props: ["display"] },
       {
         name: "header",
         select: group + " .globalnav-submenu-header",
-        props: [...typeProps, ...space, ...shown],
+        props: [...typeProps, ...spaceProps, ...shown],
         box: true,
         position: true,
       },
       {
         name: "item.elevated",
         select: elevated + " .globalnav-submenu-list-item-elevated",
-        props: [...typeProps, ...space, ...shown, "transition-delay"],
+        props: [...typeProps, ...spaceProps, ...shown, "transition-delay"],
         box: true,
         position: true,
       },
       {
         name: "item.elevated2",
         select: elevated + " .globalnav-submenu-list-item-elevated:nth-child(2)",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
       {
         name: "item.after",
         select: elevated + " .globalnav-submenu-list-item",
-        props: [...typeProps, ...space],
+        props: [...typeProps, ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "item",
         select: group + " .globalnav-submenu-list-item",
-        props: [...typeProps, ...space],
+        props: [...typeProps, ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "item2",
         select: group + " .globalnav-submenu-list-item:nth-child(2)",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
       {
         name: "link.elevated",
         select: elevated + " .globalnav-submenu-list-item-elevated .globalnav-submenu-link",
-        props: [...typeProps, ...space, "display", "max-width", ...focusProps, ...motionProps],
+        props: [...typeProps, ...spaceProps, "display", "max-width", ...focusProps, ...motionProps],
         box: true,
         position: true,
         states: ["hover", "focus-visible"],
@@ -158,7 +148,7 @@ export function flyoutPhone(): Page {
       {
         name: "link",
         select: group + " .globalnav-submenu-link",
-        props: [...typeProps, ...space, "display", "max-width", ...motionProps],
+        props: [...typeProps, ...spaceProps, "display", "max-width", ...motionProps],
         box: true,
         position: true,
         states: ["hover"],
@@ -187,7 +177,7 @@ export function flyoutPhone(): Page {
         props: [
           "width",
           "height",
-          ...space,
+          ...spaceProps,
           "color",
           "opacity",
           "background-color",
