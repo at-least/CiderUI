@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { Key, remote } from "webdriverio";
 import type { PageReading } from "../../reference/press/ios.ts";
 import { iosPress } from "../../reference/press/ios-records.ts";
@@ -299,11 +300,39 @@ export async function openSafari(_held: HeldScreen, session: Session, bound: Com
   return openWebDriver(bound, { capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone });
 }
 
+// WebdriverIO signals the session's safaridriver and does not wait for its end, and starts no second one while it runs:
+// the next case's session was refused with "There is already a Safaridriver instance running"
 async function endSession(browser: Browser): Promise<void> {
+  const driver = browser.capabilities["wdio:driverPID"];
   // a session safaridriver no longer answers is no failure of its own: the case's failure names what ended it
   await browser.deleteSession().catch((error: unknown) => {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
+  if (driver === undefined) {
+    return;
+  }
+  const signalled = performance.now();
+  while (runs(driver)) {
+    if (performance.now() - signalled > driverEndBound) {
+      console.error(
+        `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after its session ended`,
+      );
+      return;
+    }
+    await setTimeout(20);
+  }
+}
+
+// ms given to a signalled safaridriver, which has nothing to do but close its port
+const driverEndBound = 10_000;
+
+function runs(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function messageOf(error: unknown): string {

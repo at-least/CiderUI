@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { homedir } from "node:os";
@@ -576,6 +577,34 @@ test("on the iPhone each case reads in a session of its own, so a finger one cas
     driver.log.map((line) => line.replace(/\d+-s/g, "s")),
     ["made s1", "s1 actions, finger up before", "ended s1", "made s2", "s2 actions, finger up before", "ended s2"],
   );
+});
+
+test("the next case's session is opened once the last one's safaridriver has ended, as WebdriverIO starts no second", async (t) => {
+  const driver = await standInDriver(t);
+  // a program that ends a while after it is told to, as safaridriver does
+  const slowToEnd =
+    'process.on("SIGTERM", () => setTimeout(() => process.exit(0), 300)); setInterval(() => {}, 1000); console.log("up")';
+  let last: ChildProcess | undefined;
+  t.after(() => last?.kill("SIGKILL"));
+  const open = async (): Promise<Browser> => {
+    if (last?.exitCode === null && last.signalCode === null) {
+      throw new Error(`the driver of the session before still runs, pid ${String(last.pid)}`);
+    }
+    const child = spawn(process.execPath, ["-e", slowToEnd], { stdio: ["ignore", "pipe", "inherit"] });
+    last = child;
+    await once(child.stdout, "data");
+    const browser = await driver.open(5000)();
+    assert.ok(child.pid !== undefined, "the stand-in of safaridriver did not start");
+    browser.capabilities["wdio:driverPID"] = child.pid;
+    return browser;
+  };
+  const failures: string[] = [];
+  const cases = ["first", "second"].map((label) => ({ label, read: async () => Promise.resolve() }));
+  await readEachCase(open, "one each", cases, (label, message) => {
+    failures.push(`${label}: ${message}`);
+  });
+  assert.deepEqual(failures, []);
+  assert.equal(driver.log.filter((line) => line.startsWith("ended ")).length, 2);
 });
 
 test("a window of another size is the screen's refusal on the Mac, and on the iPhone, whose window is its own, an error", async (t) => {
