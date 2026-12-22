@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
 import { isObject, readsIn } from "../records.ts";
-import { fillPath, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
+import { fillPath, pageCall, recordsDir, save, wrongPage } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
@@ -160,10 +160,7 @@ async function run(name: string, spec: Spec): Promise<unknown> {
       const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
       return JSON.parse(readFileSync(await download.path(), "utf8"));
     }
-    return unwrap(
-      name,
-      JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`))),
-    );
+    return JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`)));
   } finally {
     await context.close();
   }

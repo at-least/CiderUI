@@ -7,8 +7,9 @@ import type { Probe, Spec } from "./pages.ts";
 const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
-// the function alone, as the page holds it for the digest a result carries: the file assigns it to a global of its name,
-// so no linter reads it as a function declared and never called
+// the function alone, as the page holds it for the digest a result carries, which is of the reader's text with
+// hand-back.js's after it: the file assigns it to a global of its name, so no linter reads it as a function declared and
+// never called
 function readerText(file: string): string {
   const text = readFileSync(join(here, file), "utf8");
   const assigned = /^globalThis\.(\w+) = (async function \1\([\s\S]*\});\n$/.exec(text);
@@ -22,34 +23,33 @@ function readerText(file: string): string {
 
 export const probeReader = readerText("reader.js");
 export const tokensReader = readerText("tokens.js");
+export const handBack = readerText("hand-back.js");
 
 export function specGiven(spec: Spec): readonly Probe[] | { prefixes: readonly string[]; exclude: readonly string[] } {
   return "tokens" in spec ? spec.tokens : spec.probes;
 }
 
-// as the page's canon() writes it (Array.prototype.sort's UTF-16 order)
+// as hand-back.js's canon() writes it (Array.prototype.sort's UTF-16 order)
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(canonical).join(",")}]`;
   }
   if (typeof value === "object" && value !== null) {
-    const entries = Object.entries(value)
-      .filter(([, v]) => v !== undefined)
-      .toSorted(([a], [b]) => Number(a > b) - Number(a < b));
+    const entries = Object.entries(value).toSorted(([a], [b]) => Number(a > b) - Number(a < b));
     return `{${entries.map(([key, v]) => `${JSON.stringify(key)}:${canonical(v)}`).join(",")}}`;
   }
   return JSON.stringify(value);
 }
 
-// as the page's sha() gives it
+// as hand-back.js's sha() gives it
 export function digest(text: string): number[] {
   return [...createHash("sha256").update(text, "utf8").digest()];
 }
 
 export function pageCall(name: string, spec: Spec): string {
   return "tokens" in spec
-    ? `(${tokensReader})(${JSON.stringify(spec.tokens)}, ${JSON.stringify(`${name}.json`)})`
-    : `(${probeReader})(${JSON.stringify(spec.probes)})`;
+    ? `(${tokensReader})(${JSON.stringify(spec.tokens)}, ${JSON.stringify(`${name}.json`)}, ${handBack})`
+    : `(${probeReader})(${JSON.stringify(spec.probes)}, ${handBack})`;
 }
 
 // an id is six digits or more, not a fraction's
@@ -70,13 +70,6 @@ export function wrongPage(name: string, spec: Spec, filled: string, pageURL: str
     return undefined;
   }
   return `${name}: not on ${spec.path} (sent to ${reached.host}${maskPathIDs(reached.pathname)}): sign in again (node reference/asc/probe.ts --login)`;
-}
-
-export function unwrap(name: string, handed: unknown): Record<string, unknown> {
-  if (!isObject(handed) || !isObject(handed["result"]) || handed["sha256"] === undefined) {
-    throw new Error(`${name}: the reader handed back no result and sha256`);
-  }
-  return { ...handed["result"], sha256: handed["sha256"] };
 }
 
 export function fillPath(path: string, ids: Readonly<Record<string, string>>, idsFile: string): string {
@@ -117,8 +110,8 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   if (!same(result["probesDigest"], digest(canonical(specGiven(spec))))) {
     fails.push(`the page was given other ${kind} than pages.ts's ${name}`);
   }
-  if (!same(result["readerDigest"], digest(tokens ? tokensReader : probeReader))) {
-    fails.push(`the page ran another reader than ${tokens ? "tokens.js" : "reader.js"}`);
+  if (!same(result["readerDigest"], digest((tokens ? tokensReader : probeReader) + handBack))) {
+    fails.push(`the page ran another reader than ${tokens ? "tokens.js" : "reader.js"} with hand-back.js`);
   }
   if (!/^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/.test(shown(result["browser"]))) {
     fails.push(

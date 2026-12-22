@@ -10,6 +10,7 @@ import {
   canonical,
   digest,
   fillPath,
+  handBack,
   holdsIDOrAddress,
   maskPathIDs,
   pageCall,
@@ -22,7 +23,6 @@ import {
   specGiven,
   tokensReader,
   tokensRecord,
-  unwrap,
   verify,
   wrongPage,
 } from "./asc.ts";
@@ -45,12 +45,12 @@ function handed(spec: Spec, path: string, key: string, read: unknown, reader: st
     date: "2026-10-24T03:56:03.339Z",
     [key]: read,
     probesDigest: digest(canonical(specGiven(spec))),
-    readerDigest: digest(reader),
+    readerDigest: digest(reader + handBack),
   };
   return { ...result, sha256: digest(canonical(result)) };
 }
 
-test("canonical sorts keys as the page's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
+test("canonical sorts keys as hand-back.js's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
   assert.equal(
     canonical({ b: [1, { d: "x", c: null }], a: "é", "\u{1F600}": 1, "￿": 2 }),
     '{"a":"é","b":[1,{"c":null,"d":"x"}],"\u{1F600}":1,"￿":2}',
@@ -90,7 +90,7 @@ test("a result is refused for each thing wrong with it", () => {
   const bad = handed(probeSpec, "/apps/123456/other", "probes", { title: null, leak: "user@example.com" }, "other");
   assert.deepEqual(verify("overview", probeSpec, bad), {
     fails: [
-      "the page ran another reader than reader.js",
+      "the page ran another reader than reader.js with hand-back.js",
       "read on /apps/123456/other, not /apps/<app>/overview",
       "title matched nothing",
       "it holds what may be the account's: an id or an address",
@@ -136,8 +136,14 @@ test("the page is given the spec's probes or tokens with the reader's own text",
     'not so: pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`)',
   );
   const call = pageCall("tokens", specs["tokens"] ?? probeSpec);
-  assert.ok(call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json")`), call);
-  assert.ok(probeReader.startsWith("async function reader(probes) {") && probeReader.endsWith("}"), probeReader);
+  assert.ok(
+    call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json", ${handBack})`),
+    call,
+  );
+  assert.ok(
+    probeReader.startsWith("async function reader(probes, handBack) {") && probeReader.endsWith("}"),
+    probeReader,
+  );
 });
 
 test("a record holds the probes its readers read, and refuses one the result lacks", () => {
@@ -240,14 +246,6 @@ test("a page the sign-in sent elsewhere is named with its ids masked, never an i
     ),
     "apps: not on /apps/<app>/overview (sent to idmsa.apple.com/teams/<team>/apps/<app>): sign in again (node reference/asc/probe.ts --login)",
   );
-});
-
-test("the reader's output is its result with its sha256 beside it, or refused", () => {
-  assert.deepEqual(unwrap("a", { result: { path: "/a" }, sha256: [1] }), { path: "/a", sha256: [1] });
-  assert.throws(() => unwrap("a", { result: { path: "/a" } }), {
-    message: "a: the reader handed back no result and sha256",
-  });
-  assert.throws(() => unwrap("a", { sha256: [1] }), { message: "a: the reader handed back no result and sha256" });
 });
 
 test("a result that fails is no record, one that passes its readers' record, one nobody reads none", () => {

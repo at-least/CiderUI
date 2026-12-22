@@ -1,18 +1,4 @@
-globalThis.reader = async function reader(probes) {
-  const byCodeUnit = (a, b) => Number(a > b) - Number(a < b);
-  const canon = (x) => {
-    if (Array.isArray(x)) {
-      return `[${x.map(canon).join(",")}]`;
-    }
-    if (x && typeof x === "object") {
-      return `{${Object.keys(x)
-        .toSorted(byCodeUnit)
-        .map((k) => `${JSON.stringify(k)}:${canon(x[k])}`)
-        .join(",")}}`;
-    }
-    return JSON.stringify(x);
-  };
-  const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))];
+globalThis.reader = async function reader(probes, handBack) {
   const name = (e) => {
     const cls = [...e.classList].slice(0, 3).join(" ");
     const role = e.getAttribute("role");
@@ -52,20 +38,5 @@ globalThis.reader = async function reader(probes) {
       ...(p.box ? { box: { width: Number(r.width.toFixed(3)), height: Number(r.height.toFixed(3)) } } : {}),
     };
   }
-  const result = {
-    path: location.pathname
-      .replace(/\d{6,}/g, "<app>")
-      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<team>"),
-    window: [innerWidth, innerHeight, devicePixelRatio],
-    browser: await (async () => {
-      const ua = await navigator.userAgentData.getHighEntropyValues(["fullVersionList"]);
-      const chrome = ua.fullVersionList.find((b) => b.brand === "Google Chrome");
-      return `chrome ${chrome.version} on ${{ macOS: "darwin", Linux: "linux", Windows: "win32" }[ua.platform] ?? ua.platform}`;
-    })(),
-    date: new Date().toISOString(),
-    probes: read,
-    probesDigest: await sha(canon(probes)),
-    readerDigest: await sha(reader.toString()),
-  };
-  return { result, sha256: await sha(canon(result)) };
+  return await handBack("probes", read, probes, reader);
 };
