@@ -41,6 +41,7 @@ import {
   modeOf,
   parseResult,
   recordedTables,
+  recordOf,
   recordText,
   resultsDir,
   sample,
@@ -207,10 +208,14 @@ async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Pr
 async function main(args: readonly string[]): Promise<boolean> {
   const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
   switch (step) {
-    case "run":
-      return runOn(browserOf(browser), modeOf(mode ?? ""), args);
-    case "analyze":
-      return reanalyze(browserOf(browser), modeOf(mode ?? ""));
+    case "run": {
+      const record = recordOf(browserOf(browser), modeOf(mode ?? ""));
+      return runOn(record.browser, record.mode, args);
+    }
+    case "analyze": {
+      const record = recordOf(browserOf(browser), modeOf(mode ?? ""));
+      return reanalyze(record.browser, record.mode);
+    }
     case "derive":
       return derive();
     case "tables":

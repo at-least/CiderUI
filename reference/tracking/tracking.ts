@@ -53,6 +53,15 @@ export const tolerance = 0.003;
 // text (the table averages two weights and two browsers; at 56px 0.0015em is 0.08px a character)
 const verifyTolerance = 0.0015;
 
+export const browsers = ["safari", "ios", "chrome", "chromium", "firefox"] as const;
+export type BrowserName = (typeof browsers)[number];
+
+// read on Linux, in the image scripts/pw.ts names: the records' control
+export const linuxBrowsers: readonly BrowserName[] = ["chromium", "firefox"];
+
+// verify judges the kit's stack where it draws Apple's font, which it does in no browser on Linux
+const verifyBrowsers = browsers.filter((browser) => !linuxBrowsers.includes(browser));
+
 export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
   const match = /--cui-font:\s*([^;]+);/.exec(tokensCSS);
   // one line, as a result's keys hold it, however the stylesheet's layout breaks it
@@ -275,12 +284,6 @@ export function analyzeInter(label: string, measured: Result): Analysis {
   return { pass: drew, report: out };
 }
 
-export const browsers = ["safari", "ios", "chrome", "chromium", "firefox"] as const;
-export type BrowserName = (typeof browsers)[number];
-
-// read on Linux, in the image scripts/pw.ts names: the records' control
-export const linuxBrowsers: readonly BrowserName[] = ["chromium", "firefox"];
-
 export function browserOf(named: string | undefined): BrowserName {
   const browser = browsers.find((one) => one === named);
   if (browser === undefined) {
@@ -307,6 +310,20 @@ export interface RecordName {
   readonly mode: Mode;
 }
 
+function modeRefusal(browser: BrowserName, mode: Mode): string | undefined {
+  return mode !== "verify" || verifyBrowsers.includes(browser)
+    ? undefined
+    : `${browser} has no verify: it is read on Linux, where no font of the kit's stack is Apple's, so its widths say nothing of ciderui's letter-spacing; the browsers of verify are ${verifyBrowsers.join(", ")}`;
+}
+
+export function recordOf(browser: BrowserName, mode: Mode): RecordName {
+  const refusal = modeRefusal(browser, mode);
+  if (refusal !== undefined) {
+    throw new Error(`tracking: ${refusal}`);
+  }
+  return { name: `${browser}-${mode}`, browser, mode };
+}
+
 export function recordName(file: string): RecordName {
   const browser = browsers.find((one) => file.startsWith(`${one}-`));
   const mode = modes.find((one) => file === `${String(browser)}-${one}.json`);
@@ -314,6 +331,10 @@ export function recordName(file: string): RecordName {
     throw new Error(
       `reference/tracking/results/${file}: not a record's name, <browser>-<mode>.json, the browser one of ${browsers.join(", ")} and the mode one of ${modes.join(", ")}: rename it, or take it out of the folder`,
     );
+  }
+  const refusal = modeRefusal(browser, mode);
+  if (refusal !== undefined) {
+    throw new Error(`reference/tracking/results/${file}: ${refusal}: take it out of the folder`);
   }
   return { name: `${browser}-${mode}`, browser, mode };
 }

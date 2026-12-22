@@ -23,6 +23,7 @@ import {
   recordedTables,
   recordName,
   recordNames,
+  recordOf,
   recordText,
   resultsDir,
   scale,
@@ -300,6 +301,25 @@ test("a mode is one of the three, never a default", () => {
   assert.equal(modeOf("inter"), "inter");
   assert.throws(() => modeOf(""), { message: "no mode: one of measure, verify, inter" });
   assert.throws(() => modeOf("tables"), { message: "mode tables: one of measure, verify, inter" });
+});
+
+test("verify is refused in a browser read on Linux, before the browser is opened, and so is its record", () => {
+  const refusal = (browser: string): string =>
+    `${browser} has no verify: it is read on Linux, where no font of the kit's stack is Apple's, so its widths say nothing of ciderui's letter-spacing; the browsers of verify are safari, ios, chrome`;
+  for (const browser of ["chromium", "firefox"] as const) {
+    assert.throws(() => recordOf(browser, "verify"), { message: `tracking: ${refusal(browser)}` });
+    assert.throws(() => recordName(`${browser}-verify.json`), {
+      message: `reference/tracking/results/${browser}-verify.json: ${refusal(browser)}: take it out of the folder`,
+    });
+    assert.equal(recordOf(browser, "inter").name, `${browser}-inter`);
+  }
+  for (const browser of ["safari", "ios", "chrome"] as const) {
+    assert.equal(recordOf(browser, "verify").name, `${browser}-verify`);
+  }
+  // a browser opened would add its own words, or its report, to these
+  const probe = join(import.meta.dirname, "probe.ts");
+  const ran = spawnSync(process.execPath, [probe, "run", "chromium", "verify"], { encoding: "utf8" });
+  assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `tracking: ${refusal("chromium")}\n`]);
 });
 
 test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {
