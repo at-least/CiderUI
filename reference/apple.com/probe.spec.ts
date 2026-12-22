@@ -106,3 +106,34 @@ test("a hover with no scroll of its own is at the page's top, wherever the probe
   ]);
   expect(read).toMatchObject({ hovered: { styles: { color: "rgb(4, 5, 6)" }, matches: { ":hover": true } } });
 });
+
+test("a state forced on a shadow root's host is read at its end inside that root and the root in it", async ({
+  browser,
+}) => {
+  const body = `<style>#host { color: rgb(1, 2, 3) } #host:hover { color: rgb(4, 5, 6) }</style>
+  <div id="host"><template shadowrootmode="open">
+    <style>#inner { transition: color 5s linear }</style>
+    <div id="inner"><template shadowrootmode="open">
+      <style>
+        span { background-color: rgb(1, 2, 3); transition: background-color 5s linear }
+        :host-context(#host:hover) span { background-color: rgb(4, 5, 6) }
+      </style>
+      <span>in</span>
+    </template></div>
+  </template></div>`;
+  const read = await readAt900(browser, body, [
+    {
+      name: "in",
+      select: "#host >>> #inner >>> span",
+      stateOn: "#host",
+      props: ["color", "background-color"],
+      states: ["hover"],
+    },
+  ]);
+  expect(read).toMatchObject({
+    in: {
+      styles: { color: "rgb(1, 2, 3)", "background-color": "rgb(1, 2, 3)" },
+      states: { hover: { color: "rgb(4, 5, 6)", "background-color": "rgb(4, 5, 6)" } },
+    },
+  });
+});

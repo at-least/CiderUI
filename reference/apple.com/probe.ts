@@ -147,15 +147,20 @@ const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestA
 
 const still = `*, *::before, *::after { transition: none !important; }`;
 
-// a document's style does not reach into a shadow root: one there too
-const stillInShadow = `() => {
+// a document's style does not reach into a shadow root: one too in each root around the element read and the one the state
+// is forced on, as a color passes down from the outer to the inner
+const stillInShadow = `(css) => {
   const walk = ${walk};
-  const root = walk(document, '[data-cui-state]').getRootNode();
-  if (root === document) return;
-  const still = document.createElement('style');
-  still.textContent = '*, *::before, *::after { transition: none !important; }';
-  still.setAttribute('data-cui-still', '');
-  root.append(still);
+  const shadows = new Set();
+  for (const tag of ['[data-cui-probe]', '[data-cui-state]']) {
+    for (let root = walk(document, tag).getRootNode(); root !== document; root = root.host.getRootNode()) shadows.add(root);
+  }
+  for (const root of shadows) {
+    const style = document.createElement('style');
+    style.textContent = css;
+    style.setAttribute('data-cui-still', '');
+    root.append(style);
+  }
 }`;
 
 // flushed before the still style goes, or the state's last change starts a transition a later probe reads in flight
@@ -523,7 +528,7 @@ class Reading {
         e.setAttribute("data-cui-still", "");
       }
     });
-    await call(frame, stillInShadow, null);
+    await call(frame, stillInShadow, still);
     const states: Record<string, unknown> = {};
     for (const state of probe.states ?? []) {
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
