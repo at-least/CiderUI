@@ -1,0 +1,77 @@
+https://github.com/at-least/CiderUI/actions/runs/51182229882
+-- Linux
+ciderui: audit failed after 0s: all it printed: /home/runner/.cache/onegate/failures/gate-3328-29ba1d6d/CiderUI-2026-12-22-221308-AF96.txt
+onegate test --all --note ended with exit status 1
+the whole output of each program that failed, whose path a line of this note names under /home/runner/.cache/onegate/failures, is in this run's artifact failures-Linux
+-- its last lines
+ers
+gate: building the container's image from onegate.Dockerfile, every line of it run anew; its output is shown if it fails
+gate: the container's image is built from onegate.Dockerfile (83s)
+gate: every step runs in a container of its own, gate-3328-29ba1d6d, made from onegate.Dockerfile and gone once it ends
+gate: onegate 0.40.2 runs what /home/runner/work/CiderUI/CiderUI/onegate.json says
+gate: private repositories' names, the workflow of a private repository, the plans' reviews and the commits' trailers were looked at by the gate that started this container
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the files meet the standard (24s)
+ciderui: packages passed (5s)
+ciderui: real-input passed (0s)
+ciderui: playwright-imports passed (0s)
+ciderui: webdriverio-imports passed (0s)
+ciderui: dist passed (1s)
+ciderui: go-last-names passed (1s)
+ciderui: build passed (118s)
+ciderui: test-list passed (1s)
+ciderui: unit: 293 tests of 21 files ran
+ciderui: unit passed (7s)
+ciderui: unit-mac not run here, as it is left to macOS
+ciderui: audit failed after 0s: all it printed: /home/runner/.cache/onegate/failures/gate-3328-29ba1d6d/CiderUI-2026-12-22-221308-AF96.txt
+(6 of the 36 lines printed are left out, 0 of them marked as a failure's)
+domutils: Deeply nested documents overflow the call stack during text extraction - https://github.com/advisories/GHSA-f3vc-4w2g-4762
+domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById() - https://github.com/advisories/GHSA-5pwf-qwq7-cwxj
+domutils: Comparing the positions of deeply nested nodes takes quadratic time - https://github.com/advisories/GHSA-pvqx-4ghw-x6gp
+domutils: Nested feed items multiply media objects in getFeed() - https://github.com/advisories/GHSA-67qx-9g9r-35qr
+fix available via `npm audit fix --force`
+Will install webdriverio@8.46.0, which is a breaking change
+node_modules/domutils
+  cheerio  >=0.13.0
+  Depends on vulnerable versions of cheerio-select
+  Depends on vulnerable versions of domutils
+  Depends on vulnerable versions of htmlparser2
+  node_modules/cheerio
+    webdriverio  >=9.0.0-alpha.0
+    Depends on vulnerable versions of cheerio
+    node_modules/webdriverio
+  cheerio-select  >=1.0.0
+  Depends on vulnerable versions of css-select
+  Depends on vulnerable versions of domutils
+  node_modules/cheerio-select
+  css-select  <=6.0.0
+  Depends on vulnerable versions of domutils
+  node_modules/css-select
+  htmlparser2  3.4.0 - 10.1.0
+  Depends on vulnerable versions of domutils
+  node_modules/htmlparser2
+
+6 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+npm audit ended with exit status 1: an advisory in a package the lockfile pins: a fixed version (package.json's overrides, tried with what needs it) or the reason it stays; npm audit needs the network
+ciderui: acceptance: 169 tests ran, as swift test list lists them
+ciderui: acceptance passed (1s)
+ciderui: console: 15 tests ran, as swift test list lists them
+ciderui: console passed (0s)
+ciderui: icons: 9 tests ran, as swift test list lists them
+ciderui: icons passed (1s)
+ciderui: site: 50 tests ran, as swift test list lists them
+ciderui: site passed (1s)
+ciderui: source-rules: 29 tests ran, as swift test list lists them
+ciderui: source-rules passed (11s)
+ciderui: examples passed (0s)
+ciderui: compile-fail passed (20s)
+ciderui: plugin passed (50s)
+ciderui: browsers: pw: 1415 passed, 0 failed, 1240 skipped in 679.5s; slowest: browser/surfaces/surfaces.spec.ts 219.3s, browser/rules/outline.spec.ts 114.4s, browser/rules/rules.spec.ts 95.5s
+ciderui: browsers: pw: the run's output is /tmp/ciderui-run-8124-2026-12-22T22-14-37-337Z, its caller, arguments and commit in run.json
+ciderui: browsers passed (682s)
+ciderui: linux passed (166s)
+gate: failed at ciderui/audit
+gate: its times are noted on c021e38517cb, refs/notes/gate-times/linux: onegate times compares them
