@@ -1544,6 +1544,7 @@ neutral
 never
 new
 newer
+newest
 newly
 news
 newsroom
@@ -1634,6 +1635,7 @@ paragraph
 paragraphs
 parameter
 parameters
+parse5
 parser
 part
 parts
@@ -1789,6 +1791,7 @@ reported
 reports
 repository
 request
+require
 required
 requires
 rerun
@@ -1997,6 +2000,7 @@ stop
 stops
 store
 stored
+stream
 strict
 string
 strings
