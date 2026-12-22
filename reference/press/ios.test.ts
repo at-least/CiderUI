@@ -72,4 +72,12 @@ test("the control's button matches :hover after the lift on both its pages, wher
       assert.equal(reading.lifted.hover, true, `${name}: no :hover after the lift`);
     }
   }
+  for (const name of ["home", "store"]) {
+    const read = page(name);
+    for (const probe of Object.keys(read.probes)) {
+      for (const reading of readings(read, probe)) {
+        assert.equal(reading.lifted.hover, false, `${reading.html}: :hover after the lift`);
+      }
+    }
+  }
 });
