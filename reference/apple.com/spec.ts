@@ -26,12 +26,8 @@ export function addClass(selector: string, value: string): SetStep {
   return { kind: "addClass", selector, value };
 }
 
-export interface Probe {
+interface ProbeFields {
   readonly name: string;
-  // " >>> " steps into a shadow root
-  readonly select?: string;
-  // for a class the page defines but may not use
-  readonly inject?: string;
   readonly into?: string;
   readonly stateOn?: string;
   readonly frame?: string;
@@ -64,6 +60,19 @@ export interface Probe {
   readonly animations?: string;
   readonly widths?: readonly number[];
 }
+
+interface OnThePage {
+  // " >>> " steps into a shadow root
+  readonly select: string;
+}
+
+interface Added {
+  // for a class the page defines but may not use
+  readonly inject: string;
+}
+
+// an element of the page's, or one the probe adds, or an element inside that
+export type Probe = ProbeFields & ((OnThePage & Partial<Added>) | (Added & Partial<OnThePage>));
 
 export interface Page {
   readonly url: string;

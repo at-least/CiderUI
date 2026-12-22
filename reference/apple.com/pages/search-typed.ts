@@ -8,7 +8,7 @@ import { search } from "./search.ts";
 // width of their own (globalheader.css), its slide's distance aside. Read only.
 export function searchTyped(): Page {
   const fly = "#globalnav-submenu-search";
-  const steps: Probe[] = [
+  const steps: Pick<Probe, "name" | "type" | "click" | "pointer">[] = [
     { name: "i", type: ["i"] },
     { name: "ip", type: ["p"] },
     { name: "iph", type: ["h"] },
