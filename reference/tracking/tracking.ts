@@ -384,11 +384,7 @@ export function recordName(file: string): RecordName {
 
 // every record there is, by the folder's listing, so one added later is held with the rest
 export function recordNames(dir: string): RecordName[] {
-  const files = readdirSync(dir).toSorted();
-  if (files.length === 0) {
-    throw new Error(`${dir}: no record in it`);
-  }
-  return files.map(recordName);
+  return readdirSync(dir).toSorted().map(recordName);
 }
 
 export function analysis(
@@ -494,7 +490,6 @@ export function verifyRecords(dir: string): Recorded[] {
   return names.map(({ name }) => load(dir, name));
 }
 
-// one row a record, each name's worst by analyzeVerify's reckoning
 export function verifyTable(
   records: readonly Recorded[],
   font: { stack: string; families: readonly string[] },

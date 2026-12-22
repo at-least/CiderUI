@@ -234,10 +234,12 @@ test("the verify runs' table refuses a record of another stack by its file's nam
     /^Error: tracking: results\/ios-verify\.json measured no width in /,
   );
   const dir = scratchDirectory(context, "ciderui-tracking-");
-  writeFileSync(join(dir, "ios-measure.json"), "{}");
-  assert.throws(() => verifyRecords(dir), {
+  const refusal = {
     message: `${dir}: no verify record in it: node reference/tracking/probe.ts run <browser> verify writes one`,
-  });
+  };
+  assert.throws(() => verifyRecords(dir), refusal);
+  writeFileSync(join(dir, "ios-measure.json"), "{}");
+  assert.throws(() => verifyRecords(dir), refusal);
 });
 
 test("a record whose date is not as a run writes it is refused", (context) => {
@@ -483,11 +485,6 @@ test("a record is named by its browser and its mode, and a file of another name 
       message: `reference/tracking/results/${file}: not a record's name, <browser>-<mode>.json, the browser one of safari, ios, chrome, chromium, firefox and the mode one of measure, verify, inter: rename it, or take it out of the folder`,
     });
   }
-});
-
-test("a folder of no record is refused", (context) => {
-  const empty = scratchDirectory(context, "ciderui-tracking-");
-  assert.throws(() => recordNames(empty), { message: `${empty}: no record in it` });
 });
 
 test("measure reports each row against its cut and fails when one is off", () => {
