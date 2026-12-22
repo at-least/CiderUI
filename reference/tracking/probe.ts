@@ -1,6 +1,6 @@
 // node reference/tracking/probe.ts <step>, one step a run:
 //
-//	run <browser> <mode>      the mode's script (<mode>.js) in https://www.apple.com/ in the browser, its result written
+//	run <browser> <mode>      the mode's script (<mode>.js, after widths.js) in https://www.apple.com/ in the browser, its result written
 //	                          to results/<browser>-<mode>.json, then analyzed; run by hand, as it changes the record
 //	analyze <browser> <mode>  that analysis of the result written before
 //	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
@@ -69,7 +69,7 @@ function readExpression(mode: Mode): string {
       readFileSync(join(root, interFont)).toString("base64"),
     ],
   };
-  const source = readFileSync(join(here, `${mode}.js`), "utf8");
+  const source = ["widths.js", `${mode}.js`].map((file) => readFileSync(join(here, file), "utf8")).join("\n");
   return `(async () => {\n${source}\nreturn ${mode}(...${JSON.stringify(args[mode]())});\n})()`;
 }
 
