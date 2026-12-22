@@ -5,6 +5,8 @@
     border-radius: 10px;
     overflow: hidden;
     background-color: var(--cui-c-console-card);
+    --cui-console-ground: var(--cui-c-console-card);
+    --cui-console-inset: var(--cui-c-console-neutral-background-primary);
   }
 
   .cui-console-list-row {

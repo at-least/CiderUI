@@ -132,6 +132,35 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "list parts",
+    example: "parts",
+    widths: [1200],
+    checks: [
+      {
+        target: ".cui-console-prose pre",
+        want: kit("a listing in a row on the page's white, as in a card: gray on the list's gray drew no box", {
+          "background-color": "oklch(1 0 0)",
+        }),
+      },
+      {
+        target: ".cui-console-prose blockquote",
+        want: kit("a quote in a row on the page's white, as in a card", { "background-color": "oklch(1 0 0)" }),
+      },
+      {
+        target: ".cui-console-chart-scale",
+        want: kit("a chart's scale in a row on the list's ground, as on a card's", {
+          "background-color": "oklch(0.968 0.001 286.4)",
+        }),
+      },
+      {
+        target: ".cui-console-chart-mark",
+        want: kit("the line round a mark in a row the list's ground, as a card's", {
+          stroke: "oklch(0.968 0.001 286.4)",
+        }),
+      },
+    ],
+  },
+  {
     name: "list dark",
     example: "list",
     dark: true,

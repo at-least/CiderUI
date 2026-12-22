@@ -515,6 +515,38 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
+  Example(console: "list", id: "parts") {
+    [
+      Div(
+        class: ["max-w-md"],
+        children: [
+          ConsoleList(rows: [
+            ConsoleList.Row(
+              title: "nightly-backup",
+              children: [
+                ConsoleProse(children: [
+                  Raw(
+                    reason: "a markdown renderer's HTML",
+                    html:
+                      "<pre><code>exit 1</code></pre><blockquote><p>The disk is full.</p></blockquote>"
+                  )
+                ])
+              ]),
+            ConsoleList.Row(
+              title: "Events",
+              children: [
+                ConsoleChart(
+                  ariaLabel: "Events: 22, peak 14 in one day", peakLabel: { "peak \($0)" },
+                  axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 24"),
+                  bars: [
+                    ConsoleChart.Bar(title: "Oct 22: 8", value: 8),
+                    ConsoleChart.Bar(title: "Oct 24: 14", value: 14),
+                  ])
+              ]),
+          ])
+        ])
+    ]
+  },
   Example(console: "sidebar", id: "menu") {
     [
       Div(
