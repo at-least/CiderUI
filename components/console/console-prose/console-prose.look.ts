@@ -1,4 +1,6 @@
-import { kit, look } from "../../../browser/harness/look.ts";
+import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
+import { analytics } from "../../../reference/asc/records/analytics.ts";
+import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const prose = ".cui-console-prose";
 
@@ -82,25 +84,67 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: `${prose} th`,
+        want: tb(tokens, {
+          "padding-top": "component-Table-anatomy-TH-paddingY",
+          "padding-bottom": "component-Table-anatomy-TH-paddingY",
+          "padding-right": "component-Table-anatomy-TH-paddingX",
+        }),
+      },
+      {
+        target: `${prose} th`,
         want: kit("cui-console-table's column label, flush at the table's start", {
-          "font-size": { 1200: "12px", 641: "12px", 640: "15px", 390: "15px" },
-          "line-height": { 1200: "16px", 641: "16px", 640: "20px", 390: "20px" },
-          "font-weight": { 1200: "600", 641: "600", 640: "500", 390: "500" },
           color: "oklch(0.359 0.012 285.8 / 0.76)",
-          "padding-top": "9px",
           "padding-left": "0px",
           "text-align": "left",
         }),
       },
       {
         target: `${prose} td:last-child`,
-        want: kit("cui-console-table's cell over its divider, flush at the table's end, its lines at the top", {
-          "padding-top": "15px",
-          "padding-left": "8px",
+        want: tb(tokens, {
+          "padding-top": "component-Table-anatomy-TD-variant-size-md-paddingTop",
+          "padding-bottom": "component-Table-anatomy-TD-variant-size-md-paddingBottom",
+          "padding-left": "component-Table-anatomy-TD-paddingX",
+        }),
+      },
+      {
+        target: `${prose} td:last-child`,
+        want: asc(analytics, "table.cell", ["border-bottom-width", "border-bottom-style", "border-bottom-color"]),
+      },
+      {
+        target: `${prose} td:last-child`,
+        want: kit("cui-console-table's cell, flush at the table's end, its lines at the top", {
           "padding-right": "0px",
-          "border-bottom-width": "1px",
-          "border-bottom-color": "oklch(0.359 0.012 285.8 / 0.13)",
           "vertical-align": "top",
+        }),
+      },
+    ],
+  },
+  {
+    name: "console prose table",
+    example: "prose",
+    widths: [1200, 641],
+    checks: [
+      {
+        target: `${prose} th`,
+        want: tb(tokens, {
+          "font-size": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontSize",
+          "line-height": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-lineHeight",
+          "font-weight": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontWeight",
+        }),
+      },
+    ],
+  },
+  {
+    name: "console prose table phone",
+    example: "prose",
+    widths: [640, 390],
+    checks: [
+      {
+        target: `${prose} th`,
+        want: tb(tokens, {
+          "font-size": "component-Table-anatomy-TH-variant-pageScale-mobile-textStyle-fontSize",
+          "line-height": "component-Table-anatomy-TH-variant-pageScale-mobile-textStyle-lineHeight",
+          "font-weight": "component-Table-anatomy-TH-variant-pageScale-mobile-textStyle-fontWeight",
         }),
       },
     ],
