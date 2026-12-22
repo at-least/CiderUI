@@ -6,7 +6,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writ
 import { join } from "node:path";
 import { root } from "../browser/harness/parts.ts";
 
-const zolaVersion = "0.23.6";
+export const zolaVersion = "0.23.6";
 
 interface Asset {
   readonly url: string;

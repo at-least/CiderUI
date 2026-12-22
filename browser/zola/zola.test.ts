@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { fetchZola, verified, zolaAsset, zolaAssets } from "../../scripts/zola.ts";
+import { fetchZola, verified, zolaAsset, zolaAssets, zolaVersion } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
@@ -436,11 +436,15 @@ test("the components write the examples the theme alone writes", async () => {
 });
 
 test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", async () => {
-  assert.match(read("zola/theme.toml"), /^min_version = "0\.23\.6"$/m);
+  assert.equal(
+    read("zola/theme.toml").match(/^min_version = "([^"]*)"$/m)?.[1],
+    zolaVersion,
+    "zola/theme.toml's min_version is another Zola than scripts/zola.ts's zolaVersion: write one version in both",
+  );
   for (const asset of Object.values(zolaAssets)) {
     assert.match(asset.sha256, /^[0-9a-f]{64}$/);
   }
-  assert.throws(() => zolaAsset("win32-x64"), /no Zola 0\.23\.6 is pinned for win32-x64: add its release archive's/);
+  assert.throws(() => zolaAsset("win32-x64"), /no Zola [\d.]+ is pinned for win32-x64: add its release archive's/);
   const asset = zolaAsset("darwin-arm64");
   assert.throws(() => verified(asset, new Uint8Array([1])), /has sha256 [0-9a-f]{64}, not the pinned cbffbd29/);
   const cache = mkdtempSync(join(scratch, "cache-"));

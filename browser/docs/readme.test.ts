@@ -69,3 +69,28 @@ test("README's package line names the newest tag, so a site copying it gets the 
     `README.md's \`from: "${readmeVersion.join(".")}"\` is older than the tag ${newest.join(".")}: write from: "${newest.join(".")}"`,
   );
 });
+
+test("each version README names is the one the repository takes", () => {
+  const read = (path: string): string => readFileSync(join(root, path), "utf8");
+  const readme = read("README.md");
+  const versions = [
+    {
+      inReadme: /with Swift ([\d.]+) and the standard library/,
+      from: "Package.swift",
+      at: /swift-tools-version: ([\d.]+)/,
+    },
+    { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"tailwindcss": "([\d.]+)"/ },
+    { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"@tailwindcss\/cli": "([\d.]+)"/ },
+    { inReadme: /\(([\d.]+) or later\) in the same look/, from: "zola/theme.toml", at: /^min_version = "([\d.]+)"$/m },
+    { inReadme: /Node\.js (\d+) or later/, from: "onegate.Dockerfile", at: /nodejs\.org\/dist\/v(\d+)\./ },
+  ];
+  for (const { inReadme, from, at } of versions) {
+    const taken = read(from).match(at)?.[1];
+    assert.ok(taken !== undefined, `${from} holds nothing ${String(at)} matches: mend the pattern of this test`);
+    assert.equal(
+      readme.match(inReadme)?.[1],
+      taken,
+      `README.md's version at ${String(inReadme)} is not ${from}'s: write ${taken}`,
+    );
+  }
+});

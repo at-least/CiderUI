@@ -1747,6 +1747,7 @@ read
 reader
 readers
 reading
+readme
 reads
 real
 reason
@@ -2061,6 +2062,7 @@ tbody
 team
 tel
 tell
+tells
 templates
 ten
 term
@@ -2194,6 +2196,7 @@ variant
 verdict
 verify
 version
+versions
 view
 viewer
 viewport
