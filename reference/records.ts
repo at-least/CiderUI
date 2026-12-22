@@ -9,8 +9,8 @@ export interface Reads {
 }
 
 const importLine = /import \{([^}]*)\} from "([^"]*)"/g;
-const recordCall = /record\(\s*(\w+),\s*"([^"]+)"/g;
-const ascCall = /asc\(\s*(\w+),\s*"([^"]+)"/g;
+const recordCall = /\brecord\(\s*(\w+),\s*"([^"]+)"/g;
+const ascCall = /\basc\(\s*(\w+),\s*"([^"]+)"/g;
 const tbCall = /\btb\(\s*\w+,\s*\{([^}]*)\}/g;
 const tbValue = /:\s*"([A-Za-z][\w-]*)"/g;
 const tokenCall = /\btoken\(\s*"([A-Za-z][\w-]*)",?\s*\)/g;

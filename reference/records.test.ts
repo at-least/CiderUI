@@ -46,6 +46,11 @@ look(import.meta.dirname, [{ target: ".a", want: record(h, "button", colors) }])
   }, /asc\(button, …\): import button/);
 });
 
+test("a call of another function whose name ends in record or asc reads no probe", () => {
+  const reads = readsOf("a.look.ts", `prerecord(page, "hero");\ncasc(page, "row");\n`);
+  assert.deepEqual([reads.apple.size, reads.asc.size], [0, 0]);
+});
+
 test("an asc call written across lines is read, and an import of a path that only begins as a record's is none", () => {
   const reads = readsOf(
     "t.look.ts",
