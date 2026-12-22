@@ -1,16 +1,15 @@
-import { kit, look, tb } from "../../../browser/harness/look.ts";
+import { kit, look, record, tb } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const name = "#project";
 const bad = "#url";
 const off = "#dsn";
 const fitted = "fitted (tokens.css, decision 21)";
-const ring = {
-  "outline-style": "solid",
-  "outline-color": "rgb(0, 113, 227)",
-  "outline-width": "2px",
-  "outline-offset": "3px",
-};
+const ring = record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+  state: "focus-visible",
+  at: { 641: 900 },
+});
 
 export const table = look(import.meta.dirname, [
   {
@@ -21,10 +20,7 @@ export const table = look(import.meta.dirname, [
       {
         target: name,
         state: "focus",
-        want: kit(
-          "focused, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the neutral at 0.15 from its edge",
-          ring,
-        ),
+        want: ring,
       },
       {
         target: name,
@@ -86,7 +82,7 @@ export const table = look(import.meta.dirname, [
       {
         target: bad,
         state: "focus",
-        want: kit("an invalid field focused, the same ring: its edge says the error, the ring the focus", ring),
+        want: ring,
       },
       {
         target: off,

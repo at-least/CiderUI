@@ -1,4 +1,5 @@
-import { kit, look } from "../../../browser/harness/look.ts";
+import { kit, look, record } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 
 const disclosure = ".cui-console-disclosure";
 const closed = `${disclosure}:not([open])`;
@@ -96,15 +97,9 @@ export const table = look(import.meta.dirname, [
       {
         target: `${closed} > summary`,
         state: "focus",
-        want: kit(
-          "the summary focused from the keyboard, base.css's ring, as every control's (rule 9), round its line: a control, as a button",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": "3px",
-          },
-        ),
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
+        }),
       },
     ],
   },

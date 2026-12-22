@@ -1,4 +1,5 @@
-import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
+import { asc, kit, look, record, tb } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 import { version } from "../../../reference/asc/records/version.ts";
 
@@ -46,15 +47,14 @@ export const table = look(import.meta.dirname, [
       {
         target: rest,
         state: "focus",
-        want: kit(
-          "the tab focused from the keyboard, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the blue at 0.15; to 640px inside the tab, its row a scroller",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": { 1600: "3px", 1200: "3px", 390: "-2px" },
-          },
-        ),
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width"], { state: "focus-visible" }),
+      },
+      {
+        target: rest,
+        state: "focus",
+        want: kit("the ring 3px off the tab, as every control's (rule 9); to 640px inside it, its row a scroller", {
+          "outline-offset": { 1600: "3px", 1200: "3px", 390: "-2px" },
+        }),
       },
       {
         target: rest,

@@ -1,4 +1,5 @@
-import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
+import { asc, kit, look, record, tb } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 import { button } from "../../../reference/asc/records/button.ts";
 import { hoverButton } from "../../../reference/asc/records/hover-button.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
@@ -537,34 +538,22 @@ export const table = look(import.meta.dirname, [
       {
         target: gray,
         state: "focus",
-        want: kit(
-          "the gray button focused from the keyboard, base.css's ring, as every control's (rule 9): 2px of the accent, 3px off its edge, where the toolkit draws 3px of its role at 0.15 a pixel off, 1.4:1 on white",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": "3px",
-          },
-        ),
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
+        }),
       },
       {
         target: filled,
         state: "focus",
-        want: kit("the filled button's the same ring, the page showing between it and the fill", {
-          "outline-style": "solid",
-          "outline-color": "rgb(0, 113, 227)",
-          "outline-width": "2px",
-          "outline-offset": "3px",
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
         }),
       },
       {
         target: plain,
         state: "focus",
-        want: kit("the plain button's the same ring, round its label alone", {
-          "outline-style": "solid",
-          "outline-color": "rgb(0, 113, 227)",
-          "outline-width": "2px",
-          "outline-offset": "3px",
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
         }),
       },
     ],

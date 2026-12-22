@@ -1,4 +1,5 @@
-import { asc, kit, look, tb, token } from "../../../browser/harness/look.ts";
+import { asc, kit, look, record, tb, token } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { overview1023 } from "../../../reference/asc/records/overview-1023.ts";
 import { overview1024 } from "../../../reference/asc/records/overview-1024.ts";
@@ -87,14 +88,17 @@ export const table = look(import.meta.dirname, [
       {
         target: ".cui-console-sidebar-footer .cui-console-button",
         state: "focus",
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width"], {
+          state: "focus-visible",
+          at: { 1024: 1200 },
+        }),
+      },
+      {
+        target: ".cui-console-sidebar-footer .cui-console-button",
+        state: "focus",
         want: kit(
-          "its button focused from the keyboard, base.css's ring (rule 9) inside the button, its own 2px in: the button starts at the sidebar's edge, where the sheet and the window clip a ring outside it",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": "-2px",
-          },
+          "the ring inside the button, its own 2px in: the button starts at the sidebar's edge, where the sheet and the window clip a ring outside it",
+          { "outline-offset": "-2px" },
         ),
       },
     ],
@@ -461,15 +465,9 @@ export const table = look(import.meta.dirname, [
       {
         target: skip,
         state: "focus",
-        want: kit(
-          "focused, base.css's ring round the filled button, as every control's (rule 9), inside the page's 16px margin",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": "3px",
-          },
-        ),
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
+        }),
       },
     ],
   },

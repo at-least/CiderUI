@@ -1,4 +1,5 @@
-import { kit, look, tb } from "../../../browser/harness/look.ts";
+import { kit, look, record, tb } from "../../../browser/harness/look.ts";
+import { home } from "../../../reference/apple.com/records/home.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const off = "label:nth-child(1)";
@@ -127,15 +128,9 @@ export const table = look(import.meta.dirname, [
         target: `${off} ${box}`,
         state: "focus",
         on: `${off} .cui-console-checkbox-input`,
-        want: kit(
-          "focused from the keyboard, base.css's ring on the box, not round the input no one sees (rule 9), where the toolkit draws 3px of the blue at 0.15",
-          {
-            "outline-style": "solid",
-            "outline-color": "rgb(0, 113, 227)",
-            "outline-width": "2px",
-            "outline-offset": "3px",
-          },
-        ),
+        want: record(home, "button", ["outline-style", "outline-color", "outline-width", "outline-offset"], {
+          state: "focus-visible",
+        }),
       },
     ],
   },
