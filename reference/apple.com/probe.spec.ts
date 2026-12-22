@@ -1,4 +1,5 @@
 import { type Browser, expect, test } from "@playwright/test";
+import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
 import type { Page, Probe } from "./spec.ts";
 
@@ -157,4 +158,15 @@ test("markup a probe adds is gone before the next probe's click, and before what
     clicked: { matches: { "[data-clicked]": true } },
     set: { matches: { ".set": true } },
   });
+});
+
+test("every property a spec reads is one of CSS's, which an attribute is not", async ({ page }) => {
+  const named = Object.entries(specs).flatMap(([name, build]) =>
+    build().probes.flatMap((probe) => (probe.props ?? []).map((prop) => ({ prop, at: `${name}:${probe.name}` }))),
+  );
+  const known = await page.evaluate(
+    (props) => props.filter((prop) => CSS.supports(prop, "initial")),
+    [...new Set(named.map(({ prop }) => prop))],
+  );
+  expect(named.filter(({ prop }) => !known.includes(prop)).map(({ prop, at }) => `${at} ${prop}`)).toEqual([]);
 });

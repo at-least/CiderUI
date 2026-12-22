@@ -187,7 +187,7 @@ export const motionProps: readonly string[] = [
   "transition-duration",
   "transition-timing-function",
 ];
-export const blurProps: readonly string[] = ["backdrop-filter", "-webkit-backdrop-filter"];
+export const blurProps: readonly string[] = ["backdrop-filter"];
 export const linkProps: readonly string[] = ["text-decoration-line", "text-decoration-color", "text-underline-offset"];
 export const focusProps: readonly string[] = ["outline-style", "outline-color", "outline-width", "outline-offset"];
 export const pageProps: readonly string[] = [
