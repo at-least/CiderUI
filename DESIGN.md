@@ -41,7 +41,7 @@ Every component follows these.
 
 3. **Component-local variables.** The block sets its own `--cui-<name>-*` from the contract; a variant overrides the locals and nothing else, so a component nested in another keeps its colors and recoloring one block is one rule on it.
 
-4. **Rules for what is inside sit behind `:where()`**, adding no specificity, so a component placed inside another keeps its own look.
+4. **Rules for what is inside sit behind `:where()`**, adding no specificity, so a component placed inside another keeps its own look. Another component's class is inside too, a class of the component's own is not. Behind `:where()` the sheet's order says which of two rules wins, so a container that gives a component inside it its room hands it a variable that component reads (`--cui-console-sidebar-width`), and never restates the property.
 
 5. **Hover is `@media (hover: hover) { &:hover }`**, so a tapped element does not keep its hover: a tapped element matches `:hover` after the tap in Safari on the iOS simulator and in Chrome and Chromium (`reference/tap/`). Here ciderui departs from apple.com, whose hover stays on a touch screen nearly everywhere (`touch-*:*`, `tap-*:*`).
 

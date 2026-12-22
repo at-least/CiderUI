@@ -26,13 +26,10 @@
         }
       }
 
-      & > .cui-console-sidebar:not(:popover-open) {
-        width: auto;
-
-        & .cui-console-sidebar-header,
-        & .cui-console-sidebar-body {
-          padding-inline: 0;
-        }
+      /* its column's width and the page's margin; an open sheet keeps its own */
+      & > :where(.cui-console-sidebar:not(:popover-open)) {
+        --cui-console-sidebar-width: auto;
+        --cui-console-sidebar-inset: 0px;
       }
     }
   }

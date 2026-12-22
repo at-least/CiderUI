@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
-import { root, sets } from "../harness/parts.ts";
+import { readParts, root, sets } from "../harness/parts.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
 
@@ -150,76 +150,157 @@ test("pill-button's child fallback adds no specificity (rule 4)", () => {
   );
 });
 
-/** `text` with each bracketed group that begins with `opening` made `left`. */
-function withoutGroups(text: string, opening: string, left: string): string {
-  const at = text.indexOf(opening);
-  if (at < 0) {
-    return text;
+/** The first group of `text` that begins with `opening` inside no other bracket: what is before, in and after it. */
+function group(text: string, opening: string): { before: string; inside: string; after: string } | undefined {
+  let depth = 0;
+  let start: number | undefined;
+  for (let at = 0; at < text.length; at += 1) {
+    if (depth === 0 && start === undefined && text.startsWith(opening, at)) {
+      start = at;
+      at += opening.length - 1;
+    }
+    const char = text[at] ?? "";
+    if ("([".includes(char)) {
+      depth += 1;
+    } else if (")]".includes(char)) {
+      depth -= 1;
+      if (depth === 0 && start !== undefined) {
+        return {
+          before: text.slice(0, start),
+          inside: text.slice(start + opening.length, at),
+          after: text.slice(at + 1),
+        };
+      }
+    }
   }
-  let depth = 1;
-  let end = at + opening.length;
-  for (; depth > 0 && end < text.length; end += 1) {
-    const char = text[end] ?? "";
+  return undefined;
+}
+
+function withoutGroups(text: string, opening: string, left: string): string {
+  const found = group(text, opening);
+  return found === undefined ? text : found.before + left + withoutGroups(found.after, opening, left);
+}
+
+/** `text` cut at each character `separator` matches inside no bracket. */
+function cut(text: string, separator: RegExp): string[] {
+  const pieces: string[] = [];
+  let depth = 0;
+  let piece = "";
+  for (const char of text) {
     if ("([".includes(char)) {
       depth += 1;
     } else if (")]".includes(char)) {
       depth -= 1;
     }
+    if (depth === 0 && separator.test(char)) {
+      pieces.push(piece);
+      piece = "";
+    } else {
+      piece += char;
+    }
   }
-  return text.slice(0, at) + left + withoutGroups(text.slice(end), opening, left);
+  return [...pieces, piece].map((one) => one.trim()).filter((one) => one !== "");
 }
 
-// rule 4: past a selector's first element, only a class of the kit's own weighs anything outside :where(); a pseudo-element
-// can stand in none, and * weighs nothing
-function insideWithWeight(css: string): string[] {
-  const preludes = [...withoutCommentsAndStrings(css).matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
-  return preludes.filter((prelude) => {
-    const weightless = withoutGroups(prelude, ":where(", "*");
-    const bare = withoutGroups(withoutGroups(weightless, "[", "#"), "(", "");
-    return (
-      !prelude.startsWith("@") &&
-      prelude.includes(".cui-") &&
-      bare.split(",").some((selector) =>
-        selector
-          .trim()
-          .split(/\s*[\s>+~]\s*/)
-          .slice(1)
-          .some((inside) => !/^(\.cui-.*|\**(::.*|:before|:after)?)$/.test(inside)),
-      )
-    );
+/** The selectors of a list, one with an `:is(…)` as each selector it stands for. */
+function selectorsOf(list: string): string[] {
+  return cut(list, /,/).flatMap((selector) => {
+    const either = group(selector, ":is(");
+    return either === undefined
+      ? [selector]
+      : selectorsOf(either.inside).flatMap((one) => selectorsOf(either.before + one + either.after));
   });
 }
 
-test("an element inside a part matched outside :where() is found, and a class of the kit's or a pseudo-element is not", () => {
+/** The part a class is of: the longest name it begins with, or the part whose stylesheet names it (`cui-console-tab`). */
+function partOf(name: string): string {
+  const parts = readParts();
+  const [named] = parts
+    .filter((part) => name === `cui-${part.name}` || name.startsWith(`cui-${part.name}-`))
+    .toSorted((a, b) => b.name.length - a.name.length);
+  const drawn = named ?? parts.find((part) => read(`${part.dir}/${part.name}.css`).includes(`.${name} {`));
+  return drawn?.name ?? name;
+}
+
+const classesOf = (selector: string): string[] =>
+  [...selector.matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name);
+
+// rule 4: past a selector's first element, only a class of the same part weighs anything outside :where(); a
+// pseudo-element can stand in none, and * weighs nothing
+function insideWithWeight(css: string, of: (name: string) => string): string[] {
+  const preludes = [...withoutCommentsAndStrings(css).matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
+  return preludes.filter(
+    (prelude) =>
+      !prelude.startsWith("@") &&
+      selectorsOf(prelude).some((selector) => {
+        const [first] = classesOf(selector);
+        if (first === undefined) {
+          return false;
+        }
+        return cut(selector, /[\s>+~]/)
+          .slice(1)
+          .map((compound) => withoutGroups(withoutGroups(withoutGroups(compound, ":where(", ""), "[", "[]"), "(", "()"))
+          .some(
+            (weighs) =>
+              !/^\**(::.*|:before|:after)?$/.test(weighs) &&
+              !(weighs.startsWith(".cui-") && classesOf(weighs).every((name) => of(name) === of(first))),
+          );
+      }),
+  );
+}
+
+test("an element inside a part matched outside :where() is found, and a class of the part's own or a pseudo-element is not", () => {
+  // .cui-a and .cui-a-b are of the part a, .cui-b and .cui-b-c of b
+  const of = (name: string): string => name.split("-")[1] ?? "";
   for (const found of [
     ".cui-a>svg",
     ".cui-a svg",
     ".cui-a :where(th,td):first-child",
-    ":where(.cui-a) :where(.cui-b):focus-visible",
+    ":where(.cui-a) :where(.cui-a-b):focus-visible",
     ".cui-a [data-b]",
-    ".cui-a>:not(.cui-b)",
+    ".cui-a>:not(.cui-a-b)",
     ".cui-b,.cui-a>svg",
+    ":is(.cui-a>svg,.cui-b>svg)",
+    ":is(.cui-a,.cui-b) svg",
+    ".cui-a :is(:is(svg),:where(td))",
+    ".cui-a .cui-b",
+    ".cui-a>.cui-b-c:hover",
+    ":where(.cui-a) .cui-b",
+    ":is(.cui-a>.cui-b .cui-b-c,.cui-a)",
+    ".cui-a .cui-a-b.cui-b",
   ]) {
-    assert.deepEqual(insideWithWeight(`@layer components{${found}{color:red}}`), [found]);
+    assert.deepEqual(insideWithWeight(`@layer components{${found}{color:red}}`, of), [found]);
   }
   for (const passed of [
     ".cui-a>:where(svg)",
     ".cui-a :where(:is(th,td):first-child)",
     ".cui-a>*",
     ".cui-a+.cui-a::before",
+    ".cui-a .cui-a-b:not(:hover)",
     ".cui-a :where(td)::before",
     ".cui-a :where(td):before",
     ".cui-a[data-b='c d']:hover",
-    ":where(.cui-a:not(:popover-open)) .cui-b",
+    ".cui-a:has(>.cui-b svg)",
+    ":where(.cui-a:not(:popover-open)) .cui-a-b",
+    ".cui-a>:where(.cui-b)",
+    ":is(.cui-a,.cui-b):hover",
+    ":is(.cui-a .cui-a-b,.cui-b>:where(svg))",
     "table td",
   ]) {
-    assert.deepEqual(insideWithWeight(`${passed}{color:red}`), [], passed);
+    assert.deepEqual(insideWithWeight(`${passed}{color:red}`, of), [], passed);
   }
 });
 
-test("each set matches what is inside a part behind :where() (rule 4)", () => {
+test("a class is of the part whose name it begins with, the longest of them, or of the one whose stylesheet draws it", () => {
+  assert.equal(partOf("cui-console-sidebar-menu-item"), "console-sidebar");
+  assert.equal(partOf("cui-prose"), "prose");
+  assert.equal(partOf("cui-console-tab"), "console-tabs");
+  assert.equal(partOf("cui-headline"), "cui-headline", "a type's class is of no part");
+});
+
+test("each set matches what is inside a part, another part's class too, behind :where() (rule 4)", () => {
   for (const set of sets) {
-    assert.deepEqual(insideWithWeight(read(`dist/${set}.css`)), [], `dist/${set}.css`);
+    assert.deepEqual(insideWithWeight(read(`dist/${set}.css`), partOf), [], `dist/${set}.css`);
   }
 });
 

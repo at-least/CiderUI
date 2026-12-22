@@ -93,7 +93,8 @@
   .cui-console-sidebar {
     display: flex;
     flex-direction: column;
-    width: 15.5rem;
+    /* the width and the inset are the page's grid's where it sets them (console-content.css) */
+    width: var(--cui-console-sidebar-width, 15.5rem);
     color: var(--cui-c-console-neutral-label-primary);
     letter-spacing: normal;
 
@@ -142,7 +143,7 @@
     align-items: center;
     gap: 16px;
     min-height: 1.875rem;
-    padding: 11px 11px 12px;
+    padding: 11px var(--cui-console-sidebar-inset, 11px) 12px;
   }
 
   .cui-console-sidebar-wordmark {
@@ -175,7 +176,7 @@
 
   .cui-console-sidebar-body {
     flex: 1;
-    padding-inline: 11px;
+    padding-inline: var(--cui-console-sidebar-inset, 11px);
   }
 
   .cui-console-sidebar-footer {
