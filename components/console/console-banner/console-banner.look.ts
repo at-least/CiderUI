@@ -149,6 +149,20 @@ export const table = look(import.meta.dirname, [
   },
   { name: "banner colors", example: "colors", widths: [1200, 390], checks: colors },
   {
+    name: "banner of actions alone",
+    example: "actions",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: ".cui-console-banner-actions",
+        want: kit("actions with no words before them on the banner's first line, beside its icon", {
+          "margin-top": "0px",
+          "box-top": "12px",
+        }),
+      },
+    ],
+  },
+  {
     name: "banner forced colors",
     example: "banner",
     forcedColors: true,

@@ -86,6 +86,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
-    margin: 0.5rem 0 0;
+
+    :where(.cui-console-banner-title, .cui-console-banner-body) + & {
+      margin-top: 0.5rem;
+    }
   }
 }
