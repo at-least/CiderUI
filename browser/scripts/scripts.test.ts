@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -261,6 +261,23 @@ test("npm's packages are installed where node_modules is of another lockfile or 
   writeFileSync(join(folder, "package-lock.json"), "2");
   installLocked(folder, install(0));
   assert.deepEqual(installs, ["1", "1", "2"]);
+});
+
+test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
+  for (const [script, words, said] of [
+    ["go-last-names", ["--check"], "no word --check is known: call scripts/go-last-names.sh with none"],
+    ["linux", ["aarch64"], "no word aarch64 is known: call scripts/linux.sh with none"],
+    ["plugin", ["Site"], "no word Site is known: call scripts/plugin.sh with none"],
+    ["compile-fail", ["a", "b"], "b after a: call scripts/compile-fail.sh with one fixture's name"],
+  ] as const) {
+    // no program of a PATH but the shell's own: a script that went on would fail otherwise
+    const ran = spawnSync("/bin/bash", [join(root, "scripts", `${script}.sh`), ...words], {
+      encoding: "utf8",
+      env: { PATH: "" },
+    });
+    assert.equal(ran.status, 2, `${script}: ${ran.stderr}`);
+    assert.ok(ran.stderr.startsWith(`${script}: ${said}`), ran.stderr);
+  }
 });
 
 test("the gate's dist check holds every file of git's that npm run dist writes", () => {
