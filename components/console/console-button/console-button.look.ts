@@ -388,25 +388,6 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
-    name: "icon sizes",
-    example: "icon-sizes",
-    widths: [1200],
-    checks: [
-      {
-        target: '[data-size="sm"]',
-        want: tb(tokens, {
-          "font-size": "component-Button-anatomy-artStart-withoutLabel-controlSize-sm-fontSize",
-        }),
-      },
-      {
-        target: '[data-size="lg"]',
-        want: tb(tokens, {
-          "font-size": "component-Button-anatomy-artStart-withoutLabel-controlSize-lg-fontSize",
-        }),
-      },
-    ],
-  },
-  {
     name: "touch target",
     example: "icon",
     touch: true,

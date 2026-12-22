@@ -216,20 +216,6 @@ let consoleExamples: [Example] = [
         label: "See All", action: .link("#all"), aria: ARIA(disabled: true))
     ]
   },
-  Example(console: "button", id: "icon-sizes") {
-    [
-      Div(
-        class: ["flex", "gap-3"],
-        children: [
-          Button(
-            type: .button, class: [Kit.button, Kit.buttonIcon], aria: ARIA(label: "Copy"),
-            dataset: [DataAttribute(name: "size", value: "sm")], children: [Lucide.copy()]),
-          Button(
-            type: .button, class: [Kit.button, Kit.buttonIcon], aria: ARIA(label: "Copy"),
-            dataset: [DataAttribute(name: "size", value: "lg")], children: [Lucide.copy()]),
-        ])
-    ]
-  },
   Example(console: "card", id: "list") {
     [
       ConsoleCard(

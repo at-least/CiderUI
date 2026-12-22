@@ -782,9 +782,7 @@ export const tokens = {
     "component-Banner-variant-pageScale-desktop-paddingInlineEnd": "30px",
     "component-Banner-variant-pageScale-mobile-minHeight": "46px",
     "component-Banner-variant-pageScale-mobile-paddingInlineEnd": "45px",
-    "component-Button-anatomy-artStart-withoutLabel-controlSize-lg-fontSize": "20px",
     "component-Button-anatomy-artStart-withoutLabel-controlSize-md-fontSize": "16px",
-    "component-Button-anatomy-artStart-withoutLabel-controlSize-sm-fontSize": "13px",
     "component-Button-anatomy-label-variant-variant-plain-minWidth": "0",
     "component-Button-variant-colorRole-brand-effect-default-variant-filled-backgroundColor":
       "oklch(54.2% 0.162 251.9)",

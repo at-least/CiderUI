@@ -135,14 +135,6 @@
   .cui-console-button.cui-console-button-icon {
     padding-inline: 0;
     font-size: 16px;
-
-    &[data-size="sm"] {
-      font-size: 13px;
-    }
-
-    &[data-size="lg"] {
-      font-size: 20px;
-    }
   }
 
   /* not a transparent target round the button: 8px apart, each one's
