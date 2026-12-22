@@ -930,7 +930,7 @@ test("no stylesheet writes a color of its own", () => {
 
 // rule 1; base.css's reduced-motion block overrides every part's transition, whatever its layer or specificity
 test("no stylesheet writes !important, but base.css under reduced motion", () => {
-  const found = css.sheets.flatMap((sheet) => {
+  const found = [{ path: "styles/tokens.css", text: css.tokens }, ...css.sheets].flatMap((sheet) => {
     const still =
       sheet.path === "styles/base.css"
         ? sheet.text.replace(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/, "")
