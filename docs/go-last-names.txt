@@ -1162,7 +1162,6 @@ font
 fonts
 foot
 footer
-footnote
 footnotes
 for
 force
@@ -1389,7 +1388,6 @@ left
 legal
 legend
 length
-less
 let
 lets
 letter
