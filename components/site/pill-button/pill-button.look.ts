@@ -1,3 +1,4 @@
+import { fontStack } from "../../../browser/harness/document.ts";
 import { kit, look, record, type Wanted } from "../../../browser/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { store } from "../../../reference/apple.com/records/store.ts";
@@ -12,8 +13,7 @@ const shape = [...size, ...padding, ...border, "border-top-left-radius", "min-wi
 const tile = [...size, ...padding, "border-top-left-radius", "min-width"];
 
 const stack = kit("the kit's stack, not apple.com's", {
-  "font-family":
-    '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+  "font-family": fontStack,
 });
 
 const flexReason =

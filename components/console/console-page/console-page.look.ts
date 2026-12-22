@@ -1,3 +1,4 @@
+import { fontStack } from "../../../browser/harness/document.ts";
 import { asc, kit, look, tb } from "../../../browser/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
 import { overview640 } from "../../../reference/asc/records/overview-640.ts";
@@ -33,8 +34,7 @@ export const table = look(import.meta.dirname, [
         want: kit(
           "tokens.css's stack, SF on Apple's platforms and Inter elsewhere, where the toolkit names -system-ui first (decision 4)",
           {
-            "font-family":
-              '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+            "font-family": fontStack,
           },
         ),
       },

@@ -1,3 +1,4 @@
+import { fontStack } from "../../../browser/harness/document.ts";
 import { type Input, kit, look, record } from "../../../browser/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { homeTw } from "../../../reference/apple.com/records/home-tw.ts";
@@ -48,8 +49,7 @@ export const table = look(import.meta.dirname, [
       {
         target: link,
         want: kit(asLink, {
-          "font-family":
-            '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+          "font-family": fontStack,
           "font-style": "normal",
           "text-align": "start",
           "vertical-align": "baseline",
@@ -67,8 +67,7 @@ export const table = look(import.meta.dirname, [
       {
         target: post,
         want: kit(asLink, {
-          "font-family":
-            '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+          "font-family": fontStack,
           "font-style": "normal",
           "text-align": "start",
           "vertical-align": "baseline",
@@ -112,8 +111,7 @@ export const table = look(import.meta.dirname, [
       {
         target: link2,
         want: kit(asLink, {
-          "font-family":
-            '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+          "font-family": fontStack,
           "font-style": "normal",
           "text-align": "start",
           "vertical-align": "baseline",
@@ -132,8 +130,7 @@ export const table = look(import.meta.dirname, [
       {
         target: post,
         want: kit(asLink, {
-          "font-family":
-            '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif',
+          "font-family": fontStack,
           "font-style": "normal",
           "text-align": "start",
           "vertical-align": "baseline",
