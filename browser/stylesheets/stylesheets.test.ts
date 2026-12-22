@@ -172,7 +172,7 @@ function withoutGroups(text: string, opening: string, left: string): string {
 // rule 4: past a selector's first element, only a class of the kit's own weighs anything outside :where(); a pseudo-element
 // can stand in none, and * weighs nothing
 function insideWithWeight(css: string): string[] {
-  const preludes = [...css.replace(/\/\*[^]*?\*\//g, "").matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
+  const preludes = [...withoutCommentsAndStrings(css).matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
   return preludes.filter((prelude) => {
     const weightless = withoutGroups(prelude, ":where(", "*");
     const bare = withoutGroups(withoutGroups(weightless, "[", "#"), "(", "");
@@ -217,8 +217,10 @@ test("an element inside a part matched outside :where() is found, and a class of
   }
 });
 
-test("the console set matches what is inside a part behind :where() (rule 4)", () => {
-  assert.deepEqual(insideWithWeight(read("dist/console.css")), [], "dist/console.css");
+test("each set matches what is inside a part behind :where() (rule 4)", () => {
+  for (const set of sets) {
+    assert.deepEqual(insideWithWeight(read(`dist/${set}.css`)), [], `dist/${set}.css`);
+  }
 });
 
 const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";

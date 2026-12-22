@@ -20,7 +20,7 @@
       display: none;
     }
 
-    svg {
+    :where(svg) {
       flex: none;
       width: 14px;
       height: 14px;
@@ -30,7 +30,7 @@
     }
 
     @media (hover: hover) {
-      &:hover svg {
+      &:hover :where(svg) {
         color: var(--cui-c-text-2);
       }
     }
@@ -40,7 +40,7 @@
       line-height: 21px;
       letter-spacing: var(--cui-tracking-17);
 
-      svg {
+      :where(svg) {
         width: 17px;
         height: 17px;
         margin-right: 7.5px;
@@ -48,7 +48,7 @@
     }
   }
 
-  .cui-accordion-item[open] > .cui-accordion-title svg {
+  .cui-accordion-item[open] > .cui-accordion-title :where(svg) {
     transform: scaleY(-1);
   }
 

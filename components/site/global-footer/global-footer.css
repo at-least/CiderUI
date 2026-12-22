@@ -22,11 +22,11 @@
     :where(a:not([class*="cui-"])) {
       color: var(--cui-c-on-footer-link);
       text-decoration-line: none;
+    }
 
-      @media (hover: hover) {
-        &:hover {
-          text-decoration-line: underline;
-        }
+    @media (hover: hover) {
+      :where(a:not([class*="cui-"]):hover) {
+        text-decoration-line: underline;
       }
     }
   }
@@ -57,14 +57,14 @@
     font-weight: 400;
     color: var(--cui-c-on-footer-title);
 
-    label {
+    :where(label) {
       display: flex;
       justify-content: space-between;
       padding: 10px 0;
       cursor: pointer;
     }
 
-    svg {
+    :where(svg) {
       flex: none;
       margin-top: 5px;
       transition: transform 0.32s cubic-bezier(0.4, 0, 0.6, 1);
@@ -78,7 +78,7 @@
     opacity: 0;
     pointer-events: none;
 
-    &:focus-visible + .cui-global-footer-title label {
+    &:focus-visible + .cui-global-footer-title :where(label) {
       outline: var(--cui-focus-ring);
       outline-offset: var(--cui-focus-ring-offset);
     }
@@ -114,7 +114,7 @@
     display: block;
   }
 
-  .cui-global-footer-toggle:checked + .cui-global-footer-title svg {
+  .cui-global-footer-toggle:checked + .cui-global-footer-title :where(svg) {
     transform: scaleY(-1);
   }
 
@@ -137,13 +137,13 @@
       margin: 0 20px 9.6px 0;
       font-weight: 600;
 
-      label {
+      :where(label) {
         display: block;
         padding: 0;
         cursor: auto;
       }
 
-      svg {
+      :where(svg) {
         display: none;
       }
     }
@@ -153,7 +153,7 @@
       margin-right: 20px;
       padding: 0;
 
-      li:not(:last-child) {
+      :where(li:not(:last-child)) {
         margin-bottom: 9.6px;
       }
 
@@ -178,7 +178,7 @@
 
   @media (pointer: coarse) {
     .cui-global-footer-list {
-      li:not(:last-child) {
+      :where(li:not(:last-child)) {
         margin-bottom: 0;
       }
 
@@ -188,7 +188,7 @@
       }
     }
 
-    .cui-global-footer-title label {
+    .cui-global-footer-title :where(label) {
       padding-block: 14px;
     }
   }

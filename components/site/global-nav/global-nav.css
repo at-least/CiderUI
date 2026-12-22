@@ -47,16 +47,16 @@
     color: inherit;
     background-color: transparent;
 
-    > li:has(> .cui-global-nav-wordmark) {
+    > :where(li:has(> .cui-global-nav-wordmark)) {
       margin-right: auto;
     }
 
-    > li:has(> .cui-global-nav-close),
-    > li:has(> .cui-global-nav-link) {
+    > :where(li:has(> .cui-global-nav-close)),
+    > :where(li:has(> .cui-global-nav-link)) {
       display: none;
     }
 
-    > li:has(> .cui-global-nav-link) {
+    > :where(li:has(> .cui-global-nav-link)) {
       flex-basis: 100%;
     }
   }
@@ -121,16 +121,16 @@
     }
   }
 
-  .cui-global-nav-close path {
+  .cui-global-nav-close :where(path) {
     transition: transform 0.24s var(--cui-global-nav-ease);
   }
 
-  .cui-global-nav-close path:first-child {
+  .cui-global-nav-close :where(path:first-child) {
     transform-origin: 9px 5px;
     transform: translate(0.25px, 4.25px) rotate(45deg) scaleX(1.16168);
   }
 
-  .cui-global-nav-close path:last-child {
+  .cui-global-nav-close :where(path:last-child) {
     transform-origin: 9px 12px;
     transform: translate(0.25px, -2.75px) rotate(-45deg) scaleX(1.16168);
   }
@@ -148,7 +148,7 @@
       height 0.45s var(--cui-global-nav-ease),
       background-color 0.45s var(--cui-global-nav-ease);
 
-    > li:has(> .cui-global-nav-wordmark) {
+    > :where(li:has(> .cui-global-nav-wordmark)) {
       order: -3;
       visibility: hidden;
       opacity: 0;
@@ -157,12 +157,12 @@
         visibility 0.24s step-end;
     }
 
-    > li:has(> .cui-global-nav-close) {
+    > :where(li:has(> .cui-global-nav-close)) {
       display: block;
       order: -1;
     }
 
-    > li:has(> .cui-global-nav-link) {
+    > :where(li:has(> .cui-global-nav-link)) {
       display: block;
       margin-top: -1px;
       margin-bottom: -6px;
@@ -170,7 +170,7 @@
   }
 
   @starting-style {
-    .cui-global-nav-list:popover-open .cui-global-nav-close path {
+    .cui-global-nav-list:popover-open .cui-global-nav-close :where(path) {
       transform: none;
     }
   }
@@ -195,11 +195,11 @@
       height: 44px;
       margin-inline: -8px;
 
-      > li:has(> .cui-global-nav-wordmark) {
+      > :where(li:has(> .cui-global-nav-wordmark)) {
         margin-right: 0;
       }
 
-      > li:has(> .cui-global-nav-link) {
+      > :where(li:has(> .cui-global-nav-link)) {
         display: block;
         flex-basis: auto;
       }
