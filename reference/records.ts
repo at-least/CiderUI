@@ -33,13 +33,13 @@ export function readsOf(file: string, text: string): Reads {
   const reads = noReads();
   const imported = {
     apple: new Set<string>(),
-    tokens: new Set<string>(),
     asc: new Set<string>(),
     live: new Set<string>(),
   };
   for (const [, names = "", path = ""] of text.matchAll(importLine)) {
     const source = (["apple", "tokens", "asc", "live"] as const).find((key) => from[key].test(path));
-    if (source !== undefined) {
+    // the toolkit's tokens are read by their names in tb() and token() calls, whatever they are imported as
+    if (source !== undefined && source !== "tokens") {
       for (const name of names.split(",")) {
         imported[source].add(name.trim());
       }
