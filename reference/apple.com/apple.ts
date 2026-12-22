@@ -110,12 +110,22 @@ export function readingOf(name: string, raw: unknown): Reading {
   };
 }
 
+// as the records were laid out before they were marked generated: a value past it is on a line of its own
+const lineWidth = 120;
+
+function block(indent: string, lines: readonly string[]): string {
+  return lines.length === 0 ? "{}" : ["{", ...lines, `${indent}}`].join("\n");
+}
+
 function styles(indent: string, list: ReadonlyMap<string, Style>): string {
   // a picture (an icon's shapes) is no text a check compares
   const lines = [...list]
     .filter((entry): entry is [string, string] => typeof entry[1] === "string")
-    .map(([property, value]) => `${indent}  ${tsKey(property)}: ${tsString(value)},`);
-  return ["{", ...lines, `${indent}}`].join("\n");
+    .map(([property, value]) => {
+      const line = `${indent}  ${tsKey(property)}: ${tsString(value)},`;
+      return line.length <= lineWidth ? line : `${indent}  ${tsKey(property)}:\n${indent}    ${tsString(value)},`;
+    });
+  return block(indent, lines);
 }
 
 export function pageRecord(reading: Reading, probes: ReadonlySet<string>): string {
@@ -140,15 +150,14 @@ export function pageRecord(reading: Reading, probes: ReadonlySet<string>): strin
         continue;
       }
       found = true;
+      const states = [...entry.states].map(
+        ([state, list]) => `          ${tsKey(state)}: ${styles("          ", list)},`,
+      );
       lines.push(
         `      ${String(width)}: {`,
         `        styles: ${styles("        ", entry.styles)},`,
-        "        states: {",
+        `        states: ${block("        ", states)},`,
       );
-      for (const [state, list] of entry.states) {
-        lines.push(`          ${tsKey(state)}: ${styles("          ", list)},`);
-      }
-      lines.push("        },");
       const box = entry.box;
       if (box !== undefined) {
         const at =

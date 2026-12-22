@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
-import { ident, readsIn } from "../records.ts";
+import { ident, isObject, readsIn } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import {
@@ -110,6 +110,25 @@ test("every record is what its readers read, of its spec's url and widths", asyn
         `records/${name}.ts: read at ${String(width)}px, not a width of its spec`,
       );
     }
+  }
+});
+
+test("a record is, to the character, what the probe writes of its values, so a page read again changes those alone", async () => {
+  for (const file of readdirSync(recordsDir)) {
+    const name = file.replace(/\.ts$/, "");
+    const page = await recorded(file, ident(name));
+    assert.ok(isObject(page) && isObject(page["probes"]), `records/${file}: no page with probes`);
+    const widths: Record<string, Record<string, unknown>> = {};
+    for (const [probe, byWidth] of Object.entries(page["probes"])) {
+      for (const [width, entry] of Object.entries(isObject(byWidth) ? byWidth : {})) {
+        (widths[width] ??= {})[probe] = entry;
+      }
+    }
+    const written = pageRecord(readingOf(name, { ...page, widths }), new Set(Object.keys(page["probes"]))).split("\n");
+    const held = readFileSync(join(recordsDir, file), "utf8").split("\n");
+    const other = written.findIndex((line, i) => line !== held[i]);
+    assert.equal(written[other], held[other], `records/${file}:${String(other + 1)}`);
+    assert.equal(written.length, held.length, `records/${file}: its lines`);
   }
 });
 
