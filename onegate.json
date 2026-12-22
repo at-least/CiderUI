@@ -231,6 +231,7 @@
             "scripts/safari.ts",
             "scripts/zola.ts",
             "playwright.config.ts",
+            "tsconfig.json",
             "package.json",
             "package-lock.json"
           ],
