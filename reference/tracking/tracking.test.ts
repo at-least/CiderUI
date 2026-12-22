@@ -459,12 +459,19 @@ test("a run's record is the browser, the date, then what the page handed back, i
     text,
     '{\n "browser": "safari 27.2 on macOS 27.2",\n "date": "2026-12-11T00:00:00.000Z",\n "ua": "UA",\n "rows": []\n}',
   );
-  for (const name of ["safari-measure", "chrome-verify", "firefox-inter"]) {
+});
+
+for (const { name } of recordNames(resultsDir)) {
+  test(`results/${name}.json is in the form recordText writes`, () => {
     const stored = readFileSync(join(resultsDir, `${name}.json`), "utf8");
     const { browser, date, ...got } = objectOf(JSON.parse(stored));
-    assert.equal(recordText(String(browser), String(date), got), stored, name);
-  }
-});
+    assert.equal(
+      stored,
+      recordText(String(browser), String(date), got),
+      `reference/tracking/results/${name}.json is not in the form a run writes it: its browser, its date, then what the page handed back, indented one space, with no newline at its end. A record is written by a run alone: git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${name.replace("-", " ")})`,
+    );
+  });
+}
 
 function objectOf(value: unknown): Record<string, unknown> {
   assert.ok(
