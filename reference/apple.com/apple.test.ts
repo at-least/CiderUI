@@ -36,7 +36,9 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
   }
 });
 
-test("a control a probe clicks is read at rest before it, never at a width after its click", () => {
+// the same text of the two alone, as a spec is read here with no page: another selector of the control, or of what is in
+// it, is known in the page, where probe.ts compares the elements and refuses the reading (its CLICKED lines)
+test("no probe reads the very selector a later one clicks, at a width after the click", () => {
   const clicked = Object.entries(specs).flatMap(([name, build]) => {
     const page = build();
     const widths = widthsOf(page);
@@ -44,7 +46,10 @@ test("a control a probe clicks is read at rest before it, never at a width after
       const first = widths.findIndex((width) => clicking.widths?.includes(width) ?? true);
       return page.probes
         .slice(0, i)
-        .filter((probe) => clicking.click !== undefined && probe.select === clicking.click)
+        .filter(
+          (probe) =>
+            clicking.click !== undefined && probe.select === clicking.click && probe.afterClickOf !== clicking.name,
+        )
         .flatMap((probe) => {
           const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
           return after.length === 0
@@ -54,6 +59,21 @@ test("a control a probe clicks is read at rest before it, never at a width after
     });
   });
   assert.deepEqual(clicked, []);
+});
+
+test("a probe read as a later one's click left it names a probe after it that clicks or taps", () => {
+  const wrong = Object.entries(specs).flatMap(([name, build]) => {
+    const { probes } = build();
+    return probes.flatMap(({ name: probe, afterClickOf }, i) =>
+      afterClickOf === undefined ||
+      probes
+        .slice(i + 1)
+        .some((one) => one.name === afterClickOf && (one.click ?? one.clickAt ?? one.tap) !== undefined)
+        ? []
+        : [`${name}: ${probe}: afterClickOf: "${afterClickOf}"`],
+    );
+  });
+  assert.deepEqual(wrong, []);
 });
 
 test("a probe names each property once", () => {
@@ -390,6 +410,7 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     click: ".a",
     clickAt: at(1, 2),
     afterClickMs: 1,
+    afterClickOf: "q",
     animations: ".a",
     widths: [390],
   };
@@ -446,7 +467,8 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
   assert.throws(() => specOf(undefined), /^Error: no page: one of /);
   const page: Page = { url: "https://example.com/", probes: [{ name: "row", select: ".r" }] };
   const raw = { browser: "chromium 151 on linux", finalUrl: "https://example.com/" };
-  assert.deepEqual(lines("own", page, raw, [{ width: 390, probe: { name: "row", select: "a" }, keyframes: "rise" }]), [
+  const missing = [{ width: 390, probe: { name: "row", select: "a" }, keyframes: "rise" }];
+  assert.deepEqual(lines("own", page, raw, missing, []), [
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);

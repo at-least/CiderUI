@@ -140,6 +140,26 @@ export const pageFunctions = { place, read } as const;
 
 const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`;
 
+// what a click or a tap hits is marked on the element itself: one the page draws anew for it is not known again
+function markClicked(element: Node, by: string): void {
+  const before: unknown = Reflect.get(element, "cuiClicked");
+  Reflect.set(element, "cuiClicked", [...(Array.isArray(before) ? before.map(String) : []), by]);
+}
+
+const elementAt = `(x, y) => {
+  let hit = document.elementFromPoint(x, y);
+  for (let inner; (inner = hit?.shadowRoot?.elementFromPoint(x, y)) && inner !== hit;) hit = inner;
+  return hit;
+}`;
+
+// the probes whose click hit the element read, or one it is inside
+const clickedBy = `() => {
+  const walk = ${walk};
+  const by = [];
+  for (let e = walk(document, '[data-cui-probe]'); e; e = e.parentElement ?? e.getRootNode().host) by.push(...(e.cuiClicked ?? []));
+  return by;
+}`;
+
 const removeInjected = `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`;
 
 const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))`;
@@ -351,9 +371,17 @@ interface Null {
   readonly keyframes?: string;
 }
 
+// a probe that read, at a width, what a probe after it had clicked at an earlier one
+interface Clicked {
+  readonly width: number;
+  readonly probe: string;
+  readonly by: string;
+}
+
 class Reading {
   private readonly taken = new Set<string>();
   readonly nulls: Null[] = [];
+  readonly clicked: Clicked[] = [];
 
   private readonly page: Page;
   private readonly session: Session;
@@ -408,7 +436,19 @@ class Reading {
     if (typeof head !== "string") {
       throw new Error(`${probe.name}: place gave no text`);
     }
+    await this.tellClicked(frame, probe, width);
     return this.read(frame, probe, head, width, watched);
+  }
+
+  // a probe's own click, or an earlier probe's, is what it was written to read after
+  private async tellClicked(frame: Frame, probe: Probe, width: number): Promise<void> {
+    const hit = await call(frame, clickedBy, null);
+    const { probes } = this.page;
+    for (const { name } of probes.slice(probes.indexOf(probe) + 1)) {
+      if (Array.isArray(hit) && hit.includes(name) && probe.afterClickOf !== name) {
+        this.clicked.push({ width, probe: probe.name, by: name });
+      }
+    }
   }
 
   private async perform(frame: Frame, probe: Probe, action: Action, width: number): Promise<void> {
@@ -442,6 +482,7 @@ class Reading {
       }
       case "tap": {
         const target = frame.locator(action.target).first();
+        await target.evaluate(markClicked, probe.name);
         await target.evaluate((e) => {
           e.scrollIntoView({ block: "center" });
         });
@@ -468,9 +509,15 @@ class Reading {
         // a point: for a layer over the element that takes its click
         if (action.at !== undefined) {
           const [x, y] = action.at(width);
+          const hit = await this.session.window.evaluateHandle<Element | null>(
+            `(${elementAt})(${String(x)}, ${String(y)})`,
+          );
+          await hit.asElement()?.evaluate(markClicked, probe.name);
           await mouse.click(x, y);
         } else {
-          await frame.click(action.target ?? "");
+          const target = frame.locator(action.target ?? "").first();
+          await target.evaluate(markClicked, probe.name);
+          await target.click();
         }
         // the pointer off what it would leave hovered; or, once what opened has grown (moved at once, it lands beyond
         // it), to pointer inside it, which the pointer leaving would close
@@ -586,7 +633,7 @@ async function launchFor(page: Page): Promise<Browser> {
 export async function measure(
   browser: Browser,
   page: Page,
-): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[] }> {
+): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[]; clicked: readonly Clicked[] }> {
   const browserName = page.browser ?? "chromium";
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -614,10 +661,21 @@ export async function measure(
         ),
       },
       nulls: reading.nulls,
+      clicked: reading.clicked,
     };
   } finally {
     await window.close();
   }
+}
+
+// the widths the first of two probes is read at before the second's click, which is at the first width that has it
+function widthsBefore(page: Page, probe: string, by: string): number[] {
+  const isReadAt = (name: string, width: number): boolean =>
+    page.probes.find((one) => one.name === name)?.widths?.includes(width) ?? true;
+  const widths = widthsOf(page);
+  return widths
+    .slice(0, widths.findIndex((width) => isReadAt(by, width)) + 1)
+    .filter((width) => isReadAt(probe, width));
 }
 
 export function lines(
@@ -625,6 +683,7 @@ export function lines(
   page: Page,
   raw: Readonly<Record<string, unknown>>,
   nulls: readonly Null[],
+  clicked: readonly Clicked[],
 ): string[] {
   const widths = widthsOf(page).join(", ");
   return [
@@ -633,6 +692,10 @@ export function lines(
         ? `NULL ${String(width)}px ${probe.name}: ${probe.select ?? ""} ${probe.inject ?? ""} ${probe.into ?? ""} ${probe.stateOn ?? ""}`
         : `NULL ${String(width)}px ${probe.name}: @keyframes ${keyframes} not found`,
     ),
+    ...clicked.map(({ width, probe, by }) => {
+      const before = widthsBefore(page, probe, by);
+      return `CLICKED ${String(width)}px ${probe}: ${by} clicked what it reads, or what that is inside, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: "${by}"`;
+    }),
     `${name}: ${String(page.probes.length)} probes at ${widths}px, ${String(nulls.length)} null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ];
 }
@@ -654,11 +717,13 @@ async function main(name: string | undefined): Promise<boolean> {
   } finally {
     await browser.close();
   }
-  const { raw, nulls } = measured;
-  const report = lines(name ?? "", page, raw, nulls);
+  const { raw, nulls, clicked } = measured;
+  const report = lines(name ?? "", page, raw, nulls, clicked);
   const probes = readsIn(root).apple.get(ident(name ?? ""));
   if (nulls.length > 0) {
     report.splice(-1, 0, `${name ?? ""}: a probe read null: nothing written`);
+  } else if (clicked.length > 0) {
+    report.splice(-1, 0, `${name ?? ""}: a probe read what a later one had clicked: nothing written`);
   } else if (probes === undefined) {
     report.splice(-1, 0, `${name ?? ""}: no look table or sweep reads it: nothing written`);
   } else {
@@ -667,7 +732,7 @@ async function main(name: string | undefined): Promise<boolean> {
     report.splice(-1, 0, `${name ?? ""}: wrote ${path}`);
   }
   console.log(report.join("\n"));
-  return nulls.length === 0;
+  return nulls.length === 0 && clicked.length === 0;
 }
 
 if (import.meta.main) {

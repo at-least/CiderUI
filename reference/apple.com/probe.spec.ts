@@ -2,7 +2,7 @@ import { type Browser, expect, test } from "@playwright/test";
 import { bagAccordion } from "./pages/bag-accordion.ts";
 import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
-import type { Page, Probe } from "./spec.ts";
+import { at, type Page, type Probe } from "./spec.ts";
 
 test.skip(
   ({ browserName }) => browserName !== "chromium",
@@ -42,7 +42,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
       { name: "gone", select: ".nothing", props: ["color"], widths: [390] },
     ],
   };
-  const { raw, nulls } = await measure(browser, page);
+  const { raw, nulls, clicked } = await measure(browser, page);
   expect(Object.keys(raw)).toEqual(["url", "finalUrl", "browser", "date", "widths"]);
   const widths = raw["widths"];
   expect(typeof widths === "object" && widths !== null ? Object.keys(widths) : []).toEqual(["390", "900"]);
@@ -61,7 +61,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
     "390": { clicked: { matches: { "[data-clicks='1']": true } }, gone: null },
   });
   expect(nulls.map(({ width, probe }) => `${String(width)} ${probe.name}`)).toEqual(["390 gone"]);
-  expect(lines("own", page, raw, nulls)).toEqual([
+  expect(lines("own", page, raw, nulls, clicked)).toEqual([
     "NULL 390px gone: .nothing   ",
     `own: 5 probes at 900, 390px, 1 null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ]);
@@ -163,13 +163,13 @@ test("markup a probe adds is gone before the next probe's click, and before what
 
 test("every property a spec reads is one of CSS's, which an attribute is not", async ({ page }) => {
   const named = Object.entries(specs).flatMap(([name, build]) =>
-    build().probes.flatMap((probe) => (probe.props ?? []).map((prop) => ({ prop, at: `${name}:${probe.name}` }))),
+    build().probes.flatMap((probe) => (probe.props ?? []).map((prop) => ({ prop, where: `${name}:${probe.name}` }))),
   );
   const known = await page.evaluate(
     (props) => props.filter((prop) => CSS.supports(prop, "initial")),
     [...new Set(named.map(({ prop }) => prop))],
   );
-  expect(named.filter(({ prop }) => !known.includes(prop)).map(({ prop, at }) => `${at} ${prop}`)).toEqual([]);
+  expect(named.filter(({ prop }) => !known.includes(prop)).map(({ prop, where }) => `${where} ${prop}`)).toEqual([]);
 });
 
 // a button's click opens or closes what is beside it, as the bag's accordion does
@@ -203,4 +203,64 @@ test("the bag's compact questions are read closed at every width, whichever of t
     "1600": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
     "390": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
   });
+});
+
+test("what a click hit is told where an earlier probe reads it, or what is inside it, at a later width", async ({
+  browser,
+}) => {
+  const markup = `<!doctype html><html><body>
+    <button id="b"><span id="in">in</span></button><p id="beside">beside</p>
+    <div id="host"><template shadowrootmode="open"><i>i</i></template></div>
+    <div id="pressed" style="position: fixed; top: 400px; left: 0; width: 100px; height: 100px"><u>u</u></div>
+  </body></html>`;
+  const read = async (probes: readonly Probe[]): Promise<string[]> => {
+    const page = {
+      url: `data:text/html,${encodeURIComponent(markup)}`,
+      widths: [900, 600, 390],
+      settleMs: 0,
+      probes: probes.map((probe) => ({ ...probe, afterClickMs: 0 })),
+    };
+    const { raw, nulls, clicked } = await measure(browser, page);
+    return lines("own", page, raw, nulls, clicked).slice(0, -1);
+  };
+  const said = (name: string, by: string, widths = "900"): string =>
+    `CLICKED 390px ${name}: ${by} clicked what it reads, or what that is inside, at an earlier width: read ${name} with widths: [${widths}], have ${by} click another like it, or say in ${name} that it is read as the click left it, afterClickOf: "${by}"`;
+  expect(
+    await read([
+      { name: "itself", select: "button", widths: [900, 390] },
+      { name: "inside", select: "#in", widths: [900, 390] },
+      { name: "beside", select: "#beside" },
+      { name: "first width alone", select: "#in", widths: [900] },
+      { name: "as it was left", select: "#in", afterClickOf: "by selector" },
+      { name: "in a shadow root", select: "#host >>> i" },
+      { name: "under the point", select: "#pressed u" },
+      { name: "by selector", click: "#b", select: "#b", widths: [900, 390] },
+      { name: "the host", click: "#host", select: "body", widths: [600, 390] },
+      { name: "by point", clickAt: at(50, 490), select: "body", widths: [600, 390] },
+      { name: "read after its click", select: "#in" },
+    ]),
+  ).toEqual([
+    said("itself", "by selector"),
+    said("inside", "by selector"),
+    said("in a shadow root", "the host", "900, 600"),
+    said("under the point", "by point", "900, 600"),
+  ]);
+});
+
+test("the bag's questions as they were read before, the one read being the one clicked, are refused", async ({
+  browser,
+}) => {
+  const item = ".rc-accordion-compact > .rc-accordion-item";
+  const questions = ["one", "two"].map((id) => accordion(id, id, "yes")).join("");
+  const page: Page = {
+    url: `data:text/html,${encodeURIComponent(`<!doctype html><html><body><ul class="rc-accordion-compact">${questions}</ul></body></html>`)}`,
+    widths: [1600, 390],
+    settleMs: 0,
+    probes: [
+      { name: "compact.icon", select: ".rc-accordion-compact .rc-accordion-chevrondown", props: ["color"] },
+      { name: "compact.open", click: `${item} .rc-accordion-button`, afterClickMs: 0, select: item },
+    ],
+  };
+  const { clicked } = await measure(browser, page);
+  expect(clicked).toEqual([{ width: 390, probe: "compact.icon", by: "compact.open" }]);
 });
