@@ -137,9 +137,25 @@ export function recordText(browser: string, date: string, got: object): string {
   return JSON.stringify({ browser, date, ...got }, null, 1);
 }
 
-export function load(dir: string, name: string): Result {
+export interface Recorded extends Result {
+  readonly name: string;
+  readonly date: string;
+}
+
+// a date as recordText is given it, by toISOString: its first ten characters are the day in UTC on every machine
+const writtenDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+export function load(dir: string, name: string): Recorded {
   const at = `results/${name}.json`;
-  return parseResult(JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")), at);
+  const json: unknown = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
+  const date = isObject(json) ? json["date"] : undefined;
+  if (typeof date !== "string" || !writtenDate.test(date)) {
+    const found = date === undefined ? "not there" : JSON.stringify(date);
+    throw new Error(
+      `reference/tracking/${at}: its "date" is ${found}, where a run writes one as 2026-12-22T16:12:50.703Z: git checkout reference/tracking/${at}, or read it again (node reference/tracking/probe.ts run ${name.replace("-", " ")})`,
+    );
+  }
+  return { ...parseResult(json, at), name, date };
 }
 
 export function find(result: Result, size: number, weight: number): Row {
@@ -204,6 +220,20 @@ export function analyze(label: string, measured: Result): Analysis {
   return { pass, report: out };
 }
 
+function verifyDelta(label: string, row: Row, family: string): number {
+  const width = row.fams[family];
+  if (width === undefined) {
+    throw new Error(
+      `tracking: ${label} measured no width in ${family}, only in ${Object.keys(row.fams).join(" | ")}: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
+    );
+  }
+  return emDelta(width - row.web, row.size);
+}
+
+function worstVerifyDelta(label: string, measured: Result, family: string): number {
+  return Math.max(...measured.rows.map((row) => Math.abs(verifyDelta(label, row, family))));
+}
+
 export function analyzeVerify(label: string, measured: Result, stack: string, families: readonly string[]): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "Δ(name at ciderui ls − apple.com cut at apple.com ls), em per character\n";
@@ -212,28 +242,16 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
     out += padStart(family === stack ? "the stack" : family, 20);
   }
   out += "\n";
-  const worst = new Map<string, number>();
   for (const row of measured.rows) {
-    let cells = "";
-    for (const family of families) {
-      const width = row.fams[family];
-      if (width === undefined) {
-        throw new Error(
-          `tracking: ${label} measured no width in ${family}, only in ${Object.keys(row.fams).join(" | ")}: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
-        );
-      }
-      const delta = emDelta(width - row.web, row.size);
-      worst.set(family, Math.max(worst.get(family) ?? 0, Math.abs(delta)));
-      cells += padStart(signed(delta), 20);
-    }
+    const cells = families.map((family) => padStart(signed(verifyDelta(label, row, family)), 20)).join("");
     out += `${padStart(String(row.size), 4)} ${padStart(String(row.weight), 6)}${cells}\n`;
   }
   for (const family of families) {
     const name = family === stack ? `the stack (${stack})` : family;
-    const at = worst.get(family) ?? 0;
+    const at = worstVerifyDelta(label, measured, family);
     out += `worst |Δ| ${name}: ${at.toFixed(4)}em ${at < verifyTolerance ? "within" : "OUTSIDE"} ${String(verifyTolerance)}\n`;
   }
-  const pass = (worst.get(stack) ?? 0) < verifyTolerance;
+  const pass = worstVerifyDelta(label, measured, stack) < verifyTolerance;
   out += pass
     ? "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths\n"
     : "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n";
@@ -402,6 +420,45 @@ export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): st
     out += `| ${String(size)}px | ${[...deltas, ...alone].join(" | ")} |\n`;
   }
   return out;
+}
+
+export function verifyRecords(dir: string): Recorded[] {
+  const names = recordNames(dir).filter(({ mode }) => mode === "verify");
+  if (names.length === 0) {
+    throw new Error(`${dir}: no verify record in it: node reference/tracking/probe.ts run <browser> verify writes one`);
+  }
+  return names.map(({ name }) => load(dir, name));
+}
+
+// one row a record, each name's worst by analyzeVerify's reckoning
+export function verifyTable(
+  records: readonly Recorded[],
+  font: { stack: string; families: readonly string[] },
+): string {
+  const names = font.families.map((family) => (family === font.stack ? "the stack" : `\`${family}\``));
+  let out = `| browser | read (UTC) | ${names.map((name) => `${name}, worst \\|Δ\\|`).join(" | ")} |\n`;
+  out += `| --- | --- | ${names.map(() => "---:").join(" | ")} |\n`;
+  for (const record of records) {
+    const worst = font.families.map(
+      (family) => `${worstVerifyDelta(`results/${record.name}.json`, record, family).toFixed(4)}em`,
+    );
+    out += `| ${[record.browser, record.date.slice(0, 10), ...worst].join(" | ")} |\n`;
+  }
+  return out;
+}
+
+export function recordedTables(
+  dir: string,
+  tracking: readonly Tracking[],
+  font: { stack: string; families: readonly string[] },
+): string {
+  const runs = {
+    safari: load(dir, "safari-measure"),
+    chrome: load(dir, "chrome-measure"),
+    ios: load(dir, "ios-measure"),
+    inter: load(dir, "safari-inter"),
+  };
+  return `${formatTables(runs, tracking)}\n${verifyTable(verifyRecords(dir), font)}`;
 }
 
 export function scaleArgument(): Record<string, [string, number]> {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../../browser/harness/parts.ts";
@@ -20,6 +20,7 @@ import {
   parseResult,
   type Result,
   type Row,
+  recordedTables,
   recordName,
   recordNames,
   recordText,
@@ -29,6 +30,8 @@ import {
   tableArgument,
   tablePath,
   tableText,
+  verifyRecords,
+  verifyTable,
   weights,
 } from "./tracking.ts";
 
@@ -92,17 +95,12 @@ test("table.ts is what derive writes from the recorded Safari and Chrome measure
 });
 
 test("MEASURED.md holds the tables of the recorded results", () => {
-  const runs = {
-    safari: load(resultsDir, "safari-measure"),
-    chrome: load(resultsDir, "chrome-measure"),
-    ios: load(resultsDir, "ios-measure"),
-    inter: load(resultsDir, "safari-inter"),
-  };
+  const font = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
   const document = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8");
-  for (const table of formatTables(runs, tracking).trim().split("\n\n")) {
+  for (const table of recordedTables(resultsDir, tracking, font).trim().split("\n\n")) {
     assert.ok(
-      document.includes(table),
-      `MEASURED.md lacks the table node reference/tracking/probe.ts tables gives:\n${table}`,
+      document.includes(`\n\n${table}\n\n`),
+      `reference/tracking/MEASURED.md does not hold this table with no row more or less, as node reference/tracking/probe.ts tables gives it: write it so, a blank line before and after:\n${table}`,
     );
   }
 });
@@ -140,6 +138,69 @@ test("the tables write each size's deltas per weight and browser", () => {
     ),
     got,
   );
+});
+
+test("the verify runs' table writes each record's browser, its date in UTC and each name's worst", () => {
+  const families = ["-apple-system", "BlinkMacSystemFont", stack];
+  const at = (size: number, apple: number, blink: number, kit: number): Row =>
+    row({
+      size,
+      weight: 400,
+      web: 500,
+      fams: {
+        "-apple-system": 500 + apple * characters * size,
+        BlinkMacSystemFont: 500 + blink * characters * size,
+        [stack]: 500 + kit * characters * size,
+      },
+    });
+  // each name's worst at another size than the next one's, the fallback's under apple.com's width
+  const rows = [at(12, 0.0002, -0.0638, 0.0003), at(56, 0.0006, -0.01, 0.0001)];
+  const record = {
+    browser: "safari 27.2 on iOS 27.2",
+    ua: "",
+    name: "ios-verify",
+    date: "2026-12-22T16:12:50.703Z",
+    rows,
+  };
+  assert.equal(
+    verifyTable([record], { stack, families }),
+    "| browser | read (UTC) | `-apple-system`, worst \\|Δ\\| | `BlinkMacSystemFont`, worst \\|Δ\\| | the stack, worst \\|Δ\\| |\n" +
+      "| --- | --- | ---: | ---: | ---: |\n" +
+      "| safari 27.2 on iOS 27.2 | 2026-12-22 | 0.0006em | 0.0638em | 0.0003em |\n",
+  );
+});
+
+test("the verify runs' table refuses a record of another stack by its file's name, and a folder of no verify record", (context) => {
+  const rows = [row({ size: 12, weight: 400, web: 500, fams: { "system-ui": 500 } })];
+  const record = {
+    browser: "safari 27.2 on iOS 27.2",
+    ua: "",
+    name: "ios-verify",
+    date: "2026-12-22T16:12:50.703Z",
+    rows,
+  };
+  assert.throws(
+    () => verifyTable([record], { stack, families: [stack] }),
+    /^Error: tracking: results\/ios-verify\.json measured no width in /,
+  );
+  const dir = scratchDirectory(context, "ciderui-tracking-");
+  writeFileSync(join(dir, "ios-measure.json"), "{}");
+  assert.throws(() => verifyRecords(dir), {
+    message: `${dir}: no verify record in it: node reference/tracking/probe.ts run <browser> verify writes one`,
+  });
+});
+
+test("a record whose date is not as a run writes it is refused", (context) => {
+  const dir = scratchDirectory(context, "ciderui-tracking-");
+  for (const [name, date, found] of [
+    ["ios-measure", undefined, "not there"],
+    ["ios-verify", "Dec 3 2026", '"Dec 3 2026"'],
+  ] as const) {
+    writeFileSync(join(dir, `${name}.json`), JSON.stringify({ browser: "Safari", date, rows: [] }));
+    assert.throws(() => load(dir, name), {
+      message: `reference/tracking/results/${name}.json: its "date" is ${found}, where a run writes one as 2026-12-22T16:12:50.703Z: git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${name.replace("-", " ")})`,
+    });
+  }
 });
 
 test("the tables fail naming what a result or the table lacks", () => {

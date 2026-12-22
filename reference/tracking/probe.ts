@@ -4,7 +4,7 @@
 //	                          to results/<browser>-<mode>.json, then analyzed; run by hand, as it changes the record
 //	analyze <browser> <mode>  that analysis of the result written before
 //	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
-//	tables                    MEASURED.md's two tables, from results/ and table.ts
+//	tables                    MEASURED.md's tables, from results/, table.ts and tokens.css's --cui-font
 //
 // safari and ios need Safari's "Allow remote automation" on; chromium and firefox run in the image scripts/pw.ts names:
 //
@@ -33,7 +33,6 @@ import {
   browserOf,
   deriveTable,
   fontStack,
-  formatTables,
   here,
   interFont,
   linuxBrowsers,
@@ -41,6 +40,7 @@ import {
   type Mode,
   modeOf,
   parseResult,
+  recordedTables,
   recordText,
   resultsDir,
   sample,
@@ -191,13 +191,7 @@ function derive(): boolean {
 }
 
 function tables(): boolean {
-  const runs = {
-    safari: load(resultsDir, "safari-measure"),
-    chrome: load(resultsDir, "chrome-measure"),
-    ios: load(resultsDir, "ios-measure"),
-    inter: load(resultsDir, "safari-inter"),
-  };
-  process.stdout.write(formatTables(runs, tracking));
+  process.stdout.write(recordedTables(resultsDir, tracking, readFont()));
   return true;
 }
 

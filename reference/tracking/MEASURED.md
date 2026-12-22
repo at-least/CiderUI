@@ -29,7 +29,7 @@ Measured 2026-10-19 in Safari 27.0.1 on macOS 27.0.1, Google Chrome 155.0.8059.8
 
 What else it showed:
 
-- **The name.** `-apple-system` is Safari's alone (in Chrome it falls to another font, 0.065em off) and `BlinkMacSystemFont` is Chrome's alone (0.064em off in Safari); `system-ui` is the one name both take.
+- **The name.** `-apple-system` is Safari's alone and `BlinkMacSystemFont` is Chrome's alone: in the other browser each falls to another font, as far off as the table of `verify.js`'s runs says (The method, below); `system-ui` is the one name both take.
 - **The control.** On Linux, Chromium 151's `system-ui` is Noto Sans, 0.0075em to 0.0439em off apple.com's cut at every size: the probe fails where the font is not SF (`results/chromium-measure.json`).
 - **Safari's font loading.** On apple.com, `document.fonts.ready` never settles in Safari 27 (some of its icon faces stay loading), so the probe loads each face it measures explicitly and fails if one is not `loaded`.
 - **Linux's hinting.** Playwright's Chromium on Linux hints every glyph to a whole-pixel advance (100 of Inter's 17px "a" are 1000px; 942.141px with `--font-render-hinting=none`), so no width measured there means anything without that flag, which `probe.ts` passes to Chromium. With it, Linux's widths are the Mac's: the Inter runs below agree with Chrome's and Safari's on macOS within 0.00006em a character.
@@ -85,7 +85,15 @@ So "1em an ideograph at any size" is the named face's alone. Not measured: which
 On https://www.apple.com/, where apple.com's webfonts are already declared, each face measured is loaded with `document.fonts.load()` and must come back `loaded`. Then one 58-character string, `Sphinx of black quartz judge my vow 0123456789 AVATAR Wave`, is set in a hidden span, `white-space: nowrap`, at each of apple.com's sizes and at 400 and 600, and its width read (`widths.js`):
 
 - `measure.js`: in `"SF Pro Text"`, in `"SF Pro Display"` and in `system-ui`, all at `letter-spacing: 0`. It passes only if `system-ui` is within 0.003em a character of apple.com's cut at every size (apple.com's smallest nonzero letter-spacing is 0.002em); it fails on every platform, which is the finding.
-- `verify.js`: apple.com's cut at apple.com's letter-spacing against `system-ui`, `-apple-system`, `BlinkMacSystemFont` and the kit's own stack (`tokens.css`'s `--cui-font`) at ciderui's. It passes if the kit's stack is within 0.0015em a character everywhere (0.14px a character at 96px), a tolerance set before the run (the table averages two weights): the stack is what a page draws in, whichever of its names the browser has (`-apple-system` in Safari; Chrome has none, its names falling to `BlinkMacSystemFont`, 0.0651em off apple.com's as the fallback). It reads the stack, not `system-ui`, a name the stack does not hold: held to `system-ui`, a stack off apple.com's widths would pass. Run 2026-12-22 (UTC) in Chrome 158 on macOS and Safari 27.3.1 on macOS 27.3.1, and 2026-12-03 in Safari 27.2 on the iOS 27.2 simulator, each with the stack as `tokens.css` has it, its four Traditional Chinese names in it: 0.0006em off at worst in each (in Safari and on the simulator `-apple-system`, BlinkMacSystemFont there the fallback's, 0.0638em).
+- `verify.js`: apple.com's cut at apple.com's letter-spacing against `system-ui`, `-apple-system`, `BlinkMacSystemFont` and the kit's own stack (`tokens.css`'s `--cui-font`) at ciderui's. It passes if the kit's stack is within 0.0015em a character everywhere (0.14px a character at 96px), a tolerance set before the run (the table averages two weights): the stack is what a page draws in, whichever of its names the browser has (`-apple-system` in Safari, `BlinkMacSystemFont` in Chrome). It reads the stack, not `system-ui`, a name the stack does not hold: held to `system-ui`, a stack off apple.com's widths would pass.
+
+`verify.js`'s runs, one row a record (`results/*-verify.json`), the iPhone's on a simulator; a name the browser does not have is drawn in the fallback, and its column is the one far past the tolerance (`-apple-system` in Chrome, `BlinkMacSystemFont` in Safari):
+
+| browser | read (UTC) | `system-ui`, worst \|Δ\| | `-apple-system`, worst \|Δ\| | `BlinkMacSystemFont`, worst \|Δ\| | the stack, worst \|Δ\| |
+| --- | --- | ---: | ---: | ---: | ---: |
+| chrome 158.0.8127.88 on darwin | 2026-12-22 | 0.0006em | 0.0651em | 0.0006em | 0.0006em |
+| safari 27.2 on iOS 27.2 | 2026-12-03 | 0.0006em | 0.0006em | 0.0638em | 0.0006em |
+| safari 27.3.1 on macOS 27.3.1 | 2026-12-22 | 0.0006em | 0.0006em | 0.0638em | 0.0006em |
 
 The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'s `scale`) are its pages' computed type (`../apple.com/`, 2026-10-19): the store's `t-` ladder and the home page's 56px, SF Pro Text up to 17px, SF Pro Display from 19px. Where apple.com tunes a size two ways the store's and the product page's is taken: 32px at +0.004em and 48px at −0.003em (the home page sets +0.002em and −0.002em).
 
