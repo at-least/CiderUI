@@ -14,11 +14,11 @@
 @layer base {
   /* a control that grows to 44px itself is not listed */
   @media (pointer: coarse) {
-    :where(.cui-console-link) {
+    :where(.cui-console-link, .cui-console-sidebar-wordmark) {
       position: relative;
     }
 
-    :where(.cui-console-link)::after {
+    :where(.cui-console-link, .cui-console-sidebar-wordmark)::after {
       content: "";
       position: absolute;
       top: 50%;
