@@ -220,6 +220,15 @@ test("two utilities for one prefix and slot are refused, in a set or between the
   );
 });
 
+test("a set's variable bound to a slot and to anything else is refused, whichever comes first", () => {
+  const and = (value: string): string[] => [
+    `site.css: --cui-set-text-secondary is bound to --cui-c-text-2 and to ${value}, which is no --cui-c-* slot: give the slot that value and leave --cui-set-text-secondary bound to it alone`,
+  ];
+  assert.deepEqual(refusals(theme, `${binding}.cui-dark{--cui-set-text-secondary:red}`), and("red"));
+  assert.deepEqual(refusals(theme, `.a{--cui-set-text-secondary:var(--mine)}${binding}`), and("var(--mine)"));
+  assert.deepEqual(refusals(theme, `${binding}/*;--cui-set-text-secondary:red*/`), []);
+});
+
 test("each set binds every theme color theme.css reads to one slot, and no slot has two utilities, in a set or both", () => {
   const colors = themeColors(read("styles/theme.css"));
   assert.ok(colors.length > 0, "theme.css names no color utility reading a --cui-set-* variable");

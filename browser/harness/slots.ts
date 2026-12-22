@@ -63,10 +63,15 @@ interface Bindings {
 
 export function slotBindings(builtCSS: string, sheet: string): Bindings {
   const bindings = new Map<string, string>();
+  const others = new Map<string, string>();
   const refusals: string[] = [];
-  for (const [, setVar = "", value = ""] of builtCSS.matchAll(/[{;]\s*(--cui-set-[\w-]+)\s*:\s*([^;}]+)/g)) {
-    const slot = varOf(value.trim());
+  for (const [, setVar = "", declared = ""] of withoutComments(builtCSS).matchAll(
+    /[{;]\s*(--cui-set-[\w-]+)\s*:\s*([^;}]+)/g,
+  )) {
+    const value = declared.trim();
+    const slot = varOf(value);
     if (slot === undefined || !slot.startsWith("--cui-c-")) {
+      others.set(setVar, value);
       continue;
     }
     const other = bindings.get(setVar);
@@ -74,6 +79,15 @@ export function slotBindings(builtCSS: string, sheet: string): Bindings {
       refusals.push(`${sheet}: ${setVar} is bound to two slots, ${other} and ${slot}`);
     }
     bindings.set(setVar, slot);
+  }
+  // one bound to no slot at all is slotUtilities' to refuse
+  for (const [setVar, value] of others) {
+    const slot = bindings.get(setVar);
+    if (slot !== undefined) {
+      refusals.push(
+        `${sheet}: ${setVar} is bound to ${slot} and to ${value}, which is no --cui-c-* slot: give the slot that value and leave ${setVar} bound to it alone`,
+      );
+    }
   }
   return { sheet, bindings, refusals };
 }
