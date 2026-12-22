@@ -403,7 +403,14 @@ test("a sweep's document is its markup on its sheet, its fonts served, a font's 
     sweepDocument("@font-face{src:url(fonts/a.woff2)}", "<p>x</p>"),
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>@font-face{src:url(${fontsOrigin}a.woff2)}</style></head><body><p>x</p></body></html>`,
   );
-  for (const form of ['url("fonts/a.woff2")', "url('../fonts/a.woff2')", "url(../../fonts/a.woff2)"]) {
+  for (const form of [
+    'url("fonts/a.woff2")',
+    "url('../fonts/a.woff2')",
+    "url(../../fonts/a.woff2)",
+    "url(./fonts/a.woff2)",
+    "url('/fonts/a.woff2')",
+    "url( fonts/a.woff2)",
+  ]) {
     assert.throws(
       () => sweepDocument(`@font-face{src:${form}}`, ""),
       new RegExp(`^Error: a sweep's sheet names its fonts in a form document\\.ts does not move to ${fontsOrigin}$`),
