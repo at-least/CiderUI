@@ -2,6 +2,8 @@
 
 The probe behind ciderui's letter-spacing. ciderui cannot ship SF Pro, so its text is the system font (`tokens.css`'s `--cui-font`, `../stack/`), which is SF on Apple's platforms; apple.com sets its own SF Pro Text and SF Pro Display webfonts with a letter-spacing per size. The question: is `system-ui` the same font at the same widths as apple.com's cut, so apple.com's letter-spacing can be copied, or does it carry tracking of its own, which apple.com's letter-spacing would then double?
 
+Every date here is in UTC. A run's is the `date` of its record in `results/`, but for the iOS 26.5 run, whose record is in git history at 67de9b0; the CoreText reading kept no record, and its date is its commit's.
+
 ## The answer
 
 `system-ui` carries Apple's size-specific tracking of its own, the same in Safari and Chrome on macOS and in Safari on iOS. Copying apple.com's letter-spacing onto it would track 17px text twice (−0.022em on top of the font's −0.025em). ciderui's letter-spacing is apple.com's minus that tracking, size by size, and lands `system-ui` on apple.com's widths within 0.0006em a character in all three.
@@ -57,7 +59,7 @@ Where the system font is not SF, ciderui's text is Inter (4.001, the variable fo
 | 80px | +0.0141 | +0.0089 | −0.0297 | −0.0245 |
 | 96px | +0.0141 | +0.0089 | −0.0297 | −0.0245 |
 
-Inter at 400 runs wider than apple.com's text by up to 0.0243em a character (21px), 0.0208em at 17px: a 60-character line of body text about 21px wider; 0.0141em at 80px and 96px. Measured 2026-10-19 in Safari 27.0.1 (the table), Chrome 155 on macOS and Chromium 151 on Linux, the three within 0.00006em of each other (`results/*-inter.json`); on 2026-10-22 in Playwright's Firefox 153 on Linux (in its window on a virtual X display, the Go probe's way), within 0.0011em of Safari's, its worst 0.0244em; Inter is added to apple.com's page from its bytes (`inter.js`), `fonts/inter-roman-latin.woff2`.
+Inter at 400 runs wider than apple.com's text by up to 0.0243em a character (21px), 0.0208em at 17px: a 60-character line of body text about 21px wider; 0.0141em at 80px and 96px. Measured 2026-10-19 in Safari 27.0.1 (the table), Chrome 155 on macOS and Chromium 151 on Linux, the three within 0.00006em of each other (`results/*-inter.json`); on 2026-10-21 in Playwright's Firefox 153 on Linux (in its window on a virtual X display, the Go probe's way), within 0.0011em of Safari's, its worst 0.0244em; Inter is added to apple.com's page from its bytes (`inter.js`), `fonts/inter-roman-latin.woff2`.
 
 ## Traditional Chinese, by CoreText (2026-12-12)
 

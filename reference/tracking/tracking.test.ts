@@ -105,6 +105,18 @@ test("MEASURED.md holds the tables of the recorded results", () => {
   }
 });
 
+test("MEASURED.md's set of dates is its records', in UTC", () => {
+  // the probe's port to TypeScript, and the CoreText reading, which kept no record
+  const ofNoRecord = ["2026-12-11", "2026-12-12"];
+  const recorded = recordNames(resultsDir).map(({ name }) => load(resultsDir, name).date.slice(0, 10));
+  const written = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8").match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [];
+  assert.deepEqual(
+    [...new Set(written)].toSorted(),
+    [...new Set([...recorded, ...ofNoRecord])].toSorted(),
+    `reference/tracking/MEASURED.md's dates are not its records': it writes ${[...new Set(written)].toSorted().join(", ")}, where results/ has ${[...new Set(recorded)].toSorted().join(", ")} (UTC) and ${ofNoRecord.join(" and ")} are of no record. Write each run's date as its record's "date" has it (which run a date stands beside is not looked at here); a date of no record is added to ofNoRecord in this test, with what it is`,
+  );
+});
+
 test("the tables write each size's deltas per weight and browser", () => {
   // Safari 0.002em wide at 400 and 0.003em at 600, so a weight's cell is told from the other's
   const base = measured("Safari", 0.002);
