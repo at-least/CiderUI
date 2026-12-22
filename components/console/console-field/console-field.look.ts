@@ -192,8 +192,23 @@ export const table = look(import.meta.dirname, [
         want: kit("its chevron, Lucide's chevrons-up-down, 13px, 8px in, the secondary label", {
           "box-width": "13px",
           "box-height": "13px",
-          right: "8px",
+          "box-right": "1192px",
           color: "oklch(0.359 0.012 285.8 / 0.76)",
+        }),
+      },
+    ],
+  },
+  {
+    name: "select of the page's width",
+    example: "select-width",
+    widths: [1200, 390],
+    checks: [
+      { target: "select", want: kit("the width the page's class gives it", { "box-width": "192px" }) },
+      {
+        target: ".cui-console-select-chevron",
+        want: kit("its chevron 8px in from the select's end, whatever width the page gives the select", {
+          "box-left": "171px",
+          "box-width": "13px",
         }),
       },
     ],

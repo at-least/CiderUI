@@ -66,8 +66,8 @@
   }
 
   .cui-console-select {
-    position: relative;
-    display: inline-grid;
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
 
     & > :where(select) {
@@ -75,13 +75,13 @@
     }
   }
 
+  /* after the select in its line and drawn back over its end, its margins giving back its width: the page's class sets the
+     select's width, which the box round it does not know */
   .cui-console-select-chevron {
-    position: absolute;
-    top: 50%;
-    right: 0.5rem;
+    flex: none;
     width: 13px;
     height: 13px;
-    translate: 0 -50%;
+    margin-inline: calc(-13px - 0.5rem) 0.5rem;
     color: var(--cui-c-console-neutral-label-secondary);
     pointer-events: none;
   }

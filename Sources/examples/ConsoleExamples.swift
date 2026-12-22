@@ -444,6 +444,14 @@ let consoleExamples: [Example] = [
         ]))
     ]
   },
+  Example(console: "field", id: "select-width") {
+    [
+      ConsoleField(
+        label: "Level", id: "level",
+        control: .select(options: [Option(text: "Any Level"), Option(text: "Fatal")]),
+        class: ["w-48"])
+    ]
+  },
   Example(console: "header", id: "page") {
     [
       Div(
