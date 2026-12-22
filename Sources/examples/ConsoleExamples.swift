@@ -786,6 +786,33 @@ let consoleExamples: [Example] = [
         rows: [0])
     ]
   },
+  Example(console: "table", id: "fields") {
+    [
+      ConsoleTable(
+        column: ConsoleTableColumn(label: "Level") { (_: Int) in
+          ConsoleField(
+            label: "Level", id: "level",
+            control: .select(options: [Option(text: "Fatal"), Option(text: "Error")]))
+        },
+        otherColumns: [
+          ConsoleTableColumn(label: "Project") { _ in
+            ConsoleTableCell(label: "Shop App", href: "#shop")
+          },
+          ConsoleTableColumn(label: "Owner") { _ in
+            ConsoleField(label: "Owner", id: "owner", control: .input(value: "ops"))
+          },
+          ConsoleTableColumn(label: "Note") { _ in
+            ConsoleField(label: "Note", id: "note", control: .textarea(text: "Ask first", rows: 2))
+          },
+          ConsoleTableColumn(label: "Frames") { _ in
+            ConsoleDisclosure(
+              title: "12 frames of the thread that crashed",
+              children: [P(children: ["__pthread_kill + 8"])])
+          },
+        ],
+        rows: [0])
+    ]
+  },
   Example(console: "table", id: "stack") { [jobsTable()] },
   Example(console: "table", id: "table") {
     [

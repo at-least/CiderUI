@@ -70,7 +70,7 @@
     }
 
     :where(tbody tr:has(.cui-console-table-link))
-      :where(.cui-console-checkbox, button, a[href]:not(.cui-console-table-link)) {
+      :where(.cui-console-checkbox, .cui-console-field, button, summary, a[href]:not(.cui-console-table-link)) {
       position: relative;
       z-index: 1;
     }

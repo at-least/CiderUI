@@ -233,6 +233,43 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "table row fields",
+    example: "fields",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: "#level",
+        want: kit("the pointer finds a linked row's select, in a column before the link's, not the row's link", {
+          hit: "select.cui-console-field-input select.cui-console-field-input select.cui-console-field-input select.cui-console-field-input select.cui-console-field-input",
+        }),
+      },
+      {
+        target: "#owner",
+        want: kit("and an input in a column after it", {
+          hit: "input.cui-console-field-input input.cui-console-field-input input.cui-console-field-input input.cui-console-field-input input.cui-console-field-input",
+        }),
+      },
+      {
+        target: "#note",
+        want: kit("and a textarea", {
+          hit: "textarea.cui-console-field-input textarea.cui-console-field-input textarea.cui-console-field-input textarea.cui-console-field-input textarea.cui-console-field-input",
+        }),
+      },
+      {
+        target: "td .cui-console-field-label",
+        want: kit("and a field's label, which focuses its control", {
+          hit: "label.cui-console-field-label label.cui-console-field-label label.cui-console-field-label label.cui-console-field-label label.cui-console-field-label",
+        }),
+      },
+      {
+        target: "summary",
+        want: kit("and a disclosure's summary, its words long enough that no point falls on its chevron", {
+          hit: "summary.cui-console-disclosure-summary summary.cui-console-disclosure-summary summary.cui-console-disclosure-summary summary.cui-console-disclosure-summary summary.cui-console-disclosure-summary",
+        }),
+      },
+    ],
+  },
+  {
     name: "table text in a cell",
     example: "text",
     widths: [1200, 390],
