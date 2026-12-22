@@ -102,6 +102,14 @@
       /* the base rule's display beats the browser's hiding of a closed
          popover, so a closed sheet says it again */
       @media (width < 1024px) {
+        &:not(:popover-open) {
+          display: none;
+        }
+      }
+
+      /* at every width: one opened below 1024px stays open as the window
+         widens, and the browser keeps it out of the page's flow */
+      &:popover-open {
         position: fixed;
         inset: 11px auto 11px 11px;
         width: min(15.5rem, calc(100vw - 22px));
@@ -115,19 +123,17 @@
         @media (forced-colors: active) {
           border: 1px solid CanvasText;
         }
-
-        &:not(:popover-open) {
-          display: none;
-        }
       }
 
       @media (width >= 1024px) {
-        position: static;
-        display: flex;
-        inset: auto;
-        height: auto;
-        overflow: visible;
-        background-color: transparent;
+        &:not(:popover-open) {
+          position: static;
+          display: flex;
+          inset: auto;
+          height: auto;
+          overflow: visible;
+          background-color: transparent;
+        }
       }
     }
   }
@@ -170,7 +176,9 @@
     margin-inline: auto 6px;
 
     @media (width >= 1024px) {
-      display: none;
+      :where(.cui-console-sidebar:not(:popover-open)) & {
+        display: none;
+      }
     }
   }
 

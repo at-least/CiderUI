@@ -97,6 +97,43 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    // opened at 900px and the window then widened, as a tablet is turned
+    name: "content with its sheet open past the sidebar's step",
+    example: "content",
+    widths: [900, 1200],
+    inputs: [{ click: ".cui-console-sidebar-open" }],
+    checks: [
+      {
+        target: `${content} .cui-console-sidebar`,
+        want: kit(
+          "a sheet the window widened under stays the sheet until it is closed: a browser keeps an open popover out of the page's flow, so it cannot stand in its column",
+          {
+            position: "fixed",
+            "background-color": "oklch(1 0 0)",
+            "box-left": "11px",
+            "box-top": "11px",
+            "box-width": "248px",
+          },
+        ),
+      },
+      {
+        target: `${content} .cui-console-sidebar-header`,
+        want: kit("and keeps the sheet's own room", { "padding-left": "11px", "padding-right": "11px" }),
+      },
+      {
+        target: `${content} .cui-console-sidebar-close`,
+        want: kit("and its close button", { display: "flex" }),
+      },
+      {
+        target: `${content} main`,
+        want: kit("the page in its own column, where it stands once the sheet is closed, not in the sidebar's", {
+          "box-left": { 900: "24px", 1200: "295px" },
+          "box-width": { 900: "852px", 1200: "865px" },
+        }),
+      },
+    ],
+  },
+  {
     name: "content tablet",
     example: "content",
     widths: [1023, 641],

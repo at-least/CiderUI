@@ -19,9 +19,14 @@
         grid-template-columns: 225px minmax(0, 1fr);
         column-gap: 1.875rem;
         align-items: start;
+
+        /* an open sheet leaves the sidebar's column empty */
+        & > :where(.cui-console-content-main) {
+          grid-column: 2;
+        }
       }
 
-      & > .cui-console-sidebar {
+      & > .cui-console-sidebar:not(:popover-open) {
         width: auto;
 
         & .cui-console-sidebar-header,
