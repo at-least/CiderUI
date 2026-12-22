@@ -84,10 +84,6 @@
     :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked)) {
       background-color: var(--cui-c-console-brand-fill-quaternary);
     }
-
-    :where(a) {
-      text-decoration: none;
-    }
   }
 
   .cui-console-table-link::after {

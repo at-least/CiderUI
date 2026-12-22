@@ -760,7 +760,32 @@ let consoleExamples: [Example] = [
         rows: [0])
     ]
   },
-
+  Example(console: "table", id: "text") {
+    [
+      ConsoleTable(
+        column: ConsoleTableColumn(label: "Release") { (_: Int) in "2.4.0" },
+        otherColumns: [
+          ConsoleTableColumn(label: "Notes") { _ in
+            ConsoleProse(children: [
+              Raw(
+                reason: "a markdown renderer's HTML",
+                html: ##"<p>Read <a href="#notes">the notes</a> first.</p>"##)
+            ])
+          },
+          ConsoleTableColumn(label: "Symbols") { _ in
+            ConsoleBanner(
+              color: .info,
+              body: [
+                "Upload a dSYM in ", ConsoleLink(href: "#settings", children: ["Settings"]), ".",
+              ])
+          },
+          ConsoleTableColumn(label: "Crashes") { _ in
+            ConsoleLink(href: "#crashes", children: ["See All"])
+          },
+        ],
+        rows: [0])
+    ]
+  },
   Example(console: "table", id: "stack") { [jobsTable()] },
   Example(console: "table", id: "table") {
     [

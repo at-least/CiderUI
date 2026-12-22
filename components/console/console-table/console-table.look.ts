@@ -233,6 +233,31 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "table text in a cell",
+    example: "text",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: ".cui-console-prose a",
+        want: kit("a link in a cell's running text underlined, as outside a table (WCAG 1.4.1)", {
+          "text-decoration-line": "underline",
+        }),
+      },
+      {
+        target: ".cui-console-banner .cui-console-link",
+        want: kit("a link in a cell's banner underlined, as outside a table (WCAG 1.4.1)", {
+          "text-decoration-line": "underline",
+        }),
+      },
+      {
+        target: "td > .cui-console-link",
+        want: kit("a link that is the cell's whole words not underlined, as outside a table", {
+          "text-decoration-line": "none",
+        }),
+      },
+    ],
+  },
+  {
     name: "table checkbox touch",
     example: "selected",
     widths: [390],
