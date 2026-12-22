@@ -337,6 +337,17 @@ export function playwrightArgs(args: readonly string[]): string[] {
       `pw: ${grep} beside ${partFlag}=${first}: ${partFlag} writes the -g that selects a part's cases, and Playwright reads one: leave one out (a case alone is the rerun line its failure prints)`,
     );
   }
+  // a word after a flag with no value of its own is that flag's value, unless it is a path of the tests'
+  const filter = rest.find(
+    (arg, i) =>
+      !arg.startsWith("-") && (/^(browser|reference)\/|\.spec\.ts/.test(arg) || !/^-[^=]*$/.test(rest[i - 1] ?? "")),
+  );
+  if (filter !== undefined) {
+    const parts = [first, ...others].map((name) => `${partFlag}=${name}`).join(" ");
+    throw new Error(
+      `pw: ${filter} beside ${parts}: ${partFlag} runs the look tables alone, so no test of ${filter} would run: write two runs, npm run pw -- ${parts} and npm run pw -- ${filter}`,
+    );
+  }
   return ["browser/look", "-g", partsPattern([first, ...others]), ...rest];
 }
 

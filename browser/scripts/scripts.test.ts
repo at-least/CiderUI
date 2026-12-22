@@ -191,6 +191,15 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
     () => playwrightArgs(["--part=pill-button", "-g", "default"]),
     /^Error: pw: -g beside --part=pill-button: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
   );
+  for (const [args, filter] of [
+    [["browser/rules/outline.spec.ts", "--part=pill-button"], "browser/rules/outline.spec.ts"],
+    [["--part=pill-button", "--project=chromium", "outline"], "outline"],
+    [["--part=pill-button", "--headed", "browser/axe"], "browser/axe"],
+  ] as const) {
+    assert.throws(() => playwrightArgs(args), {
+      message: `pw: ${filter} beside --part=pill-button: --part runs the look tables alone, so no test of ${filter} would run: write two runs, npm run pw -- --part=pill-button and npm run pw -- ${filter}`,
+    });
+  }
 });
 
 test("a pictures run removes the trees of a run no longer going and keeps a running one's, another user's too", (context) => {
