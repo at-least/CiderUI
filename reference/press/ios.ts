@@ -20,11 +20,7 @@ import {
   stopSignals,
 } from "../../scripts/safari.ts";
 import { isObject, tsLiteral, writeRecord } from "../records.ts";
-
-interface Target {
-  readonly probe: string;
-  readonly select: string;
-}
+import { darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
   readonly name: string;
@@ -58,26 +54,19 @@ const specs = (port: number): readonly Spec[] => [
   },
   {
     name: "home",
-    url: "https://www.apple.com/",
+    url: homeUrl,
     targets: [
       { probe: "button", select: ".section-hero .tile-ctas .button:not(.button-secondary)" },
       { probe: "button.secondary", select: ".section-hero .tile-ctas .button-secondary" },
-      { probe: "tile.dark-button", select: ".tile-wrapper.theme-dark .button:not(.button-secondary)" },
-      { probe: "tile.dark-button-secondary", select: ".tile-wrapper.theme-dark .button-secondary" },
+      ...darkTile,
     ],
   },
   {
     name: "store",
-    url: "https://www.apple.com/store",
-    inject: {
-      into: ".rs-page-content, main, body",
-      // below the sticky bar, where a scroll can bring them to the window's middle
-      html: `<div class="cui-press-probe" style="padding-top: 400px">${["", "button-secondary", "button-secondary-neutral"].map((c) => `<a href="#cui-press" class="button ${c}">Buy</a>`).join(" ")}</div>`,
-    },
-    targets: ["", "button-secondary", "button-secondary-neutral"].map((c) => ({
-      probe: c === "" ? "button" : `button.${c.replace("button-", "")}`,
-      select: `.cui-press-probe .button${c === "" ? ":not([class*=' button-'])" : `.${c}`}`,
-    })),
+    url: storeUrl,
+    // below the sticky bar, where a scroll can bring them to the window's middle
+    inject: { into: storeInto, html: storeMarkup("padding-top: 400px") },
+    targets: storeButtons,
   },
 ];
 
