@@ -316,6 +316,17 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
     !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
     'not so: !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`)',
   );
+  assert.ok(
+    got.report.endsWith(
+      "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n" +
+        "to mend it, by node reference/tracking/probe.ts:\n" +
+        "1. derive, then git diff reference/tracking/table.ts: a change there is one the recorded measurements ask for\n" +
+        "2. run safari verify, run ios verify, run chrome verify: a record holds the widths of the letter-spacing it was read at\n" +
+        "3. where one still fails, a font has changed since the measurements: run safari measure, run chrome measure, derive, then 2 again\n" +
+        "4. where one fails after that, its font is not the one of safari and chrome, whose measurements alone derive reads: no command mends it; compare analyze <browser> verify of each\n",
+    ),
+    got.report,
+  );
   assert.throws(
     () =>
       analyzeVerify(

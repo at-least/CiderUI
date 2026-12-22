@@ -279,6 +279,13 @@ export function worstVerifyDelta(label: string, measured: Result, family: string
   return Math.max(...measured.rows.map((row) => Math.abs(verifyDelta(label, row, family))));
 }
 
+const verifyFix = `to mend it, by node reference/tracking/probe.ts:
+1. derive, then git diff reference/tracking/table.ts: a change there is one the recorded measurements ask for
+2. ${verifyBrowsers.map((browser) => `run ${browser} verify`).join(", ")}: a record holds the widths of the letter-spacing it was read at
+3. where one still fails, a font has changed since the measurements: run safari measure, run chrome measure, derive, then 2 again
+4. where one fails after that, its font is not the one of safari and chrome, whose measurements alone derive reads: no command mends it; compare analyze <browser> verify of each
+`;
+
 export function analyzeVerify(label: string, measured: Result, stack: string, families: readonly string[]): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "Δ(name at ciderui ls − apple.com cut at apple.com ls), em per character\n";
@@ -299,7 +306,7 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
   const pass = worstVerifyDelta(label, measured, stack) < verifyTolerance;
   out += pass
     ? "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths\n"
-    : "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n";
+    : `FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n${verifyFix}`;
   return { pass, report: out };
 }
 
