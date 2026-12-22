@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { withoutComments } from "../harness/css.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { openDocument } from "../harness/page.ts";
-import { type Set, sets } from "../harness/parts.ts";
+import { root, type Set, sets } from "../harness/parts.ts";
 import { one } from "../harness/sweep.ts";
 import { chromiumAlone, colorOf, desktop, examples, setPage, show } from "./settings.ts";
 
@@ -28,6 +31,16 @@ const contrast: Readonly<Record<Set, readonly { strong: string; names: readonly 
     },
   ],
 };
+
+test("every token tokens.css moves under Increase Contrast is read below", ({ browserName }) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  const tokens = withoutComments(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
+  const block = /@media \(prefers-contrast: more\) \{\s*:root \{([^}]*)\}/.exec(tokens)?.[1] ?? "";
+  expect(
+    [...block.matchAll(/(--[\w-]+)\s*:/g)].map(([, name = ""]) => name),
+    "tokens.css's names, and the list's in `contrast`: add one to the list of its set, or take it off",
+  ).toEqual(sets.flatMap((set) => contrast[set].flatMap(({ names }) => names)));
+});
 
 for (const set of sets) {
   test(`${set}: secondary text and edges take the text's color under Increase Contrast`, async ({
