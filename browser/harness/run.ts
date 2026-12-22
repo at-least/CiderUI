@@ -97,7 +97,8 @@ const pressTries = 3;
 
 // timed from just before the finger goes down to just after the read, as reference/press/ios.ts times its own: a read
 // past the record's span is no answer about the part, so the finger is lifted and the press taken again, and after the
-// last the spans are the failure
+// last the spans are the failure. Which press is judged is by its time alone, never by what it read, and one taken again is
+// said
 async function heldPress(
   driver: Driver,
   target: string,
@@ -122,6 +123,11 @@ async function heldPress(
       return verdict;
     }
     spans.push(span);
+    if (spans.length < pressTries) {
+      console.error(
+        `${label}: press ${String(spans.length)} of at most ${String(pressTries)} was down ${String(span)} ms before its read, past the ${String(bound)} ms the press record was: not judged, taken again`,
+      );
+    }
   }
   throw new Error(
     `${label}: each press was down ${spans.join(", ")} ms before its read, past the ${String(bound)} ms the press record was, where Safari draws a long press: no answer about the part`,

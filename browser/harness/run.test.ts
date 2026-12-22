@@ -401,7 +401,8 @@ test("a held press read at the bound's last millisecond is judged, the pointer's
   assert.deepEqual(pointers(driver), ["hover td", "down", "up"]);
 });
 
-test("a held press read past the bound is lifted and taken again, and the read that came within it alone is judged", async () => {
+test("a held press read past the bound is lifted and taken again, and the read that came within it alone is judged", async (context) => {
+  const said = context.mock.method(console, "error", () => undefined);
   const driver = new LoggedDriver();
   driver.pressBound = { ms: 300 };
   driver.landings.push(301, 120);
@@ -414,6 +415,15 @@ test("a held press read past the bound is lifted and taken again, and the read t
   assert.deepEqual(
     verdicts.map((verdict) => verdict.message),
     ["console-table fixture at 1200px: td pressed: every property is its want"],
+  );
+  assert.deepEqual(
+    said.mock.calls.map((call) => call.arguments),
+    [
+      [
+        "console-table fixture at 1200px: td pressed: press 1 of at most 3 was down 301 ms before its read, past the 300 ms the press record was: not judged, taken again",
+      ],
+    ],
+    "the press not judged is said",
   );
   const press = ["hover td", "down", "up"];
   assert.deepEqual(pointers(driver), [...press, ...press]);
