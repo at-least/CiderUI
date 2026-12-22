@@ -257,10 +257,10 @@ test("CiderLint's table of each slot's utility is the one the built sheets give"
 
 test("the kit's names are each class a sheet draws and each cui- name a Kit.swift writes, an interpolated one as its prefix", () => {
   const names = kitNames(
-    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}"],
+    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}.cui-a_c{}"],
     ['static let a = "cui-x"', 'static func b(_ p: String) -> String { "cui-y-\\(p)" }'],
   );
-  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-x", "cui-y-"]);
+  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-a_c", "cui-x", "cui-y-"]);
   assert.match(kitNamesSwift(names), /^ {2}"cui-y-",$/m, "a prefix is a row of the table");
 });
 

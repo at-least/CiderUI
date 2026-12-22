@@ -18,7 +18,7 @@ function served(css: string, named: string, fonts: string): string {
   return moved;
 }
 
-const sheetFiles = (name: Sheet): string[] =>
+export const sheetFiles = (name: Sheet): string[] =>
   name === "zola" ? ["dist/site.css", "zola/static/ciderui-zola.css"] : [`dist/${name}.css`];
 
 export function readSheet(name: Sheet, fonts: string): string {

@@ -1,14 +1,15 @@
 // Zola escapes a listing's text, so every tag here is markup; a comment is none
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { sheetFiles } from "../harness/document.ts";
+import { drawnNames } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
+
+const sheets = sheetFiles("zola");
 
 // decision 116
 export function readSiteClasses(): ReadonlySet<string> {
-  const sheets = ["dist/site.css", "zola/static/ciderui-zola.css"].map((path) =>
-    readFileSync(join(root, path), "utf8"),
-  );
-  return new Set(sheets.flatMap((sheet) => [...sheet.matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name)));
+  return new Set(sheets.flatMap((path) => drawnNames(readFileSync(join(root, path), "utf8"))));
 }
 
 const tag = /<(\/?)([a-z][a-z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
@@ -84,7 +85,7 @@ export function markupProblems(html: string, classes: ReadonlySet<string>): stri
       if (key === "class") {
         for (const word of value.split(/\s+/).filter((each) => each.startsWith("cui-"))) {
           if (!classes.has(word)) {
-            problems.push(`${at}: ${word} is no class of dist/site.css or zola/static/ciderui-zola.css`);
+            problems.push(`${at}: ${word} is no class of ${sheets.join(" or ")}`);
           }
         }
       } else if (key === "id") {
