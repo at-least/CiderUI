@@ -11,7 +11,7 @@ export function newsroomIndex(): Page {
     url: "https://www.apple.com/newsroom/",
     widths: [1600, 1200, 1069, 1068, 900, 735, 734, 390],
     probes: [
-      { name: "feed", select: ".everydayfeed", props: [...boxProps, "padding-top", "padding-bottom"] },
+      { name: "feed", select: ".everydayfeed", props: boxProps },
       {
         name: "feed.content",
         select: ".everydayfeed .section-content",
@@ -56,7 +56,6 @@ export function newsroomIndex(): Page {
         props: [
           ...boxProps,
           ...textProps,
-          "display",
           "grid-template-columns",
           "column-gap",
           "transform",
@@ -71,7 +70,7 @@ export function newsroomIndex(): Page {
       {
         name: "tile.first-description",
         select: ".everydayfeed li:nth-child(1) > a .tile__description",
-        props: [...boxProps, "padding-left", "padding-right", "display", "flex-direction", "justify-content"],
+        props: [...boxProps, "display", "flex-direction", "justify-content"],
         box: true,
       },
       {
@@ -100,15 +99,7 @@ export function newsroomIndex(): Page {
       {
         name: "tile.third-description",
         select: ".everydayfeed li:nth-child(3) > a .tile__description",
-        props: [
-          ...boxProps,
-          "padding-left",
-          "padding-right",
-          "display",
-          "flex-direction",
-          "justify-content",
-          "flex-grow",
-        ],
+        props: [...boxProps, "display", "flex-direction", "justify-content", "flex-grow"],
         box: true,
       },
       {
@@ -137,15 +128,7 @@ export function newsroomIndex(): Page {
       {
         name: "tile.fourth-description",
         select: ".everydayfeed li:nth-child(4) > a .tile__description",
-        props: [
-          ...boxProps,
-          "padding-left",
-          "padding-right",
-          "display",
-          "flex-direction",
-          "justify-content",
-          "flex-grow",
-        ],
+        props: [...boxProps, "display", "flex-direction", "justify-content", "flex-grow"],
         box: true,
       },
       {

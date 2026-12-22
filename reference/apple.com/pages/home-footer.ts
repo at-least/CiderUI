@@ -1,4 +1,4 @@
-import { linkProps, type Page, typeProps } from "../spec.ts";
+import { linkProps, motionProps, type Page, typeProps } from "../spec.ts";
 
 export function homeFooter(): Page {
   const section = "#ac-globalfooter .ac-gf-directory-column-section";
@@ -16,14 +16,7 @@ export function homeFooter(): Page {
       {
         name: "list.open",
         select: section + " .ac-gf-directory-column-section-list",
-        props: [
-          "visibility",
-          "padding-top",
-          "padding-bottom",
-          "transition-property",
-          "transition-duration",
-          "transition-timing-function",
-        ],
+        props: ["visibility", "padding-top", "padding-bottom", ...motionProps],
         box: true,
       },
       {

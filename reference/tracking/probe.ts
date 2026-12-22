@@ -1,6 +1,6 @@
 // node reference/tracking/probe.ts <step>, one step a run:
 //
-//	run <browser> <mode>      the mode's script (<mode>.js) in https://www.apple.com/ in the browser, its result written
+//	run <browser> <mode>      the mode's script (<mode>.js, after widths.js) in https://www.apple.com/ in the browser, its result written
 //	                          to results/<browser>-<mode>.json, then analyzed; run by hand, as it changes the record
 //	analyze <browser> <mode>  that analysis of the result written before
 //	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
@@ -69,7 +69,7 @@ function readExpression(mode: Mode): string {
       readFileSync(join(root, interFont)).toString("base64"),
     ],
   };
-  const source = readFileSync(join(here, `${mode}.js`), "utf8");
+  const source = ["widths.js", `${mode}.js`].map((file) => readFileSync(join(here, file), "utf8")).join("\n");
   return `(async () => {\n${source}\nreturn ${mode}(...${JSON.stringify(args[mode]())});\n})()`;
 }
 
@@ -98,7 +98,12 @@ async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: stri
   }
 }
 
-async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
+// ios's iPhone is the one onegate simulator made for the run
+type SafariReader = { readonly name: "safari" } | { readonly name: "ios"; readonly device: string };
+type Reader = SafariReader | { readonly name: Exclude<BrowserName, "safari" | "ios"> };
+
+async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
+  const { name } = reader;
   const screen = macScreen(`node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`, "as it is");
   return onScreen(screen, stopSignals, async (held) => {
     if (macScreenLocked()) {
@@ -133,14 +138,11 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
         await browser.deleteSession();
       }
     };
-    if (name === "safari") {
+    if (reader.name === "safari") {
       return read({ target: "mac" });
     }
-    if (iosDevice === undefined) {
-      throw new Error("tracking: ios runs on the iPhone onegate simulator gives: run it without --ios-device=");
-    }
-    prepareDevice(iosDevice);
-    return read({ target: "ios", device: iosDevice });
+    prepareDevice(reader.device);
+    return read({ target: "ios", device: reader.device });
   });
 }
 
@@ -148,14 +150,18 @@ function readFontOf(mode: Mode): { stack: string; families: string[] } {
   return mode === "verify" ? readFont() : { stack: "", families: [] };
 }
 
-async function run(name: BrowserName, mode: Mode): Promise<boolean> {
+async function run(reader: Reader, mode: Mode): Promise<boolean> {
+  const { name } = reader;
   if (linuxBrowsers.includes(name) && process.platform !== "linux") {
     throw new Error(
       `tracking: ${name} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${name} ${mode}`,
     );
   }
   const expr = readExpression(mode);
-  const read = name === "safari" || name === "ios" ? await viaSafari(name, expr) : await viaPlaywright(name, expr);
+  const read =
+    reader.name === "safari" || reader.name === "ios"
+      ? await viaSafari(reader, expr)
+      : await viaPlaywright(reader.name, expr);
   const got: unknown = JSON.parse(read.json);
   if (typeof got !== "object" || got === null || Array.isArray(got)) {
     throw new Error(`${mode}() gave no object`);
@@ -195,10 +201,20 @@ function tables(): boolean {
   return true;
 }
 
-async function main(step: string | undefined, browser: string | undefined, mode: string | undefined): Promise<boolean> {
+// a run of ios's not given its iPhone starts itself again on one onegate simulator makes for it
+async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Promise<boolean> {
+  if (name !== "ios") {
+    return run({ name }, mode);
+  }
+  const device = givenDevice(args);
+  return device === undefined ? onNewSimulator(import.meta.filename, args) : run({ name, device }, mode);
+}
+
+async function main(args: readonly string[]): Promise<boolean> {
+  const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
   switch (step) {
     case "run":
-      return run(browserOf(browser), modeOf(mode ?? ""));
+      return runOn(browserOf(browser), modeOf(mode ?? ""), args);
     case "analyze":
       return reanalyze(browserOf(browser), modeOf(mode ?? ""));
     case "derive":
@@ -212,17 +228,9 @@ async function main(step: string | undefined, browser: string | undefined, mode:
   }
 }
 
-// ios's iPhone, which onegate simulator makes for the run: a run without one starts itself again under it
-const iosDevice = givenDevice(process.argv.slice(2));
-
 if (import.meta.main) {
-  const args = process.argv.slice(2);
-  const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
-  if (step === "run" && browser === "ios" && iosDevice === undefined) {
-    process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
-  }
   try {
-    process.exit((await main(step, browser, mode)) ? 0 : 1);
+    process.exit((await main(process.argv.slice(2))) ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

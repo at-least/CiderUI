@@ -16,6 +16,8 @@ export function tvPlayerPlaylist(): Page {
         props: [...typeProps, ...boxProps, "height", "cursor", ...focusProps],
         box: true,
         states: ["hover", "focus-visible"],
+        // chosen from its click on, so at the first width alone
+        widths: [1600],
       },
       {
         name: "paused",
@@ -31,7 +33,8 @@ export function tvPlayerPlaylist(): Page {
         afterClickMs: 1500,
         pointer: at(800, 200),
         select: "#playlist-tab-trigger",
-        props: [...typeProps, ...boxProps, "height", "cursor", "aria-selected"],
+        props: [...typeProps, ...boxProps, "height", "cursor"],
+        matches: ['[aria-selected="true"]'],
         box: true,
         position: true,
         states: ["hover"],
@@ -55,8 +58,6 @@ export function tvPlayerPlaylist(): Page {
           "overflow-x",
           "scroll-snap-type",
           "scroll-padding-left",
-          "padding-left",
-          "padding-right",
         ],
         box: true,
         position: true,
@@ -64,7 +65,7 @@ export function tvPlayerPlaylist(): Page {
       {
         name: "item",
         select: item,
-        props: [...boxProps, "padding-left", "padding-right", "scroll-snap-align"],
+        props: [...boxProps, "scroll-snap-align"],
         box: true,
         position: true,
       },

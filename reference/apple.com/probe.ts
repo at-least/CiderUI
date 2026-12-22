@@ -9,17 +9,19 @@ import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn, writeRecord } from "../records.ts";
-import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { ident, isObject, readsIn, writeRecord } from "../records.ts";
+import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
 
+const scrolledTo = `async (y) => {
+  if (window.scrollY === y) return;
+  window.scrollTo(0, y);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
+}`;
+
 const place = `async (probe) => {
-  const y = probe.scroll ?? 0;
-  if (window.scrollY !== y) {
-    window.scrollTo(0, y);
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
-  }
+  await (${scrolledTo})(probe.scroll ?? 0);
   if (probe.blur) document.activeElement?.blur();
   for (const step of probe.set ?? []) {
     const target = document.querySelector(step.selector);
@@ -40,7 +42,6 @@ const place = `async (probe) => {
     root.querySelectorAll('[data-cui-probe]').forEach(e => e.removeAttribute('data-cui-probe'));
     root.querySelectorAll('[data-cui-state]').forEach(e => e.removeAttribute('data-cui-state'));
   }
-  document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove());
   let scope = document;
   let el;
   if (probe.inject) {
@@ -145,15 +146,20 @@ const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestA
 
 const still = `*, *::before, *::after { transition: none !important; }`;
 
-// a document's style does not reach into a shadow root: one there too
-const stillInShadow = `() => {
+// a document's style does not reach into a shadow root: one too in each root around the element read and the one the state
+// is forced on, as a color passes down from the outer to the inner
+const stillInShadow = `(css) => {
   const walk = ${walk};
-  const root = walk(document, '[data-cui-state]').getRootNode();
-  if (root === document) return;
-  const still = document.createElement('style');
-  still.textContent = '*, *::before, *::after { transition: none !important; }';
-  still.setAttribute('data-cui-still', '');
-  root.append(still);
+  const shadows = new Set();
+  for (const tag of ['[data-cui-probe]', '[data-cui-state]']) {
+    for (let root = walk(document, tag).getRootNode(); root !== document; root = root.host.getRootNode()) shadows.add(root);
+  }
+  for (const root of shadows) {
+    const style = document.createElement('style');
+    style.textContent = css;
+    style.setAttribute('data-cui-still', '');
+    root.append(style);
+  }
 }`;
 
 // flushed before the still style goes, or the state's last change starts a transition a later probe reads in flight
@@ -172,10 +178,6 @@ async function call(frame: Frame, fn: string, arg: unknown): Promise<unknown> {
   return typeof text === "string" ? JSON.parse(text) : undefined;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 interface Session {
   readonly window: Window;
   readonly devTools: CDPSession;
@@ -184,7 +186,7 @@ interface Session {
 
 interface DomNode {
   readonly nodeId?: number;
-  readonly attributes?: readonly string[];
+  readonly attributeNames?: readonly string[];
   readonly children?: readonly DomNode[];
   readonly shadowRoots?: readonly DomNode[];
   readonly contentDocument?: DomNode;
@@ -205,7 +207,8 @@ export function domNode(value: unknown): DomNode {
   const content = value["contentDocument"];
   return {
     ...(typeof nodeId === "number" ? { nodeId } : {}),
-    ...(Array.isArray(attributes) ? { attributes: attributes.map(String) } : {}),
+    // the protocol's one list of each attribute's name, then its value
+    ...(Array.isArray(attributes) ? { attributeNames: attributes.filter((_, i) => i % 2 === 0).map(String) } : {}),
     ...(children === undefined ? {} : { children }),
     ...(shadowRoots === undefined ? {} : { shadowRoots }),
     ...(content === undefined ? {} : { contentDocument: domNode(content) }),
@@ -217,7 +220,7 @@ export function find(
   attribute: string,
   keys: readonly ("children" | "shadowRoots" | "contentDocument")[],
 ): DomNode | undefined {
-  if (node.attributes?.includes(attribute) === true) {
+  if (node.attributeNames?.includes(attribute) === true) {
     return node;
   }
   for (const key of keys) {
@@ -350,7 +353,6 @@ interface Null {
 
 class Reading {
   private readonly taken = new Set<string>();
-  private readonly frames = new Set<Frame>();
   readonly nulls: Null[] = [];
 
   private readonly page: Page;
@@ -375,9 +377,10 @@ class Reading {
       }
       const frame = frameOf(this.session, probe);
       got[probe.name] = await this.probe(frame, probe, width);
-    }
-    for (const frame of this.frames) {
-      await call(frame, removeInjected, null);
+      // gone before the next probe's action, which it could take
+      if (probe.inject !== undefined) {
+        await call(frame, removeInjected, null);
+      }
     }
     return got;
   }
@@ -394,9 +397,11 @@ class Reading {
       await call(frame, watchAnimations, probe.animations);
     }
     await this.perform(frame, probe, action, width);
-    this.frames.add(frame);
     const head = await call(frame, place, given(probe));
     if (head === null || head === undefined) {
+      if (watched) {
+        await call(frame, animationsWatched, null);
+      }
       this.nulls.push({ width, probe });
       return null;
     }
@@ -411,10 +416,7 @@ class Reading {
     switch (action.kind) {
       case "hover": {
         // scrolled first, so what it hovers is in the window
-        if (probe.scroll !== undefined && probe.scroll !== 0) {
-          await call(frame, "(y) => window.scrollTo(0, y)", probe.scroll);
-          await this.settle(900);
-        }
+        await call(frame, scrolledTo, probe.scroll ?? 0);
         let to: readonly [number, number];
         if (action.at !== undefined) {
           to = action.at(width);
@@ -520,7 +522,7 @@ class Reading {
         e.setAttribute("data-cui-still", "");
       }
     });
-    await call(frame, stillInShadow, null);
+    await call(frame, stillInShadow, still);
     const states: Record<string, unknown> = {};
     for (const state of probe.states ?? []) {
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
@@ -575,6 +577,8 @@ export function widthsOf(page: Page): readonly number[] {
   return page.widths ?? defaultWidths;
 }
 
+// Chrome takes no such argument: its own headless mode sets text unhinted without it, where the headless shell Playwright
+// runs Chromium in sets each glyph a whole pixel wide
 async function launchFor(page: Page): Promise<Browser> {
   return chromium.launch(page.browser === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
 }
@@ -634,7 +638,7 @@ export function lines(
 }
 
 export function specOf(name: string | undefined): Page {
-  const build = name === undefined ? undefined : specs[name];
+  const build = name !== undefined && Object.hasOwn(specs, name) ? specs[name] : undefined;
   if (build === undefined) {
     throw new Error(`${name === undefined ? "no page" : `no page ${name}`}: one of ${Object.keys(specs).join(", ")}`);
   }

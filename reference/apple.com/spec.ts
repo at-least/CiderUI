@@ -26,12 +26,8 @@ export function addClass(selector: string, value: string): SetStep {
   return { kind: "addClass", selector, value };
 }
 
-export interface Probe {
+interface ProbeFields {
   readonly name: string;
-  // " >>> " steps into a shadow root
-  readonly select?: string;
-  // for a class the page defines but may not use
-  readonly inject?: string;
   readonly into?: string;
   readonly stateOn?: string;
   readonly frame?: string;
@@ -65,6 +61,19 @@ export interface Probe {
   readonly widths?: readonly number[];
 }
 
+interface OnThePage {
+  // " >>> " steps into a shadow root
+  readonly select: string;
+}
+
+interface Added {
+  // for a class the page defines but may not use
+  readonly inject: string;
+}
+
+// an element of the page's, or one the probe adds, or an element inside that
+export type Probe = ProbeFields & ((OnThePage & Partial<Added>) | (Added & Partial<OnThePage>));
+
 export interface Page {
   readonly url: string;
   // chrome plays what needs Widevine, which Playwright's Chromium cannot
@@ -80,6 +89,10 @@ export interface Page {
 
 // one inside each of apple.com's width bands
 export const defaultWidths: readonly number[] = [1600, 1200, 900, 390];
+
+// each side of the width the global nav changes its layout at: its flyouts under the bar, its menu a sheet
+export const navWideWidths: readonly number[] = [1600, 1200, 900, 834];
+export const navPhoneWidths: readonly number[] = [833, 390];
 
 export function given(probe: Probe): Record<string, unknown> {
   const fields = [
@@ -173,12 +186,22 @@ export const boxProps: readonly string[] = [
   "min-height",
   "max-width",
 ];
+export const spaceProps: readonly string[] = [
+  "padding-top",
+  "padding-right",
+  "padding-bottom",
+  "padding-left",
+  "margin-top",
+  "margin-right",
+  "margin-bottom",
+  "margin-left",
+];
 export const motionProps: readonly string[] = [
   "transition-property",
   "transition-duration",
   "transition-timing-function",
 ];
-export const blurProps: readonly string[] = ["backdrop-filter", "-webkit-backdrop-filter"];
+export const blurProps: readonly string[] = ["backdrop-filter"];
 export const linkProps: readonly string[] = ["text-decoration-line", "text-decoration-color", "text-underline-offset"];
 export const focusProps: readonly string[] = ["outline-style", "outline-color", "outline-width", "outline-offset"];
 export const pageProps: readonly string[] = [

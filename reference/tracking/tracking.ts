@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isObject } from "../records.ts";
 
 export const here = import.meta.dirname;
 export const resultsDir = join(here, "results");
@@ -54,7 +55,8 @@ const verifyTolerance = 0.0015;
 
 export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
   const match = /--cui-font:\s*([^;]+);/.exec(tokensCSS);
-  const stack = match?.[1];
+  // one line, as a result's keys hold it, however the stylesheet's layout breaks it
+  const stack = match?.[1]?.replace(/\s+/g, " ");
   if (stack === undefined) {
     throw new Error("tokens.css: no --cui-font declaration");
   }
@@ -80,10 +82,6 @@ export interface Result {
   readonly rows: readonly Row[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 // the page's JSON.stringify writes an unreadable NaN as null
 function numberAt(row: Record<string, unknown>, key: string, at: string): number {
   const value = row[key];
@@ -97,18 +95,18 @@ function numberAt(row: Record<string, unknown>, key: string, at: string): number
 }
 
 export function parseResult(json: unknown, at: string): Result {
-  if (!isRecord(json) || !Array.isArray(json["rows"])) {
+  if (!isObject(json) || !Array.isArray(json["rows"])) {
     throw new Error(`${at}: no object with rows`);
   }
   const rows = json["rows"].map((row: unknown, i): Row => {
     const where = `${at}: rows[${String(i)}]`;
-    if (!isRecord(row)) {
+    if (!isObject(row)) {
       throw new Error(`${where} is not an object`);
     }
     const fams: Record<string, number> = {};
     const given = row["fams"];
     if (given !== undefined) {
-      if (!isRecord(given)) {
+      if (!isObject(given)) {
         throw new Error(`${where}: fams is not an object`);
       }
       for (const name of Object.keys(given)) {
@@ -218,7 +216,13 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
   for (const row of measured.rows) {
     let cells = "";
     for (const family of families) {
-      const delta = emDelta((row.fams[family] ?? NaN) - row.web, row.size);
+      const width = row.fams[family];
+      if (width === undefined) {
+        throw new Error(
+          `tracking: ${label} measured no width in ${family}, only in ${Object.keys(row.fams).join(" | ")}: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
+        );
+      }
+      const delta = emDelta(width - row.web, row.size);
       worst.set(family, Math.max(worst.get(family) ?? 0, Math.abs(delta)));
       cells += padStart(signed(delta), 20);
     }

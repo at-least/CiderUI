@@ -1,4 +1,14 @@
-import { boxProps, focusProps, linkProps, motionProps, type Page, type Probe, pageProps, typeProps } from "../spec.ts";
+import {
+  blurProps,
+  boxProps,
+  focusProps,
+  linkProps,
+  motionProps,
+  type Page,
+  type Probe,
+  pageProps,
+  typeProps,
+} from "../spec.ts";
 
 function doccProbes(): Probe[] {
   const aside = [
@@ -84,8 +94,7 @@ function doccProbes(): Probe[] {
         "border-bottom-width",
         "border-bottom-style",
         "border-bottom-color",
-        "backdrop-filter",
-        "-webkit-backdrop-filter",
+        ...blurProps,
       ],
       box: true,
     },
@@ -99,8 +108,7 @@ function doccProbes(): Probe[] {
         "border-bottom-color",
         "box-shadow",
         "opacity",
-        "backdrop-filter",
-        "-webkit-backdrop-filter",
+        ...blurProps,
       ],
       box: true,
     },

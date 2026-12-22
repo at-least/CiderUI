@@ -1,4 +1,15 @@
-import { at, blurProps, focusProps, linkProps, motionProps, type Page, typeProps } from "../spec.ts";
+import {
+  at,
+  blurProps,
+  focusProps,
+  linkProps,
+  motionProps,
+  navPhoneWidths,
+  navWideWidths,
+  type Page,
+  spaceProps,
+  typeProps,
+} from "../spec.ts";
 
 // The markup is fetched by its script (/shop/bag/flyout), an empty bag's. The pointer leaving the flyout closes it, so
 // from 834px it moves into the flyout's room left of its content, 200px down, which the flyout holds before its markup
@@ -7,25 +18,13 @@ import { at, blurProps, focusProps, linkProps, motionProps, type Page, typeProps
 export function bagFlyout(): Page {
   const fly = "#globalnav-submenu-bag";
   const linked = fly + " .ac-gn-bagview-nav-link-orders";
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
   const item = ["opacity", "transform", "transition-delay", ...motionProps];
-  const wide = [1600, 1200, 900, 834];
-  const phone = [833, 390];
   const motions = "#globalnav, #globalnav-curtain";
   const room = at(100, 200);
 
   return {
     url: "https://www.apple.com/",
-    widths: [1600, 1200, 900, 834, 833, 390],
+    widths: [...navWideWidths, ...navPhoneWidths],
     waitMs: 2500,
     probes: [
       {
@@ -38,7 +37,7 @@ export function bagFlyout(): Page {
         vars: ["--globalnav-background", "--globalnav-backdrop-filter"],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "nav.phone",
@@ -50,7 +49,7 @@ export function bagFlyout(): Page {
         vars: ["--globalnav-background", "--globalnav-backdrop-filter"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "nav.content",
@@ -76,7 +75,7 @@ export function bagFlyout(): Page {
         props: ["color", "opacity", "visibility", ...motionProps],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "flyout",
@@ -88,7 +87,7 @@ export function bagFlyout(): Page {
           "right",
           "height",
           "max-height",
-          ...space,
+          ...spaceProps,
           "background-color",
           ...blurProps,
           "color",
@@ -104,51 +103,57 @@ export function bagFlyout(): Page {
       {
         name: "flyout.scroll",
         select: fly + " .globalnav-flyout-scroll-container",
-        props: ["height", "max-height", "overflow-y", ...space],
+        props: ["height", "max-height", "overflow-y", ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "flyout.content",
         select: fly + " .globalnav-flyout-content",
-        props: ["max-width", ...space, "box-sizing"],
+        props: ["max-width", ...spaceProps, "box-sizing"],
         box: true,
         position: true,
       },
-      { name: "bag", select: fly + " .ac-gn-bagview-content", props: space, box: true, position: true },
+      { name: "bag", select: fly + " .ac-gn-bagview-content", props: spaceProps, box: true, position: true },
       {
         name: "bag.header",
         select: fly + " .ac-gn-bagview-header",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "bag.subheader",
         select: fly + " .ac-gn-bagview-subheader",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
-      { name: "bag.nav", select: fly + " .ac-gn-bagview-nav-item-wrapper", props: space, box: true, position: true },
+      {
+        name: "bag.nav",
+        select: fly + " .ac-gn-bagview-nav-item-wrapper",
+        props: spaceProps,
+        box: true,
+        position: true,
+      },
       {
         name: "bag.nav-header",
         select: fly + " .ac-gn-bagview-nav-item-header",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "bag.nav-list",
         select: fly + " .ac-gn-bagview-nav-item-wrapper ul",
-        props: [...space, "list-style-type"],
+        props: [...spaceProps, "list-style-type"],
         box: true,
         position: true,
       },
       {
         name: "bag.nav-item",
         select: fly + " .ac-gn-bagview-nav-item-orders",
-        props: [...space, "display", ...item],
+        props: [...spaceProps, "display", ...item],
         box: true,
         position: true,
       },
@@ -169,7 +174,7 @@ export function bagFlyout(): Page {
       {
         name: "bag.nav-image",
         select: linked + " .ac-gn-bagview-nav-image-container",
-        props: ["position", "left", "top", "display", ...space],
+        props: ["position", "left", "top", "display", ...spaceProps],
         box: true,
         position: true,
       },
@@ -179,13 +184,13 @@ export function bagFlyout(): Page {
         props: ["width", "height", "fill", "color"],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "bag.nav-path",
         select: linked + " .ac-gn-bagview-nav-image-regular path",
         props: ["fill"],
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "bag.nav-image-compact",
@@ -193,13 +198,13 @@ export function bagFlyout(): Page {
         props: ["width", "height", "fill", "color"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "bag.nav-path-compact",
         select: linked + " .ac-gn-bagview-nav-image-compact path",
         props: ["fill"],
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "curtain",
@@ -231,7 +236,7 @@ export function bagFlyout(): Page {
         select: linked,
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "display",
           "align-items",
           "position",
@@ -250,7 +255,7 @@ export function bagFlyout(): Page {
       {
         name: "bag.nav-text",
         select: linked + " .ac-gn-bagview-nav-text",
-        props: [...typeProps, ...space, "display", ...motionProps],
+        props: [...typeProps, ...spaceProps, "display", ...motionProps],
         box: true,
         position: true,
         states: ["hover"],
@@ -261,7 +266,7 @@ export function bagFlyout(): Page {
         stateOn: linked,
         props: ["color", "fill", ...motionProps],
         states: ["hover"],
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "bag.nav-icon-compact",
@@ -269,7 +274,7 @@ export function bagFlyout(): Page {
         stateOn: linked,
         props: ["color", "fill", ...motionProps],
         states: ["hover"],
-        widths: phone,
+        widths: navPhoneWidths,
       },
       // last: the pointer leaving for the curtain closes the flyout
       {

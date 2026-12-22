@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn } from "../records.ts";
-import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { ident, isObject, readsIn } from "../records.ts";
+import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import {
   type Action,
@@ -34,6 +34,41 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
       );
     }
   }
+});
+
+test("a control a probe clicks is read at rest before it, never at a width after its click", () => {
+  const clicked = Object.entries(specs).flatMap(([name, build]) => {
+    const page = build();
+    const widths = widthsOf(page);
+    return page.probes.flatMap((clicking, i) => {
+      const first = widths.findIndex((width) => clicking.widths?.includes(width) ?? true);
+      return page.probes
+        .slice(0, i)
+        .filter((probe) => clicking.click !== undefined && probe.select === clicking.click)
+        .flatMap((probe) => {
+          const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
+          return after.length === 0
+            ? []
+            : [`${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it`];
+        });
+    });
+  });
+  assert.deepEqual(clicked, []);
+});
+
+test("a probe names each property once", () => {
+  const twice = Object.entries(specs).flatMap(([name, build]) =>
+    build().probes.flatMap(({ name: probe, props = [] }) =>
+      props.filter((prop, i) => props.indexOf(prop) !== i).map((prop) => `${name}:${probe} ${prop}`),
+    ),
+  );
+  assert.deepEqual(twice, []);
+});
+
+test("a probe with neither an element to select nor markup to add does not compile", () => {
+  // tsc's to hold: with such a probe let through, this line is its error
+  const named: { readonly name: string } extends Probe ? "compiles" : "refused" = "refused";
+  assert.equal(named, "refused");
 });
 
 async function recorded(file: string, id: string): Promise<unknown> {
@@ -75,6 +110,25 @@ test("every record is what its readers read, of its spec's url and widths", asyn
         `records/${name}.ts: read at ${String(width)}px, not a width of its spec`,
       );
     }
+  }
+});
+
+test("a record is, to the character, what the probe writes of its values, so a page read again changes those alone", async () => {
+  for (const file of readdirSync(recordsDir)) {
+    const name = file.replace(/\.ts$/, "");
+    const page = await recorded(file, ident(name));
+    assert.ok(isObject(page) && isObject(page["probes"]), `records/${file}: no page with probes`);
+    const widths: Record<string, Record<string, unknown>> = {};
+    for (const [probe, byWidth] of Object.entries(page["probes"])) {
+      for (const [width, entry] of Object.entries(isObject(byWidth) ? byWidth : {})) {
+        (widths[width] ??= {})[probe] = entry;
+      }
+    }
+    const written = pageRecord(readingOf(name, { ...page, widths }), new Set(Object.keys(page["probes"]))).split("\n");
+    const held = readFileSync(join(recordsDir, file), "utf8").split("\n");
+    const other = written.findIndex((line, i) => line !== held[i]);
+    assert.equal(written[other], held[other], `records/${file}:${String(other + 1)}`);
+    assert.equal(written.length, held.length, `records/${file}: its lines`);
   }
 });
 
@@ -187,25 +241,29 @@ function saying(action: Action): string {
 test("a probe's action is the one kind it names; two kinds are refused, a hover on a touch screen, a tap off it", () => {
   const point = at(120, 44);
   const cases: [Probe, boolean, string][] = [
-    [{ name: "p" }, false, `none "" - `],
-    [{ name: "p", hover: ".a" }, false, `hover ".a" - `],
-    [{ name: "p", hover: ".a", hoverAt: point }, false, `hover ".a" [120,44] `],
-    [{ name: "p", hoverAt: point }, false, `hover "" [120,44] `],
-    [{ name: "p", tap: ".b" }, true, `tap ".b" - `],
-    [{ name: "p", type: ["m", "a"] }, false, `type "" - m,a`],
-    [{ name: "p", click: ".c" }, false, `click ".c" - `],
-    [{ name: "p", click: ".c", clickAt: point }, false, `click ".c" [120,44] `],
-    [{ name: "p", clickAt: point }, false, `click "" [120,44] `],
+    [{ name: "p", select: ".p" }, false, `none "" - `],
+    [{ name: "p", select: ".p", hover: ".a" }, false, `hover ".a" - `],
+    [{ name: "p", select: ".p", hover: ".a", hoverAt: point }, false, `hover ".a" [120,44] `],
+    [{ name: "p", select: ".p", hoverAt: point }, false, `hover "" [120,44] `],
+    [{ name: "p", select: ".p", tap: ".b" }, true, `tap ".b" - `],
+    [{ name: "p", select: ".p", type: ["m", "a"] }, false, `type "" - m,a`],
+    [{ name: "p", select: ".p", click: ".c" }, false, `click ".c" - `],
+    [{ name: "p", select: ".p", click: ".c", clickAt: point }, false, `click ".c" [120,44] `],
+    [{ name: "p", select: ".p", clickAt: point }, false, `click "" [120,44] `],
   ];
   for (const [probe, touch, want] of cases) {
     assert.equal(saying(actionOf(probe, touch)), want, JSON.stringify(probe));
   }
-  assert.throws(() => actionOf({ name: "p", hover: ".a" }, true), { message: "p: a hover on a touch spec" });
-  assert.throws(() => actionOf({ name: "p", tap: ".b" }, false), { message: "p: a tap on a spec that is not touch" });
+  assert.throws(() => actionOf({ name: "p", select: ".p", hover: ".a" }, true), {
+    message: "p: a hover on a touch spec",
+  });
+  assert.throws(() => actionOf({ name: "p", select: ".p", tap: ".b" }, false), {
+    message: "p: a tap on a spec that is not touch",
+  });
   for (const [probe, kinds] of [
-    [{ name: "p", hover: ".a", click: ".c" }, "hover and click"],
-    [{ name: "p", tap: ".b", type: ["m", "a"] }, "tap and type"],
-    [{ name: "p", type: ["m"], click: ".c" }, "type and click"],
+    [{ name: "p", select: ".p", hover: ".a", click: ".c" }, "hover and click"],
+    [{ name: "p", select: ".p", tap: ".b", type: ["m", "a"] }, "tap and type"],
+    [{ name: "p", select: ".p", type: ["m"], click: ".c" }, "type and click"],
   ] as const) {
     assert.throws(() => actionOf(probe, false), {
       message: `p: ${kinds} on one probe: give it one action, and each its own probe`,
@@ -237,11 +295,11 @@ test("a keyframes rule the page lacks is named, each in its order", () => {
   assert.deepEqual(keyframeNulls({ keyframes: "none" }), []);
 });
 
-test("the tagged node is found down the keys named, through a frame's document", () => {
+test("the tagged node is found by its attribute's name, never another's value, down the keys named, through a frame's document", () => {
   const tree = domNode({
     nodeId: 1,
     children: [
-      { nodeId: 2, attributes: ["class", "a"] },
+      { nodeId: 2, attributes: ["class", "data-cui-state", "id", "data-cui-frame"] },
       { nodeId: 3, shadowRoots: [{ nodeId: 4, children: [{ nodeId: 5, attributes: ["data-cui-state", ""] }] }] },
       { nodeId: 6, attributes: ["data-cui-frame", ""], contentDocument: { nodeId: 7 } },
     ],
@@ -277,25 +335,41 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     box: true,
     set: [{ kind: "attr", selector: ".a", name: "hidden", value: "" }],
   });
-  const handed = new Set([
-    "name",
-    "select",
-    "inject",
-    "into",
-    "stateOn",
-    "pseudo",
-    "props",
-    "vars",
-    "image",
-    "keyframes",
-    "sections",
-    "matches",
-    "box",
-    "position",
-    "scroll",
-    "blur",
-    "set",
-  ]);
+  // every field set, so one given() stops handing on is missed here by the page function that reads it
+  const every: Required<Probe> = {
+    name: "p",
+    select: ".a",
+    inject: "<p>",
+    into: "body",
+    stateOn: ".a",
+    frame: "a.example",
+    pseudo: "::before",
+    props: ["color"],
+    vars: ["--a"],
+    image: ["background-image"],
+    keyframes: true,
+    sections: [".a", "id", "li"],
+    matches: [":hover"],
+    box: true,
+    position: true,
+    states: ["hover"],
+    scroll: 1,
+    blur: true,
+    set: [attr(".a", "hidden", "")],
+    hover: ".a",
+    hoverAt: at(1, 2),
+    hoveredMs: 1,
+    pointer: at(1, 2),
+    tap: ".a",
+    type: ["a"],
+    typedMs: 1,
+    click: ".a",
+    clickAt: at(1, 2),
+    afterClickMs: 1,
+    animations: ".a",
+    widths: [390],
+  };
+  const handed = new Set(Object.keys(given(every)));
   for (const [fn, source] of Object.entries(pageFunctions)) {
     for (const [, key = ""] of source.matchAll(/probe\.(\w+)/g)) {
       assert.ok(handed.has(key), `${fn} reads probe.${key}, which given() does not hand it`);
@@ -307,18 +381,18 @@ test("touched keeps the probes named, in the spec's order, each forcing the stat
   const base: Page = {
     url: "https://example.com/",
     probes: [
-      { name: "first", states: ["hover", "focus-visible"] },
-      { name: "skipped", states: ["hover"] },
-      { name: "plain" },
-      { name: "active-only", states: ["active"] },
+      { name: "first", select: "a", states: ["hover", "focus-visible"] },
+      { name: "skipped", select: "a", states: ["hover"] },
+      { name: "plain", select: "a" },
+      { name: "active-only", select: "a", states: ["active"] },
     ],
   };
   const got = touched(base, ["active-only", "plain", "first"], ["hover"]);
   assert.equal(got.touch, true);
   assert.deepEqual(got.probes, [
-    { name: "first", states: ["hover"] },
-    { name: "plain" },
-    { name: "active-only", states: [] },
+    { name: "first", select: "a", states: ["hover"] },
+    { name: "plain", select: "a" },
+    { name: "active-only", select: "a", states: [] },
   ]);
   assert.throws(() => touched(base, ["first"], []), { message: "touched(https://example.com/): empty states" });
   assert.throws(() => touched(base, ["first", "gone"], ["hover"]), {
@@ -327,7 +401,11 @@ test("touched keeps the probes named, in the spec's order, each forcing the stat
 });
 
 test("pick gives the probes named in the probes' order, naming each it lacks", () => {
-  const probes: Probe[] = [{ name: "alpha" }, { name: "beta" }, { name: "gamma" }];
+  const probes: Probe[] = [
+    { name: "alpha", select: "a" },
+    { name: "beta", select: "a" },
+    { name: "gamma", select: "a" },
+  ];
   assert.deepEqual(
     pick(probes, "gamma", "alpha").map((probe) => probe.name),
     ["alpha", "gamma"],
@@ -340,10 +418,11 @@ test("pick gives the probes named in the probes' order, naming each it lacks", (
 test("a page is named by its spec, and the report names a keyframes rule the page lacks", () => {
   assert.equal(specOf("home").url, "https://www.apple.com/");
   assert.throws(() => specOf("gone"), /^Error: no page gone: one of airpods, /);
+  assert.throws(() => specOf("toString"), /^Error: no page toString: one of airpods, /);
   assert.throws(() => specOf(undefined), /^Error: no page: one of /);
   const page: Page = { url: "https://example.com/", probes: [{ name: "row", select: ".r" }] };
   const raw = { browser: "chromium 151 on linux", finalUrl: "https://example.com/" };
-  assert.deepEqual(lines("own", page, raw, [{ width: 390, probe: { name: "row" }, keyframes: "rise" }]), [
+  assert.deepEqual(lines("own", page, raw, [{ width: 390, probe: { name: "row", select: "a" }, keyframes: "rise" }]), [
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);

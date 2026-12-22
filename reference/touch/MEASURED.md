@@ -7,9 +7,10 @@ Is every control a finger presses big enough? The HIG's control sizes (Accessibi
 Of the controls named below, the chips, hint, radio, head, sort links, small field and appearance choice are gone (DESIGN.md decisions 27, 31, 36 and 40), and the gallery, local nav and swatches (decision 33); the counts are of their dates.
 
 ```sh
-npm run pw -- browser/touch --project=chromium                     # a step of the gate: each control under 44pt, a line
-npm run pw -- browser/touch --project=chromium --reporter=json     # every control's line, an annotation of its example's test
+npm run pw -- browser/touch --project=chromium     # a step of the gate: each control under 44pt, a line
 ```
+
+Every control's line, the ones at 44pt too, is an annotation of its example's test in the run's JSON report (`browser/harness/environment.ts`'s `reportFile`), in the directory the run's last line names.
 
 ## What it showed (Chromium 151, 2026-10-29)
 

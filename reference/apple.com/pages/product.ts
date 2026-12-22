@@ -65,7 +65,7 @@ export function product(): Page {
       {
         name: "section",
         select: "main section.section:not(.theme-dark):not(.background-alt)",
-        props: [...boxProps, "padding-top", "padding-bottom"],
+        props: boxProps,
         box: true,
       },
       { name: "section.dark", select: "main section.section.theme-dark", props: [...typeProps, "background-color"] },

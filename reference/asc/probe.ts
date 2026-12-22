@@ -11,8 +11,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn } from "../records.ts";
-import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
+import { isObject, readsIn } from "../records.ts";
+import { fillPath, pageCall, recordsDir, save, wrongPage } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
@@ -25,8 +25,8 @@ const idsFile = join(profile, "ids.json");
 const loginWidth = 1920;
 const textSettlesMs = 3000;
 
-function specOf(name: string | undefined): Spec {
-  const spec = name === undefined ? undefined : specs[name];
+export function specOf(name: string | undefined): Spec {
+  const spec = name !== undefined && Object.hasOwn(specs, name) ? specs[name] : undefined;
   if (name === undefined || spec === undefined) {
     throw new Error(`${name === undefined ? "no spec" : `no spec ${name}`}: one of ${Object.keys(specs).join(", ")}`);
   }
@@ -160,10 +160,7 @@ async function run(name: string, spec: Spec): Promise<unknown> {
       const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
       return JSON.parse(readFileSync(await download.path(), "utf8"));
     }
-    return unwrap(
-      name,
-      JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`))),
-    );
+    return JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`)));
   } finally {
     await context.close();
   }

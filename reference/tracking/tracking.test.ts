@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -188,15 +189,17 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
     !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
     'not so: !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`)',
   );
-  got = analyzeVerify(
-    "Safari",
-    one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500 }),
-    stack,
-    families,
-  );
-  assert.ok(
-    !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:"),
-    'not so: !got.pass && got.report.includes("NaN") && got.report.includes("FAIL:")',
+  assert.throws(
+    () =>
+      analyzeVerify(
+        "Safari",
+        one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500 }),
+        stack,
+        families,
+      ),
+    {
+      message: `tracking: Safari measured no width in ${stack}, only in system-ui | -apple-system | BlinkMacSystemFont: where tokens.css's --cui-font has changed since, measure again (node reference/tracking/probe.ts run <browser> verify)`,
+    },
   );
 });
 
@@ -206,6 +209,18 @@ test("a mode is one of the three, never a default", () => {
   assert.equal(modeOf("inter"), "inter");
   assert.throws(() => modeOf(""), { message: "no mode: one of measure, verify, inter" });
   assert.throws(() => modeOf("tables"), { message: "mode tables: one of measure, verify, inter" });
+});
+
+test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {
+  const probe = join(import.meta.dirname, "probe.ts");
+  const run = (...args: string[]): { status: number | null; stderr: string } =>
+    spawnSync(process.execPath, [probe, "run", "ios", ...args], { encoding: "utf8" });
+  const unnamed = run("measure", "--ios-device=");
+  assert.match(unnamed.stderr, /^safari: --ios-device=<udid> names the iPhone of an --ios run, .*without the flag\n$/);
+  assert.equal(unnamed.status, 1);
+  const noMode = run("widths");
+  assert.equal(noMode.stderr, "mode widths: one of measure, verify, inter\n");
+  assert.equal(noMode.status, 1);
 });
 
 test("an analysis refuses a result of no rows", () => {
@@ -270,6 +285,14 @@ test("the font stack is the kit's --cui-font after the three system names", () =
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
+});
+
+test("the iPhone's recorded verify is judged at the stack tokens.css has, on however many lines it is written", () => {
+  const css = readFileSync(join(root, "styles", "tokens.css"), "utf8");
+  const measuredOnIos = load(resultsDir, "ios-verify");
+  const { pass, report } = analysis("verify", measuredOnIos.browser, measuredOnIos, fontStack(css));
+  assert.ok(pass && !report.includes("NaN"), report);
+  assert.equal(fontStack(':root {\n  --cui-font:\n    -apple-system,\n    "A B";\n}').stack, '-apple-system, "A B"');
 });
 
 test("measure reports each row against its cut and fails when one is off", () => {

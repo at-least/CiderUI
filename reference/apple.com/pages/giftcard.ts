@@ -11,13 +11,9 @@ export function giftcard(): Page {
   const prefix = ".rf-custom-input";
   const amount = ".rf-choose-amount-dimensions > div:nth-child(2) .form-selector-input";
   const edge = [
-    "border-top-width",
-    "border-top-style",
-    "border-top-color",
     "border-right-width",
     "border-right-style",
     "border-right-color",
-    "border-top-left-radius",
     "border-bottom-left-radius",
     "border-top-right-radius",
   ];
@@ -36,7 +32,7 @@ export function giftcard(): Page {
       {
         name: "section",
         select: ".rf-giftcard-selection-group",
-        props: [...boxProps, "border-top-width", "border-top-style", "border-top-color"],
+        props: boxProps,
         box: true,
       },
       {
@@ -101,7 +97,6 @@ export function giftcard(): Page {
           "display",
           "align-items",
           "justify-content",
-          "background-color",
           "z-index",
         ],
         box: true,
@@ -111,7 +106,7 @@ export function giftcard(): Page {
       {
         name: "prefix.input",
         select: prefix + " .form-textbox-input",
-        props: [...typeProps, ...boxProps, ...edge, "height", "background-color"],
+        props: [...typeProps, ...boxProps, ...edge, "height"],
         box: true,
         position: true,
         states: ["focus"],
@@ -131,7 +126,7 @@ export function giftcard(): Page {
       {
         name: "field",
         select: name + " .form-textbox-input",
-        props: [...typeProps, ...boxProps, "height", "background-color", "border-top-color", "border-top-width"],
+        props: [...typeProps, ...boxProps, "height"],
         box: true,
         widths: [1600],
       },
@@ -145,16 +140,7 @@ export function giftcard(): Page {
         name: "error",
         blur: true,
         select: email + " .form-textbox-input",
-        props: [
-          ...typeProps,
-          ...boxProps,
-          "height",
-          "background-color",
-          "border-top-color",
-          "border-top-width",
-          ...focusProps,
-          ...motionProps,
-        ],
+        props: [...typeProps, ...boxProps, "height", ...focusProps, ...motionProps],
         box: true,
         position: true,
         states: ["focus"],

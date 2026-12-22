@@ -1,5 +1,16 @@
-import { addClass, attr, focusProps, motionProps, noAttr, type Page, pick, setValue, typeProps } from "../spec.ts";
-import { search } from "./search.ts";
+import {
+  addClass,
+  attr,
+  focusProps,
+  motionProps,
+  navPhoneWidths,
+  navWideWidths,
+  type Page,
+  pick,
+  spaceProps,
+  typeProps,
+} from "../spec.ts";
+import { search, searchHolding, searchParts } from "./search.ts";
 
 interface SvgSize {
   readonly width: number;
@@ -18,28 +29,12 @@ interface SuggestionRow {
 // empty SVGs of apple.com's images' sizes (9 by 16 and 13 by 25). The copy is outside the results' current
 // box, so none of the script's motion runs on it. Read only.
 export function searchSuggestions(): Page {
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
-  const fly = "#globalnav-submenu-search";
-  const wide = [1600, 1200, 900, 834];
-  const phone = [833, 390];
-  const input = fly + " .globalnav-searchfield-input";
-  const sets = [setValue(input, "iph")];
-  for (const b of [fly + " .globalnav-searchfield-reset", fly + " .globalnav-searchfield-submit"]) {
-    sets.push(attr(b, "tabindex", "0"), noAttr(b, "disabled"), noAttr(b, "aria-hidden"));
-  }
-  sets.push(
+  const { fly } = searchParts;
+  const sets = [
+    ...searchHolding("iph"),
     addClass("#globalnav .globalnav-search", "globalnav-search-with-results"),
     attr(fly + " .globalnav-searchresults-current", "hidden", ""),
-  );
+  ];
   const svg = ({ width, height }: SvgSize): string =>
     `<svg width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"></svg>`;
   const images = (regular: SvgSize, compact: SvgSize): string =>
@@ -91,18 +86,18 @@ export function searchSuggestions(): Page {
       {
         name: "field",
         select: fly + " .globalnav-searchfield",
-        props: [...space, "height"],
+        props: [...spaceProps, "height"],
         box: true,
         position: true,
       },
-      { name: "results", select: fly + " .globalnav-searchresults", props: space, box: true, position: true },
-      { name: "links", inject: suggestions, into, select: links, props: space, box: true, position: true },
+      { name: "results", select: fly + " .globalnav-searchresults", props: spaceProps, box: true, position: true },
+      { name: "links", inject: suggestions, into, select: links, props: spaceProps, box: true, position: true },
       {
         name: "searches",
         inject: suggestions,
         into,
         select: searches,
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
@@ -111,7 +106,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: links + " .globalnav-searchresults-header",
-        props: [...typeProps, ...space, "opacity"],
+        props: [...typeProps, ...spaceProps, "opacity"],
         box: true,
         position: true,
       },
@@ -120,7 +115,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: searches + " .globalnav-searchresults-header",
-        props: [...typeProps, ...space, "opacity"],
+        props: [...typeProps, ...spaceProps, "opacity"],
         box: true,
         position: true,
       },
@@ -129,7 +124,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: links + " .globalnav-searchresults-list",
-        props: [...space, "list-style-type"],
+        props: [...spaceProps, "list-style-type"],
         box: true,
         position: true,
       },
@@ -138,7 +133,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: links + " .globalnav-searchresults-list-item:first-child",
-        props: [...space, "display", "opacity"],
+        props: [...spaceProps, "display", "opacity"],
         box: true,
         position: true,
       },
@@ -147,7 +142,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: links + " .globalnav-searchresults-list-item:last-child",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
@@ -156,7 +151,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: searches + " .globalnav-searchresults-list-item:first-child",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
@@ -165,7 +160,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: searches + " .globalnav-searchresults-list-item:last-child",
-        props: space,
+        props: spaceProps,
         box: true,
         position: true,
       },
@@ -176,7 +171,7 @@ export function searchSuggestions(): Page {
         select: links + " .globalnav-searchresults-list-link",
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "display",
           "align-items",
           "text-decoration-line",
@@ -210,7 +205,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: links + " .globalnav-searchresults-list-icon",
-        props: [...space, "display", "fill"],
+        props: [...spaceProps, "display", "fill"],
         box: true,
         position: true,
       },
@@ -219,7 +214,7 @@ export function searchSuggestions(): Page {
         inject: suggestions,
         into,
         select: searches + " .globalnav-searchresults-list-icon",
-        props: [...space, "display", "fill"],
+        props: [...spaceProps, "display", "fill"],
         box: true,
         position: true,
       },
@@ -231,7 +226,7 @@ export function searchSuggestions(): Page {
         props: ["width", "height", "fill", "display"],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "searches.image-compact",
@@ -241,7 +236,7 @@ export function searchSuggestions(): Page {
         props: ["width", "height", "fill", "display"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       {
         name: "link.states",

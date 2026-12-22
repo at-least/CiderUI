@@ -1,32 +1,20 @@
-import { attr, focusProps, motionProps, noAttr, type Page, pick, type SetStep, setValue, typeProps } from "../spec.ts";
-import { search } from "./search.ts";
+import {
+  focusProps,
+  motionProps,
+  navPhoneWidths,
+  navWideWidths,
+  type Page,
+  pick,
+  spaceProps,
+  typeProps,
+} from "../spec.ts";
+import { search, searchHolding, searchParts } from "./search.ts";
 
-// The field is given a value and its two buttons what apple.com's script gives them while it holds text (its
-// _updateSearchFieldButtons: tabindex 0, no disabled, no aria-hidden) by `set`, so nothing is typed and no
-// suggestion is asked for. Read only.
+// The search as it is while its field holds text. Read only.
 export function searchText(): Page {
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
-  const fly = "#globalnav-submenu-search";
-  const wide = [1600, 1200, 900, 834];
-  const phone = [833, 390];
-  const input = fly + " .globalnav-searchfield-input";
-  const reset = fly + " .globalnav-searchfield-reset";
-  const submit = fly + " .globalnav-searchfield-submit";
-  const filled: SetStep[] = [setValue(input, "iPhone")];
-  for (const b of [reset, submit]) {
-    filled.push(attr(b, "tabindex", "0"), noAttr(b, "disabled"), noAttr(b, "aria-hidden"));
-  }
+  const { input, reset, submit } = searchParts;
   const button = [
-    ...space,
+    ...spaceProps,
     "width",
     "height",
     "position",
@@ -52,9 +40,9 @@ export function searchText(): Page {
       ...pick(s.probes, "nav", "nav.phone"),
       {
         name: "input",
-        set: filled,
+        set: searchHolding("iPhone"),
         select: input,
-        props: [...typeProps, ...space, "width", "height", "caret-color"],
+        props: [...typeProps, ...spaceProps, "width", "height", "caret-color"],
         box: true,
         position: true,
       },
@@ -65,7 +53,7 @@ export function searchText(): Page {
         props: ["width", "height", "fill", "display"],
         box: true,
         position: true,
-        widths: wide,
+        widths: navWideWidths,
       },
       {
         name: "reset.image-compact",
@@ -73,7 +61,7 @@ export function searchText(): Page {
         props: ["width", "height", "fill", "display"],
         box: true,
         position: true,
-        widths: phone,
+        widths: navPhoneWidths,
       },
       { name: "submit", select: submit, props: button, box: true, position: true },
       // hovered and focused last: taking the still style off restarts the page's animations

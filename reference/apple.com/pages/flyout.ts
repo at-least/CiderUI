@@ -1,4 +1,4 @@
-import { blurProps, boxProps, flexProps, focusProps, motionProps, type Page, typeProps } from "../spec.ts";
+import { blurProps, boxProps, flexProps, focusProps, motionProps, type Page, spaceProps, typeProps } from "../spec.ts";
 
 // The pointer then moves into the flyout's room at the window's right edge, where it hovers nothing. To 833px
 // the links are the menu's (flyout-phone). Read with the locale banner above the nav (70px), so a box's top is
@@ -9,16 +9,6 @@ export function flyout(): Page {
   const group = fly + " .globalnav-submenu-group:nth-child(2)";
   const last = fly + " .globalnav-submenu-group:nth-child(3)";
   const trigger = "#globalnav-menubutton-link-mac";
-  const space = [
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-  ];
   const item = ["opacity", "transform", "transition-delay", ...motionProps];
   const size = ["flex-grow", "flex-shrink", "flex-basis", "max-width", "width"];
   const motions = "#globalnav, #globalnav-curtain";
@@ -60,7 +50,7 @@ export function flyout(): Page {
           "right",
           "height",
           "max-height",
-          ...space,
+          ...spaceProps,
           "background-color",
           ...blurProps,
           "color",
@@ -76,31 +66,37 @@ export function flyout(): Page {
       {
         name: "flyout.scroll",
         select: fly + " .globalnav-flyout-scroll-container",
-        props: ["height", "max-height", "overflow-y", ...space],
+        props: ["height", "max-height", "overflow-y", ...spaceProps],
         box: true,
         position: true,
       },
       {
         name: "flyout.content",
         select: fly + " .globalnav-flyout-content",
-        props: ["max-width", ...space, ...flexProps, "box-sizing"],
+        props: ["max-width", ...spaceProps, ...flexProps, "box-sizing"],
         box: true,
         position: true,
       },
-      { name: "group.elevated", select: elevated, props: [...size, ...space, "display"], box: true, position: true },
-      { name: "group", select: group, props: [...size, ...space, "display"], box: true, position: true },
-      { name: "group.last", select: last, props: [...size, ...space], box: true, position: true },
+      {
+        name: "group.elevated",
+        select: elevated,
+        props: [...size, ...spaceProps, "display"],
+        box: true,
+        position: true,
+      },
+      { name: "group", select: group, props: [...size, ...spaceProps, "display"], box: true, position: true },
+      { name: "group.last", select: last, props: [...size, ...spaceProps], box: true, position: true },
       {
         name: "header.elevated",
         select: elevated + " .globalnav-submenu-header",
-        props: [...typeProps, ...space, "display", ...item],
+        props: [...typeProps, ...spaceProps, "display", ...item],
         box: true,
         position: true,
       },
       {
         name: "header",
         select: group + " .globalnav-submenu-header",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
@@ -108,49 +104,49 @@ export function flyout(): Page {
       {
         name: "list",
         select: group + " .globalnav-submenu-list",
-        props: [...space, "list-style-type", "display"],
+        props: [...spaceProps, "list-style-type", "display"],
         box: true,
         position: true,
       },
       {
         name: "item.elevated",
         select: elevated + " .globalnav-submenu-list-item-elevated",
-        props: [...typeProps, ...space, "display", ...item],
+        props: [...typeProps, ...spaceProps, "display", ...item],
         box: true,
         position: true,
       },
       {
         name: "item.elevated2",
         select: elevated + " .globalnav-submenu-list-item-elevated:nth-child(2)",
-        props: [...space, ...item],
+        props: [...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "item.after",
         select: elevated + " .globalnav-submenu-list-item",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "item.after2",
         select: elevated + " .globalnav-submenu-list-item ~ .globalnav-submenu-list-item",
-        props: [...space, ...item],
+        props: [...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "item",
         select: group + " .globalnav-submenu-list-item",
-        props: [...typeProps, ...space, ...item],
+        props: [...typeProps, ...spaceProps, ...item],
         box: true,
         position: true,
       },
       {
         name: "item2",
         select: group + " .globalnav-submenu-list-item:nth-child(2)",
-        props: [...space, ...item],
+        props: [...spaceProps, ...item],
         box: true,
         position: true,
       },
@@ -160,7 +156,7 @@ export function flyout(): Page {
         select: elevated + " .globalnav-submenu-list-item-elevated .globalnav-submenu-link",
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "display",
           "text-decoration-line",
           "background-color",
@@ -175,7 +171,7 @@ export function flyout(): Page {
       {
         name: "link.after",
         select: elevated + " .globalnav-submenu-list-item .globalnav-submenu-link",
-        props: [...typeProps, ...space, "display", ...motionProps],
+        props: [...typeProps, ...spaceProps, "display", ...motionProps],
         box: true,
         position: true,
         states: ["hover"],
@@ -185,7 +181,7 @@ export function flyout(): Page {
         select: group + " .globalnav-submenu-link",
         props: [
           ...typeProps,
-          ...space,
+          ...spaceProps,
           "display",
           "text-decoration-line",
           "background-color",
@@ -240,7 +236,7 @@ export function flyout(): Page {
         name: "trigger.icon",
         select: trigger + " .globalnav-image-regular",
         stateOn: trigger,
-        props: ["display", "width", "height", ...space, "opacity", "color", ...motionProps],
+        props: ["display", "width", "height", ...spaceProps, "opacity", "color", ...motionProps],
         box: true,
         position: true,
         states: ["focus-visible", "hover"],
@@ -249,7 +245,7 @@ export function flyout(): Page {
       {
         name: "trigger.group",
         select: "#globalnav .globalnav-item-mac .globalnav-submenu-trigger-group",
-        props: ["position", "display", "width", "height", ...space, "list-style-type"],
+        props: ["position", "display", "width", "height", ...spaceProps, "list-style-type"],
         box: true,
         position: true,
       },

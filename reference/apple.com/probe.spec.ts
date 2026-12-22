@@ -1,6 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
+import { bagAccordion } from "./pages/bag-accordion.ts";
+import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
-import type { Page } from "./spec.ts";
+import type { Page, Probe } from "./spec.ts";
+
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "the probe reads in Chromium, through its DevTools protocol",
+);
 
 const html = `<!doctype html><html><head><style>
   body { margin: 0 }
@@ -15,9 +22,7 @@ const html = `<!doctype html><html><head><style>
 
 test("the probe reads a page's probes at each width, forces a state, and names what matched nothing", async ({
   browser,
-  browserName,
 }) => {
-  test.skip(browserName !== "chromium", "the probe reads in Chromium, through its DevTools protocol");
   const page: Page = {
     url: `data:text/html,${encodeURIComponent(html)}`,
     widths: [900, 390],
@@ -60,4 +65,142 @@ test("the probe reads a page's probes at each width, forces a state, and names w
     "NULL 390px gone: .nothing   ",
     `own: 5 probes at 900, 390px, 1 null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ]);
+});
+
+async function readAt900(browser: Browser, body: string, probes: readonly Probe[]): Promise<unknown> {
+  const url = `data:text/html,${encodeURIComponent(`<!doctype html><html><body>${body}</body></html>`)}`;
+  const { raw } = await measure(browser, { url, widths: [900], settleMs: 0, probes });
+  const widths = raw["widths"];
+  return typeof widths === "object" && widths !== null ? Object.values(widths)[0] : undefined;
+}
+
+test("a probe's animations are its own click's, where the probe before it watched others and matched nothing", async ({
+  browser,
+}) => {
+  const body = `<style>
+    @keyframes one { from { opacity: 0.2 } to { opacity: 1 } }
+    @keyframes two { from { opacity: 0.5 } to { opacity: 1 } }
+    #a.go { animation: one 200ms linear }
+    #b.go { animation: two 200ms linear }
+  </style>
+  <p id="a">a</p><p id="b">b</p>
+  <button id="first">1</button>
+  <button id="second" onclick="for (const p of document.querySelectorAll('p')) p.className = 'go'">2</button>`;
+  const read = await readAt900(browser, body, [
+    { name: "nothing", click: "#first", afterClickMs: 0, animations: "#a", select: ".nothing" },
+    { name: "b", click: "#second", afterClickMs: 100, animations: "#b", select: "#b" },
+  ]);
+  expect(read).toMatchObject({ nothing: null, b: { animations: [{ what: "two", on: "p#b.go" }] } });
+});
+
+test("a hover with no scroll of its own is at the page's top, wherever the probe before it scrolled", async ({
+  browser,
+}) => {
+  const body = `<style>
+    body { margin: 0; height: 3000px }
+    #top { width: 200px; height: 40px; color: rgb(1, 2, 3) }
+    #top:hover { color: rgb(4, 5, 6) }
+  </style>
+  <p id="top" style="margin: 20px">top</p>`;
+  const read = await readAt900(browser, body, [
+    { name: "scrolled", scroll: 1500, select: "body" },
+    { name: "hovered", hover: "#top", hoveredMs: 0, select: "#top", props: ["color"], matches: [":hover"] },
+  ]);
+  expect(read).toMatchObject({ hovered: { styles: { color: "rgb(4, 5, 6)" }, matches: { ":hover": true } } });
+});
+
+test("a state forced on a shadow root's host is read at its end inside that root and the root in it", async ({
+  browser,
+}) => {
+  const body = `<style>#host { color: rgb(1, 2, 3) } #host:hover { color: rgb(4, 5, 6) }</style>
+  <div id="host"><template shadowrootmode="open">
+    <style>#inner { transition: color 5s linear }</style>
+    <div id="inner"><template shadowrootmode="open">
+      <style>
+        span { background-color: rgb(1, 2, 3); transition: background-color 5s linear }
+        :host-context(#host:hover) span { background-color: rgb(4, 5, 6) }
+      </style>
+      <span>in</span>
+    </template></div>
+  </template></div>`;
+  const read = await readAt900(browser, body, [
+    {
+      name: "in",
+      select: "#host >>> #inner >>> span",
+      stateOn: "#host",
+      props: ["color", "background-color"],
+      states: ["hover"],
+    },
+  ]);
+  expect(read).toMatchObject({
+    in: {
+      styles: { color: "rgb(1, 2, 3)", "background-color": "rgb(1, 2, 3)" },
+      states: { hover: { color: "rgb(4, 5, 6)", "background-color": "rgb(4, 5, 6)" } },
+    },
+  });
+});
+
+test("markup a probe adds is gone before the next probe's click, and before what it sets", async ({ browser }) => {
+  const body = `<div id="before"></div>
+  <button class="b" id="own" onclick="this.dataset.clicked = ''">own</button>`;
+  const made = { inject: '<button class="b">made</button>', into: "#before", props: ["display"] };
+  const read = await readAt900(browser, body, [
+    { name: "made", ...made },
+    { name: "clicked", click: ".b", afterClickMs: 0, select: "#own", matches: ["[data-clicked]"] },
+    { name: "made again", ...made },
+    {
+      name: "set",
+      set: [{ kind: "addClass", selector: ".b", value: "set" }],
+      select: "#own",
+      matches: [".set"],
+    },
+  ]);
+  expect(read).toMatchObject({
+    clicked: { matches: { "[data-clicked]": true } },
+    set: { matches: { ".set": true } },
+  });
+});
+
+test("every property a spec reads is one of CSS's, which an attribute is not", async ({ page }) => {
+  const named = Object.entries(specs).flatMap(([name, build]) =>
+    build().probes.flatMap((probe) => (probe.props ?? []).map((prop) => ({ prop, at: `${name}:${probe.name}` }))),
+  );
+  const known = await page.evaluate(
+    (props) => props.filter((prop) => CSS.supports(prop, "initial")),
+    [...new Set(named.map(({ prop }) => prop))],
+  );
+  expect(named.filter(({ prop }) => !known.includes(prop)).map(({ prop, at }) => `${at} ${prop}`)).toEqual([]);
+});
+
+// a button's click opens or closes what is beside it, as the bag's accordion does
+const accordion = (title: string, id: string, answer: string): string =>
+  `<li class="rc-accordion-item"><h2><button class="rc-accordion-button" aria-expanded="false" onclick="
+    const open = this.getAttribute('aria-expanded') !== 'true';
+    this.setAttribute('aria-expanded', String(open));
+    this.closest('li').querySelector('#${id}').hidden = !open">
+    <span class="rc-accordion-title">${title}</span><span class="rc-accordion-chevrondown">v</span></button></h2>
+    <div id="${id}" class="r-height-transition-enter-done" hidden>${answer}</div></li>`;
+
+test("the bag's compact questions are read closed at every width, whichever of them was opened", async ({
+  browser,
+}) => {
+  const answer = '<p class="rc-accordion-content" style="height: 80px; margin: 0">yes</p>';
+  const compact = ["one", "two", "three"].map((id) => accordion(id, id, answer).replaceAll("h2", "h3")).join("");
+  const outer = accordion("Questions", "faq", `<ul class="rc-accordion-compact">${compact}</ul>`);
+  const { probes } = bagAccordion();
+  const { raw } = await measure(browser, {
+    url: `data:text/html,${encodeURIComponent(`<!doctype html><html><body><ul>${outer}</ul></body></html>`)}`,
+    widths: [1600, 390],
+    settleMs: 0,
+    probes: probes
+      .filter(
+        (probe) => probe.name.startsWith("accordion.open") || /^compact\.(item|button|open|panel)$/.test(probe.name),
+      )
+      .map((probe) => ({ ...probe, afterClickMs: 0 })),
+  });
+  const read = raw["widths"];
+  expect(read).toMatchObject({
+    "1600": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
+    "390": { "compact.button": { html: expect.stringContaining('aria-expanded="false"') } },
+  });
 });

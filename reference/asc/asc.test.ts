@@ -5,13 +5,13 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
-import { readsIn } from "../records.ts";
+import { ident, readsIn } from "../records.ts";
 import {
   canonical,
   digest,
   fillPath,
+  handBack,
   holdsIDOrAddress,
-  ident,
   maskPathIDs,
   pageCall,
   pageRecord,
@@ -23,12 +23,11 @@ import {
   specGiven,
   tokensReader,
   tokensRecord,
-  unwrap,
   verify,
   wrongPage,
 } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
-import { commandOf, cookieOf } from "./probe.ts";
+import { commandOf, cookieOf, specOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 
 const probeSpec: Spec = {
@@ -46,12 +45,12 @@ function handed(spec: Spec, path: string, key: string, read: unknown, reader: st
     date: "2026-10-24T03:56:03.339Z",
     [key]: read,
     probesDigest: digest(canonical(specGiven(spec))),
-    readerDigest: digest(reader),
+    readerDigest: digest(reader + handBack),
   };
   return { ...result, sha256: digest(canonical(result)) };
 }
 
-test("canonical sorts keys as the page's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
+test("canonical sorts keys as hand-back.js's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
   assert.equal(
     canonical({ b: [1, { d: "x", c: null }], a: "é", "\u{1F600}": 1, "￿": 2 }),
     '{"a":"é","b":[1,{"c":null,"d":"x"}],"\u{1F600}":1,"￿":2}',
@@ -91,7 +90,7 @@ test("a result is refused for each thing wrong with it", () => {
   const bad = handed(probeSpec, "/apps/123456/other", "probes", { title: null, leak: "user@example.com" }, "other");
   assert.deepEqual(verify("overview", probeSpec, bad), {
     fails: [
-      "the page ran another reader than reader.js",
+      "the page ran another reader than reader.js with hand-back.js",
       "read on /apps/123456/other, not /apps/<app>/overview",
       "title matched nothing",
       "it holds what may be the account's: an id or an address",
@@ -137,8 +136,14 @@ test("the page is given the spec's probes or tokens with the reader's own text",
     'not so: pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`)',
   );
   const call = pageCall("tokens", specs["tokens"] ?? probeSpec);
-  assert.ok(call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json")`), call);
-  assert.ok(probeReader.startsWith("async function reader(probes) {") && probeReader.endsWith("}"), probeReader);
+  assert.ok(
+    call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json", ${handBack})`),
+    call,
+  );
+  assert.ok(
+    probeReader.startsWith("async function reader(probes, handBack) {") && probeReader.endsWith("}"),
+    probeReader,
+  );
 });
 
 test("a record holds the probes its readers read, and refuses one the result lacks", () => {
@@ -243,14 +248,6 @@ test("a page the sign-in sent elsewhere is named with its ids masked, never an i
   );
 });
 
-test("the reader's output is its result with its sha256 beside it, or refused", () => {
-  assert.deepEqual(unwrap("a", { result: { path: "/a" }, sha256: [1] }), { path: "/a", sha256: [1] });
-  assert.throws(() => unwrap("a", { result: { path: "/a" } }), {
-    message: "a: the reader handed back no result and sha256",
-  });
-  assert.throws(() => unwrap("a", { sha256: [1] }), { message: "a: the reader handed back no result and sha256" });
-});
-
 test("a result that fails is no record, one that passes its readers' record, one nobody reads none", () => {
   const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
   const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
@@ -338,4 +335,11 @@ test("the probe's arguments name a command, none, or too many", () => {
   assert.equal(commandOf(["--run"]), undefined);
   assert.equal(commandOf(["--save", "apps"]), undefined);
   assert.throws(() => commandOf(["--save", "apps", "a.json", "b"]), /^Error: usage: node reference\/asc\/probe.ts/);
+});
+
+test("a spec is named by pages.ts, and a name it has none of is refused with those it has", () => {
+  assert.equal(specOf("apps"), specs["apps"]);
+  for (const name of ["gone", "toString"]) {
+    assert.throws(() => specOf(name), new RegExp(`^Error: no spec ${name}: one of analytics, `));
+  }
 });

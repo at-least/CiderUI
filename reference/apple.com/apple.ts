@@ -1,8 +1,7 @@
 import { join } from "node:path";
-import { tsKey, tsString } from "../records.ts";
+import { ident, isObject, tsKey, tsString } from "../records.ts";
 
-export const here = import.meta.dirname;
-export const recordsDir = join(here, "records");
+export const recordsDir = join(import.meta.dirname, "records");
 
 type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
 
@@ -18,10 +17,6 @@ export interface Reading {
   readonly browser: string;
   readonly date: string;
   readonly widths: ReadonlyMap<number, ReadonlyMap<string, Entry | null>>;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function fail(at: string, what: string): never {
@@ -115,16 +110,22 @@ export function readingOf(name: string, raw: unknown): Reading {
   };
 }
 
-export function ident(name: string): string {
-  return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+// as the records were laid out before they were marked generated: a value past it is on a line of its own
+const lineWidth = 120;
+
+function block(indent: string, lines: readonly string[]): string {
+  return lines.length === 0 ? "{}" : ["{", ...lines, `${indent}}`].join("\n");
 }
 
 function styles(indent: string, list: ReadonlyMap<string, Style>): string {
   // a picture (an icon's shapes) is no text a check compares
   const lines = [...list]
     .filter((entry): entry is [string, string] => typeof entry[1] === "string")
-    .map(([property, value]) => `${indent}  ${tsKey(property)}: ${tsString(value)},`);
-  return ["{", ...lines, `${indent}}`].join("\n");
+    .map(([property, value]) => {
+      const line = `${indent}  ${tsKey(property)}: ${tsString(value)},`;
+      return line.length <= lineWidth ? line : `${indent}  ${tsKey(property)}:\n${indent}    ${tsString(value)},`;
+    });
+  return block(indent, lines);
 }
 
 export function pageRecord(reading: Reading, probes: ReadonlySet<string>): string {
@@ -149,15 +150,14 @@ export function pageRecord(reading: Reading, probes: ReadonlySet<string>): strin
         continue;
       }
       found = true;
+      const states = [...entry.states].map(
+        ([state, list]) => `          ${tsKey(state)}: ${styles("          ", list)},`,
+      );
       lines.push(
         `      ${String(width)}: {`,
         `        styles: ${styles("        ", entry.styles)},`,
-        "        states: {",
+        `        states: ${block("        ", states)},`,
       );
-      for (const [state, list] of entry.states) {
-        lines.push(`          ${tsKey(state)}: ${styles("          ", list)},`);
-      }
-      lines.push("        },");
       const box = entry.box;
       if (box !== undefined) {
         const at =

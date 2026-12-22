@@ -8,11 +8,7 @@ import { chromium, type Page } from "@playwright/test";
 import { settle } from "../../browser/harness/input.ts";
 import { chromiumArgs, playwrightDriver } from "../../browser/harness/page.ts";
 import { tsLiteral, writeRecord } from "../records.ts";
-
-interface Target {
-  readonly probe: string;
-  readonly select: string;
-}
+import { darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
   readonly ident: string;
@@ -22,32 +18,15 @@ interface Spec {
   readonly targets: readonly Target[];
 }
 
-const store = ["", "button-secondary", "button-secondary-neutral"].map((c) => ({
-  probe: c === "" ? "button" : `button.${c.replace("button-", "")}`,
-  select: `.cui-press-probe .button${c === "" ? ":not([class*=' button-'])" : `.${c}`}`,
-  html: `<a href="#" class="button ${c}">Buy</a>`,
-}));
-
 const specs: readonly Spec[] = [
   {
     ident: "storePress",
     name: "store",
-    url: "https://www.apple.com/store",
-    inject: {
-      into: ".rs-page-content, main, body",
-      html: `<div class="cui-press-probe">${store.map((t) => t.html).join(" ")}</div>`,
-    },
-    targets: store.map(({ probe, select }) => ({ probe, select })),
+    url: storeUrl,
+    inject: { into: storeInto, html: storeMarkup("") },
+    targets: storeButtons,
   },
-  {
-    ident: "homePress",
-    name: "home",
-    url: "https://www.apple.com/",
-    targets: [
-      { probe: "tile.dark-button", select: ".tile-wrapper.theme-dark .button:not(.button-secondary)" },
-      { probe: "tile.dark-button-secondary", select: ".tile-wrapper.theme-dark .button-secondary" },
-    ],
-  },
+  { ident: "homePress", name: "home", url: homeUrl, targets: darkTile },
 ];
 
 const widths = [1600, 1200, 900, 390] as const;

@@ -82,10 +82,10 @@ So "1em an ideograph at any size" is the named face's alone. Not measured: which
 
 ## The method
 
-On https://www.apple.com/, where apple.com's webfonts are already declared, each face measured is loaded with `document.fonts.load()` and must come back `loaded`. Then one 58-character string, `Sphinx of black quartz judge my vow 0123456789 AVATAR Wave`, is set in a hidden span, `white-space: nowrap`, at each of apple.com's sizes and at 400 and 600, and its width read:
+On https://www.apple.com/, where apple.com's webfonts are already declared, each face measured is loaded with `document.fonts.load()` and must come back `loaded`. Then one 58-character string, `Sphinx of black quartz judge my vow 0123456789 AVATAR Wave`, is set in a hidden span, `white-space: nowrap`, at each of apple.com's sizes and at 400 and 600, and its width read (`widths.js`):
 
 - `measure.js`: in `"SF Pro Text"`, in `"SF Pro Display"` and in `system-ui`, all at `letter-spacing: 0`. It passes only if `system-ui` is within 0.003em a character of apple.com's cut at every size (apple.com's smallest nonzero letter-spacing is 0.002em); it fails on every platform, which is the finding.
-- `verify.js`: apple.com's cut at apple.com's letter-spacing against `system-ui`, `-apple-system`, `BlinkMacSystemFont` and the kit's own stack (`tokens.css`'s `--cui-font`) at ciderui's. It passes if the kit's stack is within 0.0015em a character everywhere (0.14px a character at 96px), a tolerance set before the run (the table averages two weights): the stack is what a page draws in, whichever of its names the browser has (`-apple-system` in Safari; Chrome has none, its names falling to `BlinkMacSystemFont`, 0.0651em off apple.com's as the fallback). It reads the stack, not `system-ui`, a name the stack does not hold: held to `system-ui`, a stack off apple.com's widths would pass. Run 2026-10-22 in Chrome 156 on macOS, Safari 27.0.1 on macOS 27.0.1 and Safari 26.5 on the iOS 26.5 simulator: the stack 0.0006em off at worst in each (in Safari and on the simulator `-apple-system`, BlinkMacSystemFont there the fallback's, 0.0638em).
+- `verify.js`: apple.com's cut at apple.com's letter-spacing against `system-ui`, `-apple-system`, `BlinkMacSystemFont` and the kit's own stack (`tokens.css`'s `--cui-font`) at ciderui's. It passes if the kit's stack is within 0.0015em a character everywhere (0.14px a character at 96px), a tolerance set before the run (the table averages two weights): the stack is what a page draws in, whichever of its names the browser has (`-apple-system` in Safari; Chrome has none, its names falling to `BlinkMacSystemFont`, 0.0651em off apple.com's as the fallback). It reads the stack, not `system-ui`, a name the stack does not hold: held to `system-ui`, a stack off apple.com's widths would pass. Run 2026-10-22 in Chrome 156 on macOS, Safari 27.0.1 on macOS 27.0.1 and Safari 26.5 on the iOS 26.5 simulator: the stack, which named no Chinese font then, 0.0006em off at worst in each (in Safari and on the simulator `-apple-system`, BlinkMacSystemFont there the fallback's, 0.0638em).
 
 The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'s `scale`) are its pages' computed type (`../apple.com/`, 2026-10-19): the store's `t-` ladder and the home page's 56px, SF Pro Text up to 17px, SF Pro Display from 19px. Where apple.com tunes a size two ways the store's and the product page's is taken: 32px at +0.004em and 48px at −0.003em (the home page sets +0.002em and −0.002em).
 
@@ -95,7 +95,7 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 
 ```sh
 node reference/tracking/probe.ts run safari measure   # safaridriver; Safari's "Allow remote automation" on
-node reference/tracking/probe.ts run ios measure      # safaridriver on this checkout's iPhone simulator (npm run safari's)
+node reference/tracking/probe.ts run ios measure      # safaridriver on an iPhone simulator made for the run
 node reference/tracking/probe.ts run chrome measure   # the installed Google Chrome
 node reference/tracking/probe.ts derive               # table.ts
 node reference/tracking/probe.ts tables               # this file's tables

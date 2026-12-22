@@ -27,9 +27,15 @@ export const simulatorDevice = "iPhone 17e";
 // deletes it after, however the run ended
 export const deviceFlag = "--ios-device=";
 
+const deviceIsGiven = `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which onegate simulator gives it`;
+
 // the iPhone `onegate simulator` gave this run, if it was given one
 export function givenDevice(args: readonly string[]): string | undefined {
-  return args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
+  const device = args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
+  if (device === "") {
+    throw new Error(`${deviceIsGiven}: run it without the flag`);
+  }
+  return device;
 }
 
 export function simulatorWords(node: string, script: string, args: readonly string[]): string[] {
@@ -228,8 +234,8 @@ export function parseArguments(args: readonly string[]): Arguments {
   if (flags.includes("--mac") && flags.includes("--ios")) {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
-  if (device !== undefined && (device === "" || flags.includes("--mac"))) {
-    throw new Error(`safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which onegate simulator gives it`);
+  if (device !== undefined && flags.includes("--mac")) {
+    throw new Error(deviceIsGiven);
   }
   // the iPhone given is an --ios run's
   const only: Target[] =

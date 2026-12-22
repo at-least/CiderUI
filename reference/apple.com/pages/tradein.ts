@@ -8,7 +8,6 @@ export function tradein(): Page {
   const dropdown = section + " .form-dropdown:not([data-cui-injected])";
   const chosen =
     '<div class="form-dropdown"><label class="form-dropdown-label" for="cui-dropdown">Choose your model</label><select id="cui-dropdown" name="cui-dropdown" class="form-dropdown-select"><option>iPhone 17 Pro</option></select><span class="form-dropdown-chevron" aria-hidden="true"></span></div>';
-  const edge = ["border-top-width", "border-top-style", "border-top-color", "border-top-left-radius"];
 
   return {
     url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
@@ -51,10 +50,8 @@ export function tradein(): Page {
         props: [
           ...typeProps,
           ...boxProps,
-          ...edge,
           "height",
           "box-sizing",
-          "background-color",
           "appearance",
           "-webkit-appearance",
           "cursor",

@@ -1,6 +1,10 @@
 import { boxProps, motionProps, type Page, typeProps } from "../spec.ts";
 
+// The outer item, opened at the first width, stays open at every one. Of the compact items the second is opened, so
+// what is read of the first is a closed one's at each width.
 export function bagAccordion(): Page {
+  const opened = ".rc-accordion-compact > .rc-accordion-item:nth-child(2)";
+
   return {
     url: "https://www.apple.com/shop/bag",
     waitMs: 2500,
@@ -34,6 +38,8 @@ export function bagAccordion(): Page {
         select: ".rc-accordion-item > .r-height-transition-enter-done",
         props: [...motionProps, "overflow"],
         box: true,
+        // its compact items all closed: at a later width it is taller by the answer opened below
+        widths: [1600],
       },
       { name: "compact.item", select: ".rc-accordion-compact > .rc-accordion-item", props: boxProps, box: true },
       {
@@ -71,19 +77,19 @@ export function bagAccordion(): Page {
       },
       {
         name: "compact.open",
-        click: ".rc-accordion-compact > .rc-accordion-item:first-child .rc-accordion-button",
-        select: ".rc-accordion-compact > .rc-accordion-item:first-child .rc-accordion-chevrondown",
+        click: `${opened} .rc-accordion-button`,
+        select: `${opened} .rc-accordion-chevrondown`,
         props: ["color"],
       },
       {
         name: "compact.panel",
-        select: ".rc-accordion-compact > .rc-accordion-item:first-child > div",
+        select: `${opened} > div`,
         props: ["margin-top", ...motionProps],
         box: true,
       },
       {
         name: "compact.answer",
-        select: ".rc-accordion-compact > .rc-accordion-item:first-child .rc-accordion-content",
+        select: `${opened} .rc-accordion-content`,
         props: [...typeProps, "padding-top", "padding-right", "padding-bottom", "padding-left"],
         box: true,
       },
