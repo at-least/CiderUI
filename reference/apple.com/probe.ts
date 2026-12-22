@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn, writeRecord } from "../records.ts";
-import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { ident, isObject, readsIn, writeRecord } from "../records.ts";
+import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
 
@@ -176,10 +176,6 @@ async function call(frame: Frame, fn: string, arg: unknown): Promise<unknown> {
     `(async () => { const v = await (${fn})(${JSON.stringify(arg ?? null)}); return v === undefined ? undefined : JSON.stringify(v); })()`,
   );
   return typeof text === "string" ? JSON.parse(text) : undefined;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 interface Session {

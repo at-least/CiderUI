@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Reads, tsKey, tsString, writeRecord } from "../records.ts";
+import { ident, isObject, type Reads, tsKey, tsString, writeRecord } from "../records.ts";
 import type { Probe, Spec } from "./pages.ts";
 
-export const here = import.meta.dirname;
+const here = import.meta.dirname;
 export const recordsDir = join(here, "records");
 
 // the function alone, as the page holds it for the digest a result carries: the file assigns it to a global of its name,
@@ -100,10 +100,6 @@ function shown(value: unknown): string {
     return value.map(shown).join(",");
   }
   return JSON.stringify(value);
-}
-
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export type Verdict = { readonly ok: string } | { readonly fails: readonly string[] };
@@ -240,10 +236,6 @@ export function readOf(name: string, file: Readonly<Record<string, unknown>>): R
     probes,
     tokens,
   };
-}
-
-export function ident(name: string): string {
-  return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 }
 
 function styles(indent: string, list: ReadonlyMap<string, string>): string {

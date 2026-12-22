@@ -11,8 +11,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn } from "../records.ts";
-import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
+import { isObject, readsIn } from "../records.ts";
+import { fillPath, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];

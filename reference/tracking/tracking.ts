@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isObject } from "../records.ts";
 
 export const here = import.meta.dirname;
 export const resultsDir = join(here, "results");
@@ -80,10 +81,6 @@ export interface Result {
   readonly rows: readonly Row[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 // the page's JSON.stringify writes an unreadable NaN as null
 function numberAt(row: Record<string, unknown>, key: string, at: string): number {
   const value = row[key];
@@ -97,18 +94,18 @@ function numberAt(row: Record<string, unknown>, key: string, at: string): number
 }
 
 export function parseResult(json: unknown, at: string): Result {
-  if (!isRecord(json) || !Array.isArray(json["rows"])) {
+  if (!isObject(json) || !Array.isArray(json["rows"])) {
     throw new Error(`${at}: no object with rows`);
   }
   const rows = json["rows"].map((row: unknown, i): Row => {
     const where = `${at}: rows[${String(i)}]`;
-    if (!isRecord(row)) {
+    if (!isObject(row)) {
       throw new Error(`${where} is not an object`);
     }
     const fams: Record<string, number> = {};
     const given = row["fams"];
     if (given !== undefined) {
-      if (!isRecord(given)) {
+      if (!isObject(given)) {
         throw new Error(`${where}: fams is not an object`);
       }
       for (const name of Object.keys(given)) {

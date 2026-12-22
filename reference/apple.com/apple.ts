@@ -1,8 +1,7 @@
 import { join } from "node:path";
-import { tsKey, tsString } from "../records.ts";
+import { ident, isObject, tsKey, tsString } from "../records.ts";
 
-export const here = import.meta.dirname;
-export const recordsDir = join(here, "records");
+export const recordsDir = join(import.meta.dirname, "records");
 
 type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
 
@@ -18,10 +17,6 @@ export interface Reading {
   readonly browser: string;
   readonly date: string;
   readonly widths: ReadonlyMap<number, ReadonlyMap<string, Entry | null>>;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function fail(at: string, what: string): never {
@@ -113,10 +108,6 @@ export function readingOf(name: string, raw: unknown): Reading {
     date: textAt(raw["date"], `${name}: date`),
     widths,
   };
-}
-
-export function ident(name: string): string {
-  return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 }
 
 function styles(indent: string, list: ReadonlyMap<string, Style>): string {

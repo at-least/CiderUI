@@ -19,8 +19,7 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
-import { isObject } from "../asc/asc.ts";
-import { tsLiteral, writeRecord } from "../records.ts";
+import { isObject, tsLiteral, writeRecord } from "../records.ts";
 
 interface Target {
   readonly probe: string;

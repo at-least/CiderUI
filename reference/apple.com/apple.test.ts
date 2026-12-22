@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
-import { readsIn } from "../records.ts";
-import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { ident, readsIn } from "../records.ts";
+import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
 import {
   type Action,

@@ -5,13 +5,12 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
-import { readsIn } from "../records.ts";
+import { ident, readsIn } from "../records.ts";
 import {
   canonical,
   digest,
   fillPath,
   holdsIDOrAddress,
-  ident,
   maskPathIDs,
   pageCall,
   pageRecord,

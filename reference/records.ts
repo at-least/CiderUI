@@ -105,6 +105,15 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
+export function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// the name a page's record is exported by
+export function ident(name: string): string {
+  return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+}
+
 // a key and a string as the records were laid out before they were marked generated, so a page read again changes the
 // lines of the values it changed alone: a key bare where it is a name, a string in the quotes that need fewer escapes
 export function tsKey(key: string): string {
