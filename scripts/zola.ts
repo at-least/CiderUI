@@ -15,7 +15,7 @@ interface Asset {
 
 const release = `https://github.com/getzola/zola/releases/download/v${zolaVersion}/zola-v${zolaVersion}`;
 
-// the machines a gate runs on, by node's platform and arch: the mini, GitHub's Linux and lab; the theme's site is built
+// the machines a gate runs on, by node's platform and arch: the mini, GitHub's Linux and boss; the theme's site is built
 // on the host, before the image's run
 export const zolaAssets: Readonly<Record<string, Asset>> = {
   "darwin-arm64": {

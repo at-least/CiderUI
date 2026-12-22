@@ -85,13 +85,13 @@ is written for agents.
 
 ## On macOS
 
-CiderUI is developed on lab, in `~/projects/CiderUI`. What only the mini can do runs in the mini's checkout,
-`/Volumes/projects/CiderUI`, asked from lab with `ask-mini CiderUI "<message>"`, the message naming the pushed commit
+CiderUI is developed on boss, in `~/projects/CiderUI`. What only the mini can do runs in the mini's checkout,
+`/Volumes/projects/CiderUI`, asked from boss with `ask-mini CiderUI "<message>"`, the message naming the pushed commit
 and the command to run:
 
 - `npm run safari`.
 - The probes that read Safari: `node reference/press/ios.ts`, and `node reference/tracking/probe.ts`'s `safari` and
   `ios` runs.
 - `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
-- The gate's `unit-mac` step, which an `onegate test` on lab leaves to the Mac: the mini's `onegate test-main` runs it
+- The gate's `unit-mac` step, which an `onegate test` on boss leaves to the Mac: the mini's `onegate test-main` runs it
   once the change is on main, and `onegate test` there before.
