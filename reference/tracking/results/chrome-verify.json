@@ -1,7 +1,7 @@
 {
- "browser": "chrome 156.0.8078.48 on darwin",
- "date": "2026-10-22T06:29:57.037Z",
- "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+ "browser": "chrome 158.0.8127.88 on darwin",
+ "date": "2026-12-22T16:13:17.588Z",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
  "rows": [
   {
    "size": 12,
@@ -11,7 +11,7 @@
     "system-ui": 357.59375,
     "-apple-system": 313.109375,
     "BlinkMacSystemFont": 357.59375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 357.59375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 357.59375
    }
   },
   {
@@ -22,7 +22,7 @@
     "system-ui": 373.015625,
     "-apple-system": 327.328125,
     "BlinkMacSystemFont": 373.015625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 373.015625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 373.015625
    }
   },
   {
@@ -33,7 +33,7 @@
     "system-ui": 412.28125,
     "-apple-system": 369.109375,
     "BlinkMacSystemFont": 412.28125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 412.28125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 412.28125
    }
   },
   {
@@ -44,7 +44,7 @@
     "system-ui": 430.265625,
     "-apple-system": 385.703125,
     "BlinkMacSystemFont": 430.265625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 430.265625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 430.265625
    }
   },
   {
@@ -55,7 +55,7 @@
     "system-ui": 494.765625,
     "-apple-system": 456.78125,
     "BlinkMacSystemFont": 494.765625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 494.765625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 494.765625
    }
   },
   {
@@ -66,7 +66,7 @@
     "system-ui": 516.609375,
     "-apple-system": 476.9375,
     "BlinkMacSystemFont": 516.609375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 516.609375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 516.609375
    }
   },
   {
@@ -77,7 +77,7 @@
     "system-ui": 532.375,
     "-apple-system": 493.109375,
     "BlinkMacSystemFont": 532.375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 532.375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 532.375
    }
   },
   {
@@ -88,7 +88,7 @@
     "system-ui": 556.984375,
     "-apple-system": 515.625,
     "BlinkMacSystemFont": 556.984375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 556.984375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 556.984375
    }
   },
   {
@@ -99,7 +99,7 @@
     "system-ui": 586.890625,
     "-apple-system": 554.75,
     "BlinkMacSystemFont": 586.890625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 586.890625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 586.890625
    }
   },
   {
@@ -110,7 +110,7 @@
     "system-ui": 614.859375,
     "-apple-system": 579.65625,
     "BlinkMacSystemFont": 614.859375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 614.859375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 614.859375
    }
   },
   {
@@ -121,7 +121,7 @@
     "system-ui": 667.25,
     "-apple-system": 635.25,
     "BlinkMacSystemFont": 667.25,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 667.25
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 667.25
    }
   },
   {
@@ -132,7 +132,7 @@
     "system-ui": 700.515625,
     "-apple-system": 663.703125,
     "BlinkMacSystemFont": 700.515625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 700.515625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 700.515625
    }
   },
   {
@@ -143,7 +143,7 @@
     "system-ui": 774.765625,
     "-apple-system": 735.765625,
     "BlinkMacSystemFont": 774.765625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 774.765625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 774.765625
    }
   },
   {
@@ -154,7 +154,7 @@
     "system-ui": 814.328125,
     "-apple-system": 768.96875,
     "BlinkMacSystemFont": 814.328125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 814.328125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 814.328125
    }
   },
   {
@@ -165,7 +165,7 @@
     "system-ui": 879.921875,
     "-apple-system": 837.171875,
     "BlinkMacSystemFont": 879.921875,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 879.921875
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 879.921875
    }
   },
   {
@@ -176,7 +176,7 @@
     "system-ui": 925.125,
     "-apple-system": 875.109375,
     "BlinkMacSystemFont": 925.125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 925.125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 925.125
    }
   },
   {
@@ -187,7 +187,7 @@
     "system-ui": 1090.578125,
     "-apple-system": 1045.0625,
     "BlinkMacSystemFont": 1090.578125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1090.578125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1090.578125
    }
   },
   {
@@ -198,7 +198,7 @@
     "system-ui": 1147.078125,
     "-apple-system": 1092.484375,
     "BlinkMacSystemFont": 1147.078125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1147.078125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1147.078125
    }
   },
   {
@@ -209,7 +209,7 @@
     "system-ui": 1300.46875,
     "-apple-system": 1251.296875,
     "BlinkMacSystemFont": 1300.46875,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1300.46875
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1300.46875
    }
   },
   {
@@ -220,7 +220,7 @@
     "system-ui": 1368.28125,
     "-apple-system": 1308.203125,
     "BlinkMacSystemFont": 1368.28125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1368.28125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1368.28125
    }
   },
   {
@@ -231,7 +231,7 @@
     "system-ui": 1510.546875,
     "-apple-system": 1459.515625,
     "BlinkMacSystemFont": 1510.546875,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1510.546875
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1510.546875
    }
   },
   {
@@ -242,7 +242,7 @@
     "system-ui": 1589.65625,
     "-apple-system": 1525.90625,
     "BlinkMacSystemFont": 1589.65625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1589.65625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1589.65625
    }
   },
   {
@@ -253,7 +253,7 @@
     "system-ui": 1711.65625,
     "-apple-system": 1660.59375,
     "BlinkMacSystemFont": 1711.65625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1711.65625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1711.65625
    }
   },
   {
@@ -264,7 +264,7 @@
     "system-ui": 1802.078125,
     "-apple-system": 1736.46875,
     "BlinkMacSystemFont": 1802.078125,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1802.078125
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 1802.078125
    }
   },
   {
@@ -275,7 +275,7 @@
     "system-ui": 2111.640625,
     "-apple-system": 2063.671875,
     "BlinkMacSystemFont": 2111.640625,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2111.640625
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 2111.640625
    }
   },
   {
@@ -286,7 +286,7 @@
     "system-ui": 2224.671875,
     "-apple-system": 2158.515625,
     "BlinkMacSystemFont": 2224.671875,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2224.671875
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 2224.671875
    }
   },
   {
@@ -297,7 +297,7 @@
     "system-ui": 2533.96875,
     "-apple-system": 2476.40625,
     "BlinkMacSystemFont": 2533.96875,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2533.96875
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 2533.96875
    }
   },
   {
@@ -308,7 +308,7 @@
     "system-ui": 2669.59375,
     "-apple-system": 2590.21875,
     "BlinkMacSystemFont": 2669.59375,
-    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2669.59375
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", sans-serif": 2669.59375
    }
   }
  ]
