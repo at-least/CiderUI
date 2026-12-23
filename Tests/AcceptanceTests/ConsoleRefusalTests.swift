@@ -194,14 +194,16 @@ import TypedHTML
 /// Decision 124: a value TypedHTML refuses, a class of the kit's and a swap the page gave already.
 @Test func whatATablesBodyIsRefusedForItsSwapIsRefusedForToo() {
   let line = #line + 1
-  let body = ConsoleTableBody(id: "", class: ["cui-console-table"], hx: Hx(swapOOB: .replace))
+  let body = ConsoleTableBody(
+    id: "two words", class: ["cui-console-table"], hx: Hx(swapOOB: .replace))
   let got = written(owner(of: body).bodySwap)
   let table = written(owner(of: body))
   let kits = "ConsoleTableBody class: the class is the kit's, written by its parts"
   for refusals in [got.checked, got.rendered] {
     #expect(
       refusals.contains {
-        $0.isAt(#fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "")
+        $0.isAt(
+          #fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "two words")
       }, "\(refusals)")
     #expect(
       refusals.contains { $0.isAt(#fileID, line, rule: kits, value: "cui-console-table") },
@@ -215,6 +217,31 @@ import TypedHTML
   }
   #expect(table.rendered.count == 2, "\(table.rendered)")
   #expect(!got.html.isEmpty)
+}
+
+/// Decision 124: htmx asks for the selector `#`, which throws, and the reply's other words are lost with the body.
+@Test func aTablesSwapOfAnEmptyIDWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnce() {
+  let slug = ""
+  let line = #line + 1
+  let body = ConsoleTableBody(
+    id: "\(slug)", class: ["cui-console-table", "\u{20}"], hx: Hx(swapOOB: .replace))
+  let got = written(owner(of: body).bodySwap)
+  let rules = [
+    "ConsoleTableBody id: ID: an id is one token",
+    "ConsoleTableBody class: the class is the kit's, written by its parts",
+    "ConsoleTableBody class: Class",
+    "Hx swappingOOB: this Hx already gives a swap out of band",
+  ]
+  for refusals in [got.checked, got.rendered] {
+    for rule in rules {
+      #expect(
+        refusals.filter {
+          $0.fileID == #fileID && Int($0.line) == line && $0.description.contains(rule)
+        }.count == 1, "\(rule): \(refusals)")
+    }
+    #expect(refusals.count == rules.count, "\(refusals)")
+  }
+  #expect(got.html == "")
 }
 
 @Test func aDialogOfAnEmptyTitleIsRefusedNamingTheScriptsSpelling() {

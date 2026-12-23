@@ -23,6 +23,8 @@ private struct BlankPart {
   let refused: [String]
   /// The page's own rules the blank values break, which `check()` alone returns.
   var pageRules: [String] = []
+  /// Decision 124: false for a table's swap, which htmx could not make by the blank id.
+  var isWritten = true
 }
 
 /// Decision 131: every part of both sets, each of its values from the blank record the way a site writes run-time
@@ -174,7 +176,8 @@ private func everyConsolePart(
       part: ConsoleSection(title: words, detail: Words(record.name), children: []), refused: []),
     BlankPart(part: ConsoleStatus(label: record.name, color: .info), refused: []),
     BlankPart(part: table, refused: ["ConsoleTableBody id: \(emptyID)"]),
-    BlankPart(part: table.bodySwap, refused: ["ConsoleTableBody id: \(emptyID)"]),
+    BlankPart(
+      part: table.bodySwap, refused: ["ConsoleTableBody id: \(emptyID)"], isWritten: false),
     BlankPart(
       part: ConsoleTabs(
         ariaLabel: words, tab: ConsoleTabs.Tab(label: words, href: href), current: href),
@@ -204,6 +207,6 @@ private func everyConsolePart(
         refusal.value.map { $0.allSatisfy(\.isWhitespace) } ?? true,
         "\(name): \(refusal.withValue)")
     }
-    #expect(!got.html.isEmpty, "\(name) wrote nothing")
+    #expect(got.html.isEmpty != blank.isWritten, "\(name) wrote \(got.html)")
   }
 }
