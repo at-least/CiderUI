@@ -3,8 +3,8 @@ public import TypedHTML
 
 public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
-  /// For a reply that swaps the rows, beside whatever else it holds: the body by its id, out of band, in a `<table>` of
-  /// its own.
+  /// For a reply that swaps the rows, beside whatever else it holds: the body by its id, out of band, in a
+  /// `<template>`.
   public let bodySwap: ConsoleTableBodySwap
   let columns: [ConsoleTableColumn<Row>]
 
@@ -107,7 +107,7 @@ public struct ConsoleTableBody: Sendable {
 }
 
 /// Decision 124: a table's rows for a reply that swaps them, which the table makes as its `bodySwap`. HTML's parser drops
-/// a `<tbody>` that follows another element, and keeps one in a `<table>`.
+/// a `<tbody>` that follows another element, and keeps one in a `<template>`, which htmx takes out of the reply.
 public struct ConsoleTableBodySwap: FlowPart {
   public let content: [any Flow]
 
@@ -125,8 +125,8 @@ public struct ConsoleTableBodySwap: FlowPart {
       body.hx?.swappingOOB(.replace, fileID: body.site.fileID, line: body.site.line)
       ?? Hx(swapOOB: .replace)
     content = [
-      Table(
-        rows: .bodies([body.tbody(rows: rows, hx: swap)]), fileID: tableSite.fileID,
+      Template(
+        children: [body.tbody(rows: rows, hx: swap)], fileID: tableSite.fileID,
         line: tableSite.line),
       body.refused,
     ]

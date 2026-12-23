@@ -335,7 +335,7 @@ extension ConsoleTable {
   @available(
     *, unavailable,
     message:
-      "a reply that swaps the table's rows holds bodySwap, its <tbody> in a <table> of its own with the swap written: write table.bodySwap in place of the <table> around tbody, and leave swapOOB: out of the ConsoleTableBody's hx:"
+      "a reply that swaps the table's rows holds bodySwap, its <tbody> in a <template> with the swap written: write table.bodySwap in place of tbody, and of the <table> around it where there is one, and leave swapOOB: out of the ConsoleTableBody's hx:"
   )
   public var tbody: Tbody {
     fatalError("unavailable")

@@ -199,14 +199,20 @@ private func jobs(_ body: ConsoleTableBody) -> ConsoleTable<Int> {
     rows: [1, 2], body: body)
 }
 
-/// Decision 124: HTML's parser drops a `<tbody>` that follows another element, as the line of words here.
-@Test func aReplyOfALineAndATablesBodyHoldsTheBodyInATableOfItsOwn() {
+private let swapReply = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+  .appendingPathComponent("../../browser/swap/reply.html")
+
+/// Decision 124: the reply that browser/swap/swap.spec.ts serves, a line of words and a table's body.
+@Test func theReplyTheBrowsersSwapIsTheKits() throws {
   let line = P(children: ["1 job queued."])
-  let got = line.render().html + jobs(ConsoleTableBody(id: "jobs")).bodySwap.render().html
-  #expect(
-    got
-      == #"<p>1 job queued.</p><table><tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td><td class="cui-console-table-figure" data-label="Count">2</td></tr><tr><td>#2</td><td class="cui-console-table-figure" data-label="Count">4</td></tr></tbody></table>"#,
-    "got: \(got)")
+  let table = ConsoleTable(
+    column: ConsoleTableColumn<String>(label: "Job") { $0 }, rows: ["Report"],
+    body: ConsoleTableBody(
+      id: "jobs",
+      hx: Hx(request: .get("/polled-after"), trigger: [.every(.milliseconds(100))])))
+  let got = line.render().html + table.bodySwap.render().html + "\n"
+  let served = try String(contentsOf: swapReply, encoding: .utf8)
+  #expect(got == served, "write browser/swap/reply.html as the kit writes it")
 }
 
 /// Decision 124.
@@ -224,38 +230,20 @@ func aTablesSwapIsItsOwnBodyButForTheSwap(body: ConsoleTableBody) throws {
   let swap = table.bodySwap.render()
   #expect(
     swap.html.replacing(#" hx-swap-oob="true""#, with: "")
-      == "<table>\(whole[start.lowerBound..<end.upperBound])</table>")
+      == "<template>\(whole[start.lowerBound..<end.upperBound])</template>")
   #expect(swap.html.split(separator: #"hx-swap-oob="true""#).count == 2, "got: \(swap.html)")
   #expect(table.bodySwap.check() + swap.refusals == [])
 }
 
 /// Decision 124.
-@Test func aTablesBodyThatPollsGoesOnPollingOnceSwapped() {
-  let got = jobs(
-    ConsoleTableBody(
-      id: "jobs", hx: Hx(request: .get("/jobs"), trigger: [.every(.seconds(5))]))
-  ).bodySwap.render().html
-  #expect(
-    got.hasPrefix(
-      #"<table><tbody id="jobs" hx-get="/jobs" hx-trigger="every 5s" hx-swap-oob="true"><tr>"#),
-    "got: \(got)")
-}
-
-/// Decision 124: what a page wrote by hand before the kit wrote it.
-@Test func aTablesSwapHasTheBytesOfTheBodyAPageWrappedItself() {
+@Test func aTablesSwapWritesItsBodyInATemplate() {
   let got = ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" }, rows: [1],
     body: ConsoleTableBody(id: "jobs")
   ).bodySwap.render().html
-  let wrapped = Table(
-    rows: .bodies([
-      Tbody(
-        id: "jobs", hx: Hx(swapOOB: .replace), rows: [Tr(cells: [Td(children: ["#1"])])])
-    ])
-  ).render().html
-  #expect(got == wrapped)
   #expect(
-    got == #"<table><tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td></tr></tbody></table>"#,
+    got
+      == #"<template><tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td></tr></tbody></template>"#,
     "got: \(got)")
 }
 
