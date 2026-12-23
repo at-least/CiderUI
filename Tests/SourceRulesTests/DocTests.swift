@@ -542,6 +542,10 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
         .library(name: "Kit", targets: ["Kit", "Second"]),
         .plugin(name: "Lint", targets: ["Lint"]),
       ],
+      dependencies: [
+        .package(name: "one", path: "../one"),
+        .package(url: "https://example.com/two.git", from: "1.0.0"),
+      ],
       targets: [
         .target(name: "Kit", dependencies: ["Base"], swiftSettings: library),
         .target(name: "Base", swiftSettings: library),

@@ -27,8 +27,8 @@ struct ManifestCall {
   }
 }
 
-/// The products and the targets, in the manifest's order. One named inside another is a dependency, and one with a
-/// `package:` is another package's: neither is among them.
+/// The products and the targets, in the manifest's order. One named inside another is a dependency, one with a `package:`
+/// is another package's, and a `.package(name:path:)` is a package: none of them is among these.
 func manifestCalls(in manifest: String) -> [ManifestCall] {
   let tokens = lex(manifest)[...]
   var calls: [ManifestCall] = []
@@ -47,7 +47,7 @@ func manifestCalls(in manifest: String) -> [ManifestCall] {
     where argument.count > 2 && argument[argument.startIndex + 1].code == ":" {
       arguments[argument[argument.startIndex].code] = argument.dropFirst(2)
     }
-    if arguments["package"] == nil {
+    if tokens[place + 1].code != "package", arguments["package"] == nil {
       calls.append(
         ManifestCall(
           kind: tokens[place + 1].code, name: tokens[place + 5], arguments: arguments))
