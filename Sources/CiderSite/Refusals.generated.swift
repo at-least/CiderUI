@@ -48,17 +48,6 @@ extension GlobalFooter {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "a String goes to more than one parameter: copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
-  @_disfavoredOverload
-  public init(
-    copyright: String,
-    href: String?,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
   @available(*, unavailable, message: "GlobalFooter requires href: the legal page the copyright links to, or nil for none")
   public init(
     copyright: Words,
@@ -159,23 +148,6 @@ extension GlobalNav {
     ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
-    closeAriaLabel: String,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a String goes to more than one parameter: wordmark takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; skipLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
-  @_disfavoredOverload
-  public init(
-    wordmark: String,
-    home: String,
-    link: Link,
-    otherLinks: [Link] = [],
-    ariaLabel: String,
-    skipLabel: String,
-    openAriaLabel: String,
     closeAriaLabel: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -347,18 +319,6 @@ extension OptionGroup.Option {
   ) {
     fatalError("unavailable")
   }
-
-  @available(*, unavailable, message: "a String goes to more than one parameter: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
-  @_disfavoredOverload
-  public init(
-    value: String,
-    title: String,
-    detail: String? = nil,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
 }
 
 extension Page {
@@ -380,22 +340,6 @@ extension Page {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     lang: LanguageTag,
-    title: String,
-    head: [any Metadata] = [],
-    beforeMain: [any Flow] = [],
-    main: [any Flow],
-    mainClass: [Class] = [],
-    afterMain: [any Flow] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a String goes to more than one parameter: lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
-  @_disfavoredOverload
-  public init(
-    lang: String,
     title: String,
     head: [any Metadata] = [],
     beforeMain: [any Flow] = [],
@@ -483,26 +427,6 @@ extension PillButton {
     size: Size? = nil,
     fullWidth: Bool = false,
     id: String?,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
-  @_disfavoredOverload
-  public init(
-    label: String,
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    fullWidth: Bool = false,
-    id: String? = nil,
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
@@ -709,32 +633,6 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "a String goes to more than one parameter: id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; help takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
-  @_disfavoredOverload
-  public init(
-    id: String,
-    type: Kind? = nil,
-    label: String,
-    value: String? = nil,
-    autocomplete: Autocomplete? = nil,
-    validity: Validity? = nil,
-    help: String? = nil,
-    prefix: String? = nil,
-    disabled: Bool = false,
-    required: Bool = false,
-    pattern: String? = nil,
-    inputmode: Inputmode? = nil,
-    spellcheck: Bool? = nil,
-    autocapitalize: Autocapitalize? = nil,
-    autocorrect: Bool? = nil,
-    class: [Class] = [],
-    hx: Hx? = nil,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
   @available(*, unavailable, message: "an error is validity: .error(\"…\"), which draws the invalid edge with it")
   public init(
     id: ID,
@@ -828,19 +726,6 @@ extension TextLink {
   public init(
     href: URLValue,
     id: String?,
-    class: [Class] = [],
-    children: [any Phrasing],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a String goes to more than one parameter: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
-  @_disfavoredOverload
-  public init(
-    href: String,
-    id: String? = nil,
     class: [Class] = [],
     children: [any Phrasing],
     fileID: StaticString = #fileID,

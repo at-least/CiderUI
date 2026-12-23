@@ -56,12 +56,12 @@ struct Refusals: Sendable {
   ) throws -> [String] {
     let parameters = partInit.parameters
     var twins: [String] = []
-    func twin(_ message: String, parameters replaced: [Parameter], isDisfavored: Bool = false) {
+    func twin(_ message: String, parameters replaced: [Parameter]) {
       let list = replaced.map { "    " + $0.written(qualifying: partInit.type, types: types) }
       twins.append(
         """
           @available(*, unavailable, message: \(swiftLiteral(message)))
-        \(isDisfavored ? "  @_disfavoredOverload\n" : "")  public init(
+          public init(
         \(list.joined(separator: ",\n"))
           ) {
             fatalError("unavailable")
@@ -77,21 +77,6 @@ struct Refusals: Sendable {
       replaced[place] = Parameter(
         label: parameter.label, type: optional ? "String?" : "String", defaultText: "")
       twin(message, parameters: replaced)
-    }
-    // a call that passes two Strings is none of those twins'; disfavored, as a call of one would be ambiguous beside it
-    let texts = parameters.compactMap { stringMessage($0) }
-    if texts.count > 1 {
-      twin(
-        "a String goes to more than one parameter: " + texts.joined(separator: "; "),
-        parameters: parameters.map { parameter in
-          guard stringMessage(parameter) != nil else { return parameter }
-          return parameter.type.hasSuffix("?")
-            ? Parameter(
-              label: parameter.label, type: "String?",
-              defaultText: parameter.defaultText.isEmpty ? "" : " = nil")
-            : Parameter(
-              label: parameter.label, type: "String", defaultText: "")
-        }, isDisfavored: true)
     }
     for (place, first) in parameters.enumerated() {
       let others = "other" + first.label.prefix(1).uppercased() + first.label.dropFirst() + "s"

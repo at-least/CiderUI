@@ -230,30 +230,6 @@ extension ConsoleField.Control {
   ) -> Self {
     fatalError("unavailable")
   }
-
-  @available(
-    *, unavailable,
-    message:
-      "a number takes no pattern:, which HTML's number input ignores: bound it, .number(1...100), or take digits as text, .input(pattern: \"[0-9]+\")"
-  )
-  public static func number(
-    value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
-  ) -> Self {
-    fatalError("unavailable")
-  }
-
-  @available(
-    *, unavailable,
-    message:
-      "a number takes no pattern:, which HTML's number input ignores: bound it, .number(1...100), or take digits as text, .input(pattern: \"[0-9]+\")"
-  )
-  public static func number<Bounds>(
-    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
-  ) -> Self {
-    fatalError("unavailable")
-  }
 }
 
 // Decision 107: a sidebar or a confirm dialog in a list of flow, where the compiler's own words name no fix. A target of
