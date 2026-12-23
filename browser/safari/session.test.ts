@@ -1,7 +1,7 @@
 // What a run asks of safaridriver, seen on Linux too: webdriver starts and ends a program of the test's own in its
 // place, and a WebDriver server of the test's own answers behind it.
 import assert from "node:assert/strict";
-import { ChildProcess } from "node:child_process";
+import { ChildProcess, spawn } from "node:child_process";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { once } from "node:events";
 import { chmodSync, writeFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import { createServer, type ServerResponse } from "node:http";
 import { connect } from "node:net";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { type Driver, WindowRefused } from "../harness/driver.ts";
 import { kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
@@ -92,6 +93,8 @@ interface StandIn {
     // a session's end is answered with an error
     refuseEnd: boolean;
   };
+  // the program that stands in safaridriver's place
+  readonly program: string;
   // each safaridriver started, by its session's order
   readonly pids: number[];
   // a session's opener, its command bound `timeout` ms: refused where the safaridriver opened before still runs
@@ -250,7 +253,7 @@ createServer((from) => {
     pids.push(pid);
     return browser;
   };
-  return { log, state, pids, open, start };
+  return { log, state, program, pids, open, start };
 }
 
 // longer than any command of these tests takes on a slow machine
@@ -633,4 +636,45 @@ test("a safaridriver that ended before its session was asked for is not killed b
   kill.mock.restore();
   assert.ok(pid !== undefined, "the program was not seen to end");
   assert.deepEqual(killed, [], `killed by number, where the safaridriver, pid ${String(pid)}, had ended by itself`);
+});
+
+test("a session's start and end write nothing to stdout, which is a program's result alone, and what safaridriver writes to its stderr is seen on stderr", async (t) => {
+  const driver = await standInDriver(t);
+  const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
+  writeFileSync(
+    program,
+    `#!/bin/sh
+echo "a line of its stdout"
+echo "a line of its stderr" >&2
+exec "${driver.program}" "$@"
+`,
+  );
+  chmodSync(program, 0o755);
+  // a process of its own, whose streams hold what a program that reads Safari would print
+  const run = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { commandBound, endSession, openWebDriver } from ${JSON.stringify(pathToFileURL(join(root, "browser", "safari", "safari.ts")).href)};
+      const capabilities = { browserName: "safari", "wdio:safaridriverOptions": { path: ${JSON.stringify(program)} } };
+      await endSession(await openWebDriver(commandBound, capabilities));`,
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  // one a failed assertion leaves running would hold the test run open
+  t.after(() => run.kill("SIGKILL"));
+  const written = { stdout: "", stderr: "" };
+  for (const stream of ["stdout", "stderr"] as const) {
+    run[stream].on("data", (chunk: Buffer) => {
+      written[stream] += chunk.toString();
+    });
+  }
+  const status = await once(run, "close").then(([code]: unknown[]) => code);
+  assert.deepEqual([status, written.stdout], [0, ""], `the session's process wrote to stderr: ${written.stderr}`);
+  assert.match(written.stderr, /a line of its stderr/);
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/ \{.*/, "")),
+    ["new session", "end session"],
+  );
 });

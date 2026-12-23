@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import logger from "@wdio/logger";
 import WebDriver, { type Client } from "webdriver";
 import type { PageReading } from "../../reference/press/ios.ts";
 import { iosPress } from "../../reference/press/ios-records.ts";
@@ -297,10 +298,10 @@ export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, conn
 // A script and a page's load are so ended by safaridriver's own timeouts, by WebDriver's standard 30 s and 300 s: a load
 // is given up at commandBound before that. On the iPhone too, scripts that wait for a promise (failedFaces) ran with none
 // set, in npm run safari's run of 2026-12-23 at fc2c28c.
-// logLevel is that of webdriver's own lines. @wdio/utils and safaridriver's output have loggers of their own, which print
-// too: on stdout "Started SafariDriver in <n>ms" for each start and what safaridriver writes to its stdout, on stderr, as
-// "WARN safaridriver: …", what it writes to its stderr. The start is said where none listened as well: about 10000 ms is
-// the wait for its port given up, as of a safaridriver that ended at once.
+// stdout is a program's result alone, so nothing of a session is printed there. logLevel is that of webdriver's own
+// lines; the start of a safaridriver and what it writes have loggers of their own, which print from "info" on, to stdout,
+// where nothing sets them: at "warn" what safaridriver writes to its stderr is seen on stderr, as "WARN safaridriver: …",
+// and neither its stdout nor "Started SafariDriver in <n>ms" is printed.
 export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
   // webdriver names a session's safaridriver once the session is made: where it is not, the one it started would run on,
   // each later session be refused for it and Safari be left to it, so node says which it was, and it is ended here
@@ -312,6 +313,9 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
       }
     }
   };
+  for (const name of ["@wdio/utils", "safaridriver"]) {
+    logger(name).setLevel("warn");
+  }
   subscribe("child_process", keep);
   try {
     return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
