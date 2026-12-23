@@ -25,7 +25,8 @@ struct SwiftNames {
         if token.kind == .word { words.insert(token.text) }
         let owner = scopes.last ?? ""
         if typeBodies.last == true {
-          members[owner, default: []].formUnion(memberNames(at: index, in: tokens))
+          members[owner, default: []].formUnion(
+            memberPlaces(at: index, in: tokens).map { bareName(tokens[$0]) })
         }
         switch token.code {
         case "struct", "enum", "class", "protocol", "actor", "extension":
@@ -58,12 +59,17 @@ struct SwiftNames {
         case "}":
           _ = scopes.popLast()
           _ = typeBodies.popLast()
-        case "func", "case":
-          guard token.kind == .word, index + 2 < tokens.count, tokens[index + 1].kind == .word,
-            !["let", "var"].contains(tokens[index + 1].code)
-          else { continue }
-          let labels = parameterLabels(in: tokens, from: index + 2, isCase: token.code == "case")
+        case "func":
+          guard index + 2 < tokens.count, tokens[index + 1].kind == .word else { continue }
+          let labels = parameterLabels(in: tokens, from: index + 2, isCase: false)
           signatures[path(of: tokens[index + 1].text, in: owner), default: []].append(labels ?? [])
+        // a function's `case` is a pattern, which declares none
+        case "case" where typeBodies.last == true:
+          for place in memberPlaces(at: index, in: tokens) {
+            let labels = parameterLabels(in: tokens, from: place + 1, isCase: true)
+            signatures[path(of: bareName(tokens[place]), in: owner), default: []].append(
+              labels ?? [])
+          }
         case "init":
           // `self.init(…)` and `.init(…)` call an init; they declare none
           guard index == 0 || tokens[index - 1].code != "." else { continue }
@@ -81,6 +87,8 @@ struct SwiftNames {
   func merged(with other: SwiftNames) -> SwiftNames {
     var merged = self
     merged.words.formUnion(other.words)
+    merged.types.formUnion(other.types)
+    merged.signatures.merge(other.signatures) { $0 + $1 }
     merged.declared.formUnion(other.declared)
     merged.members.merge(other.members) { $0.union($1) }
     merged.inherited.merge(other.inherited) { $0.union($1) }
@@ -114,7 +122,7 @@ struct SwiftNames {
   /// The type with each it inherits from, the members of all of them, and whether they are all known.
   private func lineage(of type: String) -> (types: [String], members: Set<String>, isKnown: Bool) {
     var types = [type]
-    var members: Set<String> = ["init", "self"]
+    var members: Set<String> = ["init", "self", "Type"]
     var isKnown = true
     var read = 0
     while read < types.count {
@@ -133,17 +141,18 @@ struct SwiftNames {
     return (types, members, isKnown)
   }
 
-  /// What the declaration whose keyword stands at `index` names: `let a = 1, b = 2` and `case a(Int), b` two.
-  private func memberNames(at index: Int, in tokens: [Token]) -> [String] {
+  /// Where the names stand that the declaration whose keyword is at `index` gives: `let a = 1, b = 2` and
+  /// `case a(Int), b` two.
+  private func memberPlaces(at index: Int, in tokens: [Token]) -> [Int] {
     guard index + 1 < tokens.count, index == 0 || ![".", "?."].contains(tokens[index - 1].code)
     else { return [] }
     let keyword = tokens[index].code
     let plain: Set<String> = [
       "func", "struct", "enum", "class", "protocol", "actor", "typealias", "associatedtype",
     ]
-    if plain.contains(keyword) { return [bareName(tokens[index + 1])] }
+    if plain.contains(keyword) { return [index + 1] }
     guard ["let", "var", "case"].contains(keyword) else { return [] }
-    var names = [bareName(tokens[index + 1])]
+    var places = [index + 1]
     var depth = 0
     for next in (index + 2)..<max(index + 2, tokens.count) {
       let code = tokens[next].code
@@ -154,10 +163,10 @@ struct SwiftNames {
       if [")", "]", "}"].contains(code) { depth -= 1 }
       if depth < 0 { break }
       if depth == 0, code == ",", next + 1 < tokens.count, tokens[next + 1].kind == .word {
-        names.append(bareName(tokens[next + 1]))
+        places.append(next + 1)
       }
     }
-    return names
+    return places
   }
 
   private func bareName(_ token: Token) -> String {
@@ -250,7 +259,8 @@ struct SwiftNames {
 }
 
 /// `history` where the span's clause says that its names are gone, so one the kit refuses may stand there. A decision
-/// marked withdrawn is kept whole, and its spans are not read at all, a table's in it neither.
+/// marked withdrawn is kept whole, and its spans are not read, a table's row's neither, up to the first blank line, which
+/// ends the decision: a table is read where a blank line stands before it.
 enum Citing: Equatable {
   case live
   case history
@@ -477,7 +487,10 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       stale.append(StaleName(line: line, span: span))
       continue
     }
-    if !leadingDot, let (type, member) = cited.absentMember(of: names) {
+    // a type the TypeScript declares may be the one meant, whose members nothing here knows (decision 100)
+    if !leadingDot, !other.typeScriptDeclared.contains(head),
+      let (type, member) = cited.absentMember(of: names)
+    {
       stale.append(StaleName(line: line, span: span, absent: ": \(type) has no \(member)"))
       continue
     }
@@ -489,10 +502,9 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     let path = (names + (callee.first?.isUppercase == true ? ["init"] : [])).joined(separator: ".")
     // a member of a type this code does not declare is the standard library's
     let owner = callee.first?.isUppercase == true ? callee : names.dropLast().last
-    if let owner, !swift.types.contains(owner) { continue }
+    if let owner, !cited.types.contains(owner) { continue }
     if owner == nil, standardLibrary.contains(callee) { continue }
-    if swift.declares(path, labels: labels) || swift.inherits(names, labels: labels) { continue }
-    if citing == .history, other.refused.declares(path, labels: labels) { continue }
+    if cited.declares(path, labels: labels) || cited.inherits(names, labels: labels) { continue }
     stale.append(StaleName(line: line, span: span))
   }
   return stale

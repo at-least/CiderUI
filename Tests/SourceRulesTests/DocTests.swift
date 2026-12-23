@@ -193,7 +193,7 @@ private let memberSources = [
   extension String { func trimmed() {} }
   struct List<Row: Sendable>: Sequence { let rows: [Row] }
   enum Sheet { static let path = "servedFiles" }
-  func servedFiles(other: Int, allCases: Int, chart: Chart) { chart.content.class.Bar }
+  func servedFiles(other: Int, allCases: Int, type: Chart.Type) { chart.content.class.Bar }
   """#
 ]
 
@@ -217,12 +217,62 @@ func aMemberOfAnotherTypeIsFound(span: String, absent: String?) {
   "Chart.content", "Chart.start", "Chart.end", "Chart.Bar.drawn()", "Chart.Bar.class",
   "Chart.Scale.log(base:)", "Scale.none", "Chart.Scale.usual", "Chart.render()", "Chart.Content",
   "Chart.Scale.allCases", "Chart.Scale.linear.label()", "List.servedFiles", "String.path",
-  "chart.servedFiles", ".servedFiles",
+  "chart.servedFiles", ".servedFiles", "Chart.Type", "Chart.self",
 ])
 func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
   let stale = staleNames(
     in: "Cites `\(span)`.", swift: SwiftNames(sources: memberSources), other: noOtherNames)
   #expect(stale.map(\.description) == [])
+}
+
+/// The first four are the repository's: an `Input` with `click` in browser/harness/plan.ts, and TypedHTML's `Input`.
+@Test(
+  arguments: [
+    ("Input.click", nil), ("Example.part", nil), ("Page.url", nil), ("Rect.top", nil),
+    ("Input.clicked", ""), ("ConsoleChart.servedFiles", ": ConsoleChart has no servedFiles"),
+  ] as [(String, String?)])
+func aMemberOfATypeTheTypeScriptDeclaresTooIsLookedUpByItsWordAlone(span: String, refusal: String?)
+{
+  let swift = SwiftNames(sources: [
+    """
+    struct Input {}
+    struct Example {}
+    struct Page {}
+    struct Rect {}
+    struct ConsoleChart {}
+    func click(part: Int, url: Int, top: Int, servedFiles: Int) {}
+    """
+  ])
+  var other = noOtherNames
+  other.typeScriptDeclared = ["Input", "Example", "Page", "Rect"]
+  let stale = staleNames(in: "Cites `\(span)`.", swift: swift, other: other)
+  #expect(stale.map(\.description) == (refusal.map { ["1: `\(span)`\($0)"] } ?? []))
+}
+
+@Test func eachCaseOfOneLineHasItsOwnLabels() {
+  let swift = SwiftNames(sources: [
+    """
+    enum Mark {
+      case plain, dated(day: Int, String), named(by: Int)
+      func label() { switch self { case plain, shown(on: 1): return } }
+    }
+    """
+  ])
+  let stale = staleNames(
+    in: "Cites `.dated(day:_:)`, `Mark.named(by:)`, `.named(day:)`, `.plain(by:)`.", swift: swift,
+    other: noOtherNames)
+  #expect(stale.map(\.description) == ["1: `.named(day:)`", "1: `.plain(by:)`"])
+  #expect(
+    swift.signatures == [
+      "Mark.plain": [[]], "Mark.dated": [["day", "_"]], "Mark.named": [["by"]], "Mark.label": [[]],
+    ])
+}
+
+@Test func twoSetsOfNamesMergedHoldTheTypesTheMembersAndTheLabelsOfBoth() {
+  let merged = SwiftNames(sources: ["struct Part { init(label: Int) {} }"]).merged(
+    with: SwiftNames(sources: ["struct Row {}\nextension Part { init(words: Int) {} }"]))
+  #expect(merged.types == ["Part", "Row"])
+  #expect(merged.signatures == ["Part.init": [["label"], ["words"]]])
 }
 
 @Test func aDottedNameThatIsAWholeStringOfTheTypeScriptIsOneTheCodeHas() {
@@ -246,15 +296,18 @@ func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
     ])
 }
 
-@Test func aTablesRowInAWithdrawnDecisionIsNotRead() {
+@Test func aTablesRowInAWithdrawnDecisionIsNotReadUpToABlankLine() {
   let document = """
     1. **Withdrawn by decision 2**: `NoSuchThing`.
     | `NoSuchThing` |
     2. **Live**:
     | `NoSuchPart` |
+    3. **Withdrawn by decision 2**: `NoSuchThing`.
+
+    | `NoSuchRow` |
     """
   let stale = staleNames(in: document, swift: SwiftNames(sources: []), other: noOtherNames)
-  #expect(stale.map(\.description) == ["4: `NoSuchPart`"])
+  #expect(stale.map(\.description) == ["4: `NoSuchPart`", "7: `NoSuchRow`"])
 }
 
 func publicTypes(in source: String) -> [String] {
