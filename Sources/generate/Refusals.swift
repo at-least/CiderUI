@@ -259,7 +259,7 @@ let refusals = [
       "ConsoleBanner.color": ".info, .success, .warning or .error",
       "ConsoleStatus.color": ".info, .success, .warning or .error",
       "ConsoleEmptyState.size": ".small or .large",
-      "ConsoleField.control": ".input(), .textarea() or .select(options: [...])",
+      "ConsoleField.control": ".input(), .number(1...100), .textarea() or .select(options: [...])",
       "ConsoleDialog.action": "the first ConsoleButton(label:action:), otherActions: the rest",
       "ConsolePage.content": "ConsoleContent(title:children:), the page's title and its children",
       "ConsoleSidebar.section":

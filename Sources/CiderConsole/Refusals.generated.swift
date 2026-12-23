@@ -1150,7 +1150,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ConsoleField requires control: .input(), .textarea() or .select(options: [...])")
+  @available(*, unavailable, message: "ConsoleField requires control: .input(), .number(1...100), .textarea() or .select(options: [...])")
   public init(
     label: Words,
     error: Words? = nil,

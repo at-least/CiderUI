@@ -90,10 +90,17 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
 | console-field-input-min | extra arguments at positions #2, #3 in call | no → yes |
+| console-field-input-number | compiled: a number was a kind of the input, `.number` of no bounds | no → yes |
+| console-field-input-number-bounds | compiled: a number was a kind of the input, its bounds the kind's | no → yes |
+| console-field-input-number-min-max | enum case 'number' has no associated values | no → yes |
+| console-field-input-number-pattern | compiled: a number was a kind of the input, and its pattern refused only as the page was written | no → yes |
 | console-field-input-text | type 'ConsoleField.InputKind?' has no member 'text' | no → yes |
 | console-field-invalid | same | yes → yes |
 | console-field-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
-| console-field-number-min-max | enum case 'number' has no associated values | no → yes |
+| console-field-number-autocomplete-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleField.Autocomplete' | no → yes |
+| console-field-number-half-open | no exact matches in call to static method 'number' | no → yes |
+| console-field-number-min | no exact matches in call to static method 'number' | no → yes |
+| console-field-number-pattern | extra argument 'pattern' in call | yes → yes |
 | console-field-pattern | extra argument 'pattern' in call | no → yes |
 | console-field-without-control | missing argument for parameter 'control' in call | no → yes |
 | console-field-without-label | same | yes → yes |
@@ -270,4 +277,3 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 | script-data-of-the-parts-own-name | `PillButton.ScriptData(name: "variant", value: "secondary")` | the kit's refusal at the value's line, the attribute left out (decisions 96, 110 and 131) |
 | main-in-a-page | `Page(lang: "en", title: "Store", main: [Main(children: ["Hi"])])` | TypedHTML's page check, `page.document.check()`: a `<main>` inside the page's, or a second visible one in `beforeMain:` or `afterMain:` (decision 111); an unavailable `main: [Main]` beside `[any Flow]` is ranked below it and refuses nothing |
 | custom-command-without-dashes | `ConsoleButton(label: "Run", action: .command(.custom("run"), for: "job"))` | TypedHTML's `ButtonCommand` refusal at the button's line (its decision 55): a custom command begins with `--` (HTML's button element) |
-| pattern-on-a-number | `ConsoleField(label: "Count", id: "n", control: .input(type: .number, pattern: "[0-9]+"))` | the kit's refusal at the field's line (decisions 110 and 131): HTML's number input ignores pattern |

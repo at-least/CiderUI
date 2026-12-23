@@ -18,11 +18,6 @@ public struct ConsoleField: FlowPart {
     // decision 86: the id spells the name, as TextField's
     let name =
       name?.named("ConsoleField name", at: site) ?? FormName(id).named("ConsoleField id", at: site)
-    if case .input(let type, _, _, _, .some) = control, type?.inputType == .number {
-      site.refuse(
-        "ConsoleField pattern: a number input ignores pattern (HTML's input element): bound it by .number(1...10), or take digits as text with the pattern",
-        into: &refused)
-    }
     let error = error.map {
       (
         words: $0.named("ConsoleField error", at: site),
@@ -34,12 +29,14 @@ public struct ConsoleField: FlowPart {
     }
     let classes = [Kit.fieldInput] + `class`
     let written: any Flow =
-      switch control {
-      case .input(let type, let value, let placeholder, let autocomplete, let pattern):
-        Self.input(
-          type: type, value: value, placeholder: placeholder, autocomplete: autocomplete,
-          pattern: pattern, disabled: disabled, name: name, required: required,
-          autofocus: autofocus, id: id, class: classes, aria: aria, hx: hx, site: site)
+      switch control.kind {
+      case .input(
+        let type, let min, let max, let value, let placeholder, let autocomplete, let pattern):
+        Input(
+          autocomplete: autocomplete?.token, disabled: disabled, max: max.map(String.init),
+          min: min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
+          required: required, type: type, value: value, id: id, class: classes,
+          autofocus: autofocus, aria: aria, hx: hx, fileID: fileID, line: line)
       case .textarea(let text, let placeholder, let rows):
         Textarea(
           disabled: disabled, name: name, placeholder: placeholder, required: required, rows: rows,
@@ -69,54 +66,96 @@ public struct ConsoleField: FlowPart {
     content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line), refused]
   }
 
-  private static func input(
-    type: InputKind?, value: String?, placeholder: String?, autocomplete: Autocomplete?,
-    pattern: String?, disabled: Bool, name: FormName, required: Bool, autofocus: Bool, id: ID,
-    class: [Class], aria: ARIA?, hx: Hx?, site: CallSite
-  ) -> Input {
-    Input(
-      autocomplete: autocomplete?.token, disabled: disabled, max: type?.max.map(String.init),
-      min: type?.min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
-      required: required, type: type?.inputType, value: value, id: id, class: `class`,
-      autofocus: autofocus, aria: aria, hx: hx, fileID: site.fileID, line: site.line)
-  }
+  public struct Control: Sendable {
+    enum Kind {
+      case input(
+        type: InputType?, min: Int?, max: Int?, value: String?, placeholder: String?,
+        autocomplete: Autocomplete?, pattern: String?)
+      case textarea(text: String, placeholder: String?, rows: Int?)
+      case select(options: [any SelectOption])
+    }
 
-  public enum Control: Sendable {
-    case input(
+    let kind: Kind
+
+    public static func input(
       type: InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-      autocomplete: Autocomplete? = nil, pattern: String? = nil)
-    case textarea(text: String = "", placeholder: String? = nil, rows: Int? = nil)
-    case select(options: [any SelectOption])
+      autocomplete: Autocomplete? = nil, pattern: String? = nil
+    ) -> Self {
+      Self(
+        kind: .input(
+          type: type?.inputType, min: nil, max: nil, value: value, placeholder: placeholder,
+          autocomplete: autocomplete, pattern: pattern))
+    }
+
+    public static func number(
+      value: String? = nil, placeholder: String? = nil, autocomplete: Autocomplete? = nil
+    ) -> Self {
+      number(
+        min: nil, max: nil, value: value, placeholder: placeholder, autocomplete: autocomplete)
+    }
+
+    public static func number(
+      _ bounds: ClosedRange<Int>, value: String? = nil, placeholder: String? = nil,
+      autocomplete: Autocomplete? = nil
+    ) -> Self {
+      number(
+        min: bounds.lowerBound, max: bounds.upperBound, value: value, placeholder: placeholder,
+        autocomplete: autocomplete)
+    }
+
+    public static func number(
+      _ bounds: PartialRangeFrom<Int>, value: String? = nil, placeholder: String? = nil,
+      autocomplete: Autocomplete? = nil
+    ) -> Self {
+      number(
+        min: bounds.lowerBound, max: nil, value: value, placeholder: placeholder,
+        autocomplete: autocomplete)
+    }
+
+    public static func number(
+      _ bounds: PartialRangeThrough<Int>, value: String? = nil, placeholder: String? = nil,
+      autocomplete: Autocomplete? = nil
+    ) -> Self {
+      number(
+        min: nil, max: bounds.upperBound, value: value, placeholder: placeholder,
+        autocomplete: autocomplete)
+    }
+
+    private static func number(
+      min: Int?, max: Int?, value: String?, placeholder: String?, autocomplete: Autocomplete?
+    ) -> Self {
+      Self(
+        kind: .input(
+          type: .number, min: min, max: max, value: value, placeholder: placeholder,
+          autocomplete: autocomplete, pattern: nil))
+    }
+
+    public static func textarea(
+      text: String = "", placeholder: String? = nil, rows: Int? = nil
+    ) -> Self {
+      Self(kind: .textarea(text: text, placeholder: placeholder, rows: rows))
+    }
+
+    public static func select(options: [any SelectOption]) -> Self {
+      Self(kind: .select(options: options))
+    }
   }
 
-  public struct InputKind: Hashable, Sendable {
-    let inputType: InputType
-    let min: Int?
-    let max: Int?
+  public enum InputKind: Hashable, Sendable {
+    case email
+    case password
+    case search
+    case tel
+    case url
 
-    private init(_ inputType: InputType, min: Int? = nil, max: Int? = nil) {
-      self.inputType = inputType
-      self.min = min
-      self.max = max
-    }
-
-    public static let email = Self(.email)
-    public static let number = Self(.number)
-    public static let password = Self(.password)
-    public static let search = Self(.search)
-    public static let tel = Self(.tel)
-    public static let url = Self(.url)
-
-    public static func number(_ bounds: ClosedRange<Int>) -> Self {
-      Self(.number, min: bounds.lowerBound, max: bounds.upperBound)
-    }
-
-    public static func number(_ bounds: PartialRangeFrom<Int>) -> Self {
-      Self(.number, min: bounds.lowerBound)
-    }
-
-    public static func number(_ bounds: PartialRangeThrough<Int>) -> Self {
-      Self(.number, max: bounds.upperBound)
+    var inputType: InputType {
+      switch self {
+      case .email: .email
+      case .password: .password
+      case .search: .search
+      case .tel: .tel
+      case .url: .url
+      }
     }
   }
 }

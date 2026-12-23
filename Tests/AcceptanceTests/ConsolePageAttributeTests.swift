@@ -204,10 +204,10 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 @Test func aConsoleFieldWritesANumbersBoundsAndAPattern() {
   let count = ConsoleField(
-    label: "Count", id: "n", control: .input(type: .number(1...1000), value: "100"))
-  let floor = ConsoleField(label: "Value", id: "v", control: .input(type: .number(1...)))
-  let ceiling = ConsoleField(label: "Left", id: "l", control: .input(type: .number(...9)))
-  let unbounded = ConsoleField(label: "Any", id: "a", control: .input(type: .number))
+    label: "Count", id: "n", control: .number(1...1000, value: "100"))
+  let floor = ConsoleField(label: "Value", id: "v", control: .number(1...))
+  let ceiling = ConsoleField(label: "Left", id: "l", control: .number(...9))
+  let unbounded = ConsoleField(label: "Any", id: "a", control: .number())
   let suffix = ConsoleField(
     label: "Suffix", id: "suffix", control: .input(pattern: "[A-Za-z0-9]{1,40}"))
   #expect(

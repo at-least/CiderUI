@@ -392,26 +392,6 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aNumberFieldGivenAPatternIsRefused() {
-  let line = #line + 1
-  let part = ConsoleField(
-    label: "Count", id: "n", control: .input(type: .number, pattern: "[0-9]+"))
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(
-        #fileID, line,
-        rule: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(
-        #fileID, line,
-        rule: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
 @Test func aCustomCommandWithoutDashesIsRefused() {
   let line = #line + 1
   let part = ConsoleButton(label: "Run", action: .command(.custom("run"), for: "job"))

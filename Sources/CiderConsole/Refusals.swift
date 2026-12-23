@@ -100,7 +100,24 @@ extension ConsoleField.InputKind {
 
   @available(
     *, unavailable,
-    message: "a number's bounds are a range: .number(1...100), .number(1...) or .number(...100)"
+    message:
+      "a number is a control of its own: control: .number(1...100), .number(1...), .number(...100), or .number() of no bounds; it takes no pattern:, which HTML's number input ignores"
+  )
+  public static var number: Self { .email }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number is a control of its own: control: .number(1...100), .number(1...), .number(...100), or .number() of no bounds; it takes no pattern:, which HTML's number input ignores"
+  )
+  public static func number<Bounds>(_ bounds: Bounds) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number is a control of its own: control: .number(1...100), .number(1...), .number(...100), or .number() of no bounds; it takes no pattern:, which HTML's number input ignores"
   )
   public static func number(min: Int? = nil, max: Int? = nil) -> Self {
     fatalError("unavailable")
@@ -123,7 +140,7 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+      "min and max are a number's bounds, a control of its own: control: .number(1...100), .number(1...) or .number(...100)"
   )
   public static func input<Bound>(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
@@ -136,7 +153,7 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+      "min and max are a number's bounds, a control of its own: control: .number(1...100), .number(1...) or .number(...100)"
   )
   public static func input<Bound>(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
@@ -151,6 +168,88 @@ extension ConsoleField.Control {
   public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
     autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, autofocus: Bool
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number's bounds are a range of Int that holds both its ends: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func number<Bounds>(
+    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number's bounds are a range of Int that holds both its ends: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func number<Bound>(
+    min: Bound, max: Bound? = nil, value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number's bounds are a range of Int that holds both its ends: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func number<Bound>(
+    max: Bound, value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+  )
+  public static func number(
+    value: String? = nil, placeholder: String? = nil, autocomplete: String
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+  )
+  public static func number<Bounds>(
+    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil, autocomplete: String
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number takes no pattern:, which HTML's number input ignores: bound it, .number(1...100), or take digits as text, .input(pattern: \"[0-9]+\")"
+  )
+  public static func number(
+    value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a number takes no pattern:, which HTML's number input ignores: bound it, .number(1...100), or take digits as text, .input(pattern: \"[0-9]+\")"
+  )
+  public static func number<Bounds>(
+    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
   ) -> Self {
     fatalError("unavailable")
   }
