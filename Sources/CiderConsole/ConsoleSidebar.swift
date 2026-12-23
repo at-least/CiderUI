@@ -30,10 +30,9 @@ public struct ConsoleSidebar: FlowPart {
       items.map(\.href), part: "ConsoleSidebar", items: "items", into: &refused)
     var menu: [any Flow] = []
     for (place, section) in sections.enumerated() {
-      if let title = section.title {
-        menu.append(
-          P(class: [Kit.sidebarMenuTitle], children: [title], fileID: fileID, line: line))
-      } else if place > 0 {
+      let title = site.optionalP(Kit.sidebarMenuTitle, words: section.title)
+      menu += title
+      if title.isEmpty, place > 0 {
         menu.append(Hr(class: [Kit.sidebarMenuRule], fileID: fileID, line: line))
       }
       for item in section.items {

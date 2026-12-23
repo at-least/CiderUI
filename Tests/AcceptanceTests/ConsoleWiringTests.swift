@@ -78,6 +78,19 @@ private func sidebar(
     ), "got: \(got)")
 }
 
+@Test func aSidebarSectionOfAnEmptyTitleIsWrittenAsOneOfNoTitle() {
+  let jobs = ConsoleSidebar.Item(label: "Jobs", href: "/jobs")
+  let logs = ConsoleSidebar.Item(label: "Logs", href: "/logs")
+  let got = sidebar([
+    ConsoleSidebar.Section(title: "", item: jobs), ConsoleSidebar.Section(title: "", item: logs),
+  ])
+  .render().html
+  #expect(
+    got.contains(
+      #"<div class="cui-console-sidebar-body cui-console-sidebar-menu"><a href="/jobs" class="cui-console-sidebar-menu-item"><span class="cui-console-sidebar-menu-label">Jobs</span></a><hr class="cui-console-sidebar-menu-rule"><a href="/logs" class="cui-console-sidebar-menu-item"><span class="cui-console-sidebar-menu-label">Logs</span></a></div>"#
+    ), "got: \(got)")
+}
+
 @Test func tabsMarkTheCurrentTab() {
   let got = ConsoleTabs(
     ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "/"),
