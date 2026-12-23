@@ -567,7 +567,11 @@ test("a session safaridriver never opens is given up after the bound, asked once
   assert.equal(failures.length, 1, failures.join("\n"));
   assert.match(failures[0] ?? "", /^\[safari ios\] part first: opening its session: /);
   assert.match(failures[0] ?? "", unopened);
-  assert.doesNotMatch(failures[0] ?? "", /Its safaridriver/, "one killed here is said to have ended by itself");
+  assert.equal(
+    lastLine(failures[0] ?? ""),
+    "Its safaridriver still ran and was killed, as its session did not open.",
+    "what is said of a safaridriver killed here",
+  );
   assert.deepEqual(
     driver.log.map((line) => line.replace(/ \{.*/, "")),
     ["new session", "new session", "end session"],
@@ -600,6 +604,8 @@ test("the Mac's one session never opened ends the run with the bound and the com
   );
   assert.deepEqual([said, driver.log.length], [[], 1]);
 });
+
+const lastLine = (message: string): string | undefined => message.split("\n").at(-1);
 
 // the path of a program of this script, to start in safaridriver's place
 function safaridriverProgram(t: TestContext, script: string): string {
@@ -679,6 +685,81 @@ test("a safaridriver that is not there is said not to have started, with its pat
   assert.equal(
     thrown,
     `${unconnected}\nIts safaridriver, ${program}, could not be started: ENOENT, no such file or directory.`,
+  );
+});
+
+test("a safaridriver whose start node throws of is said not to have started, and is neither killed nor waited for", async (t) => {
+  // node keeps no error number of a path that goes through a file, and throws from the start itself
+  const program = "/etc/passwd/safaridriver";
+  const printed = t.mock.method(console, "error", () => {});
+  const kill = t.mock.method(ChildProcess.prototype, "kill");
+  const { thrown } = await unopenedOn(t, program);
+  const said = printed.mock.calls.map((call) => call.arguments.join(" "));
+  printed.mock.restore();
+  assert.equal(thrown, `spawn ENOTDIR\nIts safaridriver, ${program}, could not be started.`);
+  assert.deepEqual(
+    said.filter((line) => line.startsWith("safari:")),
+    [],
+    "one that never ran was waited for",
+  );
+  assert.equal(kill.mock.callCount(), 0, "the kills of one that never ran");
+});
+
+test("a safaridriver that ends as it is asked for its session is said to have ended by itself, with its exit status", async (t) => {
+  // its connection breaks before node hears of its end
+  const program = safaridriverProgram(
+    t,
+    `#!/bin/sh
+exec "${process.execPath}" -e 'require("node:net").createServer((from) => from.on("data", () => process.exit(3))).listen(Number(process.argv[1].replace("--port=", "")), "127.0.0.1")' -- "$@"
+`,
+  );
+  const { thrown } = await unopenedOn(t, program);
+  assert.match(
+    thrown,
+    /^WebDriverError: Request failed with error code \w+ when running ".*\/session" with method "POST"/,
+  );
+  assert.equal(lastLine(thrown), "Its safaridriver had ended by itself, with exit status 3.", thrown);
+});
+
+test("a safaridriver killed before its session was asked for, by another than openWebDriver, is said to have ended by itself", async (t) => {
+  const { thrown } = await unopenedOn(t, safaridriverProgram(t, "#!/bin/sh\nkill -KILL $$\n"));
+  assert.equal(thrown, `${unconnected}\nIts safaridriver had ended by itself, with the signal SIGKILL.`);
+});
+
+test("a safaridriver that still runs after its kill and the wait for its end is said to, with its number, in the error alone", async (t) => {
+  const driver = await standInDriver(t);
+  driver.state.stall = "new session";
+  // a kill that ends nothing, and the clock of the wait moved past its bound at each look from then on
+  const left: ChildProcess[] = [];
+  const kill = t.mock.method(ChildProcess.prototype, "kill", function (this: ChildProcess): boolean {
+    left.push(this);
+    let now = performance.now();
+    t.mock.method(performance, "now", () => (now += 10_001));
+    return true;
+  });
+  const printed = t.mock.method(console, "error", () => {});
+  const thrown = await driver.start({ target: "ios" }, short).then(
+    () => "a session opened",
+    (error: unknown) => String(error),
+  );
+  const said = printed.mock.calls.map((call) => call.arguments.join(" "));
+  t.mock.restoreAll();
+  assert.equal(kill.mock.callCount(), 1, "the kills of the safaridriver");
+  const [program] = left;
+  assert.ok(program !== undefined, "no safaridriver was killed");
+  // the package webdriver starts one by refuses the next test's while this one runs
+  const ended = once(program, "exit");
+  program.kill("SIGKILL");
+  await ended;
+  assert.equal(
+    lastLine(thrown),
+    `Its safaridriver, pid ${String(program.pid)}, still runs 10s after it was killed.`,
+    thrown,
+  );
+  assert.deepEqual(
+    said.filter((line) => line.startsWith("safari:")),
+    [],
+    "said on stderr too",
   );
 });
 

@@ -321,16 +321,19 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
   try {
     return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
   } catch (error) {
-    // by the process itself, never its number: one that ended is let be, as its number may be another program's by now
     const ends: string[] = [];
     for (const driver of started) {
       const running = (): boolean => driver.exitCode === null && driver.signalCode === null;
-      if (running()) {
+      // one node gave no number never ran
+      const killed = driver.pid !== undefined && running();
+      if (killed) {
+        // by the process itself, never its number, which may be another program's once this one ended
         driver.kill("SIGKILL");
-        await driverEnd(String(driver.pid), running);
-      } else {
-        ends.push(`\n${ownEnd(driver)}`);
+        await endedInTime(running);
       }
+      // from what node has once the wait is over: one that ended by itself just before the kill breaks its connection
+      // before node hears of its end
+      ends.push(`\n${endOf(driver, killed)}`);
     }
     // said here for the Mac's one session and the two probes', whose failure to open is no case's
     const said = unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`);
@@ -340,12 +343,19 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
   }
 }
 
-// how a safaridriver that no one here killed came to run no more
-function ownEnd({ exitCode, signalCode, spawnfile }: ChildProcess): string {
-  // node gives a program it could not start the system's error number, below 0, in the exit status's place
-  if (exitCode !== null && exitCode < 0) {
-    const reason = `${getSystemErrorName(exitCode)}, ${getSystemErrorMessage(exitCode)}`;
-    return `Its safaridriver, ${spawnfile}, could not be started: ${reason}.`;
+// how a safaridriver whose session did not open ended, `killed` where openWebDriver sent it SIGKILL
+function endOf({ exitCode, pid, signalCode, spawnfile }: ChildProcess, killed: boolean): string {
+  if (pid === undefined) {
+    // node puts the system's error number, below 0, in the exit status's place for EACCES, EAGAIN, EMFILE, ENFILE and
+    // ENOENT alone; any other it throws, and webdriver's error, said before this line, names it
+    const reason = exitCode === null ? "" : `: ${getSystemErrorName(exitCode)}, ${getSystemErrorMessage(exitCode)}`;
+    return `Its safaridriver, ${spawnfile}, could not be started${reason}.`;
+  }
+  if (exitCode === null && signalCode === null) {
+    return `Its safaridriver, pid ${String(pid)}, still runs ${String(driverEndBound / 1000)}s after it was killed.`;
+  }
+  if (killed && signalCode === "SIGKILL") {
+    return "Its safaridriver still ran and was killed, as its session did not open.";
   }
   const end = signalCode === null ? `exit status ${String(exitCode)}` : `the signal ${signalCode}`;
   return `Its safaridriver had ended by itself, with ${end}.`;
@@ -379,23 +389,23 @@ export async function endSession(browser: Browser): Promise<void> {
   await browser.deleteSession().catch((error: unknown) => {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
-  if (driver !== undefined) {
-    await driverEnd(String(driver), () => runs(driver));
+  if (driver !== undefined && !(await endedInTime(() => runs(driver)))) {
+    console.error(
+      `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
+    );
   }
 }
 
-// until a killed safaridriver has ended
-async function driverEnd(pid: string, running: () => boolean): Promise<void> {
+// waits for a killed safaridriver's end: false where it still runs after driverEndBound
+async function endedInTime(running: () => boolean): Promise<boolean> {
   const killed = performance.now();
   while (running()) {
     if (performance.now() - killed > driverEndBound) {
-      console.error(
-        `safari: safaridriver, pid ${pid}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
-      );
-      return;
+      return false;
     }
     await setTimeout(20);
   }
+  return true;
 }
 
 // ms given to a killed safaridriver, whose end is the system's to make
