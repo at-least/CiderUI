@@ -644,7 +644,7 @@ async function unopenedOn(t: TestContext, program: string): Promise<{ thrown: st
   } finally {
     unsubscribe("child_process", ended);
   }
-  throw new Error(`a session opened on ${program}, which listens nowhere`);
+  throw new Error(`a session opened on ${program}, which answers none`);
 }
 
 // webdriver's own words for a safaridriver that listens nowhere
