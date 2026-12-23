@@ -156,7 +156,8 @@ func everyNameADocumentCitesExists(document: String) throws {
       "8: `Pill`", "10: `Pill`", "10: `site.PillButton`", "10: `NoSuchThing`",
       "13: `Pill`", "13: `Pill`", "13: `Pill`", "14: `Pill`", "15: `Pill`", "18: `Pill`",
       "20: `Pill`",
-      "22: `runCase(of:)`", "22: `Runner`", "22: `.none`", "22: `License`", "28: `Pill\n- Button`",
+      "22: `runCase(of:)`", "22: `Runner`", "22: `.none`: no type has a member none to use",
+      "22: `License`", "28: `Pill\n- Button`",
       "30: `Pill`",
       "31: `Pill`",
       "32: `Pill`", "32: `PillButton(words:)`",
@@ -220,12 +221,35 @@ func aMemberOfAnotherTypeIsFound(span: String, absent: String?) {
   "Chart.content", "Chart.start", "Chart.end", "Chart.Bar.drawn()", "Chart.Bar.class",
   "Chart.Scale.log(base:)", "Scale.none", "Chart.Scale.usual", "Chart.render()", "Chart.Content",
   "Chart.Scale.allCases", "Chart.Scale.linear.label()", "List.servedFiles", "String.path",
-  "chart.servedFiles", ".servedFiles", "Chart.Type", "Chart.self",
+  "chart.servedFiles", ".usual", ".linear.label()", ".allCases", ".trimmed()", "Chart.Type",
+  "Chart.self",
 ])
 func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
   let stale = staleNames(
     in: "Cites `\(span)`.", swift: SwiftNames(sources: memberSources), other: noOtherNames)
   #expect(stale.map(\.description) == [])
+}
+
+/// `servedFiles` is a function's name, `peak` a value's in a body, `other` a pattern's and `path` one type's, refused by
+/// another: a word of the Swift each.
+@Test func aNameWithALeadingDotIsAMemberSomeTypeHasForUse() {
+  let refusing = """
+    extension Chart {
+      @available(*, unavailable) static var medium: Chart { fatalError() }
+      @available(*, unavailable) static var path: Chart { fatalError() }
+      func sized(medium: Int) {}
+    }
+    """
+  var other = noOtherNames
+  other.refused = SwiftNames(refusedIn: [refusing])
+  let stale = staleNames(
+    in: "Cites `.servedFiles`, `.peak`, `.other`, `.medium`, `.path`. The unavailable `.medium`.",
+    swift: SwiftNames(sources: memberSources + [refusing]), other: other)
+  #expect(
+    stale.map(\.description)
+      == ["servedFiles", "peak", "other", "medium"].map {
+        "1: `.\($0)`: no type has a member \($0) to use"
+      })
 }
 
 /// The first four are the repository's: an `Input` with `click` in browser/harness/plan.ts, and TypedHTML's `Input`.

@@ -129,6 +129,12 @@ struct SwiftNames {
     return nil
   }
 
+  /// Whether some type has a member of the name, which is all that a name cited with a leading dot says.
+  func isMemberOfSomeType(_ name: String) -> Bool {
+    members.values.contains { $0.contains(name) }
+      || standardMembers.values.contains { $0.contains(name) }
+  }
+
   private func declaredPaths(of name: String) -> [String] {
     declared.filter { $0 == name || $0.hasSuffix(".\(name)") }
   }
@@ -475,6 +481,9 @@ private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: 
 
 let standardLibrary: Set<String> = ["fatalError"]
 
+/// The members of SwiftPM's types that the documents cite with a leading dot, whose sources nothing here reads.
+private let packageManagerMembers: Set<String> = ["plugin", "product", "test", "upToNextMinor"]
+
 /// The members a type has by a protocol or a raw type of the standard library's, for those the kit's and TypedHTML's
 /// types are declared to be. A type of one that is not here is not known whole, so no member of it is refused.
 private let standardMembers: [String: Set<String>] = [
@@ -545,7 +554,16 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     }
     if other.typeScriptStrings.contains(span) { continue }
     let cited = citing == .live ? swift : withRefused
-    if !names.allSatisfy(cited.words.contains) {
+    if leadingDot {
+      let absent = names.first {
+        !cited.isMemberOfSomeType($0) && !packageManagerMembers.contains($0)
+      }
+      if let absent {
+        stale.append(
+          StaleName(line: line, span: span, absent: ": no type has a member \(absent) to use"))
+        continue
+      }
+    } else if !names.allSatisfy(cited.words.contains) {
       stale.append(StaleName(line: line, span: span))
       continue
     }

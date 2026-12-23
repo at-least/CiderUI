@@ -102,7 +102,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
 | console-field-input-min | extra arguments at positions #2, #3 in call | no → yes |
-| console-field-input-number | compiled: a number was a kind of the input, `.number` of no bounds | no → yes |
+| console-field-input-number | compiled: a number was a kind of the input, of no bounds | no → yes |
 | console-field-input-number-bounds | compiled: a number was a kind of the input, its bounds the kind's | no → yes |
 | console-field-input-number-min-max | enum case 'number' has no associated values | no → yes |
 | console-field-input-number-pattern | compiled: a number was a kind of the input, and its pattern refused only as the page was written | no → yes |
@@ -124,7 +124,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-list-row-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
 | console-message-dataset | same | yes → yes |
-| console-message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
+| console-message-error-label | compiled: the Bool had its former label (decision 76) | no → yes |
 | console-message-hx-preserve | extra argument 'hx' in call | no → yes |
 | console-message-preserve | extra argument 'preserve' in call | no → yes |
 | console-message-preserve-without-id | extra argument 'preserve' in call | no → yes |
@@ -166,7 +166,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-table-cell-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
 | console-table-cell-returns-int | same | yes → yes |
-| console-table-column-figure-label | compiled: the Bool was `figure:` (decision 97) | no → yes |
+| console-table-column-figure-label | compiled: the Bool had its former label (decision 97) | no → yes |
 | console-table-column-of-another-row | same | yes → yes |
 | console-table-column-row-not-annotated | same | yes → yes |
 | console-table-column-without-cell | missing argument for parameter 'cell' in call | no → yes |
@@ -202,7 +202,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
 | message-dataset | same | yes → yes |
-| message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
+| message-error-label | compiled: the Bool had its former label (decision 76) | no → yes |
 | message-line-not-a-list | same | yes → yes |
 | message-role | same | yes → yes |
 | message-text | extra argument 'text' in call | no → yes |
@@ -218,7 +218,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | option-id | same | yes → yes |
 | option-type | same | yes → yes |
 | page-check | value of type 'Page' has no member 'check' | no → yes |
-| page-children | compiled: Page took children: and wrote no `<main>` of its own (decision 111) | no → yes |
+| page-children | compiled: Page took one list for its whole body and wrote no `<main>` of its own (decision 111) | no → yes |
 | page-console-content | extra argument 'content' in call | no → yes |
 | page-lang-from-string | cannot convert value of type 'String' to expected argument type 'LanguageTag' | no → yes |
 | page-main-element | extra argument 'main' in call | no → yes |
@@ -262,7 +262,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | text-field-prefix-from-string | init(…) is unavailable: TextField requires type: .text, .email or .tel | no → yes |
 | text-field-type | cannot convert value of type 'InputType' to expected argument type 'TextField.Kind' | no → yes |
 | text-field-type-from-string | cannot convert value of type 'String' to expected argument type 'TextField.Kind' | no → yes |
-| text-field-type-text | compiled: `.text` wrote `type="text"`, a second spelling of the default (decision 112) | no → yes |
+| text-field-type-text | compiled: a kind of the field's own wrote `type="text"`, a second spelling of the default (decision 112) | no → yes |
 | text-field-validity-error-from-string | compiled: .error took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | text-field-without-label | same | yes → yes |
 | text-link-as-link | incorrect argument label in call (have 'href:children:', expected 'href:hidden:') | no → yes |
