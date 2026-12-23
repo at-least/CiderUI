@@ -2,13 +2,13 @@ import CiderLintRules
 import Foundation
 import SourceRules
 
-/// How the paths after it on the command line are read (decision 104).
+/// How a file is read (decision 104).
 enum Reading {
-  /// Those of a target that takes CiderLint, before any option.
+  /// One of a target that takes CiderLint.
   case site
-  /// `--tests`: a test target's, for a `cui-` name the kit does not write alone.
+  /// After `--tests`, the first word: one of a test target, for a `cui-` name the kit does not write alone.
   case tests
-  /// `--dependency <target> <dependent>`: those of a target without the kit that the dependent depends on.
+  /// After `--dependency <target> <dependent>`: one of a target without the kit that the dependent depends on.
   case dependency(target: String, dependent: String)
 }
 
@@ -18,14 +18,15 @@ func stop(_ message: String) -> Never {
 }
 
 let usage =
-  "usage: ciderui-lint [--tests] <path>... [--dependency <target> <dependent> <path>...]..."
-var reading = Reading.site
+  "usage: ciderui-lint (--tests <path>... | <path>... [--dependency <target> <dependent> <path>...]...)"
 var files: [(path: String, reading: Reading)] = []
 var words = CommandLine.arguments.dropFirst()
+let tests = words.first == "--tests"
+if tests { words.removeFirst() }
+var reading = tests ? Reading.tests : .site
 while let word = words.popFirst() {
   switch word {
-  case "--tests": reading = .tests
-  case "--dependency":
+  case "--dependency" where !tests:
     guard let target = words.popFirst(), let dependent = words.popFirst() else { stop(usage) }
     reading = .dependency(target: target, dependent: dependent)
   case _ where word.hasPrefix("-"): stop(usage)

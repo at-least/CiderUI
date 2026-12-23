@@ -78,6 +78,19 @@ if [[ -n "$others" ]]; then
   echo "plugin: the fixture's build failed on more than Planted.swift's two lines, Skip.swift's, Headline.swift's, Absent.swift's and Page's missing CiderLint" >&2
   exit 1
 fi
+# --tests is the first word or none, so no file is read by the rule for a test's beside one read by a site's.
+lint=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --show-bin-path)/ciderui-lint
+clean=$fixture/Sources/Site/Clean.swift
+refuses() { # <a word of the command line>...
+  local status=0 said
+  said=$("$lint" "$@" 2>&1) || status=$?
+  if [[ "$status" != 2 || "$said" != "usage: "* ]]; then
+    echo "plugin: ciderui-lint $* exited $status and said \"$said\", where it is to refuse the words with its usage and exit 2" >&2
+    exit 1
+  fi
+}
+refuses "$clean" --tests "$clean"
+refuses --tests "$clean" --dependency Shared Shop "$clean"
 # A copy, as a file of the checkout is not the script's to change; two folders deep, where the manifest's ../.. is the kit
 # too. Its Reread takes no part of the kit, so the run builds the lint, TypedHTML and little else.
 copy=.build/lint-reread
