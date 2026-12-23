@@ -318,10 +318,12 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
   try {
     return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
   } catch (error) {
-    for (const { pid } of started) {
-      if (pid !== undefined && runs(pid)) {
-        process.kill(pid, "SIGKILL");
-        await driverEnd(pid);
+    // by the process itself, never its number: one that ended is let be, as its number may be another program's by now
+    for (const driver of started) {
+      const running = (): boolean => driver.exitCode === null && driver.signalCode === null;
+      if (running()) {
+        driver.kill("SIGKILL");
+        await driverEnd(String(driver.pid), running);
       }
     }
     // said here for the Mac's one session and the two probes', whose failure to open is no case's
@@ -360,17 +362,17 @@ export async function endSession(browser: Browser): Promise<void> {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
   if (driver !== undefined) {
-    await driverEnd(driver);
+    await driverEnd(String(driver), () => runs(driver));
   }
 }
 
 // until a killed safaridriver has ended
-async function driverEnd(driver: number): Promise<void> {
+async function driverEnd(pid: string, running: () => boolean): Promise<void> {
   const killed = performance.now();
-  while (runs(driver)) {
+  while (running()) {
     if (performance.now() - killed > driverEndBound) {
       console.error(
-        `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
+        `safari: safaridriver, pid ${pid}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
       );
       return;
     }

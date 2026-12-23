@@ -1,6 +1,9 @@
 // What a run asks of safaridriver, seen on Linux too: webdriver starts and ends a program of the test's own in its
 // place, and a WebDriver server of the test's own answers behind it.
 import assert from "node:assert/strict";
+import { ChildProcess } from "node:child_process";
+import { subscribe, unsubscribe } from "node:diagnostics_channel";
+import { once } from "node:events";
 import { chmodSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { connect } from "node:net";
@@ -590,4 +593,44 @@ test("the Mac's one session never opened ends the run with the bound and the com
     unopened,
   );
   assert.deepEqual([said, driver.log.length], [[], 1]);
+});
+
+test("a safaridriver that ended before its session was asked for is not killed by its number, which may be another program's", async (t) => {
+  const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
+  writeFileSync(program, "#!/bin/sh\nexit 3\n");
+  chmodSync(program, 0o755);
+  // the wait for its port is ten seconds by the clock, which is moved on once the program has ended
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  let pid: number | undefined;
+  const ended = (message: unknown): void => {
+    if (typeof message === "object" && message !== null && "process" in message) {
+      const { process: driver } = message;
+      assert.ok(driver instanceof ChildProcess, "node hands no process it started");
+      void once(driver, "exit").then(() => {
+        ({ pid } = driver);
+        t.mock.timers.tick(10_001);
+      });
+    }
+  };
+  subscribe("child_process", ended);
+  t.after(() => {
+    unsubscribe("child_process", ended);
+  });
+  // its number is given anew: a program of that number runs until it is killed
+  const killed: number[] = [];
+  const kill = t.mock.method(process, "kill", (of: number, signal?: NodeJS.Signals | number) => {
+    if (signal === "SIGKILL") {
+      killed.push(of);
+    } else if (killed.includes(of)) {
+      throw new Error("no such process");
+    }
+    return true;
+  });
+  await assert.rejects(
+    openWebDriver(commandBound, { browserName: "safari", "wdio:safaridriverOptions": { path: program } }),
+    /^Error: Unable to connect to "http:\/\/localhost:\d+\/"/,
+  );
+  kill.mock.restore();
+  assert.ok(pid !== undefined, "the program was not seen to end");
+  assert.deepEqual(killed, [], `killed by number, where the safaridriver, pid ${String(pid)}, had ended by itself`);
 });
