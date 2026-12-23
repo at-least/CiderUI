@@ -21,9 +21,9 @@ import {
   type Result,
   type Row,
   recordedTables,
-  recordName,
+  recordNameOfFile,
+  recordNameOfRun,
   recordNames,
-  recordOf,
   recordText,
   resultsDir,
   scale,
@@ -377,14 +377,14 @@ test("verify is refused in a browser read on Linux, before the browser is opened
   const refusal = (browser: string): string =>
     `${browser} has no verify: it is read on Linux, where no font of the kit's stack is Apple's, so its widths say nothing of ciderui's letter-spacing; the browsers of verify are safari, ios, chrome`;
   for (const browser of ["chromium", "firefox"] as const) {
-    assert.throws(() => recordOf(browser, "verify"), { message: `tracking: ${refusal(browser)}` });
-    assert.throws(() => recordName(`${browser}-verify.json`), {
+    assert.throws(() => recordNameOfRun(browser, "verify"), { message: `tracking: ${refusal(browser)}` });
+    assert.throws(() => recordNameOfFile(`${browser}-verify.json`), {
       message: `reference/tracking/results/${browser}-verify.json: ${refusal(browser)}: take it out of the folder`,
     });
-    assert.equal(recordOf(browser, "inter").name, `${browser}-inter`);
+    assert.equal(recordNameOfRun(browser, "inter").name, `${browser}-inter`);
   }
   for (const browser of ["safari", "ios", "chrome"] as const) {
-    assert.equal(recordOf(browser, "verify").name, `${browser}-verify`);
+    assert.equal(recordNameOfRun(browser, "verify").name, `${browser}-verify`);
   }
   // a browser opened would add its own words, or its report, to these
   const probe = join(import.meta.dirname, "probe.ts");
@@ -478,10 +478,14 @@ for (const { name, browser } of recordNames(resultsDir).filter(({ mode }) => mod
 }
 
 test("a record is named by its browser and its mode, and a file of another name is refused", () => {
-  assert.deepEqual(recordName("ios-verify.json"), { name: "ios-verify", browser: "ios", mode: "verify" });
-  assert.deepEqual(recordName("chromium-inter.json"), { name: "chromium-inter", browser: "chromium", mode: "inter" });
+  assert.deepEqual(recordNameOfFile("ios-verify.json"), { name: "ios-verify", browser: "ios", mode: "verify" });
+  assert.deepEqual(recordNameOfFile("chromium-inter.json"), {
+    name: "chromium-inter",
+    browser: "chromium",
+    mode: "inter",
+  });
   for (const file of ["edge-verify.json", "safari-verify.json.orig", "safari-tables.json", "verify.json"]) {
-    assert.throws(() => recordName(file), {
+    assert.throws(() => recordNameOfFile(file), {
       message: `reference/tracking/results/${file}: not a record's name, <browser>-<mode>.json, the browser one of safari, ios, chrome, chromium, firefox and the mode one of measure, verify, inter: rename it, or take it out of the folder`,
     });
   }

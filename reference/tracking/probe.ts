@@ -40,7 +40,7 @@ import {
   type Mode,
   modeOf,
   recordedTables,
-  recordOf,
+  recordNameOfRun,
   recordText,
   resultsDir,
   sample,
@@ -206,11 +206,11 @@ async function main(args: readonly string[]): Promise<boolean> {
   const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
   switch (step) {
     case "run": {
-      const record = recordOf(browserOf(browser), modeOf(mode ?? ""));
+      const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
       return runOn(record.browser, record.mode, args);
     }
     case "analyze": {
-      const record = recordOf(browserOf(browser), modeOf(mode ?? ""));
+      const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
       return reanalyze(record.browser, record.mode);
     }
     case "derive":

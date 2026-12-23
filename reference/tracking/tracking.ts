@@ -187,7 +187,7 @@ function refuseUnread(measured: Result, record: RecordName): void {
 
 export function load(dir: string, name: string): Recorded {
   const at = `results/${name}.json`;
-  const record = recordName(`${name}.json`);
+  const record = recordNameOfFile(`${name}.json`);
   const json: unknown = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
   const date = isObject(json) ? json["date"] : undefined;
   if (typeof date !== "string" || !writtenDate.test(date)) {
@@ -359,7 +359,7 @@ function modeRefusal(browser: BrowserName, mode: Mode): string | undefined {
     : `${browser} has no verify: it is read on Linux, where no font of the kit's stack is Apple's, so its widths say nothing of ciderui's letter-spacing; the browsers of verify are ${verifyBrowsers.join(", ")}`;
 }
 
-export function recordOf(browser: BrowserName, mode: Mode): RecordName {
+export function recordNameOfRun(browser: BrowserName, mode: Mode): RecordName {
   const refusal = modeRefusal(browser, mode);
   if (refusal !== undefined) {
     throw new Error(`tracking: ${refusal}`);
@@ -367,7 +367,7 @@ export function recordOf(browser: BrowserName, mode: Mode): RecordName {
   return { name: `${browser}-${mode}`, browser, mode };
 }
 
-export function recordName(file: string): RecordName {
+export function recordNameOfFile(file: string): RecordName {
   const browser = browsers.find((one) => file.startsWith(`${one}-`));
   const mode = modes.find((one) => file === `${String(browser)}-${one}.json`);
   if (browser === undefined || mode === undefined) {
@@ -384,7 +384,7 @@ export function recordName(file: string): RecordName {
 
 // every record there is, by the folder's listing, so one added later is held with the rest
 export function recordNames(dir: string): RecordName[] {
-  return readdirSync(dir).toSorted().map(recordName);
+  return readdirSync(dir).toSorted().map(recordNameOfFile);
 }
 
 export function analysis(
