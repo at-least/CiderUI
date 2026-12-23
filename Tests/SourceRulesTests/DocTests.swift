@@ -3,22 +3,17 @@ import Repository
 import SourceRules
 import Testing
 
-private func isRefusals(_ path: String) -> Bool {
-  path.contains(#/^Sources\/Cider(?:Site|Console)\/Refusals\./#)
-}
-
-private func readSwiftNames() throws -> SwiftNames {
-  // the compile-fail snippets and the sets' refusals hold names that do not compile, so a removed one would stay found
+private func readSwiftSources() throws -> [String] {
+  // the compile-fail snippets hold names that do not compile, so a removed one would stay found
   let sources = try ["Sources", "Tests", ".build/checkouts/typed-html/Sources"].flatMap {
-    try files(under: $0, suffix: ".swift").filter {
-      !$0.contains("/CompileFail/") && !isRefusals($0)
-    }.map(repositoryFile)
+    try files(under: $0, suffix: ".swift").filter { !$0.contains("/CompileFail/") }
+      .map(repositoryFile)
   }
-  return try SwiftNames(sources: sources + [repositoryFile("Package.swift")])
+  return try sources + [repositoryFile("Package.swift")]
 }
 
 /// Decision 100.
-private func readOtherNames() throws -> OtherNames {
+private func readOtherNames(refused: SwiftNames) throws -> OtherNames {
   let typeScript = try files(under: "", suffix: ".ts").map {
     try repositoryFile($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
   }
@@ -49,9 +44,16 @@ private func readOtherNames() throws -> OtherNames {
         }
       }),
     rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: repositoryRoot.path)),
-    refused: SwiftNames(
-      sources: try files(under: "Sources", suffix: ".swift").filter(isRefusals)
-        .map(repositoryFile)))
+    refused: refused)
+}
+
+/// Read once for every document.
+private let repositoryNames = Result {
+  let sources = try readSwiftSources()
+  return (
+    swift: SwiftNames(sources: sources),
+    other: try readOtherNames(refused: SwiftNames(refusedIn: sources))
+  )
 }
 
 func documents() throws -> [String] {
@@ -61,14 +63,13 @@ func documents() throws -> [String] {
 
 @Test(arguments: try documents())
 func everyNameADocumentCitesExists(document: String) throws {
-  let other = try readOtherNames()
-  let text = try repositoryFile(document)
-  let stale = try staleNames(in: text, swift: readSwiftNames(), other: other)
+  let names = try repositoryNames.get()
+  let stale = staleNames(in: try repositoryFile(document), swift: names.swift, other: names.other)
   #expect(
     stale.map(\.description) == [],
     """
     \(document) cites names the code lacks: write each as the code has it, a member after the type that declares it. A name that is gone stays in backquotes only \
-    where a set's Refusals.swift refuses it and its clause says withdrawn, gone or unavailable; any other is taken out
+    where the kit declares it `@available(*, unavailable, …)` and its clause says withdrawn, gone or unavailable; any other is taken out
     """
   )
 }
@@ -136,10 +137,12 @@ func everyNameADocumentCitesExists(document: String) throws {
     typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
     typeScriptStrings: [],
     stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
-    refused: SwiftNames(sources: [
+    refused: SwiftNames(refusedIn: [
       """
+      @available(*, unavailable, renamed: "PillButton")
       public typealias Pill = PillButton
       extension PillButton {
+        @available(*, unavailable, message: "label takes Words")
         public init(words: String) {}
       }
       """
@@ -163,7 +166,7 @@ func everyNameADocumentCitesExists(document: String) throws {
 private let noOtherNames = OtherNames(
   typeScriptWords: [], typeScriptDeclared: [], typeScriptStrings: [], stylesheets: [],
   rootFiles: [],
-  refused: SwiftNames(sources: []))
+  refused: SwiftNames(refusedIn: []))
 
 private let memberSources = [
   #"""
@@ -290,7 +293,9 @@ func aMemberOfATypeTheTypeScriptDeclaresTooIsLookedUpByItsWordAlone(span: String
 
 @Test func aMemberTheKitRefusesIsCitedOnlyWhereItsClauseSaysItIsGone() {
   var other = noOtherNames
-  other.refused = SwiftNames(sources: ["extension Chart {\n  typealias path = Int\n}"])
+  other.refused = SwiftNames(refusedIn: [
+    "extension Chart {\n  @available(*, unavailable) typealias path = Int\n}"
+  ])
   let stale = staleNames(
     in: "Cites `Chart.path`. The unavailable `Chart.path` and `Chart.start`; gone: `Chart.rows`.",
     swift: SwiftNames(sources: memberSources), other: other)
@@ -298,6 +303,73 @@ func aMemberOfATypeTheTypeScriptDeclaresTooIsLookedUpByItsWordAlone(span: String
     stale.map(\.description) == [
       "1: `Chart.path`: Chart has no path", "1: `Chart.rows`: Chart has no rows",
     ])
+}
+
+/// Each form a refusal is declared in, beside a name of the same type that is declared for use; `sent` and `Row` are both.
+private let facesSource = #"""
+  public enum Faces {
+    public static let servedFiles = 1
+    @available(
+      *, unavailable, message: "a face is a file of servedFiles, its bytes } the response's"
+    )
+    public var bytes: [UInt8] { fatalError("unavailable") }
+    public var kept: Int { 1 }
+    @available(*, unavailable, message: "to: is gone") @_disfavoredOverload
+    public static func sent(
+      to path: String, by step: (Int) -> Int = { $0 }
+    )
+      -> Int
+    { fatalError("unavailable") }
+    public static func sent(at place: Int) {}
+    @available(*, unavailable) case plain
+    case dated(day: Int)
+    @available(*, unavailable) public typealias Old = Int
+    public struct Row {}
+    @available(*, unavailable) public init(words: String) {}
+    public init(label: String) {}
+    @available(macOS 15, *) func newer() {}
+    @available(iOS, unavailable) func desktop() {}
+  }
+  @available(*, unavailable)
+  extension Faces: ExpressibleByStringLiteral {
+    public struct Nested { public var depth: Int { 1 } }
+    public init(stringLiteral value: String) {}
+  }
+  @available(*, unavailable) public struct Row { public struct Cell {} }
+  public struct Last {}
+  """#
+
+@Test(arguments: [
+  ("Faces.bytes", "Faces has no bytes"), ("Faces.plain", "Faces has no plain"),
+  ("Faces.Old", "Faces has no Old"), ("Faces.Nested", "Faces has no Nested"),
+  ("Faces.sent(to:)", ""), ("Faces(words:)", ""), ("Faces(stringLiteral:)", ""), ("Cell", ""),
+  ("Nested.depth", ""),
+])
+func aNameDeclaredOnlyToRefuseItIsCitedOnlyAsGoneWhateverFileDeclaresIt(
+  span: String, absent: String
+) {
+  var other = noOtherNames
+  other.refused = SwiftNames(refusedIn: [facesSource])
+  let words =
+    "enum Local { static let words = (bytes, plain, Old, Nested, to, words, stringLiteral) }"
+  let swift = SwiftNames(sources: [facesSource, words])
+  let refusal = "1: `\(span)`\(absent.isEmpty ? "" : ": \(absent)")"
+  #expect(
+    staleNames(in: "A route sends `\(span)`.", swift: swift, other: other).map(\.description)
+      == [refusal])
+  #expect(staleNames(in: "Gone: `\(span)`.", swift: swift, other: other) == [])
+}
+
+@Test(arguments: [
+  "Faces.servedFiles", "Faces.kept", "Faces.sent(at:)", "Faces.dated(day:)", "Faces(label:)",
+  "Faces.newer()", "Faces.desktop()", "Faces.Row", "Row", "Last",
+])
+func aNameDeclaredForUseBesideARefusedOneExists(span: String) {
+  var other = noOtherNames
+  other.refused = SwiftNames(refusedIn: [facesSource])
+  let stale = staleNames(
+    in: "A route sends `\(span)`.", swift: SwiftNames(sources: [facesSource]), other: other)
+  #expect(stale == [])
 }
 
 @Test func aTablesRowInAWithdrawnDecisionIsNotReadUpToABlankLine() {

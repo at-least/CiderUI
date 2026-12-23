@@ -2,7 +2,7 @@ import Foundation
 import Repository
 import SourceRules
 
-/// `fileID` and `line` are left out of the labels, as the documents leave them out.
+/// The names some Swift declares. `fileID` and `line` are left out of the labels, as the documents leave them out.
 struct SwiftNames {
   var words: Set<String> = []
   var types: Set<String> = []
@@ -14,17 +14,31 @@ struct SwiftNames {
   private var inherited: [String: Set<String>] = [:]
   private var declared: Set<String> = []
 
+  /// The names the sources declare for use: those they declare only to refuse are `init(refusedIn:)`'s.
   init(sources: [String]) {
+    self.init(sources, refused: false)
+  }
+
+  /// The names the sources declare to refuse them, `@available(*, unavailable, …)` on the declaration or on one it
+  /// stands in.
+  init(refusedIn sources: [String]) {
+    self.init(sources, refused: true)
+  }
+
+  private init(_ sources: [String], refused: Bool) {
     for source in sources {
       let tokens = lex(source)
+      let isRefused = refusedPlaces(in: tokens)
       var scopes: [String] = []
       var pendingType: String?
       // whether each open brace is a type's own, whose declarations are its members, and not a function's
       var typeBodies: [Bool] = []
       for (index, token) in tokens.enumerated() {
-        if token.kind == .word { words.insert(token.text) }
+        // a declaration that is not asked for still says whose the names inside it are
+        let isAsked = isRefused[index] == refused
+        if isAsked, token.kind == .word { words.insert(token.text) }
         let owner = scopes.last ?? ""
-        if typeBodies.last == true {
+        if isAsked, typeBodies.last == true {
           members[owner, default: []].formUnion(
             memberPlaces(at: index, in: tokens).map { bareName(tokens[$0]) })
         }
@@ -46,8 +60,8 @@ struct SwiftNames {
             let isExtension = token.code == "extension"
             pendingType = ((isExtension || owner.isEmpty ? [] : [owner]) + path).joined(
               separator: ".")
-            types.insert(name)
-            if let type = pendingType {
+            if isAsked { types.insert(name) }
+            if isAsked, let type = pendingType {
               if !isExtension { declared.insert(type) }
               inherited[type, default: []].formUnion(inheritedNames(after: next, in: tokens))
             }
@@ -59,18 +73,18 @@ struct SwiftNames {
         case "}":
           _ = scopes.popLast()
           _ = typeBodies.popLast()
-        case "func":
+        case "func" where isAsked:
           guard index + 2 < tokens.count, tokens[index + 1].kind == .word else { continue }
           let labels = parameterLabels(in: tokens, from: index + 2, isCase: false)
           signatures[path(of: tokens[index + 1].text, in: owner), default: []].append(labels ?? [])
         // a function's `case` is a pattern, which declares none
-        case "case" where typeBodies.last == true:
+        case "case" where isAsked && typeBodies.last == true:
           for place in memberPlaces(at: index, in: tokens) {
             let labels = parameterLabels(in: tokens, from: place + 1, isCase: true)
             signatures[path(of: bareName(tokens[place]), in: owner), default: []].append(
               labels ?? [])
           }
-        case "init":
+        case "init" where isAsked:
           // `self.init(…)` and `.init(…)` call an init; they declare none
           guard index == 0 || tokens[index - 1].code != "." else { continue }
           if let labels = parameterLabels(in: tokens, from: index + 1, isCase: false) {
@@ -258,6 +272,54 @@ struct SwiftNames {
   }
 }
 
+/// By each token's place, whether it stands in a declaration marked `@available(*, unavailable, …)`: from the attribute to
+/// the end of the declaration's body, or of its line where it has none.
+private func refusedPlaces(in tokens: [Token]) -> [Bool] {
+  var refused = Array(repeating: false, count: tokens.count)
+  for start in tokens.indices
+  where tokens[start...].prefix(5).map(\.code) == ["@available", "(", "*", ",", "unavailable"] {
+    for place in start..<declarationEnd(from: start, in: tokens) { refused[place] = true }
+  }
+  return refused
+}
+
+/// The place after the declaration whose first attribute stands at `start`.
+private func declarationEnd(from start: Int, in tokens: [Token]) -> Int {
+  let bodied: Set<String> = [
+    "func", "init", "subscript", "struct", "enum", "class", "protocol", "actor", "extension",
+  ]
+  let bodiless: Set<String> = ["var", "let", "case", "typealias", "associatedtype"]
+  // what a line that goes on ends with, and what the line after it begins with
+  let goesOn: Set<String> = [",", "=", ":", "->", "."]
+  let continues: Set<String> = ["{", "=", ":", "->", ".", "where"]
+  var depth = 0
+  var isDeclared = false
+  var awaitsBody = false
+  for place in start..<tokens.endIndex {
+    let code = tokens[place].code
+    if ["(", "[", "{"].contains(code) { depth += 1 }
+    if [")", "]", "}"].contains(code) {
+      depth -= 1
+      // the end of what the declaration stands in
+      if depth < 0 { return place }
+      if depth == 0, code == "}" { awaitsBody = false }
+    }
+    guard depth == 0, place + 1 < tokens.endIndex else { continue }
+    let next = tokens[place + 1]
+    if !isDeclared {
+      // `class func` and `class var`: the word is a modifier
+      let isModifier = code == "class" && ["func", "var", "subscript"].contains(next.code)
+      isDeclared = bodiless.contains(code) || bodied.contains(code) && !isModifier
+      awaitsBody = bodied.contains(code) && !isModifier
+    } else if !awaitsBody, next.line > tokens[place].line, !goesOn.contains(code),
+      !continues.contains(next.code)
+    {
+      return place + 1
+    }
+  }
+  return tokens.endIndex
+}
+
 /// `history` where the span's clause says that its names are gone, so one the kit refuses may stand there. A decision
 /// marked withdrawn is kept whole, and its spans are not read, a table's row's neither, up to the first blank line, which
 /// ends the decision: a table is read where a blank line stands before it.
@@ -439,7 +501,7 @@ struct OtherNames {
   var typeScriptStrings: Set<String>
   var stylesheets: Set<String>
   var rootFiles: Set<String>
-  /// What each set declares to refuse, cited in a clause that says it is gone or unavailable.
+  /// What the kit declares to refuse, cited in a clause that says it is gone or unavailable.
   var refused: SwiftNames
 }
 
