@@ -344,6 +344,16 @@ export const table = look(import.meta.dirname, [
         target: `#price-prefix`,
         want: kit("a currency's three characters too", { "box-width": "60px" }),
       },
+      {
+        target: `#mobile-prefix`,
+        want: kit(
+          "words wider than the box's room between its paddings run out at both sides alike, in the box's middle",
+          {
+            display: "flex",
+            "justify-content": "center",
+          },
+        ),
+      },
     ],
   },
 ]);
