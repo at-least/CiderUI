@@ -29,6 +29,20 @@ let package = Package(
       ],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    .executableTarget(
+      name: "Served",
+      dependencies: [
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "CiderConsole", package: "cider-ui"),
+        .product(name: "CiderIcons", package: "cider-ui"),
+        .product(name: "CiderFonts", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
+      swiftSettings: strict,
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
+      ]),
     .testTarget(
       name: "SiteTests",
       dependencies: [

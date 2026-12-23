@@ -3,7 +3,8 @@
 # line naming what to write, and on nothing else. TypedHTML decision 60: a target building with CiderSite that applies
 # TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. Run by the gate's
 # plugin step on each system. A test target applying both builds with a cui- class the kit writes and a
-# planted one on a marked line; one naming a class the kit renamed fails at it.
+# planted one on a marked line; one naming a class the kit renamed fails at it. A program that takes the kit's four
+# products and imports no Foundation links, as nothing but the kit asks the linker for what the kit calls.
 set -euo pipefail
 if (($# > 0)); then
   echo "plugin: no word $1 is known: call scripts/plugin.sh with none, and it builds every target of Tests/LintFixture" >&2
@@ -25,6 +26,11 @@ want=(
 if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target SiteTests 2>&1); then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
   echo "plugin: the fixture's SiteTests failed, where a test target's kit class and marked planted name pass" >&2
+  exit 1
+fi
+if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --product Served 2>&1); then
+  grep -E 'error|warning|undefined' <<<"$built" | cut -c1-400 >&2
+  echo "plugin: the fixture's Served does not build, a site's program that imports no Foundation: mend the errors above; a symbol the linker finds undefined is one the kit calls, whose library the kit's target asks for in Package.swift, linkerSettings: [.linkedLibrary(\"<library>\", .when(platforms: [.linux]))]" >&2
   exit 1
 fi
 # The fixture's Package.resolved is git's, so the container builds the fixture on the pins macOS did; the lint read
@@ -67,4 +73,4 @@ if [[ -n "$others" ]]; then
   echo "plugin: the fixture's build failed on more than Planted.swift's two lines, Absent.swift's and Page's missing CiderLint" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, Absent.swift's renamed class and Page's missing CiderLint alone; SiteTests built"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, Absent.swift's renamed class and Page's missing CiderLint alone; SiteTests built, and Served linked with no Foundation"

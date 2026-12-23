@@ -39,7 +39,9 @@ let package = Package(
       swiftSettings: library, plugins: lint),
     .target(
       name: "CiderConsole", dependencies: ["CiderKit", "CiderIcons", typedHTML],
-      swiftSettings: library, plugins: lint),
+      swiftSettings: library,
+      // ConsoleChart rounds by the C library's mathematics, which Linux's linker takes only where it is asked for.
+      linkerSettings: [.linkedLibrary("m", .when(platforms: [.linux]))], plugins: lint),
     .target(
       name: "CiderIcons", dependencies: [typedHTML],
       swiftSettings: library, plugins: lint),
