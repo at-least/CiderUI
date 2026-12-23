@@ -265,16 +265,22 @@ struct SwiftNames {
   }
 
   func declares(_ path: String, labels: [String]) -> Bool {
-    let declared = signatures.filter { $0.key == path || $0.key.hasSuffix(".\(path)") }
-      .flatMap(\.value)
-    return declared.contains { declaration in
-      var rest = declaration[...]
-      for label in labels {
-        guard let at = rest.firstIndex(of: label) else { return false }
-        rest = rest[(at + 1)...]
-      }
-      return true
+    signatures.filter { $0.key == path || $0.key.hasSuffix(".\(path)") }.flatMap(\.value)
+      .contains { holds(labels, inOrderIn: $0) }
+  }
+
+  /// Whether some function, init or case takes the labels, which is all that labels cited alone say.
+  func isTakenBySomething(labels: [String]) -> Bool {
+    signatures.values.joined().contains { holds(labels, inOrderIn: $0) }
+  }
+
+  private func holds(_ labels: [String], inOrderIn declaration: [String]) -> Bool {
+    var rest = declaration[...]
+    for label in labels {
+      guard let at = rest.firstIndex(of: label) else { return false }
+      rest = rest[(at + 1)...]
     }
+    return true
   }
 }
 
@@ -484,6 +490,9 @@ let standardLibrary: Set<String> = ["fatalError"]
 /// The members of SwiftPM's types that the documents cite with a leading dot, whose sources nothing here reads.
 private let packageManagerMembers: Set<String> = ["plugin", "product", "test", "upToNextMinor"]
 
+/// What the documents cite in a label's form and is none: the scheme of a `data:` URL, and Tailwind's variant `md:`.
+private let prefixesThatAreNoLabel: Set<String> = ["data:", "md:"]
+
 /// The members a type has by a protocol or a raw type of the standard library's, for those the kit's and TypedHTML's
 /// types are declared to be. A type of one that is not here is not known whole, so no member of it is refused.
 private let standardMembers: [String: Set<String>] = [
@@ -524,6 +533,17 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       stale.append(StaleName(line: line, span: span))
       continue
     }
+    let cited = citing == .live ? swift : withRefused
+    // `title:`, or `link:otherLinks:` of one call
+    if span.wholeMatch(of: #/(?:[a-z_][A-Za-z0-9_]*:)+/#) != nil {
+      let labels = span.split(separator: ":").map(String.init)
+        .filter { $0 != "fileID" && $0 != "line" }
+      if !prefixesThatAreNoLabel.contains(span), !cited.isTakenBySomething(labels: labels) {
+        stale.append(
+          StaleName(line: line, span: span, absent: ": no function, init or case takes it"))
+      }
+      continue
+    }
     guard let match = span.wholeMatch(of: namePattern) else { continue }
     let leadingDot = match.1 == "."
     let head = String(match.2)
@@ -553,7 +573,6 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       continue
     }
     if other.typeScriptStrings.contains(span) { continue }
-    let cited = citing == .live ? swift : withRefused
     if leadingDot {
       let absent = names.first {
         !cited.isMemberOfSomeType($0) && !packageManagerMembers.contains($0)

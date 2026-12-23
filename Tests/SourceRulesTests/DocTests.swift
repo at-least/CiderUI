@@ -252,6 +252,40 @@ func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
       })
 }
 
+/// `servedFiles` is a function's name, `rows` a value's, `on` a pattern's label and `step` a parameter's name inside its
+/// function; `figure` is a label the kit refuses.
+@Test func aLabelCitedAloneIsOneThatAFunctionAnInitOrACaseTakes() {
+  let sources = [
+    """
+    struct Column {
+      let rows: Int
+      init(label: String, isFigure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line) {}
+      func servedFiles(by step: Int) { switch self { case shown(on: 1): return } }
+      enum Kind { case dated(day: Int) }
+    }
+    """
+  ]
+  let refusing = """
+    extension Column {
+      @available(*, unavailable) init(label: String, figure: Bool) {}
+    }
+    """
+  var other = noOtherNames
+  other.refused = SwiftNames(refusedIn: [refusing])
+  let stale = staleNames(
+    in: """
+      Cites `label:`, `isFigure:`, `by:`, `day:`, `label:isFigure:`, `line:`, `data:` and `Gate:`.
+      Stale: `figure:`, `rows:`, `servedFiles:`, `on:`, `step:`, `isFigure:label:`, `label:figure:`.
+      The unavailable `figure:`. The unavailable `rows:`.
+      """, swift: SwiftNames(sources: sources + [refusing]), other: other)
+  #expect(
+    stale.map(\.description)
+      == [
+        "2: `figure:`", "2: `rows:`", "2: `servedFiles:`", "2: `on:`", "2: `step:`",
+        "2: `isFigure:label:`", "2: `label:figure:`", "3: `rows:`",
+      ].map { "\($0): no function, init or case takes it" })
+}
+
 /// The first four are the repository's: an `Input` with `click` in browser/harness/plan.ts, and TypedHTML's `Input`.
 @Test(
   arguments: [
