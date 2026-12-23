@@ -1,0 +1,89 @@
+import SourceRules
+
+/// A product or a target as a manifest declares it (`.library(name: "Kit", …)`, `.testTarget(name: "KitTests", …)`),
+/// read by its tokens: a comment is none, and a string that is a mark or a label is no mark.
+struct ManifestCall {
+  /// The word before the parenthesis: `library`, `target`, `testTarget`.
+  let kind: String
+  let name: Token
+  /// By its label, each argument's tokens.
+  let arguments: [String: ArraySlice<Token>]
+
+  var isProduct: Bool { arguments["targets"] != nil }
+
+  /// The tokens of each item of the argument's list; nil where it has no such argument or gives more than one list.
+  func items(of label: String) -> [ArraySlice<Token>]? {
+    guard let value = arguments[label], value.first?.code == "[",
+      let end = closing(of: value.startIndex, in: value), end == value.endIndex - 1
+    else { return nil }
+    return split(value[(value.startIndex + 1)..<end])
+  }
+
+  /// The names of the manifest's own targets that the argument's list may give: a string by itself, or the name in
+  /// `.target(name: "Kit")`. A name of another package's is left out.
+  func targetNames(in label: String) -> [String] {
+    (items(of: label) ?? []).filter { !$0.contains { $0.code == "package" } }
+      .compactMap { $0.first { $0.kind == .string }?.text }
+  }
+}
+
+/// The products and the targets, in the manifest's order. One named inside another is a dependency, and one with a
+/// `package:` is another package's: neither is among them.
+func manifestCalls(in manifest: String) -> [ManifestCall] {
+  let tokens = lex(manifest)[...]
+  var calls: [ManifestCall] = []
+  var place = tokens.startIndex
+  while place + 5 < tokens.endIndex {
+    guard tokens[place].code == ".", tokens[place + 1].kind == .word,
+      tokens[place + 2].code == "(", tokens[place + 3].code == "name",
+      tokens[place + 4].code == ":", tokens[place + 5].kind == .string,
+      let end = closing(of: place + 2, in: tokens)
+    else {
+      place += 1
+      continue
+    }
+    var arguments: [String: ArraySlice<Token>] = [:]
+    for argument in split(tokens[(place + 3)..<end])
+    where argument.count > 2 && argument[argument.startIndex + 1].code == ":" {
+      arguments[argument[argument.startIndex].code] = argument.dropFirst(2)
+    }
+    if arguments["package"] == nil {
+      calls.append(
+        ManifestCall(
+          kind: tokens[place + 1].code, name: tokens[place + 5], arguments: arguments))
+    }
+    place = end + 1
+  }
+  return calls
+}
+
+private let openings: Set<String> = ["(", "[", "{"]
+private let closings: Set<String> = [")", "]", "}"]
+
+/// The place of the mark that closes the one at `open`.
+private func closing(of open: Int, in tokens: ArraySlice<Token>) -> Int? {
+  var depth = 0
+  for place in open..<tokens.endIndex {
+    if openings.contains(tokens[place].code) { depth += 1 }
+    if closings.contains(tokens[place].code) { depth -= 1 }
+    if depth == 0 { return place }
+  }
+  return nil
+}
+
+/// What stands between the commas at the tokens' own level.
+private func split(_ tokens: ArraySlice<Token>) -> [ArraySlice<Token>] {
+  var items: [ArraySlice<Token>] = []
+  var start = tokens.startIndex
+  var depth = 0
+  for place in tokens.indices {
+    if openings.contains(tokens[place].code) { depth += 1 }
+    if closings.contains(tokens[place].code) { depth -= 1 }
+    if depth == 0, tokens[place].code == "," {
+      items.append(tokens[start..<place])
+      start = place + 1
+    }
+  }
+  items.append(tokens[start...])
+  return items.filter { !$0.isEmpty }
+}

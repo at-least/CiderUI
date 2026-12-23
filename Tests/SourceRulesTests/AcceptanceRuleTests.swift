@@ -11,66 +11,26 @@ private let siteImports: Set<String> = [
   "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", "TypedHTML", "Testing", "Foundation",
 ]
 
-/// The tokens of the manifest's `.testTarget(name: "AcceptanceTests", …)` from its name to its closing parenthesis.
-private func acceptanceTarget(in manifest: String) -> ArraySlice<Token>? {
-  let tokens = lex(manifest)
-  guard
-    let name = tokens.indices.first(where: {
-      $0 >= 4 && tokens[$0].kind == .string && tokens[$0].text == "AcceptanceTests"
-        && tokens[$0 - 1].code == ":" && tokens[$0 - 2].code == "name"
-        && tokens[$0 - 4].code == "testTarget"
-    })
-  else { return nil }
-  var depth = 1
-  for place in name..<tokens.endIndex where tokens[place].kind == .symbol {
-    if tokens[place].code == "(" { depth += 1 }
-    if tokens[place].code == ")" { depth -= 1 }
-    if depth == 0 { return tokens[name...place] }
-  }
-  return nil
+private func acceptanceTarget(in manifest: String) -> ManifestCall? {
+  manifestCalls(in: manifest).first { $0.kind == "testTarget" && $0.name.text == "AcceptanceTests" }
 }
 
 func acceptanceDependencies(manifest: String) -> [String]? {
-  guard let tokens = acceptanceTarget(in: manifest),
-    let list = tokens.indices.dropLast(2).first(where: {
-      tokens[$0].code == "dependencies" && tokens[$0 + 1].code == ":" && tokens[$0 + 2].code == "["
-    })
-  else { return nil }
-  var items: [String] = []
-  var item = ""
-  var depth = 0
-  for token in tokens[(list + 3)...] {
-    switch token.code {
-    case "[", "(": depth += 1
-    case ")": depth -= 1
-    case "]" where depth == 0:
-      if !item.isEmpty { items.append(item) }
-      return items
-    case "]": depth -= 1
-    case "," where depth == 0:
-      items.append(item)
-      item = ""
-      continue
-    default: break
-    }
-    item += token.kind == .string ? "\"\(token.text)\"" : token.text
+  acceptanceTarget(in: manifest)?.items(of: "dependencies")?.map { item in
+    item.map { $0.kind == .string ? "\"\($0.text)\"" : $0.text }.joined()
   }
-  return nil
 }
 
 /// Without `packageAccess: false` SwiftPM gives the target the package's name, and a test of it that names a `package`
 /// member of the kit compiles.
 func packageAccessRefusal(manifest: String) -> String? {
-  guard let tokens = acceptanceTarget(in: manifest), let name = tokens.first else {
+  guard let target = acceptanceTarget(in: manifest) else {
     return "Package.swift has no .testTarget(name: \"AcceptanceTests\", …) (decision 121)"
   }
-  let label = tokens.indices.dropLast(2).first {
-    tokens[$0].code == "packageAccess" && tokens[$0 + 1].code == ":"
-  }
-  let given = label.map { tokens[$0 + 2] }
+  let given = target.arguments["packageAccess"]?.first
   guard given?.code != "false" else { return nil }
   return
-    "Package.swift:\(given?.line ?? name.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.text)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
+    "Package.swift:\(given?.line ?? target.name.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.text)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
 }
 
 /// An import is judged by its line and by the attributes and access words before it, on whatever lines they stand.
