@@ -533,7 +533,7 @@ test("a browser is refused on the system it is not read on, before it is opened 
       assert.equal(systemRefusal(browser, mode, "darwin"), onLinux(browser, mode));
     }
   }
-  // a browser opened, or an iPhone asked of onegate, would add its own words, or its report, to these
+  // a browser opened, or an iPhone asked of one-gate, would add its own words, or its report, to these
   const probe = join(import.meta.dirname, "probe.ts");
   const onLinuxNow = process.platform === "linux";
   for (const browser of onLinuxNow ? ["safari", "ios", "chrome"] : ["chromium", "firefox"]) {

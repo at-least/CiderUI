@@ -27,7 +27,7 @@ import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
 import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
 
-// each check of onegate.json's parts, with what it leaves unchanged
+// each check of one-gate.json's parts, with what it leaves unchanged
 function checksOf(gate: unknown): { readonly name: unknown; readonly unchanged: readonly string[] }[] {
   const held = (from: unknown, key: string): unknown =>
     typeof from === "object" && from !== null ? Reflect.get(from, key) : undefined;
@@ -233,7 +233,7 @@ test("a run ends with Playwright's status, and with 1 where that is 0 and it lef
   assert.equal(statusOfRun(130, report(1)), 130);
 });
 
-test("a run is the gate's where onegate.json says so, by hand else, and any other caller is refused", () => {
+test("a run is the gate's where one-gate.json says so, by hand else, and any other caller is refused", () => {
   assert.equal(callerOf("gate"), "gate");
   assert.equal(callerOf(""), "pw");
   assert.equal(callerOf(undefined), "pw");
@@ -312,7 +312,7 @@ test("a script given a word it does not know refuses it, saying how it is called
 });
 
 test("the gate's dist check holds every file of git's that npm run dist writes", () => {
-  const gate: unknown = JSON.parse(readFileSync(join(root, "onegate.json"), "utf8"));
+  const gate: unknown = JSON.parse(readFileSync(join(root, "one-gate.json"), "utf8"));
   const held = checksOf(gate).find(({ name }) => name === "dist")?.unchanged ?? [];
   const written = [
     ...readBuilds()
@@ -325,6 +325,6 @@ test("the gate's dist check holds every file of git's that npm run dist writes",
   assert.deepEqual(
     written.filter((path) => !held.some((place) => path === place || path.startsWith(`${place}/`))),
     [],
-    'a stale one would pass the gate: add each to "leaves-unchanged" of the check dist in onegate.json',
+    'a stale one would pass the gate: add each to "leaves-unchanged" of the check dist in one-gate.json',
   );
 });

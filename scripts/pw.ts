@@ -46,7 +46,7 @@ export interface Checkout {
 
 // The checkout a run names: by hand its HEAD and the working tree's own tree, which hashing opens every file of the
 // tree; under the gate HEAD alone, as the gate keeps the contents of the files its browsers step passed for, and its
-// step opens only what the browsers read (onegate reads judges that)
+// step opens only what the browsers read (one-gate reads judges that)
 export type RunCheckout = Checkout | Pick<Checkout, "head">;
 
 export function readHead(who: string): Pick<Checkout, "head"> {
@@ -147,7 +147,7 @@ async function statusOf(child: ChildProcess): Promise<number> {
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 // this machine as the container, where the script runs in Playwright's image already: the gate's whole run is in a
-// container made from it (onegate.Dockerfile), which has no Docker to start another with
+// container made from it (one-gate.Dockerfile), which has no Docker to start another with
 export function openHere(checkout: string): Container {
   return {
     place: "",
@@ -314,7 +314,7 @@ export function callerOf(value: string | undefined): Run["caller"] {
     return value;
   }
   throw new Error(
-    `${environment.caller}=${value} is refused: onegate.json sets it to gate, and by hand it is left empty`,
+    `${environment.caller}=${value} is refused: one-gate.json sets it to gate, and by hand it is left empty`,
   );
 }
 

@@ -128,7 +128,7 @@ test("each version README names is the one the repository takes", () => {
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"tailwindcss": "([\d.]+)"/ },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"@tailwindcss\/cli": "([\d.]+)"/ },
     { inReadme: /\(([\d.]+) or later\) in the same look/, from: "zola/theme.toml", at: /^min_version = "([\d.]+)"$/m },
-    { inReadme: /Node\.js (\d+) or later/, from: "onegate.Dockerfile", at: /nodejs\.org\/dist\/v(\d+)\./ },
+    { inReadme: /Node\.js (\d+) or later/, from: "one-gate.Dockerfile", at: /nodejs\.org\/dist\/v(\d+)\./ },
   ];
   for (const { inReadme, from, at } of versions) {
     const taken = read(from).match(at)?.[1];

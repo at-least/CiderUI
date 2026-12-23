@@ -6,17 +6,17 @@ is written for agents.
 
 ## Commands
 
-- `onegate test` — the gate (decisions 102, 106), which `onegate.json` describes and OneGate's program runs (its README
-  is the gate's manual): OneGate's standard, whose configuration the repository holds none of, then the checks, then the
-  test steps whose `reads` hold a change; its last line names the steps it skipped and the ones it left to the other
-  system. Run once before a commit. A step that comes to read another path has it added to its `reads`.
-  `onegate format` rewrites the layout and sorts the imports.
-- `onegate test --all`, every step of the system it runs on, runs at a push to main: Linux's on GitHub's machine
-  (`.github/workflows/gate.yml`), in the container `onegate.Dockerfile` makes, and macOS's on the mini, by its
-  `onegate test-main`; by hand only before a release. `onegate passed` reads the notes those runs leave. A change made
+- `one-gate test` — the gate (decisions 102, 106), which `one-gate.json` describes and OneGate's program runs (its
+  README is the gate's manual): OneGate's standard, whose configuration the repository holds none of, then the checks,
+  then the test steps whose `reads` hold a change; its last line names the steps it skipped and the ones it left to the
+  other system. Run once before a commit. A step that comes to read another path has it added to its `reads`.
+  `one-gate format` rewrites the layout and sorts the imports.
+- `one-gate test --all`, every step of the system it runs on, runs at a push to main: Linux's on GitHub's machine
+  (`.github/workflows/gate.yml`), in the container `one-gate.Dockerfile` makes, and macOS's on the mini, by its
+  `one-gate test-main`; by hand only before a release. `one-gate passed` reads the notes those runs leave. A change made
   on the Mac that touches what a step left to Linux reads (the browsers, the cross-compile) is pushed to a branch
   `mac/<subject>` first, which GitHub runs too, and main fast-forwards to it once Linux passed.
-- Whoever writes a change runs what it touched (`onegate test`, or its format, build, rule checks, its own tests and
+- Whoever writes a change runs what it touched (`one-gate test`, or its format, build, rule checks, its own tests and
   their neighbours) and names in `Gate:` the tests that ran and their count (a `swift test --filter` that matches
   nothing passes too). `npm ci` first in a
   new checkout, which the Swift tests need too (Lucide is npm's). Iterate narrow:
@@ -39,7 +39,7 @@ is written for agents.
   (decision 99); then `swift run examples`, `dist/` again from the examples it wrote, and `swift run generate`; read
   the diff of what it wrote.
 - `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on the mini's
-  host, then on an iOS simulator's iPhone that `onegate simulator` makes for the run and deletes after, at integration on `main`;
+  host, then on an iOS simulator's iPhone that `one-gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
   Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
@@ -47,7 +47,7 @@ is written for agents.
 - `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
   `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
   probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
-  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and `onegate test`'s tsc: run
+  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and `one-gate test`'s tsc: run
   the page again, or write the value `kit(reason)`.
 - `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
   signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
@@ -93,5 +93,5 @@ its output and status; a file it writes there stays there:
 - The probes that read Safari or the Mac's system font: `node reference/press/ios.ts`, and
   `node reference/tracking/probe.ts`'s `safari`, `ios` and `chrome` runs.
 - `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
-- The gate's `unit-mac` step, which an `onegate test` on boss leaves to the Mac: `on-mini onegate test` before the change
-  lands, and the mini's `onegate test-main` once it is on main.
+- The gate's `unit-mac` step, which a `one-gate test` on boss leaves to the Mac: `on-mini one-gate test` before the
+  change lands, and the mini's `one-gate test-main` once it is on main.

@@ -1,6 +1,6 @@
 // node reference/press/ios.ts [--write]: whether apple.com draws a pressed look under a held finger in Safari on the
 // iOS simulator's iPhone, run on the Mac's host (its screen unlocked and shown), as `npm run safari -- --ios` runs: on an
-// iPhone onegate simulator makes for the run, the script starting itself again under it.
+// iPhone one-gate simulator makes for the run, the script starting itself again under it.
 // Safari on iOS draws :active only on a page that listens for touches, and a listener added by addEventListener is not
 // visible to the page, so the press's :active is that evidence; the control pages check the instrument. --write writes
 // reference/press/ios-records.ts.

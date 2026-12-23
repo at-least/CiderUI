@@ -100,7 +100,7 @@ async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: stri
   }
 }
 
-// ios's iPhone is the one onegate simulator made for the run
+// ios's iPhone is the one `one-gate simulator` made for the run
 type SafariReader = { readonly name: "safari" } | { readonly name: "ios"; readonly device: string };
 type Reader = SafariReader | { readonly name: Exclude<BrowserName, "safari" | "ios"> };
 
@@ -191,7 +191,7 @@ function tables(): boolean {
   return true;
 }
 
-// a run of ios's not given its iPhone starts itself again on one onegate simulator makes for it
+// a run of ios's not given its iPhone starts itself again on one `one-gate simulator` makes for it
 async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Promise<boolean> {
   const device = name === "ios" ? givenDevice(args) : undefined;
   const refusal = systemRefusal(name, mode, process.platform);

@@ -43,7 +43,7 @@ that writes it (`PillButton`: `pill-button`, `cui-pill-button`, `pill-button.loo
    `npm run pw -- browser/confirm --project=chromium`, the script under htmx.
 5. A new or changed example has no value yet: its look table's is written in it, with its reason
    or its record; its pictures are compared at integration by `npm run pictures` (AGENTS.md).
-6. `onegate test`, then one commit for the step (rule 14).
+6. `one-gate test`, then one commit for the step (rule 14).
 
 ## Pitfalls
 

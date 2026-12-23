@@ -464,7 +464,7 @@ function recorded(side: { readonly wanted: Wanted; readonly width: Width }): { v
 }
 
 // every check counted, so a test reading nothing fails
-// a value as CSS reads it, whatever its layout: tokens.css is laid out by onegate format (Biome), which breaks a long
+// a value as CSS reads it, whatever its layout: tokens.css is laid out by one-gate format (Biome), which breaks a long
 // value over lines and writes each number in its shortest form (0.000 as 0, 0.30 as 0.3), where App Store Connect's
 // records keep the page's spelling
 function cssValue(text: string): string {

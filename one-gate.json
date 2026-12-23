@@ -52,7 +52,7 @@
               "browser/zola/layout.spec.ts"
             ]
           },
-          "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in onegate.json, to which a new .spec.ts is added"
+          "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in one-gate.json, to which a new .spec.ts is added"
         },
         {
           "check": "webdriver-imports",

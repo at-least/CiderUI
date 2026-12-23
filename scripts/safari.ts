@@ -24,13 +24,13 @@ function run(command: string, args: readonly string[]): string {
 // an iPhone that lays out 390px wide, apple.com's phone width
 export const simulatorDevice = "iPhone 17e";
 
-// the simulator's id a run on the iPhone is given: `onegate simulator` makes the device for that run alone and
+// the simulator's id a run on the iPhone is given: `one-gate simulator` makes the device for that run alone and
 // deletes it after, however the run ended
 export const deviceFlag = "--ios-device=";
 
-const deviceIsGiven = `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which onegate simulator gives it`;
+const deviceIsGiven = `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which one-gate simulator gives it`;
 
-// the iPhone `onegate simulator` gave this run, if it was given one
+// the iPhone `one-gate simulator` gave this run, if it was given one
 export function givenDevice(args: readonly string[]): string | undefined {
   const device = args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
   if (device === "") {
@@ -43,12 +43,12 @@ export function simulatorWords(node: string, script: string, args: readonly stri
   return ["simulator", simulatorDevice, "newest", "--", node, script, `${deviceFlag}{udid}`, ...args];
 }
 
-// the script again under `onegate simulator`, which hands it the new iPhone's id: whether that run passed
+// the script again under `one-gate simulator`, which hands it the new iPhone's id: whether that run passed
 export function onNewSimulator(script: string, args: readonly string[]): boolean {
-  const result = spawnSync("onegate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
+  const result = spawnSync("one-gate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
   if (result.error !== undefined) {
     throw new Error(
-      `safari: onegate simulator did not start (${result.error.message}): install OneGate's onegate on PATH`,
+      `safari: one-gate simulator did not start (${result.error.message}): install OneGate's one-gate on PATH`,
     );
   }
   return result.status === 0;

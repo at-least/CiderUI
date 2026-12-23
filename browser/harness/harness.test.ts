@@ -307,14 +307,14 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
 });
 
 test("the gate's whole run is in that image, its browsers started there, with Swift and node beside them", () => {
-  const dockerfile = readFileSync(join(root, "onegate.Dockerfile"), "utf8").split("\n");
+  const dockerfile = readFileSync(join(root, "one-gate.Dockerfile"), "utf8").split("\n");
   assert.deepEqual(
     dockerfile.filter((line) => line.startsWith("FROM ")),
     [`FROM ${image}`],
   );
   assert.ok(
     dockerfile.includes(`ENV ${environment.inImage}=1`),
-    `onegate.Dockerfile has no line ENV ${environment.inImage}=1: npm run pw would ask for Docker, which that container has none of`,
+    `one-gate.Dockerfile has no line ENV ${environment.inImage}=1: npm run pw would ask for Docker, which that container has none of`,
   );
 });
 

@@ -6,9 +6,9 @@ export const environment = {
   // the parts HEAD's message names renamed, as JSON: the base's part, the part HEAD draws it as
   picturesRenamed: "CIDERUI_PICTURES_RENAMED",
   testSite: "CIDERUI_TEST_SITE",
-  // "gate" where onegate.json's browsers step runs npm run pw's script, which run.json then names
+  // "gate" where one-gate.json's browsers step runs npm run pw's script, which run.json then names
   caller: "CIDERUI_CALLER",
-  // "1" in the image onegate.Dockerfile makes, which is Playwright's, so the browsers run where the script does
+  // "1" in the image one-gate.Dockerfile makes, which is Playwright's, so the browsers run where the script does
   inImage: "CIDERUI_IN_IMAGE",
 } as const;
 

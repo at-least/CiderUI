@@ -263,7 +263,7 @@ test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, an
   assert.throws(() => parseArguments(["--iphone", "-v"]), /^Error: safari: no option --iphone, -v: /);
 });
 
-test("a run on the iPhone onegate simulator gave is the iPhone's alone, and no other names a device", () => {
+test("a run on the iPhone one-gate simulator gave is the iPhone's alone, and no other names a device", () => {
   assert.deepEqual(parseArguments([`${deviceFlag}U-1`, "pill-button"]), {
     targets: ["ios"],
     parts: ["pill-button"],
@@ -273,7 +273,7 @@ test("a run on the iPhone onegate simulator gave is the iPhone's alone, and no o
   assert.throws(() => parseArguments([deviceFlag]), /names the iPhone of an --ios run/);
 });
 
-test("an --ios run without an iPhone runs again under onegate simulator, which makes the iPhone and hands its id", () => {
+test("an --ios run without an iPhone runs again under one-gate simulator, which makes the iPhone and hands its id", () => {
   assert.deepEqual(simulatorWords("/node", "/s.ts", ["pill-button"]), [
     "simulator",
     "iPhone 17e",
