@@ -567,6 +567,7 @@ test("a session safaridriver never opens is given up after the bound, asked once
   assert.equal(failures.length, 1, failures.join("\n"));
   assert.match(failures[0] ?? "", /^\[safari ios\] part first: opening its session: /);
   assert.match(failures[0] ?? "", unopened);
+  assert.doesNotMatch(failures[0] ?? "", /Its safaridriver/, "one killed here is said to have ended by itself");
   assert.deepEqual(
     driver.log.map((line) => line.replace(/ \{.*/, "")),
     ["new session", "new session", "end session"],
@@ -600,10 +601,18 @@ test("the Mac's one session never opened ends the run with the bound and the com
   assert.deepEqual([said, driver.log.length], [[], 1]);
 });
 
-test("a safaridriver that ended before its session was asked for is not killed by its number, which may be another program's", async (t) => {
+// a program in safaridriver's place that never listens: `script`, or none there where it is undefined
+function notListening(t: TestContext, script: string | undefined): string {
   const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
-  writeFileSync(program, "#!/bin/sh\nexit 3\n");
-  chmodSync(program, 0o755);
+  if (script !== undefined) {
+    writeFileSync(program, script);
+    chmodSync(program, 0o755);
+  }
+  return program;
+}
+
+// what openWebDriver throws of a program that ends by itself or never starts, and the number it had
+async function unopenedOn(t: TestContext, program: string): Promise<{ thrown: string; pid: number | undefined }> {
   // the wait for its port is ten seconds by the clock, which is moved on once the program has ended
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   let pid: number | undefined;
@@ -611,16 +620,35 @@ test("a safaridriver that ended before its session was asked for is not killed b
     if (typeof message === "object" && message !== null && "process" in message) {
       const { process: driver } = message;
       assert.ok(driver instanceof ChildProcess, "node hands no process it started");
-      void once(driver, "exit").then(() => {
+      // "close" and not "exit", which node never says of a program it could not start
+      driver.once("close", () => {
         ({ pid } = driver);
         t.mock.timers.tick(10_001);
       });
     }
   };
   subscribe("child_process", ended);
-  t.after(() => {
+  try {
+    const browser = await openWebDriver(commandBound, {
+      browserName: "safari",
+      "wdio:safaridriverOptions": { path: program },
+    });
+    await endSession(browser);
+  } catch (error) {
+    assert.ok(error instanceof Error, `no error is thrown: ${String(error)}`);
+    return { thrown: error.message.replace(/localhost:\d+/, "localhost:<port>"), pid };
+  } finally {
     unsubscribe("child_process", ended);
-  });
+  }
+  throw new Error(`a session opened on ${program}, which listens nowhere`);
+}
+
+// webdriver's own words for a safaridriver that listens nowhere
+const unconnected = `Unable to connect to "http://localhost:<port>/", make sure browser driver is running on that address.
+It seems like the service failed to start or is rejecting any connections.`;
+
+test("a safaridriver that ended before its session was asked for is not killed by its number, which may be another program's", async (t) => {
+  const program = notListening(t, "#!/bin/sh\nexit 3\n");
   // its number is given anew: a program of that number runs until it is killed
   const killed: number[] = [];
   const kill = t.mock.method(process, "kill", (of: number, signal?: NodeJS.Signals | number) => {
@@ -631,13 +659,29 @@ test("a safaridriver that ended before its session was asked for is not killed b
     }
     return true;
   });
-  await assert.rejects(
-    openWebDriver(commandBound, { browserName: "safari", "wdio:safaridriverOptions": { path: program } }),
-    /^Error: Unable to connect to "http:\/\/localhost:\d+\/"/,
-  );
+  const { pid } = await unopenedOn(t, program);
   kill.mock.restore();
   assert.ok(pid !== undefined, "the program was not seen to end");
   assert.deepEqual(killed, [], `killed by number, where the safaridriver, pid ${String(pid)}, had ended by itself`);
+});
+
+test("a safaridriver that ended by itself before its session opened is said to have, with its exit status", async (t) => {
+  const { thrown } = await unopenedOn(t, notListening(t, "#!/bin/sh\nexit 3\n"));
+  assert.equal(thrown, `${unconnected}\nIts safaridriver had ended by itself, with exit status 3.`);
+});
+
+test("a safaridriver that a signal ended before its session opened is said to have ended, with the signal", async (t) => {
+  const { thrown } = await unopenedOn(t, notListening(t, "#!/bin/sh\nkill -TERM $$\n"));
+  assert.equal(thrown, `${unconnected}\nIts safaridriver had ended by itself, with the signal SIGTERM.`);
+});
+
+test("a safaridriver that is not there is said not to have started, with its path and the reason, and no exit status", async (t) => {
+  const program = notListening(t, undefined);
+  const { thrown } = await unopenedOn(t, program);
+  assert.equal(
+    thrown,
+    `${unconnected}\nIts safaridriver, ${program}, could not be started: ENOENT, no such file or directory.`,
+  );
 });
 
 test("a session's start and end write nothing to stdout, which is a program's result alone, and what safaridriver writes to its stderr is seen on stderr", async (t) => {

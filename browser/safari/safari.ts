@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import { getSystemErrorMessage, getSystemErrorName } from "node:util";
 import logger from "@wdio/logger";
 import WebDriver, { type Client } from "webdriver";
 import type { PageReading } from "../../reference/press/ios.ts";
@@ -321,18 +322,33 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
     return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
   } catch (error) {
     // by the process itself, never its number: one that ended is let be, as its number may be another program's by now
+    const ends: string[] = [];
     for (const driver of started) {
       const running = (): boolean => driver.exitCode === null && driver.signalCode === null;
       if (running()) {
         driver.kill("SIGKILL");
         await driverEnd(String(driver.pid), running);
+      } else {
+        ends.push(`\n${ownEnd(driver)}`);
       }
     }
     // said here for the Mac's one session and the two probes', whose failure to open is no case's
-    throw new Error(unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`), { cause: error });
+    const said = unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`);
+    throw new Error(`${said}${ends.join("")}`, { cause: error });
   } finally {
     unsubscribe("child_process", keep);
   }
+}
+
+// how a safaridriver that no one here killed came to run no more
+function ownEnd({ exitCode, signalCode, spawnfile }: ChildProcess): string {
+  // node gives a program it could not start the system's error number, below 0, in the exit status's place
+  if (exitCode !== null && exitCode < 0) {
+    const reason = `${getSystemErrorName(exitCode)}, ${getSystemErrorMessage(exitCode)}`;
+    return `Its safaridriver, ${spawnfile}, could not be started: ${reason}.`;
+  }
+  const end = signalCode === null ? `exit status ${String(exitCode)}` : `the signal ${signalCode}`;
+  return `Its safaridriver had ended by itself, with ${end}.`;
 }
 
 export function safariCapabilities(session: Session): Browser["capabilities"] {
