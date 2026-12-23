@@ -56,12 +56,12 @@ struct Refusals: Sendable {
   ) throws -> [String] {
     let parameters = partInit.parameters
     var twins: [String] = []
-    func twin(_ message: String, parameters replaced: [Parameter]) {
+    func twin(_ message: String, parameters replaced: [Parameter], isDisfavored: Bool = false) {
       let list = replaced.map { "    " + $0.written(qualifying: partInit.type, types: types) }
       twins.append(
         """
           @available(*, unavailable, message: \(swiftLiteral(message)))
-          public init(
+        \(isDisfavored ? "  @_disfavoredOverload\n" : "")  public init(
         \(list.joined(separator: ",\n"))
           ) {
             fatalError("unavailable")
@@ -77,6 +77,21 @@ struct Refusals: Sendable {
       replaced[place] = Parameter(
         label: parameter.label, type: optional ? "String?" : "String", defaultText: "")
       twin(message, parameters: replaced)
+    }
+    // a call that passes two Strings is none of those twins'; disfavored, as a call of one would be ambiguous beside it
+    let texts = parameters.compactMap { stringMessage($0) }
+    if texts.count > 1 {
+      twin(
+        "a String goes to more than one parameter: " + texts.joined(separator: "; "),
+        parameters: parameters.map { parameter in
+          guard stringMessage(parameter) != nil else { return parameter }
+          return parameter.type.hasSuffix("?")
+            ? Parameter(
+              label: parameter.label, type: "String?",
+              defaultText: parameter.defaultText.isEmpty ? "" : " = nil")
+            : Parameter(
+              label: parameter.label, type: "String", defaultText: "")
+        }, isDisfavored: true)
     }
     for (place, first) in parameters.enumerated() {
       let others = "other" + first.label.prefix(1).uppercased() + first.label.dropFirst() + "s"
@@ -122,6 +137,9 @@ struct Refusals: Sendable {
   private func stringMessage(_ parameter: Parameter) -> String? {
     let label = parameter.label
     switch parameter.type.replacing("?", with: "") {
+    case "Words" where parameter.type.hasSuffix("?"):
+      return
+        "\(label) takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }"
     case "Words":
       return
         "\(label) takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\""

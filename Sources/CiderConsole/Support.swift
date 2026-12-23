@@ -3,13 +3,27 @@ import CiderKit
 import TypedHTML
 
 extension CallSite {
-  func optionalP(_ kit: Class, words: String?) -> [any Flow] {
-    guard let words, !words.isEmpty else { return [] }
+  /// Decision 136: nil where there is no line to draw. Words refused are left out, as the line they would draw is empty,
+  /// and their refusal is the part's to write.
+  func optionalLine(
+    _ words: Words?, named parameter: StaticString, refusing refused: inout [KitRefusal]
+  ) -> Words? {
+    guard let words = words?.named(parameter, at: self) else { return nil }
+    let refusal = KitRefusal(refusing: words)
+    guard refusal.render().refusals.isEmpty else {
+      refused.append(refusal)
+      return nil
+    }
+    return words
+  }
+
+  func optionalP(_ kit: Class, words: Words?) -> [any Flow] {
+    guard let words else { return [] }
     return [P(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
-  func optionalSpan(_ kit: Class, words: String?) -> [any Phrasing] {
-    guard let words, !words.isEmpty else { return [] }
+  func optionalSpan(_ kit: Class, words: Words?) -> [any Phrasing] {
+    guard let words else { return [] }
     return [Span(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 

@@ -9,30 +9,45 @@ public struct ConsoleList: FlowPart {
       content = []
       return
     }
-    let site = CallSite(fileID: fileID, line: line)
     content = [
       Div(
         class: [Kit.list],
         children: rows.map { row in
-          let words =
-            site.optionalSpan(Kit.listTitle, words: row.title)
-            + site.optionalSpan(Kit.listDetail, words: row.detail)
+          var words: [any Phrasing] = []
+          if !row.title.isEmpty {
+            words.append(
+              Span(
+                class: [Kit.listTitle], children: [row.title], fileID: row.site.fileID,
+                line: row.site.line))
+          }
+          words += row.site.optionalSpan(Kit.listDetail, words: row.detail)
           return Div(
             class: [Kit.listRow], children: words.map { $0 as any Flow } + row.children,
-            fileID: fileID, line: line)
-        }, fileID: fileID, line: line)
+            fileID: row.site.fileID, line: row.site.line)
+        }, fileID: fileID, line: line),
+      rows.flatMap(\.refused),
     ]
   }
 
   public struct Row: Sendable {
     let title: String
-    let detail: String?
+    let detail: Words?
     let children: [any Flow]
+    let site: CallSite
+    /// Decision 131: the list writes them in its content.
+    let refused: [KitRefusal]
 
-    public init(title: String, detail: String? = nil, children: [any Flow] = []) {
+    public init(
+      title: String, detail: Words? = nil, children: [any Flow] = [],
+      fileID: StaticString = #fileID, line: UInt = #line
+    ) {
+      let site = CallSite(fileID: fileID, line: line)
+      var refused: [KitRefusal] = []
       self.title = title
-      self.detail = detail
+      self.detail = site.optionalLine(detail, named: "ConsoleList.Row detail", refusing: &refused)
       self.children = children
+      self.site = site
+      self.refused = refused
     }
   }
 }

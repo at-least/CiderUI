@@ -1,4 +1,4 @@
-// error: error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"
+// error: error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }
 import CiderConsole
 
 let error = "Enter a URL that starts with https://."

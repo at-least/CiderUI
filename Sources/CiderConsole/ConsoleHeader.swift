@@ -6,7 +6,7 @@ package import TypedHTML
 package struct ConsoleHeader: Sendable {
   package let element: Header
 
-  init(heading: [any Flow], detail: String?, at site: CallSite) {
+  init(heading: [any Flow], detail: Words?, at site: CallSite) {
     element = Header(
       class: [Kit.header], children: heading + site.optionalP(Kit.headerDetail, words: detail),
       fileID: site.fileID, line: site.line)

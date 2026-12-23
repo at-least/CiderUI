@@ -27,15 +27,16 @@ public struct ConsoleSidebar: Sendable {
     let closeAriaLabel = closeAriaLabel.named("ConsoleSidebar closeAriaLabel", at: site)
     let sections = [section] + otherSections
     let items = sections.flatMap(\.items)
-    refused += items.flatMap(\.refused)
+    refused += sections.flatMap(\.refused) + items.flatMap(\.refused)
     site.refuseRepeated(
       items.map(\.href), part: "ConsoleSidebar", items: "items", into: &refused)
     var menu: [any Flow] = []
     for (place, section) in sections.enumerated() {
-      let title = site.optionalP(Kit.sidebarMenuTitle, words: section.title)
-      menu += title
-      if title.isEmpty, place > 0 {
-        menu.append(Hr(class: [Kit.sidebarMenuRule], fileID: fileID, line: line))
+      menu += section.site.optionalP(Kit.sidebarMenuTitle, words: section.title)
+      if section.title == nil, place > 0 {
+        menu.append(
+          Hr(
+            class: [Kit.sidebarMenuRule], fileID: section.site.fileID, line: section.site.line))
       }
       for item in section.items {
         var words: [any Phrasing] = []
@@ -85,12 +86,22 @@ public struct ConsoleSidebar: Sendable {
   }
 
   public struct Section: Sendable {
-    let title: String?
+    let title: Words?
     let items: [Item]
+    let site: CallSite
+    let refused: [KitRefusal]
 
-    public init(title: String? = nil, item: Item, otherItems: [Item] = []) {
-      self.title = title
+    public init(
+      title: Words? = nil, item: Item, otherItems: [Item] = [], fileID: StaticString = #fileID,
+      line: UInt = #line
+    ) {
+      let site = CallSite(fileID: fileID, line: line)
+      var refused: [KitRefusal] = []
+      self.title = site.optionalLine(
+        title, named: "ConsoleSidebar.Section title", refusing: &refused)
       self.items = [item] + otherItems
+      self.site = site
+      self.refused = refused
     }
   }
 

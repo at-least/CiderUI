@@ -6,12 +6,14 @@ public struct ConsoleBanner: FlowPart {
   public let content: [any Flow]
 
   public init(
-    color: ConsoleColor, title: String? = nil, body: [any Flow] = [], actions: [any Phrasing] = [],
+    color: ConsoleColor, title: Words? = nil, body: [any Flow] = [], actions: [any Phrasing] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    guard !(title ?? "").isEmpty || !body.isEmpty || !actions.isEmpty else {
-      content = []
+    var refused: [KitRefusal] = []
+    let title = site.optionalLine(title, named: "ConsoleBanner title", refusing: &refused)
+    guard title != nil || !body.isEmpty || !actions.isEmpty else {
+      content = [refused]
       return
     }
     var words = site.optionalP(Kit.bannerTitle, words: title)
@@ -34,7 +36,8 @@ public struct ConsoleBanner: FlowPart {
         dataset: [DataAttribute(name: "color", value: color.value, fileID: fileID, line: line)],
         children: [
           icon([Kit.bannerIcon], fileID, line), Div(children: words, fileID: fileID, line: line),
-        ], fileID: fileID, line: line)
+        ], fileID: fileID, line: line),
+      refused,
     ]
   }
 }

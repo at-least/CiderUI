@@ -114,6 +114,69 @@ private func chart(_ values: [Int]) -> String {
   }
 }
 
+@Test func aChartOfNoBarsOrNoneAboveZeroWritesItsEmptyWords() {
+  for values in [[], [0, 0], [-3, 0]] {
+    let got = ConsoleChart(
+      ariaLabel: "Events: 0", empty: "None yet.", axis: ConsoleChart.Axis(start: "a", end: "b"),
+      bars: values.map { ConsoleChart.Bar(title: "\($0)", value: $0) }
+    )
+    .render().html
+    #expect(
+      got.contains(#"<p class="cui-console-chart-empty">None yet.</p>"#), "\(values) got: \(got)")
+  }
+}
+
+struct NoLineCase: Sendable, CustomTestStringConvertible {
+  let testDescription: String
+  let node: @Sendable (Words?) -> any Flow
+}
+
+/// Decision 74: a record's blank text, given as `Words(text)`, writes what no text does and refuses nothing.
+@Test(arguments: [
+  NoLineCase(testDescription: "a content's detail") { ConsoleContent(title: "Jobs", detail: $0) },
+  NoLineCase(testDescription: "a section's detail") {
+    ConsoleSection(title: "Jobs", detail: $0, children: [])
+  },
+  NoLineCase(testDescription: "an empty state's detail") {
+    ConsoleEmptyState(size: .small, title: "No Jobs", detail: $0)
+  },
+  NoLineCase(testDescription: "a status's detail") {
+    ConsoleStatus(label: "Up", detail: $0, color: .success)
+  },
+  NoLineCase(testDescription: "a list row's detail") {
+    ConsoleList(rows: [ConsoleList.Row(title: "Jobs", detail: $0)])
+  },
+  NoLineCase(testDescription: "a table cell's detail") {
+    ConsoleTableCell(label: "Jobs", detail: $0)
+  },
+  NoLineCase(testDescription: "a banner's title") {
+    ConsoleBanner(color: .info, title: $0, body: ["Ran."])
+  },
+  NoLineCase(testDescription: "a banner's title alone") { ConsoleBanner(color: .info, title: $0) },
+  NoLineCase(testDescription: "a sidebar section's title") {
+    ConsoleContent(
+      sidebar: ConsoleSidebar(
+        wordmark: "Acme", home: "/",
+        section: ConsoleSidebar.Section(
+          title: $0, item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+        ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"),
+      title: "Jobs")
+  },
+  NoLineCase(testDescription: "a chart's empty words") {
+    ConsoleChart(
+      ariaLabel: "Events", empty: $0, axis: ConsoleChart.Axis(start: "a", end: "b"), bars: [])
+  },
+])
+func aRecordsBlankTextWritesNoLineAndRefusesNothing(_ line: NoLineCase) {
+  let none = written(line.node(nil))
+  for text in ["", " ", "\u{200B}"] {
+    let got = written(line.node(Words(text)))
+    #expect(got.html == none.html)
+    #expect(got.checked == [])
+    #expect(got.rendered == [])
+  }
+}
+
 @Test func aChartsBelowZeroBarIsDrawnAsZero() {
   #expect(chart([-5, 10]).contains(#"<title>-5</title><rect x="3" y="140" width="80" height="0""#))
 }

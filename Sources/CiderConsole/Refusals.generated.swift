@@ -3,9 +3,21 @@
 public import TypedHTML
 
 extension ConsoleBanner {
+  @available(*, unavailable, message: "title takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    color: ConsoleColor,
+    title: String?,
+    body: [any Flow] = [],
+    actions: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "ConsoleBanner requires color: .info, .success, .warning or .error")
   public init(
-    title: String? = nil,
+    title: Words? = nil,
     body: [any Flow] = [],
     actions: [any Phrasing] = [],
     fileID: StaticString = #fileID,
@@ -17,7 +29,7 @@ extension ConsoleBanner {
   @available(*, unavailable, message: "a banner has a color, .info, .success, .warning or .error: neutral is a badge's, color left out")
   public init(
     color: ConsoleColor?,
-    title: String? = nil,
+    title: Words? = nil,
     body: [any Flow] = [],
     actions: [any Phrasing] = [],
     fileID: StaticString = #fileID,
@@ -56,6 +68,26 @@ extension ConsoleButton {
     size: Size? = nil,
     destructive: Bool = false,
     id: String?,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    action: Action,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: String? = nil,
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
@@ -191,6 +223,27 @@ extension ConsoleButton {
     size: Size? = nil,
     destructive: Bool = false,
     id: String?,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx,
+    confirm: ConsoleConfirm?,
+    scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    action: Action,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: String? = nil,
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
@@ -531,6 +584,33 @@ extension ConsoleChart {
   public init(
     ariaLabel: String,
     peakLabel: ((Int) -> Words)? = nil,
+    empty: Words? = nil,
+    axis: Axis,
+    bars: [Bar],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "empty takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    ariaLabel: Words,
+    peakLabel: ((Int) -> Words)? = nil,
+    empty: String?,
+    axis: Axis,
+    bars: [Bar],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; empty takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
+  public init(
+    ariaLabel: String,
+    peakLabel: ((Int) -> Words)? = nil,
     empty: String? = nil,
     axis: Axis,
     bars: [Bar],
@@ -544,7 +624,7 @@ extension ConsoleChart {
   public init(
     ariaLabel: Words,
     peakLabel: ((Int) -> Words)? = nil,
-    empty: String? = nil,
+    empty: Words? = nil,
     bars: [Bar],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -556,7 +636,7 @@ extension ConsoleChart {
   public init(
     ariaLabel: Words,
     peakLabel: Words,
-    empty: String? = nil,
+    empty: Words? = nil,
     axis: Axis,
     bars: [Bar],
     fileID: StaticString = #fileID,
@@ -580,6 +660,17 @@ extension ConsoleChart.Axis {
   @available(*, unavailable, message: "end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     start: Words,
+    end: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: start takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @_disfavoredOverload
+  public init(
+    start: String,
     end: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -649,6 +740,25 @@ extension ConsoleCheckbox {
   ) {
     fatalError("unavailable")
   }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    name: String,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: String? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
 }
 
 extension ConsoleCode {
@@ -702,11 +812,24 @@ extension ConsoleConfirm {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "detail takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   public init(
     question: Words,
     action: Words,
     detail: String?,
+    destructive: Bool = false,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: question takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; action takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
+  public init(
+    question: String,
+    action: String,
+    detail: String? = nil,
     destructive: Bool = false,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -728,6 +851,33 @@ extension ConsoleConfirmDialog {
 
 extension ConsoleContent {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  public init(
+    sidebar: ConsoleSidebar? = nil,
+    back: Back? = nil,
+    title: String,
+    detail: Words? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    sidebar: ConsoleSidebar? = nil,
+    back: Back? = nil,
+    title: Words,
+    detail: String?,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
   public init(
     sidebar: ConsoleSidebar? = nil,
     back: Back? = nil,
@@ -761,6 +911,17 @@ extension ConsoleContent.Back {
   ) {
     fatalError("unavailable")
   }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    href: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
 }
 
 extension ConsoleDialog {
@@ -782,6 +943,22 @@ extension ConsoleDialog {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     id: ID,
+    title: String,
+    children: [any Flow] = [],
+    action: any Phrasing,
+    otherActions: [any Phrasing] = [],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @_disfavoredOverload
+  public init(
+    id: String,
     title: String,
     children: [any Flow] = [],
     action: any Phrasing,
@@ -840,6 +1017,29 @@ extension ConsoleEmptyState {
   public init(
     size: Size,
     title: String,
+    detail: Words? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    size: Size,
+    title: Words,
+    detail: String?,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
+  public init(
+    size: Size,
+    title: String,
     detail: String? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -850,7 +1050,7 @@ extension ConsoleEmptyState {
   @available(*, unavailable, message: "ConsoleEmptyState requires size: .small or .large")
   public init(
     title: Words,
-    detail: String? = nil,
+    detail: Words? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -877,7 +1077,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   public init(
     label: Words,
     error: String?,
@@ -920,6 +1120,25 @@ extension ConsoleField {
     id: ID,
     control: Control,
     name: String?,
+    disabled: Bool = false,
+    required: Bool = false,
+    autofocus: Bool = false,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    error: String? = nil,
+    id: String,
+    control: Control,
+    name: String? = nil,
     disabled: Bool = false,
     required: Bool = false,
     autofocus: Bool = false,
@@ -1034,6 +1253,20 @@ extension ConsoleLink {
     fatalError("unavailable")
   }
 
+  @available(*, unavailable, message: "a String goes to more than one parameter: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @_disfavoredOverload
+  public init(
+    href: String,
+    download: String? = nil,
+    id: String? = nil,
+    class: [Class] = [],
+    children: [any Phrasing],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "download takes the file's name, as \"report.txt\", or \"\" for the name the URL gives")
   public init(
     href: URLValue,
@@ -1041,6 +1274,19 @@ extension ConsoleLink {
     id: ID? = nil,
     class: [Class] = [],
     children: [any Phrasing],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleList.Row {
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    title: String,
+    detail: String?,
+    children: [any Flow] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1234,6 +1480,29 @@ extension ConsoleSection {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     title: String,
+    detail: Words? = nil,
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    title: Words,
+    detail: String?,
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
+  public init(
+    title: String,
     detail: String? = nil,
     children: [any Flow],
     fileID: StaticString = #fileID,
@@ -1370,6 +1639,25 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
+  @available(*, unavailable, message: "a String goes to more than one parameter: wordmark takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; skipLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @_disfavoredOverload
+  public init(
+    wordmark: String,
+    home: String,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: String,
+    skipLabel: String,
+    openAriaLabel: String,
+    closeAriaLabel: String,
+    footer: [any Flow] = [],
+    current: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "ConsoleSidebar takes section: the first and otherSections: the rest, so it has one at least")
   public init(
     wordmark: Words,
@@ -1406,18 +1694,33 @@ extension ConsoleSidebar {
 }
 
 extension ConsoleSidebar.Section {
+  @available(*, unavailable, message: "title takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    title: String?,
+    item: ConsoleSidebar.Item,
+    otherItems: [ConsoleSidebar.Item] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "ConsoleSidebar.Section takes item: the first and otherItems: the rest, so it has one at least")
   public init(
-    title: String? = nil,
-    items: [ConsoleSidebar.Item]
+    title: Words? = nil,
+    items: [ConsoleSidebar.Item],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "ConsoleSidebar.Section requires item: the first ConsoleSidebar.Item(label:href:), otherItems: the rest")
   public init(
-    title: String? = nil,
-    otherItems: [ConsoleSidebar.Item] = []
+    title: Words? = nil,
+    otherItems: [ConsoleSidebar.Item] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
@@ -1446,6 +1749,18 @@ extension ConsoleSidebar.Item {
     fatalError("unavailable")
   }
 
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    href: String,
+    icon: SVG? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
   public init(
     label: Words,
@@ -1459,10 +1774,21 @@ extension ConsoleSidebar.Item {
 }
 
 extension ConsoleStatus {
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    label: String,
+    detail: String?,
+    color: ConsoleColor,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "ConsoleStatus requires color: .info, .success, .warning or .error")
   public init(
     label: String,
-    detail: String? = nil,
+    detail: Words? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1472,7 +1798,7 @@ extension ConsoleStatus {
   @available(*, unavailable, message: "a status has a color, .info, .success, .warning or .error: neutral is a badge's, color left out")
   public init(
     label: String,
-    detail: String? = nil,
+    detail: Words? = nil,
     color: ConsoleColor?,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1557,6 +1883,29 @@ extension ConsoleTableCell {
   public init(
     label: String,
     href: String?,
+    detail: Words? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  public init(
+    label: String,
+    href: URLValue? = nil,
+    detail: String?,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @_disfavoredOverload
+  public init(
+    label: String,
+    href: String? = nil,
     detail: String? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1584,6 +1933,19 @@ extension ConsoleTabs {
     tab: Tab,
     otherTabs: [Tab] = [],
     current: String?,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @_disfavoredOverload
+  public init(
+    ariaLabel: String,
+    tab: Tab,
+    otherTabs: [Tab] = [],
+    current: String? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1627,6 +1989,17 @@ extension ConsoleTabs.Tab {
   @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
     label: Words,
+    href: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @_disfavoredOverload
+  public init(
+    label: String,
     href: String,
     fileID: StaticString = #fileID,
     line: UInt = #line

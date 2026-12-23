@@ -782,7 +782,8 @@ let consoleExamples: [Example] = [
     [
       ConsoleTable(
         column: ConsoleTableColumn(label: "Version") { (release: Release) in
-          ConsoleTableCell(label: release.version, href: release.href, detail: release.platform)
+          ConsoleTableCell(
+            label: release.version, href: release.href, detail: Words(release.platform))
         },
         otherColumns: [
           ConsoleTableColumn(label: "Released") { $0.released },
@@ -807,7 +808,7 @@ let consoleExamples: [Example] = [
         },
         otherColumns: [
           ConsoleTableColumn(label: "Issue") {
-            ConsoleTableCell(label: $0.name, href: $0.href, detail: $0.place)
+            ConsoleTableCell(label: $0.name, href: $0.href, detail: Words($0.place))
           },
           ConsoleTableColumn(label: "Events", isFigure: true) { $0.events },
           ConsoleTableColumn(label: "Last Seen", isFigure: true) { $0.lastSeen },

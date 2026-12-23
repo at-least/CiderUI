@@ -107,10 +107,12 @@ public struct ConsoleTableCell: PhrasingPart {
   public let content: [any Phrasing]
 
   public init(
-    label: String, href: URLValue? = nil, detail: String? = nil, fileID: StaticString = #fileID,
+    label: String, href: URLValue? = nil, detail: Words? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    var refused: [KitRefusal] = []
+    let detail = site.optionalLine(detail, named: "ConsoleTableCell detail", refusing: &refused)
     var words: [any Phrasing] = []
     if let href {
       // Decision 74: a blank name still links, its words the table's mark for none (decision 97).
@@ -120,6 +122,6 @@ public struct ConsoleTableCell: PhrasingPart {
     } else if !label.isEmpty {
       words.append(label)
     }
-    content = words + site.optionalSpan(Kit.tableDetail, words: detail)
+    content = words + site.optionalSpan(Kit.tableDetail, words: detail) + refused
   }
 }

@@ -1,4 +1,4 @@
-// error: detail takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"
+// error: detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }
 import CiderConsole
 
 let detail = "The job's runs are deleted too."

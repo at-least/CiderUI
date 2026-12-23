@@ -112,6 +112,45 @@ private func unchecked(_ text: String) throws -> [String] {
   #expect(got == [])
 }
 
+/// The labels whose `""` is a value of HTML's own, apart from nil: an input's empty value, a pattern of nothing, a
+/// download named by its URL.
+private let labelsWhoseEmptyTextIsAValue: Set<String> = ["value", "pattern", "download"]
+
+/// nil and `""` would both mean none, and `" "` an empty line drawn.
+private func optionalStrings(in file: SourceFile) throws -> [String] {
+  var types: Set<String> = []
+  return try partInits(in: file, types: &types).flatMap { partInit in
+    partInit.parameters.filter {
+      $0.type == "String?" && !labelsWhoseEmptyTextIsAValue.contains($0.label)
+    }.map {
+      "\(file.path):\(partInit.line): \(partInit.type)'s \($0.label) is a String?, whose nil and \"\" are two ways to give none: write it \($0.label): Words? = nil, or, where \"\" is a value of its own, add \"\($0.label)\" to labelsWhoseEmptyTextIsAValue in Tests/CiderSiteTests/NamedCheckTests.swift"
+    }
+  }
+}
+
+@Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
+func noPublicInitTakesAnOptionalStringForALineOfWords(module: String) throws {
+  let found = try readPartFiles(of: module).flatMap(optionalStrings(in:))
+  #expect(found == [], "\(found.joined(separator: "\n"))")
+}
+
+@Test func anOptionalStringOfAnInitIsRefusedNamingWordsButOneWhoseEmptyTextIsAValue() throws {
+  let found = try optionalStrings(
+    in: SourceFile(
+      path: "Part.swift",
+      text: """
+        public struct Part: FlowPart {
+          public init(title: String, detail: String? = nil, value: String? = nil, help: Words? = nil) {
+          }
+        }
+        """))
+  #expect(found.count == 1)
+  #expect(
+    found.first?.hasPrefix(
+      "Part.swift:2: Part's detail is a String?, whose nil and \"\" are two ways to give none: write it detail: Words? = nil"
+    ) == true, "\(found)")
+}
+
 /// Decision 131: `everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal` writes each type of both sets that has a
 /// public init, one declared inside another by its whole path (`ConsoleSidebar.Section`).
 @Test func theBlankDataTestWritesEveryPublicType() throws {

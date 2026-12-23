@@ -24,6 +24,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-badge-words | same | yes → yes |
 | console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
 | console-banner-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
+| console-banner-title-from-string | compiled: title: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-banner-title-without-color | missing argument for parameter 'color' in call | no → yes |
 | console-button-action-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleButton.Action' | no → yes |
 | console-button-action-uncalled | same | yes → yes |
@@ -52,6 +53,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-card-title-from-string | same | yes → yes |
 | console-chart-bar-fill | same | yes → yes |
 | console-chart-bar-geometry | compiled: a bar took its geometry before decision 117 | no → yes |
+| console-chart-empty-from-string | compiled: empty: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-chart-peak-label-words | cannot convert value of type 'String' to expected argument type '(Int) -> Words' | no → yes |
 | console-chart-plot | compiled: the page gave the plot's geometry before decision 117 | no → yes |
 | console-chart-scale | compiled: the page wrote the scale's words before decision 117 | no → yes |
@@ -69,6 +71,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-confirm-question-in-hx | missing argument for parameter 'question' in call | yes → yes |
 | console-confirm-script-text | cannot find 'ConsoleConfirmScript' in scope | no → yes |
 | console-confirm-without-question | missing argument for parameter 'question' in call | yes → yes |
+| console-content-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
+| console-content-detail-interpolates-string | compiled: detail: took a String, whatever it interpolated | no → yes |
 | console-content-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | console-dialog-actions-list | incorrect argument label in call (have 'id:title:actions:', expected 'id:title:action:') | no → yes |
 | console-dialog-aria | same | yes → yes |
@@ -78,6 +82,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-dialog-title-from-string | compiled: the title was a `String`, `""` an empty heading (decision 126) | no → yes |
 | console-dialog-without-action | missing argument for parameter 'action' in call | no → yes |
 | console-dialog-without-id | same | yes → yes |
+| console-empty-state-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-empty-state-medium | type 'ConsoleEmptyState.Size' has no member 'medium' | no → yes |
 | console-empty-state-without-size | missing argument for parameter 'size' in call | no → yes |
 | console-field-aria | same | yes → yes |
@@ -96,6 +101,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-form-without-hx | missing argument for parameter 'hx' in call | no → yes |
 | console-kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | console-link-download-bool | extra argument 'download' in call | no → yes |
+| console-list-row-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
 | console-message-dataset | same | yes → yes |
 | console-message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
@@ -113,6 +119,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-page-without-content | missing argument for parameter 'content' in call | no → yes |
 | console-scheme-class | same | no → no: `class` is `ConsoleScheme`'s internal member: a public unavailable one would redeclare it |
 | console-scheme-dark | type 'ConsoleScheme?' has no member 'dark' | no → yes |
+| console-section-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-section-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | console-sidebar-aria-label-first | compiled: the sidebar's order before decision 118 | no → yes |
 | console-sidebar-in-children | compiled: a sidebar was flow a page could place, and had no button that opens it on a phone | no → yes |
@@ -120,10 +127,12 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-sidebar-item-icon-from-string | cannot convert value of type 'String' to expected argument type 'Lucide.Icon' (aka '@Sendable (Array<Class>, StaticString, UInt) -> SVG') | no → yes |
 | console-sidebar-item-icon-not-called | compiled: icon: took a Lucide function uncalled, which the menu called with its own class (decision 93) | no → yes |
 | console-sidebar-section-items-list | incorrect argument label in call (have 'title:items:', expected 'title:item:') | no → yes |
+| console-sidebar-section-title-from-string | compiled: title: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-sidebar-section-without-item | missing argument for parameter 'item' in call | no → yes |
 | console-sidebar-sections-list | incorrect argument label in call (have 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:sections:', expected 'ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:section:') | no → yes |
 | console-sidebar-without-aria-label | same | yes → yes |
 | console-sidebar-without-section | missing argument for parameter 'section' in call | no → yes |
+| console-status-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-status-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
 | console-status-without-color | missing argument for parameter 'color' in call | no → yes |
 | console-stylesheet-cache-control | compiled: a site's route read it before decision 130 | no → yes |
@@ -134,6 +143,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-stylesheet-vary | compiled: a site's route read it before decision 130 | no → yes |
 | console-table-body-children | same | yes → yes |
 | console-table-body-property | value of type 'ConsoleTable<String>' has no member 'body' | no → yes |
+| console-table-cell-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
+| console-table-cell-href-and-detail-from-strings | no exact matches in call to initializer | no → yes |
 | console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
 | console-table-cell-returns-int | same | yes → yes |
 | console-table-column-figure-label | compiled: the Bool was `figure:` (decision 97) | no → yes |

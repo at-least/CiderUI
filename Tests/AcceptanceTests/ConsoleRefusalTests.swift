@@ -638,6 +638,64 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
+struct BlankLineCase: Sendable, CustomTestStringConvertible {
+  let testDescription: String
+  /// The part of the words given, and the line it is written on.
+  let part: @Sendable (Words?) -> (node: any Node, line: Int)
+}
+
+@Test(arguments: [
+  BlankLineCase(testDescription: "ConsoleContent detail") {
+    (ConsoleContent(title: "Jobs", detail: $0), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleSection detail") {
+    (ConsoleSection(title: "Jobs", detail: $0, children: []), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleEmptyState detail") {
+    (ConsoleEmptyState(size: .small, title: "No Jobs", detail: $0), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleStatus detail") {
+    (ConsoleStatus(label: "Up", detail: $0, color: .success), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleTableCell detail") {
+    (ConsoleTableCell(label: "Jobs", detail: $0), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleBanner title") {
+    (ConsoleBanner(color: .info, title: $0), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleList.Row detail") {
+    let (row, line) = (ConsoleList.Row(title: "Jobs", detail: $0), #line)
+    return (ConsoleList(rows: [row]), line)
+  },
+  BlankLineCase(testDescription: "ConsoleSidebar.Section title") {
+    let item = ConsoleSidebar.Item(label: "Jobs", href: "/jobs")
+    let (section, line) = (ConsoleSidebar.Section(title: $0, item: item), #line)
+    return (owner(of: section), line)
+  },
+  BlankLineCase(testDescription: "ConsoleChart empty") {
+    (chart(empty: $0, value: 0), #line)
+  },
+  BlankLineCase(testDescription: "ConsoleChart empty") {
+    // drawn by no element, as a bar stands above zero
+    (chart(empty: $0, value: 3), #line)
+  },
+])
+func aBlankLiteralOfAnOptionalLineIsRefusedOnceAtTheLineOfWhatTakesItAndDrawsNoLine(
+  _ blank: BlankLineCase
+) {
+  let literals: [Words] = ["", " "]
+  for (words, value) in zip(literals, ["", " "]) {
+    let (node, line) = blank.part(words)
+    let got = written(node)
+    let rule = "\(blank.testDescription): Words are empty or whitespace"
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == 1, "\(refusals)")
+      #expect(refusals.first?.isAt(#fileID, line, rule: rule, value: value) == true, "\(refusals)")
+    }
+    #expect(got.html == written(blank.part(nil).node).html, "the words \(value.debugDescription)")
+  }
+}
+
 @Test func aTableColumnOfNoLabelIsRefusedOnItsLine() {
   let job = ConsoleTableColumn<String>(label: "Job") { $0 }
   let line = #line + 1
@@ -746,6 +804,19 @@ private func owner(of item: ConsoleSidebar.Item) -> ConsoleContent {
     of: ConsoleSidebar(
       wordmark: "Acme", home: "/", section: ConsoleSidebar.Section(item: item),
       ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"))
+}
+
+private func owner(of section: ConsoleSidebar.Section) -> ConsoleContent {
+  owner(
+    of: ConsoleSidebar(
+      wordmark: "Acme", home: "/", section: section, ariaLabel: "Console", skipLabel: "Skip",
+      openAriaLabel: "Menu", closeAriaLabel: "Close"))
+}
+
+private func chart(empty: Words?, value: Int, line: UInt = #line) -> ConsoleChart {
+  ConsoleChart(
+    ariaLabel: "Events", empty: empty, axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
+    bars: [ConsoleChart.Bar(title: "Mon", value: value)], line: line)
 }
 
 private func owner(of tab: ConsoleTabs.Tab) -> ConsoleTabs {

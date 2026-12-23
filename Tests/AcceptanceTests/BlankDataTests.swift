@@ -88,12 +88,14 @@ private func everyConsolePart(
   let sidebar = ConsoleSidebar(
     wordmark: words, home: href,
     section: ConsoleSidebar.Section(
-      title: record.name, item: ConsoleSidebar.Item(label: words, href: href)),
+      title: Words(record.name), item: ConsoleSidebar.Item(label: words, href: href)),
     ariaLabel: words, skipLabel: words, openAriaLabel: words, closeAriaLabel: words,
     current: href)
   return [
     BlankPart(part: ConsoleBadge(label: record.name), refused: []),
-    BlankPart(part: ConsoleBanner(color: .info, title: record.name), refused: []),
+    BlankPart(
+      part: ConsoleBanner(color: .info, title: Words(record.name), body: [record.name]),
+      refused: []),
     BlankPart(
       part: ConsoleButton(
         label: words, action: .command(.showModal, for: id), id: id,
@@ -106,7 +108,7 @@ private func everyConsolePart(
     BlankPart(part: ConsoleCard(title: [record.name], children: []), refused: []),
     BlankPart(
       part: ConsoleChart(
-        ariaLabel: words, peakLabel: { _ in words }, empty: record.name,
+        ariaLabel: words, peakLabel: { _ in words }, empty: Words(record.name),
         axis: ConsoleChart.Axis(start: words, end: words),
         bars: [ConsoleChart.Bar(title: words, value: 1)]),
       refused: []),
@@ -123,7 +125,7 @@ private func everyConsolePart(
     BlankPart(
       part: ConsoleContent(
         sidebar: sidebar, back: ConsoleContent.Back(label: words, href: href), title: words,
-        detail: record.name),
+        detail: Words(record.name)),
       refused: [
         "ConsoleSidebar home \(emptyURL)", "ConsoleSidebar.Item href \(emptyURL)",
         "ConsoleContent.Back href \(emptyURL)",
@@ -138,7 +140,7 @@ private func everyConsolePart(
       refused: ["ConsoleDialog id: \(emptyID)"]),
     BlankPart(part: ConsoleDisclosure(title: words, children: []), refused: []),
     BlankPart(
-      part: ConsoleEmptyState(size: .small, title: words, detail: record.name), refused: []),
+      part: ConsoleEmptyState(size: .small, title: words, detail: Words(record.name)), refused: []),
     BlankPart(
       part: ConsoleField(
         label: words, error: words, id: id, control: .input(value: record.name), name: name),
@@ -152,7 +154,7 @@ private func everyConsolePart(
       part: ConsoleLink(href: href, id: id, children: [record.name]),
       refused: ["ConsoleLink id: \(emptyID)"], pageRules: ["with no accessible name"]),
     BlankPart(
-      part: ConsoleList(rows: [ConsoleList.Row(title: record.name, detail: record.name)]),
+      part: ConsoleList(rows: [ConsoleList.Row(title: record.name, detail: Words(record.name))]),
       refused: []),
     BlankPart(
       part: ConsoleMessage(content: .line([record.name]), preservedID: id),
@@ -165,12 +167,12 @@ private func everyConsolePart(
       refused: ["ConsolePage lang: LanguageTag: a language tag"]),
     BlankPart(part: ConsoleProse(children: [P(children: [record.name])]), refused: []),
     BlankPart(
-      part: ConsoleSection(title: words, detail: record.name, children: []), refused: []),
+      part: ConsoleSection(title: words, detail: Words(record.name), children: []), refused: []),
     BlankPart(part: ConsoleStatus(label: record.name, color: .info), refused: []),
     BlankPart(
       part: ConsoleTable(
         column: ConsoleTableColumn(label: words) { (row: Record) in
-          ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: row.name)
+          ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: Words(row.name))
         }, rows: [record], body: ConsoleTableBody(id: id)),
       refused: ["ConsoleTableBody id: \(emptyID)"]),
     BlankPart(

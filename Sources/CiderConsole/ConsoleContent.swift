@@ -12,11 +12,13 @@ public struct ConsoleContent: FlowPart {
   /// "title - wordmark".
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
-    detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
+    detail: Words? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let title = title.named("ConsoleContent title", at: site)
+    var refused: [KitRefusal] = []
+    let detail = site.optionalLine(detail, named: "ConsoleContent detail", refusing: &refused)
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -41,7 +43,7 @@ public struct ConsoleContent: FlowPart {
         fileID: fileID, line: line))
     content = [
       Div(class: [Kit.content], children: outside, fileID: fileID, line: line),
-      back?.refused ?? [],
+      (back?.refused ?? []) + refused,
     ]
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {

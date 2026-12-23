@@ -36,8 +36,6 @@ private func content(
     "got: \(got)")
   #expect(got.contains("</svg>Jobs</a>"), "got: \(got)")
   #expect(got.contains(#"<p class="cui-console-header-detail">Ran today.</p>"#), "got: \(got)")
-  #expect(
-    !ConsoleContent(title: "Job", detail: "").render().html.contains("cui-console-header-detail"))
 }
 
 @Test func aSidebarWiresItsPopoverSkipLinkAndButtons() {
@@ -79,11 +77,13 @@ private func content(
     ), "got: \(got)")
 }
 
-@Test func aSidebarSectionOfAnEmptyTitleIsWrittenAsOneOfNoTitle() {
+@Test func aSidebarSectionOfARecordsBlankTitleIsWrittenAsOneOfNoTitle() {
   let jobs = ConsoleSidebar.Item(label: "Jobs", href: "/jobs")
   let logs = ConsoleSidebar.Item(label: "Logs", href: "/logs")
+  let blank = String(repeating: " ", count: 2)
   let got = content([
-    ConsoleSidebar.Section(title: "", item: jobs), ConsoleSidebar.Section(title: "", item: logs),
+    ConsoleSidebar.Section(title: Words(blank), item: jobs),
+    ConsoleSidebar.Section(title: Words(blank), item: logs),
   ])
   .render().html
   #expect(
@@ -218,7 +218,7 @@ private func content(
     "got: \(table.tbody.render().html)")
 }
 
-@Test func aChartNamesItselfHidesItsScaleAndAxisAndWritesHalfAnOddPeak() {
+@Test func aChartOfABarAboveZeroHidesItsScaleAndAxisWritesHalfAnOddPeakAndNoEmptyWords() {
   let got = ConsoleChart(
     ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
     axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
@@ -231,7 +231,8 @@ private func content(
     got.contains(
       #"<span class="cui-console-chart-scale" aria-hidden="true" data-at="half">1.5</span>"#),
     "got: \(got)")
-  #expect(got.contains(#"<p class="cui-console-chart-empty">None yet.</p>"#), "got: \(got)")
+  #expect(!got.contains("cui-console-chart-empty"), "got: \(got)")
+  #expect(!got.contains("None yet."), "got: \(got)")
   #expect(
     got.contains(
       #"<div class="cui-console-chart-axis" aria-hidden="true"><span>Mon</span><span>Sun</span></div>"#
