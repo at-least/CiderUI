@@ -101,7 +101,7 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 
 ## Running it
 
-`run` runs one browser in one mode and writes `results/<browser>-<mode>.json`; `derive` writes the table, `table.ts` (written: never edited by hand), from the Safari and Chrome measurements; `tracking.test.ts` holds `table.ts` and this file's tables to what `derive` and `tables` give of `results/`:
+`run` runs one browser in one mode and writes `results/<browser>-<mode>.json`; `derive` writes the table, `table.ts` (written: never edited by hand), from the Safari and Chrome measurements; `tracking.test.ts` holds `table.ts` and this file's tables to what `derive` and `tables` give of `results/`. The commands are run in this order, as a record holds the widths of the font and of the letter-spacing it was read at, and `derive` and `tables` read the records there are, and on the Mac, but for Chromium's and Firefox's runs:
 
 ```sh
 node reference/tracking/probe.ts run safari measure   # safaridriver; Safari's "Allow remote automation" on

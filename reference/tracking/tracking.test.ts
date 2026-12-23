@@ -365,11 +365,8 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   assert.ok(
     got.report.endsWith(
       "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n" +
-        "to mend it, by node reference/tracking/probe.ts:\n" +
-        "1. derive, then git diff reference/tracking/table.ts: a change there is one the recorded measurements ask for\n" +
-        "2. run safari verify, run ios verify, run chrome verify: a record holds the widths of the letter-spacing it was read at\n" +
-        "3. where one still fails, a font has changed since the measurements: run safari measure, run chrome measure, derive, then 2 again\n" +
-        "4. where one fails after that, its font is not the one of safari and chrome, whose measurements alone derive reads: no command mends it; compare analyze <browser> verify of each\n",
+        'to mend it, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first: a record holds the widths of the font and of the letter-spacing it was read at\n' +
+        "where it fails after that too, no command mends it: derive fits one table to system-ui in Safari and Chrome, the mean of both at 400 and 600; node reference/tracking/probe.ts analyze <browser> verify, of safari, ios, chrome each, shows which of them is off, and whether system-ui is off with the stack\n",
     ),
     got.report,
   );
