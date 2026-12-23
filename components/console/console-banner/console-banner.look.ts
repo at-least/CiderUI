@@ -163,6 +163,17 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "banner of a title and actions",
+    example: "title-actions",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: ".cui-console-banner-actions",
+        want: kit("actions right after the title 8px down from it, as after a body", { "margin-top": "8px" }),
+      },
+    ],
+  },
+  {
     name: "banner forced colors",
     example: "banner",
     forcedColors: true,

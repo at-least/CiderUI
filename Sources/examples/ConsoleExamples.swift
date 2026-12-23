@@ -121,6 +121,13 @@ let consoleExamples: [Example] = [
         color: .info, actions: [ConsoleButton(label: "Try Again", action: .button(), size: .small)])
     ]
   },
+  Example(console: "banner", id: "title-actions") {
+    [
+      ConsoleBanner(
+        color: .info, title: "A new version of the SDK is out",
+        actions: [ConsoleButton(label: "See What's New", action: .button(), size: .small)])
+    ]
+  },
   Example(console: "button", id: "variants") {
     [
       row([
