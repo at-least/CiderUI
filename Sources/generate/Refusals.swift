@@ -147,7 +147,8 @@ struct Refusals: Sendable {
   }
 }
 
-/// A parameter as another library writes it.
+/// A parameter as another library writes it, or as an earlier form of the kit's own did (`error:`, `figure:`, a bar's
+/// geometry, Page's `children:`), whose rows are in docs/compile-errors.md.
 struct Substitution: Sendable {
   let type: String
   let label: String
