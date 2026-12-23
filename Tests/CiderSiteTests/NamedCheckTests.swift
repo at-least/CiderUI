@@ -112,16 +112,18 @@ private func unchecked(_ text: String) throws -> [String] {
   #expect(got == [])
 }
 
-/// Decision 131: `everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal` writes each public type of both sets.
+/// Decision 131: `everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal` writes each type of both sets that has a
+/// public init, one declared inside another by its whole path (`ConsoleSidebar.Section`).
 @Test func theBlankDataTestWritesEveryPublicType() throws {
   let path = "Tests/AcceptanceTests/BlankDataTests.swift"
   let test = try repositoryFile(path)
   var misses: [String] = []
   for module in ["CiderSite", "CiderConsole"] {
     for file in try readPartFiles(of: module) {
-      for match in file.text.matches(of: #/(?m)^public struct (\w+)/#) {
-        let name = String(match.output.1)
-        if test.firstMatch(of: try Regex("\\b\(name)(<\\w+>)?\\(")) == nil {
+      var types: Set<String> = []
+      for name in Set(try partInits(in: file, types: &types).map(\.type)).sorted() {
+        let written = NSRegularExpression.escapedPattern(for: name)
+        if test.firstMatch(of: try Regex("\\b\(written)(<\\w+>)?\\(")) == nil {
           misses.append("\(file.path): \(path) writes no \(name): add it to everyPart(of:)")
         }
       }
