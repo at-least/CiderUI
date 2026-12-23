@@ -154,10 +154,6 @@ function readFontOf(mode: Mode): { stack: string; families: string[] } {
 
 async function run(reader: Reader, mode: Mode): Promise<boolean> {
   const { name } = reader;
-  const refusal = systemRefusal(name, mode, process.platform);
-  if (refusal !== undefined) {
-    throw new Error(refusal);
-  }
   const expr = readExpression(mode);
   const read =
     reader.name === "safari" || reader.name === "ios"
@@ -196,10 +192,14 @@ function tables(): boolean {
 
 // a run of ios's not given its iPhone starts itself again on one onegate simulator makes for it
 async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Promise<boolean> {
+  const device = name === "ios" ? givenDevice(args) : undefined;
+  const refusal = systemRefusal(name, mode, process.platform);
+  if (refusal !== undefined) {
+    throw new Error(refusal);
+  }
   if (name !== "ios") {
     return run({ name }, mode);
   }
-  const device = givenDevice(args);
   return device === undefined ? onNewSimulator(import.meta.filename, args) : run({ name, device }, mode);
 }
 

@@ -417,7 +417,7 @@ test("verify is refused in a browser read on Linux, before the browser is opened
   assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `tracking: ${refusal("chromium")}\n`]);
 });
 
-test("a browser is refused on the system it is not read on, before it is opened", () => {
+test("a browser is refused on the system it is not read on, before it is opened or an iPhone is made for it", () => {
   const onLinux = (browser: string, mode: string): string =>
     `tracking: ${browser} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${browser} ${mode}`;
   const onMac = (browser: string, mode: string): string =>
@@ -432,14 +432,14 @@ test("a browser is refused on the system it is not read on, before it is opened"
       assert.equal(systemRefusal(browser, mode, "darwin"), onLinux(browser, mode));
     }
   }
-  // a browser opened would add its own words, or its report, to these
+  // a browser opened, or an iPhone asked of onegate, would add its own words, or its report, to these
   const probe = join(import.meta.dirname, "probe.ts");
-  const [browser, refusal] =
-    process.platform === "linux"
-      ? ["chrome", onMac("chrome", "measure")]
-      : ["chromium", onLinux("chromium", "measure")];
-  const ran = spawnSync(process.execPath, [probe, "run", browser, "measure"], { encoding: "utf8" });
-  assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `${refusal}\n`]);
+  const onLinuxNow = process.platform === "linux";
+  for (const browser of onLinuxNow ? ["safari", "ios", "chrome"] : ["chromium", "firefox"]) {
+    const ran = spawnSync(process.execPath, [probe, "run", browser, "measure"], { encoding: "utf8" });
+    const refusal = (onLinuxNow ? onMac : onLinux)(browser, "measure");
+    assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `${refusal}\n`]);
+  }
 });
 
 test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {
