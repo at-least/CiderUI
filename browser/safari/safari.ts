@@ -293,8 +293,12 @@ export interface CommandBound {
 export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, connectionRetryCount: 0 };
 
 // The one place a WebDriver session is made. webdriver starts a safaridriver for it, on a free port, and asks it for the
-// session alone: no window's handle, no BiDi session (it asks Safari for none) and no timeout. A script is so ended by
-// WebDriver's own 30 s, before commandBound, and a page's load, whose own is 300 s, is given up at commandBound first.
+// session alone: no window's handle, no BiDi session (it asks Safari for none) and no timeout.
+// A script and a page's load are so ended by safaridriver's own timeouts, by WebDriver's standard 30 s and 300 s: a load
+// is given up at commandBound before that. The iPhone's for a script was never read, as each session made on one up to
+// 2026-12-23 set it. Where it is so short that no script may wait, each iPhone case fails at its first script that
+// waits for a promise, failedFaces, on "script timeout" or safaridriver's own words for it: then set it here, once the
+// session is made, by browser.setTimeouts(undefined, undefined, 30_000).
 // logLevel is that of webdriver's own lines: each safaridriver started is still said, with the time it took.
 export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
   // webdriver names a session's safaridriver once the session is made: where it is not, the one it started would run on,
