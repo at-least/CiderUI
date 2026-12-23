@@ -84,7 +84,7 @@ test("a page's title is its own then the site's, and the home page's the site's 
 test("README's setup is the test site's", () => {
   const readme = read("README.md");
   for (const line of [
-    "git submodule add https://github.com/at-least/CiderUI themes/ciderui\n",
+    "git submodule add https://github.com/at-least/cider-ui themes/ciderui\n",
     `theme = "ciderui/zola"\n`,
   ]) {
     assert.ok(readme.includes(line), `README.md has no line ${line}`);

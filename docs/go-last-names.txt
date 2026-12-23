@@ -976,6 +976,7 @@ defaults
 defer
 defines
 delete
+deleted
 deletes
 departure
 depend
@@ -1518,6 +1519,7 @@ moz
 ms
 mt
 multi
+multiple
 must
 name
 named
@@ -1771,7 +1773,6 @@ region
 release
 releases
 removed
-removes
 renamed
 render
 rendered
@@ -1791,6 +1792,7 @@ require
 required
 requires
 rerun
+resolve
 resolved
 resolves
 response
@@ -2276,6 +2278,7 @@ y
 yellow
 yet
 yml
+you
 your
 z
 zero

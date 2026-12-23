@@ -43,10 +43,32 @@ test("README's own utilities build a site's classes on the kit's theme", (contex
   assert.match(css, /\.text-secondary/, "a set's utility color, from the kit's theme");
 });
 
+test("each package: a document shows a site, and each checkout's folder, is the last part of an address", () => {
+  const read = (path: string): string => readFileSync(join(root, path), "utf8");
+  const nameIn = (path: string): string => {
+    const url = read(path).match(/\.package\(url: "([^"]+)"/)?.[1];
+    assert.ok(url !== undefined, `${path} holds no \`.package(url: "…"\``);
+    return posix.basename(url, ".git");
+  };
+  const names = [nameIn("README.md"), nameIn("Package.swift")];
+  const want = names.join(" or ");
+  const wrong = ["README.md", "DESIGN.md"].flatMap((path) => {
+    const shown = [...read(path).matchAll(/package: "([^"]+)"|\.build\/checkouts\/([\w.-]+)/g)];
+    assert.ok(
+      shown.length > 0,
+      `${path} shows no \`package: "…"\` and no .build/checkouts/ folder: take it off this test's list`,
+    );
+    return shown
+      .filter(([, name, folder]) => !names.includes(name ?? folder ?? ""))
+      .map(([whole]) => `${path}: ${whole}: SwiftPM knows no package by that name: write ${want}`);
+  });
+  assert.deepEqual(wrong, []);
+});
+
 test("README's package line names the newest tag, so a site copying it gets the kit as it is", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
-  const named = readme.match(/CiderUI\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
-  assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/at-least/CiderUI.git", from: …)`');
+  const named = readme.match(/at-least\/cider-ui\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
+  assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/at-least/cider-ui.git", from: …)`');
   const tags = git(["tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*"], "readme");
   const version = (text: string): number[] => text.split(".").map(Number);
   const newer = (a: number[], b: number[]): boolean => {
