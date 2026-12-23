@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
-import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
 import { installLocked } from "../../scripts/packages.ts";
 import {
   callerOf,
@@ -78,29 +76,30 @@ test("a pw container runs with --rm and the command that watches its checkout, s
   assert.deepEqual(args.slice(-6), keepWhileTheCheckoutExists("/src/ciderui", 60));
 });
 
-test("the command that watches a checkout ends once the checkout's .git is gone", async (context) => {
-  const folder = join(scratchDirectory(context, "ciderui-checkout-"), "checkout");
+test("the command that watches a checkout ends once the checkout's .git is gone", (context) => {
+  const scratch = scratchDirectory(context, "ciderui-checkout-");
+  const folder = join(scratch, "checkout");
+  const programs = join(scratch, "programs");
   mkdirSync(folder);
+  mkdirSync(programs);
   writeFileSync(join(folder, ".git"), "gitdir: elsewhere\n");
-  const [program, ...args] = keepWhileTheCheckoutExists(folder, 0.05);
+  // in sleep's place, so no time is counted: the checkout goes at the command's first wait, and a second, which it makes
+  // only where it did not see that, ends it by a signal
+  writeFileSync(
+    join(programs, "sleep"),
+    `#!/bin/sh
+echo "slept $1"
+if [ -e "${folder}/.git" ]; then rm -r "${folder}"; else kill "$PPID"; fi
+`,
+    { mode: 0o755 },
+  );
+  const [program, ...args] = keepWhileTheCheckoutExists(folder, 60);
   assert.ok(program !== undefined, "keepWhileTheCheckoutExists returned no program");
-  const child = spawn(program, args, { stdio: "ignore" });
-  const ended = once(child, "close").then(([status]: unknown[]) => status);
-  try {
-    assert.equal(
-      await Promise.race([ended, delay(300, "running")]),
-      "running",
-      "the command ended while its checkout was there",
-    );
-    rmSync(folder, { recursive: true, force: true });
-    assert.equal(
-      await Promise.race([ended, delay(5000, "still running")]),
-      0,
-      "the command kept running 5 s after its checkout was removed",
-    );
-  } finally {
-    child.kill();
-  }
+  const { status, signal, stdout } = spawnSync(program, args, {
+    encoding: "utf8",
+    env: { PATH: `${programs}:/usr/bin:/bin` },
+  });
+  assert.deepEqual({ status, signal, stdout }, { status: 0, signal: null, stdout: "slept 60\n" });
 });
 
 test("run.json names who ran the browsers: the gate with its commit, npm run pw with the commit, the working tree and whether it is HEAD's", () => {

@@ -56,17 +56,10 @@ function free(lock: string): boolean {
   return spawnSync("/usr/bin/lockf", ["-k", "-t", "0", lock, "/usr/bin/true"]).status === 0;
 }
 
-// lockf's holder ends once the pipe of the process it holds for closes, a moment after
-async function freed(lock: string): Promise<boolean> {
-  for (let tries = 0; tries < 50; tries += 1) {
-    if (free(lock)) {
-      return true;
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
-  }
-  return false;
+// lockf's holder ends once the pipe of the process it holds for closes, a moment after, which lockf itself waits for,
+// with no bound, as holdLock's does
+function freed(lock: string): boolean {
+  return spawnSync("/usr/bin/lockf", ["-k", lock, "/usr/bin/true"]).status === 0;
 }
 
 const scratch = (context: TestContext): string => scratchDirectory(context, "ciderui-safari-");
@@ -165,7 +158,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
     });
   });
   run.kill("SIGKILL");
-  assert.ok(await freed(lock), "the lock is held after its run was killed");
+  assert.ok(freed(lock), "the lock is held after its run was killed");
   assert.equal(readFileSync(mac, "utf8"), "light");
   assert.ok(existsSync(marker), "a run killed left no marker");
   const during = await onScreen(
@@ -223,7 +216,7 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
   assert.equal(await exited, 1);
   assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
   assert.equal(existsSync(marker), false, "the stopped run left its marker");
-  assert.ok(await freed(lock), "the stopped run left the lock held");
+  assert.ok(freed(lock), "the stopped run left the lock held");
 });
 
 test("an iPhone run gives back the dark a killed Mac run left light, holds the lock, and holds nothing light", async (context) => {

@@ -83,8 +83,11 @@ function pageAnswers(target: Target, window: readonly [number, number]): Readonl
 }
 
 interface StandIn {
-  // each command in the order it was asked, named by what it asks: "script failedFaces", "keys Option down, Tab down"
+  // each command in the order the stand-in heard it, named by what it asks: "script failedFaces", "keys Option down, Tab
+  // down"; one given up at its bound may end before it is heard
   readonly log: string[];
+  // each command in the order webdriver asked it, by its method and path: "POST /session", "POST /session/<id>/actions"
+  readonly asked: readonly string[];
   readonly state: {
     // the first command whose line begins so is never answered, nor is any after it
     stall: string | undefined;
@@ -112,8 +115,33 @@ function runs(pid: number): boolean {
   }
 }
 
-async function standInDriver(t: TestContext): Promise<StandIn> {
+// the request undici's "undici:request:create" names
+function requestOf(message: unknown): { method: string; path: string } {
+  assert.ok(typeof message === "object" && message !== null && "request" in message, "undici names no request");
+  const { request } = message;
+  assert.ok(
+    typeof request === "object" && request !== null && "method" in request && "path" in request,
+    "undici's request has no method or no path",
+  );
+  return { method: String(request.method), path: String(request.path) };
+}
+
+// commands "kept": the program in safaridriver's place takes each one, and the server behind it hears none
+async function standInDriver(t: TestContext, commands: "handed on" | "kept" = "handed on"): Promise<StandIn> {
   const log: string[] = [];
+  // said by undici, which webdriver asks by, as each request is made, one made again too, before a timer can run
+  const requests: string[] = [];
+  const count = (message: unknown): void => {
+    const { method, path } = requestOf(message);
+    // the stand-in's own fetch is a page's
+    if (path.startsWith("/session")) {
+      requests.push(`${method} ${path.replace(/^\/session\/[^/]+/, "/session/<id>")}`);
+    }
+  };
+  subscribe("undici:request:create", count);
+  t.after(() => {
+    unsubscribe("undici:request:create", count);
+  });
   const pids: number[] = [];
   const unanswered: ServerResponse[] = [];
   const state: StandIn["state"] = { stall: undefined, window: [0, 0], refuseEnd: false };
@@ -231,7 +259,7 @@ createServer((from) => {
   const to = connect(${String(listening.port)}, "127.0.0.1");
   from.on("error", () => to.destroy());
   to.on("error", () => from.destroy());
-  from.pipe(to).pipe(from);
+  ${commands === "handed on" ? "from.pipe(to).pipe(from)" : "from.resume()"};
 }).listen(Number(process.argv[2].replace("--port=", "")), "127.0.0.1");
 `,
   );
@@ -253,7 +281,7 @@ createServer((from) => {
     pids.push(pid);
     return browser;
   };
-  return { log, state, program, pids, open, start };
+  return { log, asked: requests, state, program, pids, open, start };
 }
 
 // longer than any command of these tests takes on a slow machine
@@ -540,7 +568,11 @@ test("a command the driver never answers is given up after the bound, naming the
   );
   assert.match(failures[0] ?? "", givenUp);
   assert.ok(took >= bound, `given up after ${String(Math.round(took))} ms, before the bound's ${String(bound)} ms`);
-  assert.deepEqual(driver.log.slice(1), ["touch pointerDown", "end session"], "the unanswered command was sent again");
+  assert.deepEqual(
+    driver.asked,
+    ["POST /session", "POST /session/<id>/actions", "DELETE /session/<id>"],
+    "the unanswered command was sent again",
+  );
 });
 
 // given up long before a slow machine would open it: the bound is the unanswered session's alone
@@ -573,8 +605,8 @@ test("a session safaridriver never opens is given up after the bound, asked once
     "what is said of a safaridriver killed here",
   );
   assert.deepEqual(
-    driver.log.map((line) => line.replace(/ \{.*/, "")),
-    ["new session", "new session", "end session"],
+    driver.asked,
+    ["POST /session", "POST /session", "DELETE /session/<id>"],
     "the first case's session was asked for again, or the second's was not opened",
   );
 });
@@ -602,7 +634,15 @@ test("the Mac's one session never opened ends the run with the bound and the com
     ),
     unopened,
   );
-  assert.deepEqual([said, driver.log.length], [[], 1]);
+  assert.deepEqual([said, driver.asked], [[], ["POST /session"]]);
+});
+
+// a loaded machine's order, made to happen: webdriver's bound is begun as it sends the command, which the stand-in hears
+// by way of the program in safaridriver's place
+test("a command given up before the stand-in hears it is counted among those asked", async (t) => {
+  const driver = await standInDriver(t, "kept");
+  await assert.rejects(driver.start({ target: "mac" }, short), unopened);
+  assert.deepEqual([driver.asked, driver.log], [["POST /session"], []]);
 });
 
 const lastLine = (message: string): string | undefined => message.split("\n").at(-1);
