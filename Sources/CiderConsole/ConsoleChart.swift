@@ -28,9 +28,12 @@ public struct ConsoleChart: FlowPart {
           children: [Self.half(of: peak)], fileID: fileID, line: line),
       ]
     }
-    var refused: [KitRefusal] = []
-    let empty = site.optionalLine(empty, named: "ConsoleChart empty", refusing: &refused)
-    inside += site.optionalP(Kit.chartEmpty, words: peak > 0 ? nil : empty)
+    let empty = empty?.named("ConsoleChart empty", at: site)
+    if peak > 0 {
+      inside += empty.map { [KitRefusal(refusing: $0)] } ?? []
+    } else {
+      inside += site.optionalP(Kit.chartEmpty, words: empty)
+    }
     let layout = Layout(count: bars.count, peak: peak)
     // preserveAspectRatio none: the bars stretch to the plot's box, as the grid's lines do
     inside.append(
@@ -61,8 +64,7 @@ public struct ConsoleChart: FlowPart {
               Span(children: [axis.start], fileID: axis.site.fileID, line: axis.site.line),
               Span(children: [axis.end], fileID: axis.site.fileID, line: axis.site.line),
             ], fileID: fileID, line: line),
-        ], fileID: fileID, line: line),
-      refused,
+        ], fileID: fileID, line: line)
     ]
   }
 

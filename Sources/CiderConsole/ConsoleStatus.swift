@@ -9,8 +9,7 @@ public struct ConsoleStatus: PhrasingPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    var refused: [KitRefusal] = []
-    let detail = site.optionalLine(detail, named: "ConsoleStatus detail", refusing: &refused)
+    let detail = detail?.named("ConsoleStatus detail", at: site)
     var status: [any Phrasing] = [Span(class: [Kit.statusMark], fileID: fileID, line: line)]
     if !label.isEmpty {
       status.append(label)
@@ -21,6 +20,6 @@ public struct ConsoleStatus: PhrasingPart {
           class: [Kit.status],
           dataset: [DataAttribute(name: "color", value: color.value, fileID: fileID, line: line)],
           children: status, fileID: fileID, line: line)
-      ] + site.optionalSpan(Kit.statusDetail, words: detail) + refused
+      ] + site.optionalSpan(Kit.statusDetail, words: detail)
   }
 }

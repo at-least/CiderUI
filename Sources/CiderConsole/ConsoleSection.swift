@@ -12,15 +12,13 @@ public struct ConsoleSection: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let title = title.named("ConsoleSection title", at: site)
-    var refused: [KitRefusal] = []
-    let detail = site.optionalLine(detail, named: "ConsoleSection detail", refusing: &refused)
+    let detail = detail?.named("ConsoleSection detail", at: site)
     let heading = H2(
       class: [ConsoleTypeStyle.h4Emph.class], children: [title], fileID: fileID, line: line)
     header = ConsoleHeader(heading: [heading], detail: detail, at: site)
     content = [
       Section(
-        class: [Kit.section], children: [header.element] + children, fileID: fileID, line: line),
-      refused,
+        class: [Kit.section], children: [header.element] + children, fileID: fileID, line: line)
     ]
   }
 }

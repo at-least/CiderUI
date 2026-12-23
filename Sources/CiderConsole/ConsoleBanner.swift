@@ -10,10 +10,9 @@ public struct ConsoleBanner: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    var refused: [KitRefusal] = []
-    let title = site.optionalLine(title, named: "ConsoleBanner title", refusing: &refused)
+    let title = title?.named("ConsoleBanner title", at: site)
     guard title != nil || !body.isEmpty || !actions.isEmpty else {
-      content = [refused]
+      content = []
       return
     }
     var words = site.optionalP(Kit.bannerTitle, words: title)
@@ -36,8 +35,7 @@ public struct ConsoleBanner: FlowPart {
         dataset: [DataAttribute(name: "color", value: color.value, fileID: fileID, line: line)],
         children: [
           icon([Kit.bannerIcon], fileID, line), Div(children: words, fileID: fileID, line: line),
-        ], fileID: fileID, line: line),
-      refused,
+        ], fileID: fileID, line: line)
     ]
   }
 }

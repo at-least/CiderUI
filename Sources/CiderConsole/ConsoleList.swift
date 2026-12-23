@@ -24,8 +24,7 @@ public struct ConsoleList: FlowPart {
           return Div(
             class: [Kit.listRow], children: words.map { $0 as any Flow } + row.children,
             fileID: row.site.fileID, line: row.site.line)
-        }, fileID: fileID, line: line),
-      rows.flatMap(\.refused),
+        }, fileID: fileID, line: line)
     ]
   }
 
@@ -34,20 +33,16 @@ public struct ConsoleList: FlowPart {
     let detail: Words?
     let children: [any Flow]
     let site: CallSite
-    /// Decision 131: the list writes them in its content.
-    let refused: [KitRefusal]
 
     public init(
       title: String, detail: Words? = nil, children: [any Flow] = [],
       fileID: StaticString = #fileID, line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
-      var refused: [KitRefusal] = []
       self.title = title
-      self.detail = site.optionalLine(detail, named: "ConsoleList.Row detail", refusing: &refused)
+      self.detail = detail?.named("ConsoleList.Row detail", at: site)
       self.children = children
       self.site = site
-      self.refused = refused
     }
   }
 }

@@ -111,8 +111,7 @@ public struct ConsoleTableCell: PhrasingPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    var refused: [KitRefusal] = []
-    let detail = site.optionalLine(detail, named: "ConsoleTableCell detail", refusing: &refused)
+    let detail = detail?.named("ConsoleTableCell detail", at: site)
     var words: [any Phrasing] = []
     if let href {
       // Decision 74: a blank name still links, its words the table's mark for none (decision 97).
@@ -122,6 +121,6 @@ public struct ConsoleTableCell: PhrasingPart {
     } else if !label.isEmpty {
       words.append(label)
     }
-    content = words + site.optionalSpan(Kit.tableDetail, words: detail) + refused
+    content = words + site.optionalSpan(Kit.tableDetail, words: detail)
   }
 }

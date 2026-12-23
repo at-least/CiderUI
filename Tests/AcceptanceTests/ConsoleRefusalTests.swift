@@ -648,62 +648,112 @@ import TypedHTML
   }
 }
 
-struct BlankLineCase: Sendable, CustomTestStringConvertible {
+struct OptionalLineCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
+  /// The start tag of the line's element, or nil where no element takes the words this time.
+  let tag: String?
   /// The part of the words given, and the line it is written on.
   let part: @Sendable (Words?) -> (node: any Node, line: Int)
+
+  /// What is wrong with the part given `words`: each refusal but the one wanted, and the text its line does not hold.
+  func faults(of words: Words, text: String, rule: String) -> [String] {
+    let (node, line) = part(words)
+    let got = written(node)
+    var faults: [String] = []
+    for refusals in [got.checked, got.rendered] {
+      let isTheOne =
+        refusals.count == 1
+        && refusals[0].isAt(#fileID, line, rule: "\(testDescription): \(rule)", value: text)
+      if !isTheOne {
+        faults.append("refused \(refusals), not once on line \(line)")
+      }
+    }
+    let isWritten =
+      if let tag { got.html.contains("\(tag)\(text)</") } else {
+        got.html == written(part(nil).node).html
+      }
+    if !isWritten {
+      faults.append("wrote \(got.html)")
+    }
+    return faults
+  }
 }
 
-@Test(arguments: [
-  BlankLineCase(testDescription: "ConsoleContent detail") {
+private let optionalLines = [
+  OptionalLineCase(
+    testDescription: "ConsoleContent detail", tag: #"<p class="cui-console-header-detail">"#
+  ) {
     (ConsoleContent(title: "Jobs", detail: $0), #line)
   },
-  BlankLineCase(testDescription: "ConsoleSection detail") {
+  OptionalLineCase(
+    testDescription: "ConsoleSection detail", tag: #"<p class="cui-console-header-detail">"#
+  ) {
     (ConsoleSection(title: "Jobs", detail: $0, children: []), #line)
   },
-  BlankLineCase(testDescription: "ConsoleEmptyState detail") {
+  OptionalLineCase(
+    testDescription: "ConsoleEmptyState detail",
+    tag: #"<p class="cui-console-empty-state-detail">"#
+  ) {
     (ConsoleEmptyState(size: .small, title: "No Jobs", detail: $0), #line)
   },
-  BlankLineCase(testDescription: "ConsoleStatus detail") {
+  OptionalLineCase(
+    testDescription: "ConsoleStatus detail", tag: #"<span class="cui-console-status-detail">"#
+  ) {
     (ConsoleStatus(label: "Up", detail: $0, color: .success), #line)
   },
-  BlankLineCase(testDescription: "ConsoleTableCell detail") {
+  OptionalLineCase(
+    testDescription: "ConsoleTableCell detail", tag: #"<span class="cui-console-table-detail">"#
+  ) {
     (ConsoleTableCell(label: "Jobs", detail: $0), #line)
   },
-  BlankLineCase(testDescription: "ConsoleBanner title") {
-    (ConsoleBanner(color: .info, title: $0), #line)
+  OptionalLineCase(
+    testDescription: "ConsoleBanner title", tag: #"<p class="cui-console-banner-title">"#
+  ) {
+    (ConsoleBanner(color: .error, title: $0), #line)
   },
-  BlankLineCase(testDescription: "ConsoleList.Row detail") {
+  OptionalLineCase(
+    testDescription: "ConsoleList.Row detail", tag: #"<span class="cui-console-list-detail">"#
+  ) {
     let (row, line) = (ConsoleList.Row(title: "Jobs", detail: $0), #line)
     return (ConsoleList(rows: [row]), line)
   },
-  BlankLineCase(testDescription: "ConsoleSidebar.Section title") {
+  OptionalLineCase(
+    testDescription: "ConsoleSidebar.Section title",
+    tag: #"<p class="cui-console-sidebar-menu-title">"#
+  ) {
     let item = ConsoleSidebar.Item(label: "Jobs", href: "/jobs")
     let (section, line) = (ConsoleSidebar.Section(title: $0, item: item), #line)
     return (owner(of: section), line)
   },
-  BlankLineCase(testDescription: "ConsoleChart empty") {
+  OptionalLineCase(
+    testDescription: "ConsoleChart empty", tag: #"<p class="cui-console-chart-empty">"#
+  ) {
     (chart(empty: $0, value: 0), #line)
   },
-  BlankLineCase(testDescription: "ConsoleChart empty") {
-    // drawn by no element, as a bar stands above zero
+  OptionalLineCase(testDescription: "ConsoleChart empty", tag: nil) {
+    // a bar stands above zero
     (chart(empty: $0, value: 3), #line)
   },
-])
-func aBlankLiteralOfAnOptionalLineIsRefusedOnceAtTheLineOfWhatTakesItAndDrawsNoLine(
-  _ blank: BlankLineCase
+]
+
+@Test(arguments: optionalLines)
+func anOptionalLineThatInterpolatesBlankWordsKeepsItsOtherWordsAndIsRefusedOnce(
+  _ line: OptionalLineCase
 ) {
-  let literals: [Words] = ["", " "]
-  for (words, value) in zip(literals, ["", " "]) {
-    let (node, line) = blank.part(words)
-    let got = written(node)
-    let rule = "\(blank.testDescription): Words are empty or whitespace"
-    for refusals in [got.checked, got.rendered] {
-      #expect(refusals.count == 1, "\(refusals)")
-      #expect(refusals.first?.isAt(#fileID, line, rule: rule, value: value) == true, "\(refusals)")
-    }
-    #expect(got.html == written(blank.part(nil).node).html, "the words \(value.debugDescription)")
-  }
+  let reason = " "
+  let faults = line.faults(
+    of: "Upload failed: \(Words(reason) ?? "")", text: "Upload failed: ",
+    rule: "Words hold Words that are empty or whitespace")
+  #expect(faults == [])
+}
+
+@Test(arguments: optionalLines)
+func aBlankLiteralOfAnOptionalLineIsRefusedOnceAtTheLineOfWhatTakesItAndWritesItsEmptyElement(
+  _ line: OptionalLineCase
+) {
+  let rule = "Words are empty or whitespace"
+  #expect(line.faults(of: "", text: "", rule: rule) == [])
+  #expect(line.faults(of: " ", text: " ", rule: rule) == [])
 }
 
 @Test func aTableColumnOfNoLabelIsRefusedOnItsLine() {

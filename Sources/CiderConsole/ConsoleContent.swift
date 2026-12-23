@@ -17,8 +17,7 @@ public struct ConsoleContent: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let title = title.named("ConsoleContent title", at: site)
-    var refused: [KitRefusal] = []
-    let detail = site.optionalLine(detail, named: "ConsoleContent detail", refusing: &refused)
+    let detail = detail?.named("ConsoleContent detail", at: site)
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -43,7 +42,7 @@ public struct ConsoleContent: FlowPart {
         fileID: fileID, line: line))
     content = [
       Div(class: [Kit.content], children: outside, fileID: fileID, line: line),
-      (back?.refused ?? []) + refused,
+      back?.refused ?? [],
     ]
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {

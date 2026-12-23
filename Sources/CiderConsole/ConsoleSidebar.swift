@@ -27,7 +27,7 @@ public struct ConsoleSidebar: Sendable {
     let closeAriaLabel = closeAriaLabel.named("ConsoleSidebar closeAriaLabel", at: site)
     let sections = [section] + otherSections
     let items = sections.flatMap(\.items)
-    refused += sections.flatMap(\.refused) + items.flatMap(\.refused)
+    refused += items.flatMap(\.refused)
     site.refuseRepeated(
       items.map(\.href), part: "ConsoleSidebar", items: "items", into: &refused)
     var menu: [any Flow] = []
@@ -89,19 +89,15 @@ public struct ConsoleSidebar: Sendable {
     let title: Words?
     let items: [Item]
     let site: CallSite
-    let refused: [KitRefusal]
 
     public init(
       title: Words? = nil, item: Item, otherItems: [Item] = [], fileID: StaticString = #fileID,
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
-      var refused: [KitRefusal] = []
-      self.title = site.optionalLine(
-        title, named: "ConsoleSidebar.Section title", refusing: &refused)
+      self.title = title?.named("ConsoleSidebar.Section title", at: site)
       self.items = [item] + otherItems
       self.site = site
-      self.refused = refused
     }
   }
 
