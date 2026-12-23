@@ -109,15 +109,20 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 - **A `measure` run ends with FAIL and exit 1**, its record written: `system-ui` off apple.com's cut is the finding (The method), and no reason to stop. A FAIL of `verify` is one.
 
 ```sh
-node reference/tracking/probe.ts run safari measure   # the Mac: safaridriver; Safari's "Allow remote automation" on
-node reference/tracking/probe.ts run ios measure      # the Mac: safaridriver on an iPhone simulator made for the run
-node reference/tracking/probe.ts run chrome measure   # the Mac: the installed Google Chrome
-node reference/tracking/probe.ts run chromium measure # Linux: the control
-node reference/tracking/probe.ts derive               # table.ts
-node reference/tracking/probe.ts run safari verify    # the Mac; and ios, chrome
-node reference/tracking/probe.ts run safari inter     # the Mac; and chrome; chromium, firefox (Playwright's) on Linux
-node reference/tracking/probe.ts tables               # this file's tables
-node reference/tracking/probe.ts analyze safari measure  # a result's analysis again
+node reference/tracking/probe.ts run safari measure    # the Mac: safaridriver; Safari's "Allow remote automation" on
+node reference/tracking/probe.ts run ios measure       # the Mac: safaridriver on an iPhone simulator made for the run
+node reference/tracking/probe.ts run chrome measure    # the Mac: the installed Google Chrome
+node reference/tracking/probe.ts run chromium measure  # Linux: the control
+node reference/tracking/probe.ts derive                # table.ts
+node reference/tracking/probe.ts run safari verify     # the Mac
+node reference/tracking/probe.ts run ios verify        # the Mac
+node reference/tracking/probe.ts run chrome verify     # the Mac
+node reference/tracking/probe.ts run safari inter      # the Mac
+node reference/tracking/probe.ts run chrome inter      # the Mac
+node reference/tracking/probe.ts run chromium inter    # Linux
+node reference/tracking/probe.ts run firefox inter     # Linux: Playwright's Firefox
+node reference/tracking/probe.ts tables                # this file's tables
+node reference/tracking/probe.ts analyze safari measure # a result's analysis again
 ```
 
 A Safari run, the Mac's or the iPhone's, holds the Mac screen's lock as `npm run safari` does (decision 66). The records before 2026-12-11 were read by the Go probe this replaced (in git history at c626a6ab), whose iPhone run took whichever iPhone simulator safaridriver found.

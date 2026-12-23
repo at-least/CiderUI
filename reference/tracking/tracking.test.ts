@@ -136,7 +136,7 @@ test("MEASURED.md's set of dates is its records', in UTC", () => {
   );
 });
 
-test("MEASURED.md's commands stand in order: derive after the measurements it reads and before every verify and inter, tables after derive and each run whose record it reads", () => {
+test("MEASURED.md's commands stand in order: derive after the measurements it reads and before every verify and inter, tables after derive and each run whose record it reads, and each run names the system it is read on", () => {
   const [, running] = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8").split("\n## Running it\n");
   assert.ok(running !== undefined, 'reference/tracking/MEASURED.md has no heading "## Running it", over the commands');
   const steps = [...running.matchAll(/^node reference\/tracking\/probe\.ts ([a-z ]*[a-z])/gm)].map(
@@ -179,6 +179,18 @@ test("MEASURED.md's commands stand in order: derive after the measurements it re
     [],
     `reference/tracking/MEASURED.md's "Running it": ${late.map(({ before, after, why }) => `put each ${before} before the first ${after}, as ${why}`).join("; ")}`,
   );
+  const misnamed = [...running.matchAll(/^node reference\/tracking\/probe\.ts run (\S+) (\S+)(.*)$/gm)].flatMap(
+    ([, browser, mode = "", comment = ""]) => {
+      const named = /^ +# (the Mac|Linux)(?=:|$)/.exec(comment)?.[1];
+      const wanted = systemRefusal(browserOf(browser), modeOf(mode), "darwin") === undefined ? "the Mac" : "Linux";
+      return named === wanted
+        ? []
+        : [
+            `run ${String(browser)} ${mode} ${named === undefined ? "names no system" : `says ${named}`}, where systemRefusal has it read on ${wanted}: write "# ${wanted}" after the command, and ": " before any more`,
+          ];
+    },
+  );
+  assert.deepEqual(misnamed, [], `reference/tracking/MEASURED.md's "Running it": ${misnamed.join("; ")}`);
 });
 
 test("the tables write each size's deltas per weight and browser", () => {
