@@ -7,19 +7,15 @@ let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "Ci
 
 @Test(arguments: libraryModules)
 func theLibraryBreaksNoSourceRule(module: String) throws {
-  let sources = repositoryRoot.appendingPathComponent("Sources/\(module)")
-  let files = try FileManager.default.contentsOfDirectory(atPath: sources.path).filter {
-    $0.hasSuffix(".swift")
-  }
-  #expect(!files.isEmpty, "no Swift file in Sources/\(module)")
+  let paths = try files(under: "Sources/\(module)", suffix: ".swift")
+  #expect(!paths.isEmpty, "no Swift file in Sources/\(module)")
   var findings: [String] = []
-  for file in files.sorted() {
-    let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+  for path in paths {
     // a stylesheet generated from dist/ is the CSS that defines the kit's classes, not a part naming one
-    let isStylesheet = file.hasSuffix("Stylesheet.generated.swift")
-    let mayNameKit = file == "Kit.swift" || isStylesheet
-    findings += libraryFindings(in: source, isKitFile: mayNameKit).map {
-      "Sources/\(module)/\(file):\($0)"
+    let isStylesheet = path.hasSuffix("Stylesheet.generated.swift")
+    let mayNameKit = path == "Sources/\(module)/Kit.swift" || isStylesheet
+    findings += libraryFindings(in: try repositoryFile(path), isKitFile: mayNameKit).map {
+      "\(path):\($0)"
     }
   }
   #expect(findings == [])
@@ -66,11 +62,8 @@ func aCleanShapeIsNotRefused(source: String) {
 @Test func noTokensTextIsComparedWithAMarkOrAKeyword() throws {
   var findings: [String] = []
   for folder in ["Sources", "Tests"] {
-    for file in try files(under: repositoryRoot.appending(path: folder), suffix: ".swift") {
-      let path = file.path.dropFirst(repositoryRoot.path.count + 1)
-      findings += textComparisons(in: try String(contentsOf: file, encoding: .utf8)).map {
-        "\(path):\($0)"
-      }
+    for path in try files(under: folder, suffix: ".swift") {
+      findings += textComparisons(in: try repositoryFile(path)).map { "\(path):\($0)" }
     }
   }
   #expect(findings == [], "\(findings.joined(separator: "\n"))")
@@ -121,4 +114,17 @@ func aComparisonThatNoLiteralPassesForIsNotRefused(line: String) {
 
 @Test func theTextOfAFileThatReadsNoTokenIsNotJudged() {
   #expect(textComparisons(in: #"if field.text == "in" {}"#).map(\.description) == [])
+}
+
+@Test func theFilesUnderAFolderAreItsSubfoldersTooByTheirPathsInOrder() throws {
+  let found = try files(under: "Tests/LintFixture", suffix: ".swift")
+  #expect(found.contains("Tests/LintFixture/Package.swift"), "\(found)")
+  #expect(found.contains("Tests/LintFixture/Sources/Site/Planted.swift"), "\(found)")
+  #expect(found == found.sorted())
+}
+
+@Test func aFolderThatIsNotThereIsRefusedByItsName() {
+  let error = #expect(throws: (any Error).self) { try files(under: "Sources/Gone", suffix: "") }
+  #expect(
+    error.map { "\($0)" } == "no folder Sources/Gone in the repository, whose files are read")
 }

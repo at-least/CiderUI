@@ -4,14 +4,6 @@ import Testing
 
 @testable import generate
 
-@Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
-  let want = try readLucide().source
-  let got = try repositoryFile(lucidePath)
-  // a Bool, so a failure prints the fix and not both files
-  let isFresh = got == want
-  #expect(isFresh, "\(lucidePath) is stale: run swift run generate")
-}
-
 /// The one entry of package-lock.json's `packages` this file reads.
 private struct PackageLock: Decodable {
   struct Packages: Decodable {

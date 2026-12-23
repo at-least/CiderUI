@@ -5,15 +5,6 @@ import Testing
 
 @testable import generate
 
-@Test func theSiteStylesheetIsWhatTheGeneratorWritesNow() throws {
-  let sheet = try #require(stylesheets.first { $0.set == "site" })
-  let css = try repositoryFile(sheet.distPath)
-  let got = try repositoryFile(sheet.generatedPath)
-  // a Bool, so a failure prints the fix and not both stylesheets
-  let isFresh = got == sheet.source(css: css)
-  #expect(isFresh, "\(sheet.generatedPath) is not \(sheet.distPath): run swift run generate")
-}
-
 private let siteSheet = Stylesheet(set: "site", module: "CiderSite", type: "SiteStylesheet")
 
 @Test(arguments: [("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##")])

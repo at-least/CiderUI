@@ -15,15 +15,6 @@ import TypedHTML
     isFresh, "\(ConfirmScript.distPath) is not ConsoleConfirmDialog.script: run npm run generate")
 }
 
-/// Decision 135.
-@Test func theConfirmScriptIsWhatTheGeneratorWritesNow() throws {
-  let js = try repositoryFile(ConfirmScript.distPath)
-  let isFresh = try repositoryFile(ConfirmScript.generatedPath) == ConfirmScript.source(js: js)
-  #expect(
-    isFresh,
-    "\(ConfirmScript.generatedPath) is not \(ConfirmScript.distPath): run swift run generate")
-}
-
 /// Decision 135: the script finds what the dialog writes by the names the dialog writes them with.
 @Test func theConfirmScriptReadsEachNameTheDialogAndTheConfirmWrite() {
   let html = ConsoleConfirmDialog(cancel: "Cancel").markup.map { $0.render().html }.joined()

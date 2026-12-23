@@ -1,8 +1,6 @@
 import Foundation
 import Repository
 
-let fontsPath = "Sources/CiderFonts/Font.generated.swift"
-
 struct FontFace {
   let name: String
   let bytes: Data

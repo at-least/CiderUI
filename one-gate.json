@@ -140,8 +140,7 @@
             "Package.swift",
             "Package.resolved",
             "typedhtml-lint.txt",
-            "dist/site.css",
-            "dist/console.css",
+            "dist",
             "fonts",
             "package-lock.json"
           ]

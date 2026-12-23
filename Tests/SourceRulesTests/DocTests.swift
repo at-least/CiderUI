@@ -3,39 +3,29 @@ import Repository
 import SourceRules
 import Testing
 
-private func read(_ url: URL) throws -> String {
-  try String(contentsOf: url, encoding: .utf8)
-}
-
-private func isRefusals(_ file: URL) -> Bool {
-  file.path.contains(#/\/Sources\/Cider(?:Site|Console)\/Refusals\./#)
+private func isRefusals(_ path: String) -> Bool {
+  path.contains(#/^Sources\/Cider(?:Site|Console)\/Refusals\./#)
 }
 
 private func readSwiftNames() throws -> SwiftNames {
-  let folders = [
-    repositoryRoot.appendingPathComponent("Sources"),
-    repositoryRoot.appendingPathComponent("Tests"),
-    repositoryRoot.appendingPathComponent(".build/checkouts/typed-html/Sources"),
-  ]
   // the compile-fail snippets and the sets' refusals hold names that do not compile, so a removed one would stay found
-  let sources = try folders.flatMap {
+  let sources = try ["Sources", "Tests", ".build/checkouts/typed-html/Sources"].flatMap {
     try files(under: $0, suffix: ".swift").filter {
-      !$0.path.contains("/CompileFail/") && !isRefusals($0)
-    }.map(read)
+      !$0.contains("/CompileFail/") && !isRefusals($0)
+    }.map(repositoryFile)
   }
-  return try SwiftNames(
-    sources: sources + [read(repositoryRoot.appendingPathComponent("Package.swift"))])
+  return try SwiftNames(sources: sources + [repositoryFile("Package.swift")])
 }
 
 /// Decision 100.
 private func readOtherNames() throws -> OtherNames {
-  let typeScript = try files(under: repositoryRoot, suffix: ".ts").map {
-    try read($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
+  let typeScript = try files(under: "", suffix: ".ts").map {
+    try repositoryFile($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
   }
-  let stylesheets = try files(under: repositoryRoot, suffix: ".css").filter {
-    !$0.path.contains("/dist/")
+  let stylesheets = try files(under: "", suffix: ".css").filter {
+    !$0.hasPrefix("dist/")
   }
-  .map { try read($0).replacing(#/\/\*(?s:.*?)\*\//#, with: "") }
+  .map { try repositoryFile($0).replacing(#/\/\*(?s:.*?)\*\//#, with: "") }
   return OtherNames(
     typeScriptWords: Set(
       typeScript.flatMap { $0.matches(of: #/[A-Za-z_$][A-Za-z0-9_$]*/#).map { String($0.output) } }),
@@ -54,23 +44,19 @@ private func readOtherNames() throws -> OtherNames {
       }),
     rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: repositoryRoot.path)),
     refused: SwiftNames(
-      sources: try files(
-        under: repositoryRoot.appendingPathComponent("Sources"), suffix: ".swift"
-      )
-      .filter(isRefusals).map(read)))
+      sources: try files(under: "Sources", suffix: ".swift").filter(isRefusals)
+        .map(repositoryFile)))
 }
 
 func documents() throws -> [String] {
   try ["DESIGN.md", "README.md", "AGENTS.md"]
-    + files(under: repositoryRoot.appendingPathComponent(".claude/rules"), suffix: ".md").map {
-      String($0.path.dropFirst(repositoryRoot.path.count + 1))
-    }
+    + files(under: ".claude/rules", suffix: ".md")
 }
 
 @Test(arguments: try documents())
 func everyNameADocumentCitesExists(document: String) throws {
   let other = try readOtherNames()
-  let text = try read(repositoryRoot.appendingPathComponent(document))
+  let text = try repositoryFile(document)
   let stale = try staleNames(in: text, swift: readSwiftNames(), other: other)
   #expect(
     stale.map(\.description) == [],
@@ -222,9 +208,8 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
 }
 
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
-  let sources = try files(
-    under: repositoryRoot.appendingPathComponent("Sources/CiderConsole"), suffix: ".swift")
-  let names = try sources.flatMap { try publicTypes(in: read($0)) }
+  let sources = try files(under: "Sources/CiderConsole", suffix: ".swift")
+  let names = try sources.flatMap { try publicTypes(in: repositoryFile($0)) }
   #expect(names.count > 20, "read \(names)")
   #expect(names.filter { !$0.hasPrefix("Console") } == [])
 }
@@ -258,7 +243,7 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
 /// Decision 77: a minor version of TypedHTML's may refuse what the last one took, and its lint judges this kit's sources
 /// in a site's checkout, so an open range breaks the builds of sites on a kit already tagged.
 @Test func theKitTakesNoMinorVersionOfTypedHTMLItWasNotMadeFor() throws {
-  let manifest = try read(repositoryRoot.appendingPathComponent("Package.swift"))
+  let manifest = try repositoryFile("Package.swift")
   #expect(
     manifest.contains(#/typed-html\.git", \.upToNextMinor\(from: "[0-9.]+"\)\)/#),
     "Package.swift's range for TypedHTML goes past its next minor version: write .upToNextMinor(from: \"<version>\")"
@@ -292,7 +277,7 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
 
 /// Decision 99.
 @Test func aTargetNoProductHoldsHasTheTypeCheckersBackstop() throws {
-  let manifest = try read(repositoryRoot.appendingPathComponent("Package.swift"))
+  let manifest = try repositoryFile("Package.swift")
   #expect(
     targetsWithoutBackstop(manifest: manifest) == [],
     "Package.swift: no product holds these targets: write swiftSettings: gated in each")

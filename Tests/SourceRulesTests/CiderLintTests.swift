@@ -230,25 +230,21 @@ private func kitStrings(in source: String) -> [KitString] {
 }
 
 private func publicTypes(ofModule module: String) throws -> Set<String> {
-  let folder = repositoryRoot.appendingPathComponent("Sources/\(module)")
-  return try Set(
-    FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }
-      .flatMap {
-        publicTypes(in: try String(contentsOf: folder.appendingPathComponent($0), encoding: .utf8))
-      })
+  Set(
+    try files(under: "Sources/\(module)", suffix: ".swift").flatMap {
+      publicTypes(in: try repositoryFile($0))
+    })
 }
 
 /// A support file (Skip.swift, Support.swift) writes for several parts, so it is not counted.
 private func writers(ofModule module: String, publicTypes: Set<String>) throws -> [String: Set<
   String
 >] {
-  let folder = repositoryRoot.appendingPathComponent("Sources/\(module)")
   var writers: [String: Set<String>] = [:]
-  for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
-    let part = String(file.dropLast(".swift".count))
-    guard file.hasSuffix(".swift"), publicTypes.contains(part) else { continue }
-    let source = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
-    for constant in kitConstants(in: source) {
+  for path in try files(under: "Sources/\(module)", suffix: ".swift") {
+    let part = String(path.split(separator: "/").last?.dropLast(".swift".count) ?? "")
+    guard publicTypes.contains(part) else { continue }
+    for constant in kitConstants(in: try repositoryFile(path)) {
       writers[constant, default: []].insert(part)
     }
   }

@@ -401,18 +401,9 @@ func sourcesPath(of module: String) -> String {
 
 /// Not `Refusals.swift`: its unavailable inits are no part's.
 func readPartFiles(of module: String) throws -> [SourceFile] {
-  let folder = sourcesPath(of: module)
-  return try FileManager.default.contentsOfDirectory(
-    atPath: repositoryRoot.appending(path: folder).path
-  )
-  .filter {
-    $0.hasSuffix(".swift") && !$0.hasSuffix(".generated.swift") && $0 != "Refusals.swift"
-  }.sorted()
-  .map { name in
-    let path = folder + "/" + name
-    return SourceFile(
-      path: path, text: try repositoryFile(path))
-  }
+  try files(under: sourcesPath(of: module), suffix: ".swift")
+    .filter { !$0.hasSuffix(".generated.swift") && !$0.hasSuffix("/Refusals.swift") }
+    .map { SourceFile(path: $0, text: try repositoryFile($0)) }
 }
 
 struct PartInit {

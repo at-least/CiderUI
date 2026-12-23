@@ -4,19 +4,6 @@ import Testing
 
 @testable import generate
 
-@Test(arguments: refusals.map(\.module))
-func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
-  let refusal = try #require(refusals.first { $0.module == module })
-  let got = try repositoryFile(refusal.generatedPath)
-  // a Bool, so a failure prints the fix and not both files
-  let isFresh =
-    try got == refusal.source(files: readPartFiles(of: refusal.module))
-  #expect(
-    isFresh,
-    "\(refusal.generatedPath) is stale: run swift run generate (in a new checkout after npm ci and npm run dist)"
-  )
-}
-
 @Test func anInitIsReadWithItsTypesPathAndEachParameter() throws {
   var types: Set<String> = []
   let inits = try partInits(

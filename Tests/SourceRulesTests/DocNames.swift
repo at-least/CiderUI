@@ -2,29 +2,6 @@ import Foundation
 import Repository
 import SourceRules
 
-struct MissingFolder: Error, CustomStringConvertible {
-  let folder: URL
-  var description: String { "no folder \(folder.path): the test reads its files" }
-}
-
-func files(under folder: URL, suffix: String) throws -> [URL] {
-  let skipped: Set<String> = [".build", "node_modules", ".git", ".claude"]
-  var found: [URL] = []
-  // attributesOfItem, not fileExists(atPath:isDirectory:), whose pointer argument is unsafe (decision 134).
-  let attributes = try? FileManager.default.attributesOfItem(atPath: folder.path)
-  guard attributes?[.type] as? FileAttributeType == .typeDirectory,
-    let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
-  else { throw MissingFolder(folder: folder) }
-  while let url = walk.nextObject() as? URL {
-    if skipped.contains(url.lastPathComponent) {
-      walk.skipDescendants()
-    } else if url.lastPathComponent.hasSuffix(suffix) {
-      found.append(url)
-    }
-  }
-  return found.sorted { $0.path < $1.path }
-}
-
 /// `fileID` and `line` are left out of the labels, as the documents leave them out.
 struct SwiftNames {
   var words: Set<String> = []

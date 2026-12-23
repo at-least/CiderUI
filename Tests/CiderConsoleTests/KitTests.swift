@@ -36,14 +36,13 @@ import TypedHTML
 @Test func onlyConsoleContentWritesAnH1() throws {
   var writers: [String] = []
   for module in ["CiderConsole", "CiderKit"] {
-    let folder = repositoryRoot.appending(path: "Sources/\(module)")
-    for file in try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() {
-      let source = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
-      if source.contains(/\bH1\s*[(.]/) { writers.append("\(module)/\(file)") }
+    for path in try files(under: "Sources/\(module)", suffix: ".swift")
+    where try repositoryFile(path).contains(/\bH1\s*[(.]/) {
+      writers.append(path)
     }
   }
   #expect(
-    writers == ["CiderConsole/ConsoleContent.swift"],
+    writers == ["Sources/CiderConsole/ConsoleContent.swift"],
     "write a heading below the page's title as an H2 or lower")
 }
 

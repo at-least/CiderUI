@@ -166,15 +166,11 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
   )
   let packageAccess = packageAccessRefusal(manifest: manifest)
   #expect(packageAccess == nil, "\(packageAccess ?? "")")
-  let folder = repositoryRoot.appendingPathComponent("Tests/AcceptanceTests")
-  let sources = try files(under: folder, suffix: ".swift")
+  let sources = try files(under: "Tests/AcceptanceTests", suffix: ".swift")
   #expect(!sources.isEmpty, "no Swift file in Tests/AcceptanceTests")
   var refused: [String] = []
-  for file in sources {
-    let source = try String(contentsOf: file, encoding: .utf8)
-    refused += refusedImports(in: source).map {
-      "Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
-    }
+  for path in sources {
+    refused += refusedImports(in: try repositoryFile(path)).map { "\(path):\($0)" }
   }
   #expect(
     refused == [],

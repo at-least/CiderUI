@@ -5,13 +5,6 @@ import Testing
 @testable import CiderFonts
 @testable import generate
 
-@Test func theFontsAreWhatTheGeneratorWritesNow() throws {
-  let got = try repositoryFile(fontsPath)
-  // a Bool, so a failure prints the fix and not both sources
-  let isFresh = try got == fontsSource(faces: readFonts())
-  #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
-}
-
 @Test(arguments: [
   ("YWJj", [0x61, 0x62, 0x63]), ("YQ==", [0x61]), ("YWI=", [0x61, 0x62]), ("+/8=", [0xfb, 0xff]),
 ])
