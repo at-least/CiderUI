@@ -12,11 +12,23 @@ import Testing
   #expect(isFresh, "\(lucidePath) is stale: run swift run generate")
 }
 
+/// The one entry of package-lock.json's `packages` this file reads.
+private struct PackageLock: Decodable {
+  struct Packages: Decodable {
+    let lucide: PackageVersion
+
+    enum CodingKeys: String, CodingKey {
+      case lucide = "node_modules/lucide-static"
+    }
+  }
+
+  let packages: Packages
+}
+
 @Test func theIconsAreOfTheLucideStaticPackageLockPins() throws {
-  let lock = try JSONSerialization.jsonObject(with: Data(repositoryFile("package-lock.json").utf8))
-  let packages = try #require((lock as? [String: Any])?["packages"] as? [String: Any])
-  let pinned = try #require(packages["node_modules/lucide-static"] as? [String: Any])
-  #expect(try readLucide().version == pinned["version"] as? String)
+  let lock = try JSONDecoder().decode(
+    PackageLock.self, from: Data(repositoryFile("package-lock.json").utf8))
+  #expect(try readLucide().version == lock.packages.lucide.version)
 }
 
 /// Decision 88.
@@ -49,9 +61,11 @@ import Testing
   #expect(icons.map(\.swiftName) == ["`repeat`"])
 }
 
-@Test func aStringsEscapesAreReadAsJSONWritesThem() throws {
-  let icons = try lucideIcons(#"{"a": [["path", {"d": "M0\u00e9\/"}]]}"#)
-  #expect(icons.flatMap(\.shapes).map(\.call) == [#"Path(d: "M0é/", fileID: fileID, line: line)"#])
+@Test func theIconsAreInTheOrderOfTheirNames() throws {
+  let icons = try lucideIcons(
+    #"{"b": [["path", {"d": "M0"}]], "a-1": [["path", {"d": "M0"}]], "a": [["path", {"d": "M0"}]]}"#
+  )
+  #expect(icons.map(\.name) == ["a", "a-1", "b"])
 }
 
 @Test(arguments: [
@@ -85,13 +99,33 @@ import Testing
   ),
   (
     #"{"a": [["path", {"d": "M0"}]]} x"#,
-    "icon-nodes.json at byte 31: text after the value"
+    "icon-nodes.json is not JSON: install it again with npm ci"
   ),
+  (#"[["path", {"d": "M0"}]]"#, "icon-nodes.json is not an object of icons"),
+  (#"{"a": {"path": "M0"}}"#, "a: icon-nodes.json holds no list of elements for it"),
+  (#"{"a": null}"#, "a: icon-nodes.json holds no list of elements for it"),
+  (
+    #"{"b": [["path", {"d": "M0"}], ["path"]]}"#,
+    "b: element 2 in icon-nodes.json is not [tag, {attributes}]"
+  ),
+  (
+    #"{"a": [["path", {"d": "M0"}, "M1"]]}"#,
+    "a: element 1 in icon-nodes.json is not [tag, {attributes}]"
+  ),
+  (#"{"a": ["path"]}"#, "a: element 1 in icon-nodes.json is not [tag, {attributes}]"),
+  (#"{"a": [["circle", {"r": 1}]]}"#, "a: element 1's r in icon-nodes.json is not a string"),
   (
     #"{"a": [["path", {"d": "M0\nL1"}]]}"#, "a: <path>'s d \"M0\nL1\" is not a value its type takes"
   ),
   (
     #"{"a": [["path", {"d": "M0\rL1"}]]}"#, "a: <path>'s d \"M0\rL1\" is not a value its type takes"
+  ),
+  (
+    #"{"a": [["path", {"d": "M0\r\nL1"}]]}"#,
+    "a: <path>'s d \"M0\r\nL1\" is not a value its type takes"
+  ),
+  (
+    #"{"a": [["path", {"d": "M0\b"}]]}"#, "a: <path>'s d \"M0\u{8}\" is not a value its type takes"
   ),
 ])
 func theGeneratorRefusesWhatItCannotWrite(json: String, want: String) {

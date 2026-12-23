@@ -100,61 +100,78 @@ func readLucide() throws -> LucideSpec {
   guard FileManager.default.fileExists(atPath: package + "icon-nodes.json") else {
     throw SpecError(description: "node_modules/lucide-static is not installed: run npm ci")
   }
-  let manifest = try String(contentsOfFile: package + "package.json", encoding: .utf8)
-  let json = try String(contentsOfFile: package + "icon-nodes.json", encoding: .utf8)
-  guard
-    let fields = try JSONSerialization.jsonObject(with: Data(manifest.utf8)) as? [String: Any],
-    let version = fields["version"] as? String
-  else {
+  let icons = try String(contentsOfFile: package + "icon-nodes.json", encoding: .utf8)
+  let manifest = try Data(contentsOf: URL(fileURLWithPath: package + "package.json"))
+  let version: String
+  do {
+    version = try JSONDecoder().decode(PackageVersion.self, from: manifest).version
+  } catch is DecodingError {
     throw SpecError(description: "node_modules/lucide-static/package.json names no version")
   }
-  return LucideSpec(version: version, icons: try lucideIcons(json))
+  return LucideSpec(version: version, icons: try lucideIcons(icons))
+}
+
+/// Of a package.json, or of a package's entry in package-lock.json.
+struct PackageVersion: Decodable {
+  let version: String
+}
+
+/// An element of an icon in icon-nodes.json: `["path", {"d": "M0 0"}]`.
+private struct IconNode: Decodable {
+  let tag: String
+  let attributes: [String: String]
+
+  init(from decoder: any Decoder) throws {
+    var pair = try decoder.unkeyedContainer()
+    tag = try pair.decode(String.self)
+    attributes = try pair.decode([String: String].self)
+    guard pair.isAtEnd else {
+      throw DecodingError.dataCorruptedError(
+        in: pair, debugDescription: "more than a tag and its attributes")
+    }
+  }
+}
+
+private func iconNodes(_ json: String) throws -> [String: [IconNode]] {
+  do {
+    return try JSONDecoder().decode([String: [IconNode]].self, from: Data(json.utf8))
+  } catch DecodingError.dataCorrupted(let context) where context.codingPath.isEmpty {
+    throw SpecError(description: "icon-nodes.json is not JSON: install it again with npm ci")
+  } catch DecodingError.typeMismatch(_, let context), DecodingError.valueNotFound(_, let context),
+    DecodingError.keyNotFound(_, let context), DecodingError.dataCorrupted(let context)
+  {
+    throw misshapen(context)
+  }
+}
+
+/// The icon's name is in a `DecodingError`'s `codingPath` alone: the name, the element's place, then 0 for its tag or 1
+/// for its attributes, then the attribute.
+private func misshapen(_ context: DecodingError.Context) -> SpecError {
+  let path = context.codingPath
+  guard let name = path.first?.stringValue else {
+    return SpecError(description: "icon-nodes.json is not an object of icons")
+  }
+  guard let place = path.dropFirst().first?.intValue else {
+    return SpecError(description: "\(name): icon-nodes.json holds no list of elements for it")
+  }
+  if let attribute = path.dropFirst(3).first?.stringValue {
+    return SpecError(
+      description: "\(name): element \(place + 1)'s \(attribute) in icon-nodes.json is not a string"
+    )
+  }
+  return SpecError(
+    description: "\(name): element \(place + 1) in icon-nodes.json is not [tag, {attributes}]")
 }
 
 func lucideIcons(_ json: String) throws -> [LucideIcon] {
-  var parser = JSONParser(bytes: Array(json.utf8))
-  guard case .object(let entries) = try parser.document() else {
-    throw SpecError(description: "icon-nodes.json is not an object of icons")
-  }
   var icons: [LucideIcon] = []
   var seen: [String: String] = [:]
-  for (name, nodes) in entries {
+  for (name, nodes) in try iconNodes(json).sorted(by: { $0.key < $1.key }) {
     guard isLucideName(name) else {
       throw SpecError(description: "\(name): not a Lucide name a Swift identifier can carry")
     }
-    guard case .array(let elements) = nodes, !elements.isEmpty else {
-      throw SpecError(description: "\(name): no elements")
-    }
-    var shapes: [LucideShape] = []
-    for element in elements {
-      guard case .array(let pair) = element, pair.count == 2, case .string(let tag) = pair[0],
-        case .object(let attributes) = pair[1]
-      else {
-        throw SpecError(description: "\(name): an element is not [tag, {attributes}]")
-      }
-      guard let typed = lucideElements[tag] else {
-        throw SpecError(description: "\(name): <\(tag)> is no element of TypedHTML's SVG subset")
-      }
-      var given: [String: String] = [:]
-      for (key, value) in attributes {
-        guard case .string(let text) = value, typed.attributes.contains(where: { $0.0 == key })
-        else {
-          throw SpecError(description: "\(name): <\(tag)>'s \(key) is not an attribute it types")
-        }
-        given[key] = text
-      }
-      var arguments: [(label: String, value: String)] = []
-      for (key, kind) in typed.attributes {
-        guard let text = given[key] else { continue }
-        guard let value = swiftValue(text, as: kind) else {
-          throw SpecError(
-            description: "\(name): <\(tag)>'s \(key) \"\(text)\" is not a value its type takes")
-        }
-        arguments.append((key, value))
-      }
-      shapes.append(LucideShape(type: typed.type, arguments: arguments))
-    }
-    let icon = LucideIcon(name: name, shapes: shapes)
+    guard !nodes.isEmpty else { throw SpecError(description: "\(name): no elements") }
+    let icon = LucideIcon(name: name, shapes: try nodes.map { try lucideShape($0, of: name) })
     if let other = seen[icon.swiftName] {
       throw SpecError(description: "\(name) and \(other) are both Lucide.\(icon.swiftName)")
     }
@@ -162,6 +179,28 @@ func lucideIcons(_ json: String) throws -> [LucideIcon] {
     icons.append(icon)
   }
   return icons
+}
+
+private func lucideShape(_ node: IconNode, of name: String) throws -> LucideShape {
+  let tag = node.tag
+  guard let typed = lucideElements[tag] else {
+    throw SpecError(description: "\(name): <\(tag)> is no element of TypedHTML's SVG subset")
+  }
+  if let key = node.attributes.keys.sorted().first(where: { key in
+    !typed.attributes.contains { $0.0 == key }
+  }) {
+    throw SpecError(description: "\(name): <\(tag)>'s \(key) is not an attribute it types")
+  }
+  var arguments: [(label: String, value: String)] = []
+  for (key, kind) in typed.attributes {
+    guard let text = node.attributes[key] else { continue }
+    guard let value = swiftValue(text, as: kind) else {
+      throw SpecError(
+        description: "\(name): <\(tag)>'s \(key) \"\(text)\" is not a value its type takes")
+    }
+    arguments.append((key, value))
+  }
+  return LucideShape(type: typed.type, arguments: arguments)
 }
 
 func isLucideName(_ name: String) -> Bool {
@@ -186,130 +225,15 @@ func swiftValue(_ text: String, as kind: LucideValue) -> String? {
   case .length:
     return swiftValue(text, as: .number).map { ".number(\($0))" }
   case .string:
-    return text.contains(where: { "\"\\#\n\r".contains($0) }) ? nil : "\"\(text)\""
+    // by scalars, as "\r\n" is one Character; a tab is the one control character a Swift literal holds as it is
+    return text.unicodeScalars.contains {
+      "\"\\#".unicodeScalars.contains($0) || $0 != "\t" && $0.properties.generalCategory == .control
+    } ? nil : "\"\(text)\""
   case .paint:
     switch text {
     case "currentColor": return ".currentColor"
     case "none": return ".noPaint"
     default: return nil
     }
-  }
-}
-
-/// Members in file order, which Foundation's reader sorts.
-indirect enum JSON {
-  case string(String)
-  case array([JSON])
-  case object([(String, JSON)])
-}
-
-struct JSONParser {
-  let bytes: [UInt8]
-  var position = 0
-
-  init(bytes: [UInt8]) {
-    self.bytes = bytes
-  }
-
-  mutating func document() throws -> JSON {
-    let value = try self.value()
-    skipSpace()
-    guard position == bytes.count else { throw error("text after the value") }
-    return value
-  }
-
-  private mutating func value() throws -> JSON {
-    skipSpace()
-    guard position < bytes.count else { throw error("the text ends where a value belongs") }
-    switch bytes[position] {
-    case UInt8(ascii: "\""): return .string(try string())
-    case UInt8(ascii: "["):
-      position += 1
-      var items: [JSON] = []
-      skipSpace()
-      if consume(UInt8(ascii: "]")) { return .array(items) }
-      repeat {
-        items.append(try value())
-        skipSpace()
-      } while consume(UInt8(ascii: ","))
-      try expect(UInt8(ascii: "]"))
-      return .array(items)
-    case UInt8(ascii: "{"):
-      position += 1
-      var members: [(String, JSON)] = []
-      skipSpace()
-      if consume(UInt8(ascii: "}")) { return .object(members) }
-      repeat {
-        skipSpace()
-        let key = try string()
-        skipSpace()
-        try expect(UInt8(ascii: ":"))
-        members.append((key, try value()))
-        skipSpace()
-      } while consume(UInt8(ascii: ","))
-      try expect(UInt8(ascii: "}"))
-      return .object(members)
-    default:
-      throw error("a value other than a string, an array or an object")
-    }
-  }
-
-  private mutating func string() throws -> String {
-    try expect(UInt8(ascii: "\""))
-    var out: [UInt8] = []
-    while position < bytes.count {
-      let byte = bytes[position]
-      position += 1
-      switch byte {
-      case UInt8(ascii: "\""):
-        return String(decoding: out, as: UTF8.self)
-      case UInt8(ascii: "\\"):
-        guard position < bytes.count else { break }
-        let escaped = bytes[position]
-        position += 1
-        switch escaped {
-        case UInt8(ascii: "n"): out.append(0x0A)
-        case UInt8(ascii: "t"): out.append(0x09)
-        case UInt8(ascii: "r"): out.append(0x0D)
-        case UInt8(ascii: "u"):
-          guard position + 4 <= bytes.count,
-            let scalar = UInt32(
-              String(decoding: bytes[position..<position + 4], as: UTF8.self), radix: 16
-            )
-            .flatMap(Unicode.Scalar.init)
-          else { throw error("a \\u escape of no scalar") }
-          position += 4
-          out += Array(String(Character(scalar)).utf8)
-        default: out.append(escaped)
-        }
-      default:
-        out.append(byte)
-      }
-    }
-    throw error("an unterminated string")
-  }
-
-  private mutating func skipSpace() {
-    while position < bytes.count, [0x20, 0x0A, 0x0D, 0x09].contains(bytes[position]) {
-      position += 1
-    }
-  }
-
-  private func isNext(_ byte: UInt8) -> Bool {
-    position < bytes.count && bytes[position] == byte
-  }
-
-  private mutating func consume(_ byte: UInt8) -> Bool {
-    guard isNext(byte) else { return false }
-    position += 1
-    return true
-  }
-
-  private mutating func expect(_ byte: UInt8) throws {
-    guard consume(byte) else { throw error("\(Character(Unicode.Scalar(byte))) expected") }
-  }
-
-  private func error(_ what: String) -> SpecError {
-    SpecError(description: "icon-nodes.json at byte \(position): \(what)")
   }
 }

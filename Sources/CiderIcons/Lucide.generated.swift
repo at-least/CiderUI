@@ -112,6 +112,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func alarmClock(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 13, r: 8, fileID: fileID, line: line),
+        Path(d: "M12 9v4l2 2", fileID: fileID, line: line),
+        Path(d: "M5 3 2 6", fileID: fileID, line: line),
+        Path(d: "m22 6-3-3", fileID: fileID, line: line),
+        Path(d: "M6.38 18.7 4 21", fileID: fileID, line: line),
+        Path(d: "M17.64 18.67 20 21", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func alarmClockCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -173,22 +189,6 @@ extension Lucide {
         Path(d: "M17.64 18.67 20 21", fileID: fileID, line: line),
         Path(d: "M12 10v6", fileID: fileID, line: line),
         Path(d: "M9 13h6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func alarmClock(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 13, r: 8, fileID: fileID, line: line),
-        Path(d: "M12 9v4l2 2", fileID: fileID, line: line),
-        Path(d: "M5 3 2 6", fileID: fileID, line: line),
-        Path(d: "m22 6-3-3", fileID: fileID, line: line),
-        Path(d: "M6.38 18.7 4 21", fileID: fileID, line: line),
-        Path(d: "M17.64 18.67 20 21", fileID: fileID, line: line),
       ])
   }
 
@@ -641,20 +641,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func appWindowMac(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
-        Path(d: "M6 8h.01", fileID: fileID, line: line),
-        Path(d: "M10 8h.01", fileID: fileID, line: line),
-        Path(d: "M14 8h.01", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func appWindow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -669,6 +655,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func appWindowMac(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
+        Path(d: "M6 8h.01", fileID: fileID, line: line),
+        Path(d: "M10 8h.01", fileID: fileID, line: line),
+        Path(d: "M14 8h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func apple(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -677,6 +677,19 @@ extension Lucide {
       shapes: [
         Path(d: "M12 6.528V3a1 1 0 0 1 1-1h0", fileID: fileID, line: line),
         Path(d: "M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func archive(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 3, width: 20, height: 5, rx: 1, fileID: fileID, line: line),
+        Path(d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", fileID: fileID, line: line),
+        Path(d: "M10 12h4", fileID: fileID, line: line),
       ])
   }
 
@@ -710,19 +723,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func archive(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 2, y: 3, width: 20, height: 5, rx: 1, fileID: fileID, line: line),
-        Path(d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", fileID: fileID, line: line),
-        Path(d: "M10 12h4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func armchair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -750,6 +750,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func arrowBigDown(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 0 1 1h3.293a.707.707 0 0 1 .5 1.207l-7.086 7.086a1 1 0 0 1-1.414 0l-7.086-7.086a.707.707 0 0 1 .5-1.207H8a1 1 0 0 0 1-1z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func arrowBigDownDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -762,13 +773,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowBigDown(
+  public static func arrowBigLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 0 1 1h3.293a.707.707 0 0 1 .5 1.207l-7.086 7.086a1 1 0 0 1-1.414 0l-7.086-7.086a.707.707 0 0 1 .5-1.207H8a1 1 0 0 0 1-1z", fileID: fileID, line: line),
+        Path(d: "M10.793 19.793a.707.707 0 0 0 1.207-.5V16a1 1 0 0 1 1-1h6a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-6a1 1 0 0 1-1-1V4.707a.707.707 0 0 0-1.207-.5l-6.94 6.94a1.207 1.207 0 0 0 0 1.707z", fileID: fileID, line: line),
       ])
   }
 
@@ -785,13 +796,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowBigLeft(
+  public static func arrowBigRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10.793 19.793a.707.707 0 0 0 1.207-.5V16a1 1 0 0 1 1-1h6a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-6a1 1 0 0 1-1-1V4.707a.707.707 0 0 0-1.207-.5l-6.94 6.94a1.207 1.207 0 0 0 0 1.707z", fileID: fileID, line: line),
+        Path(d: "M13.207 19.793a.707.707 0 0 1-1.207-.5V16a1 1 0 0 0-1-1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h6a1 1 0 0 0 1-1V4.707a.707.707 0 0 1 1.207-.5l6.94 6.94a1.207 1.207 0 0 1 0 1.707z", fileID: fileID, line: line),
       ])
   }
 
@@ -808,13 +819,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowBigRight(
+  public static func arrowBigUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M13.207 19.793a.707.707 0 0 1-1.207-.5V16a1 1 0 0 0-1-1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h6a1 1 0 0 0 1-1V4.707a.707.707 0 0 1 1.207-.5l6.94 6.94a1.207 1.207 0 0 1 0 1.707z", fileID: fileID, line: line),
+        Path(d: "M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z", fileID: fileID, line: line),
       ])
   }
 
@@ -831,13 +842,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowBigUp(
+  public static func arrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z", fileID: fileID, line: line),
+        Path(d: "M12 5v14", fileID: fileID, line: line),
+        Path(d: "m19 12-7 7-7-7", fileID: fileID, line: line),
       ])
   }
 
@@ -1009,14 +1021,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowDown(
+  public static func arrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 5v14", fileID: fileID, line: line),
-        Path(d: "m19 12-7 7-7-7", fileID: fileID, line: line),
+        Path(d: "m12 19-7-7 7-7", fileID: fileID, line: line),
+        Path(d: "M19 12H5", fileID: fileID, line: line),
       ])
   }
 
@@ -1061,14 +1073,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowLeft(
+  public static func arrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m12 19-7-7 7-7", fileID: fileID, line: line),
-        Path(d: "M19 12H5", fileID: fileID, line: line),
+        Path(d: "M5 12h14", fileID: fileID, line: line),
+        Path(d: "m12 5 7 7-7 7", fileID: fileID, line: line),
       ])
   }
 
@@ -1113,14 +1125,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowRight(
+  public static func arrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M5 12h14", fileID: fileID, line: line),
-        Path(d: "m12 5 7 7-7 7", fileID: fileID, line: line),
+        Path(d: "m5 12 7-7 7 7", fileID: fileID, line: line),
+        Path(d: "M12 19V5", fileID: fileID, line: line),
       ])
   }
 
@@ -1292,18 +1304,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func arrowUp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m5 12 7-7 7 7", fileID: fileID, line: line),
-        Path(d: "M12 19V5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func arrowsUpFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1368,6 +1368,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func audioLines(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 10v3", fileID: fileID, line: line),
+        Path(d: "M6 6v11", fileID: fileID, line: line),
+        Path(d: "M10 3v18", fileID: fileID, line: line),
+        Path(d: "M14 8v7", fileID: fileID, line: line),
+        Path(d: "M18 5v13", fileID: fileID, line: line),
+        Path(d: "M22 10v3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func audioLinesOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1401,22 +1417,6 @@ extension Lucide {
         Path(d: "M22 10v3", fileID: fileID, line: line),
         Path(d: "m22 17-5 5", fileID: fileID, line: line),
         Path(d: "M6 6v11", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func audioLines(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 10v3", fileID: fileID, line: line),
-        Path(d: "M6 6v11", fileID: fileID, line: line),
-        Path(d: "M10 3v18", fileID: fileID, line: line),
-        Path(d: "M14 8v7", fileID: fileID, line: line),
-        Path(d: "M18 5v13", fileID: fileID, line: line),
-        Path(d: "M22 10v3", fileID: fileID, line: line),
       ])
   }
 
@@ -1519,6 +1519,17 @@ extension Lucide {
       shapes: [
         Path(d: "M2.795 16.804c-.789-.79-1.09-2.018-.442-2.928 1.933-2.713 4.414-1.05 6.145-5.378 1.868-4.67 4.608-2.366 6.592-6.107.218-.412.78-.53 1.11-.2l5.005 5.005c.789.79 1.09 2.018.442 2.928-1.933 2.713-4.414 1.05-6.145 5.378-1.868 4.67-4.608 2.366-6.591 6.107-.22.412-.78.53-1.11.2z", fileID: fileID, line: line),
         Path(d: "M4.5 18.5c2-5 5-2 7-7s5-2 7-7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func badge(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
       ])
   }
 
@@ -1748,17 +1759,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func badge(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func baggageClaim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1840,6 +1840,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func banknote(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
+        Path(d: "M6 12h.01M18 12h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func banknoteArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1903,19 +1916,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func banknote(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
-        Path(d: "M6 12h.01M18 12h.01", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func barcode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1970,6 +1970,18 @@ extension Lucide {
         Path(d: "M2 12h20", fileID: fileID, line: line),
         Path(d: "M7 19v2", fileID: fileID, line: line),
         Path(d: "M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func battery(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M 22 14 L 22 10", fileID: fileID, line: line),
+        Rect(x: 2, y: 6, width: 16, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -2060,18 +2072,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func battery(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M 22 14 L 22 10", fileID: fileID, line: line),
-        Rect(x: 2, y: 6, width: 16, height: 12, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func beaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2081,6 +2081,18 @@ extension Lucide {
         Path(d: "M4.5 3h15", fileID: fileID, line: line),
         Path(d: "M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3", fileID: fileID, line: line),
         Path(d: "M6 14h12", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func bean(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z", fileID: fileID, line: line),
+        Path(d: "M5.341 10.62a4 4 0 1 0 5.279-5.28", fileID: fileID, line: line),
       ])
   }
 
@@ -2099,14 +2111,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bean(
+  public static func bed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z", fileID: fileID, line: line),
-        Path(d: "M5.341 10.62a4 4 0 1 0 5.279-5.28", fileID: fileID, line: line),
+        Path(d: "M2 4v16", fileID: fileID, line: line),
+        Path(d: "M2 8h18a2 2 0 0 1 2 2v10", fileID: fileID, line: line),
+        Path(d: "M2 17h20", fileID: fileID, line: line),
+        Path(d: "M6 8v9", fileID: fileID, line: line),
       ])
   }
 
@@ -2138,16 +2152,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bed(
+  public static func beef(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2 4v16", fileID: fileID, line: line),
-        Path(d: "M2 8h18a2 2 0 0 1 2 2v10", fileID: fileID, line: line),
-        Path(d: "M2 17h20", fileID: fileID, line: line),
-        Path(d: "M6 8v9", fileID: fileID, line: line),
+        Path(d: "M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3", fileID: fileID, line: line),
+        Path(d: "m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5", fileID: fileID, line: line),
+        Circle(cx: 12.5, cy: 8.5, r: 2.5, fileID: fileID, line: line),
       ])
   }
 
@@ -2168,15 +2181,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func beef(
+  public static func beer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3", fileID: fileID, line: line),
-        Path(d: "m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5", fileID: fileID, line: line),
-        Circle(cx: 12.5, cy: 8.5, r: 2.5, fileID: fileID, line: line),
+        Path(d: "M17 11h1a3 3 0 0 1 0 6h-1", fileID: fileID, line: line),
+        Path(d: "M9 12v6", fileID: fileID, line: line),
+        Path(d: "M13 12v6", fileID: fileID, line: line),
+        Path(d: "M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z", fileID: fileID, line: line),
+        Path(d: "M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8", fileID: fileID, line: line),
       ])
   }
 
@@ -2199,21 +2214,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func beer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17 11h1a3 3 0 0 1 0 6h-1", fileID: fileID, line: line),
-        Path(d: "M9 12v6", fileID: fileID, line: line),
-        Path(d: "M13 12v6", fileID: fileID, line: line),
-        Path(d: "M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z", fileID: fileID, line: line),
-        Path(d: "M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func belarusianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2222,6 +2222,18 @@ extension Lucide {
       shapes: [
         Path(d: "M3 16 L13 16", fileID: fileID, line: line),
         Path(d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func bell(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.268 21a2 2 0 0 0 3.464 0", fileID: fileID, line: line),
+        Path(d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326", fileID: fileID, line: line),
       ])
   }
 
@@ -2320,18 +2332,6 @@ extension Lucide {
         Path(d: "M22 8c0-2.3-.8-4.3-2-6", fileID: fileID, line: line),
         Path(d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326", fileID: fileID, line: line),
         Path(d: "M4 2C2.8 3.7 2 5.7 2 8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func bell(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.268 21a2 2 0 0 0 3.464 0", fileID: fileID, line: line),
-        Path(d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326", fileID: fileID, line: line),
       ])
   }
 
@@ -2567,6 +2567,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func bluetooth(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m7 7 10 10-5 5V2l5 5L7 17", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func bluetoothConnected(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2602,17 +2613,6 @@ extension Lucide {
         Path(d: "m7 7 10 10-5 5V2l5 5L7 17", fileID: fileID, line: line),
         Path(d: "M20.83 14.83a4 4 0 0 0 0-5.66", fileID: fileID, line: line),
         Path(d: "M18 12h.01", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func bluetooth(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m7 7 10 10-5 5V2l5 5L7 17", fileID: fileID, line: line),
       ])
   }
 
@@ -2653,6 +2653,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func bone(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func boneFracture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2669,13 +2680,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bone(
+  public static func book(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z", fileID: fileID, line: line),
+        Path(d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20", fileID: fileID, line: line),
       ])
   }
 
@@ -2871,6 +2882,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func bookOpen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 5v16", fileID: fileID, line: line),
+        Path(d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func bookOpenCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2896,18 +2919,6 @@ extension Lucide {
         Path(d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", fileID: fileID, line: line),
         Path(d: "M6 13h2", fileID: fileID, line: line),
         Path(d: "M6 9h2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func bookOpen(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 5v16", fileID: fileID, line: line),
-        Path(d: "M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", fileID: fileID, line: line),
       ])
   }
 
@@ -2966,6 +2977,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func bookUp(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 13V7", fileID: fileID, line: line),
+        Path(d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20", fileID: fileID, line: line),
+        Path(d: "m9 10 3-3 3 3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func bookUp2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2977,19 +3001,6 @@ extension Lucide {
         Path(d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2", fileID: fileID, line: line),
         Path(d: "m9 10 3-3 3 3", fileID: fileID, line: line),
         Path(d: "m9 5 3-3 3 3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func bookUp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 13V7", fileID: fileID, line: line),
-        Path(d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20", fileID: fileID, line: line),
-        Path(d: "m9 10 3-3 3 3", fileID: fileID, line: line),
       ])
   }
 
@@ -3020,13 +3031,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func book(
+  public static func bookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20", fileID: fileID, line: line),
+        Path(d: "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z", fileID: fileID, line: line),
       ])
   }
 
@@ -3094,17 +3105,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bookmark(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func boomBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3118,6 +3118,22 @@ extension Lucide {
         Rect(x: 2, y: 9, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
         Circle(cx: 8, cy: 15, r: 2, fileID: fileID, line: line),
         Circle(cx: 16, cy: 15, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func bot(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 8V4H8", fileID: fileID, line: line),
+        Rect(x: 4, y: 8, width: 16, height: 12, rx: 2, fileID: fileID, line: line),
+        Path(d: "M2 14h2", fileID: fileID, line: line),
+        Path(d: "M20 14h2", fileID: fileID, line: line),
+        Path(d: "M15 13v2", fileID: fileID, line: line),
+        Path(d: "M9 13v2", fileID: fileID, line: line),
       ])
   }
 
@@ -3151,22 +3167,6 @@ extension Lucide {
         Path(d: "M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 1.414-.586", fileID: fileID, line: line),
         Path(d: "M9 13v2", fileID: fileID, line: line),
         Path(d: "M9.67 4H12v2.33", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func bot(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 8V4H8", fileID: fileID, line: line),
-        Rect(x: 4, y: 8, width: 16, height: 12, rx: 2, fileID: fileID, line: line),
-        Path(d: "M2 14h2", fileID: fileID, line: line),
-        Path(d: "M20 14h2", fileID: fileID, line: line),
-        Path(d: "M15 13v2", fileID: fileID, line: line),
-        Path(d: "M9 13v2", fileID: fileID, line: line),
       ])
   }
 
@@ -3257,6 +3257,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func brain(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 18V5", fileID: fileID, line: line),
+        Path(d: "M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4", fileID: fileID, line: line),
+        Path(d: "M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294", fileID: fileID, line: line),
+        Path(d: "M17.996 5.125a4 4 0 012.526 5.77", fileID: fileID, line: line),
+        Path(d: "M18 18a4 4 0 002-7.465", fileID: fileID, line: line),
+        Path(d: "M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517", fileID: fileID, line: line),
+        Path(d: "M6 18a4 4 0 01-2-7.465", fileID: fileID, line: line),
+        Path(d: "M6.004 5.125a4 4 0 00-2.526 5.77", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func brainCircuit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3324,20 +3342,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func brain(
+  public static func brickWall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 18V5", fileID: fileID, line: line),
-        Path(d: "M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4", fileID: fileID, line: line),
-        Path(d: "M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294", fileID: fileID, line: line),
-        Path(d: "M17.996 5.125a4 4 0 012.526 5.77", fileID: fileID, line: line),
-        Path(d: "M18 18a4 4 0 002-7.465", fileID: fileID, line: line),
-        Path(d: "M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517", fileID: fileID, line: line),
-        Path(d: "M6 18a4 4 0 01-2-7.465", fileID: fileID, line: line),
-        Path(d: "M6.004 5.125a4 4 0 00-2.526 5.77", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M12 9v6", fileID: fileID, line: line),
+        Path(d: "M16 15v6", fileID: fileID, line: line),
+        Path(d: "M16 3v6", fileID: fileID, line: line),
+        Path(d: "M3 15h18", fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "M8 15v6", fileID: fileID, line: line),
+        Path(d: "M8 3v6", fileID: fileID, line: line),
       ])
   }
 
@@ -3377,24 +3395,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func brickWall(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M12 9v6", fileID: fileID, line: line),
-        Path(d: "M16 15v6", fileID: fileID, line: line),
-        Path(d: "M16 3v6", fileID: fileID, line: line),
-        Path(d: "M3 15h18", fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "M8 15v6", fileID: fileID, line: line),
-        Path(d: "M8 3v6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func bridge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3407,6 +3407,18 @@ extension Lucide {
         Path(d: "m22 11-4-4A7.5 7.5 0 0 1 6 7l-4 4", fileID: fileID, line: line),
         Path(d: "M22 16H2", fileID: fileID, line: line),
         Path(d: "M6 20V4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func briefcase(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", fileID: fileID, line: line),
+        Rect(x: 2, y: 6, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -3472,18 +3484,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func briefcase(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", fileID: fileID, line: line),
-        Rect(x: 2, y: 6, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func bringToFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3511,6 +3511,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func broom(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13.5 10.5 22 2", fileID: fileID, line: line),
+        Path(d: "M14.734 13.841a2 2 0 00-.314-2.42L12.58 9.58a2 2 0 00-2.421-.314l-7.657 4.461A1 1 0 002.3 15.3l6.403 6.403a1 1 0 001.571-.204z", fileID: fileID, line: line),
+        Path(d: "m5 18 2-2", fileID: fileID, line: line),
+        Path(d: "m7.699 10.7 5.602 5.601", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func broomSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3531,16 +3545,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func broom(
+  public static func brush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M13.5 10.5 22 2", fileID: fileID, line: line),
-        Path(d: "M14.734 13.841a2 2 0 00-.314-2.42L12.58 9.58a2 2 0 00-2.421-.314l-7.657 4.461A1 1 0 002.3 15.3l6.403 6.403a1 1 0 001.571-.204z", fileID: fileID, line: line),
-        Path(d: "m5 18 2-2", fileID: fileID, line: line),
-        Path(d: "m7.699 10.7 5.602 5.601", fileID: fileID, line: line),
+        Path(d: "m11 10 3 3", fileID: fileID, line: line),
+        Path(d: "M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z", fileID: fileID, line: line),
+        Path(d: "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031", fileID: fileID, line: line),
       ])
   }
 
@@ -3559,19 +3572,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func brush(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m11 10 3 3", fileID: fileID, line: line),
-        Path(d: "M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z", fileID: fileID, line: line),
-        Path(d: "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func bubbles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3582,6 +3582,27 @@ extension Lucide {
         Circle(cx: 18.5, cy: 8.5, r: 3.5, fileID: fileID, line: line),
         Circle(cx: 7.5, cy: 16.5, r: 5.5, fileID: fileID, line: line),
         Circle(cx: 7.5, cy: 4.5, r: 2.5, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func bug(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 20v-9", fileID: fileID, line: line),
+        Path(d: "M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z", fileID: fileID, line: line),
+        Path(d: "M14.12 3.88 16 2", fileID: fileID, line: line),
+        Path(d: "M21 21a4 4 0 0 0-3.81-4", fileID: fileID, line: line),
+        Path(d: "M21 5a4 4 0 0 1-3.55 3.97", fileID: fileID, line: line),
+        Path(d: "M22 13h-4", fileID: fileID, line: line),
+        Path(d: "M3 21a4 4 0 0 1 3.81-4", fileID: fileID, line: line),
+        Path(d: "M3 5a4 4 0 0 0 3.55 3.97", fileID: fileID, line: line),
+        Path(d: "M6 13H2", fileID: fileID, line: line),
+        Path(d: "m8 2 1.88 1.88", fileID: fileID, line: line),
+        Path(d: "M9 7.13V6a3 3 0 1 1 6 0v1.13", fileID: fileID, line: line),
       ])
   }
 
@@ -3627,23 +3648,38 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bug(
+  public static func building(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 20v-9", fileID: fileID, line: line),
-        Path(d: "M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z", fileID: fileID, line: line),
-        Path(d: "M14.12 3.88 16 2", fileID: fileID, line: line),
-        Path(d: "M21 21a4 4 0 0 0-3.81-4", fileID: fileID, line: line),
-        Path(d: "M21 5a4 4 0 0 1-3.55 3.97", fileID: fileID, line: line),
-        Path(d: "M22 13h-4", fileID: fileID, line: line),
-        Path(d: "M3 21a4 4 0 0 1 3.81-4", fileID: fileID, line: line),
-        Path(d: "M3 5a4 4 0 0 0 3.55 3.97", fileID: fileID, line: line),
-        Path(d: "M6 13H2", fileID: fileID, line: line),
-        Path(d: "m8 2 1.88 1.88", fileID: fileID, line: line),
-        Path(d: "M9 7.13V6a3 3 0 1 1 6 0v1.13", fileID: fileID, line: line),
+        Path(d: "M12 10h.01", fileID: fileID, line: line),
+        Path(d: "M12 14h.01", fileID: fileID, line: line),
+        Path(d: "M12 6h.01", fileID: fileID, line: line),
+        Path(d: "M16 10h.01", fileID: fileID, line: line),
+        Path(d: "M16 14h.01", fileID: fileID, line: line),
+        Path(d: "M16 6h.01", fileID: fileID, line: line),
+        Path(d: "M8 10h.01", fileID: fileID, line: line),
+        Path(d: "M8 14h.01", fileID: fileID, line: line),
+        Path(d: "M8 6h.01", fileID: fileID, line: line),
+        Path(d: "M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3", fileID: fileID, line: line),
+        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func buildingComplex(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 12h4", fileID: fileID, line: line),
+        Path(d: "M10 8h4", fileID: fileID, line: line),
+        Path(d: "M14 21v-3a2 2 0 0 0-4 0v3", fileID: fileID, line: line),
+        Path(d: "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2", fileID: fileID, line: line),
+        Path(d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", fileID: fileID, line: line),
       ])
   }
 
@@ -3666,38 +3702,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func buildingComplex(
+  public static func bus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10 12h4", fileID: fileID, line: line),
-        Path(d: "M10 8h4", fileID: fileID, line: line),
-        Path(d: "M14 21v-3a2 2 0 0 0-4 0v3", fileID: fileID, line: line),
-        Path(d: "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2", fileID: fileID, line: line),
-        Path(d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func building(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 10h.01", fileID: fileID, line: line),
-        Path(d: "M12 14h.01", fileID: fileID, line: line),
-        Path(d: "M12 6h.01", fileID: fileID, line: line),
-        Path(d: "M16 10h.01", fileID: fileID, line: line),
-        Path(d: "M16 14h.01", fileID: fileID, line: line),
-        Path(d: "M16 6h.01", fileID: fileID, line: line),
-        Path(d: "M8 10h.01", fileID: fileID, line: line),
-        Path(d: "M8 14h.01", fileID: fileID, line: line),
-        Path(d: "M8 6h.01", fileID: fileID, line: line),
-        Path(d: "M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3", fileID: fileID, line: line),
-        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, fileID: fileID, line: line),
+        Path(d: "M8 6v6", fileID: fileID, line: line),
+        Path(d: "M15 6v6", fileID: fileID, line: line),
+        Path(d: "M2 12h19.6", fileID: fileID, line: line),
+        Path(d: "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3", fileID: fileID, line: line),
+        Circle(cx: 7, cy: 18, r: 2, fileID: fileID, line: line),
+        Path(d: "M9 18h5", fileID: fileID, line: line),
+        Circle(cx: 16, cy: 18, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -3721,19 +3738,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func bus(
+  public static func cable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M8 6v6", fileID: fileID, line: line),
-        Path(d: "M15 6v6", fileID: fileID, line: line),
-        Path(d: "M2 12h19.6", fileID: fileID, line: line),
-        Path(d: "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3", fileID: fileID, line: line),
-        Circle(cx: 7, cy: 18, r: 2, fileID: fileID, line: line),
-        Path(d: "M9 18h5", fileID: fileID, line: line),
-        Circle(cx: 16, cy: 18, r: 2, fileID: fileID, line: line),
+        Path(d: "M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z", fileID: fileID, line: line),
+        Path(d: "M17 21v-2", fileID: fileID, line: line),
+        Path(d: "M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10", fileID: fileID, line: line),
+        Path(d: "M21 21v-2", fileID: fileID, line: line),
+        Path(d: "M3 5V3", fileID: fileID, line: line),
+        Path(d: "M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z", fileID: fileID, line: line),
+        Path(d: "M7 5V3", fileID: fileID, line: line),
       ])
   }
 
@@ -3752,37 +3769,6 @@ extension Lucide {
         Path(d: "M9 12v5", fileID: fileID, line: line),
         Path(d: "M15 12v5", fileID: fileID, line: line),
         Path(d: "M4 17h16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cable(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z", fileID: fileID, line: line),
-        Path(d: "M17 21v-2", fileID: fileID, line: line),
-        Path(d: "M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10", fileID: fileID, line: line),
-        Path(d: "M21 21v-2", fileID: fileID, line: line),
-        Path(d: "M3 5V3", fileID: fileID, line: line),
-        Path(d: "M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z", fileID: fileID, line: line),
-        Path(d: "M7 5V3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cakeSlice(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 13H3", fileID: fileID, line: line),
-        Path(d: "M16 17H3", fileID: fileID, line: line),
-        Path(d: "m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6", fileID: fileID, line: line),
-        Circle(cx: 9, cy: 7, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -3806,6 +3792,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func cakeSlice(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16 13H3", fileID: fileID, line: line),
+        Path(d: "M16 17H3", fileID: fileID, line: line),
+        Path(d: "m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6", fileID: fileID, line: line),
+        Circle(cx: 9, cy: 7, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func calculator(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3822,6 +3822,20 @@ extension Lucide {
         Path(d: "M8 14h.01", fileID: fileID, line: line),
         Path(d: "M12 18h.01", fileID: fileID, line: line),
         Path(d: "M8 18h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func calendar(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 2v3", fileID: fileID, line: line),
+        Path(d: "M16 2v3", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
       ])
   }
 
@@ -3873,6 +3887,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func calendarCheck(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 2v3", fileID: fileID, line: line),
+        Path(d: "M16 2v3", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "m9 15 2 2 4-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func calendarCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3890,21 +3919,6 @@ extension Lucide {
         Path(d: "M3 9h18", fileID: fileID, line: line),
         Path(d: "M5 21 L12.5 21", fileID: fileID, line: line),
         Path(d: "M8 2v3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func calendarCheck(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 2v3", fileID: fileID, line: line),
-        Path(d: "M16 2v3", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "m9 15 2 2 4-4", fileID: fileID, line: line),
       ])
   }
 
@@ -4029,21 +4043,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func calendarMinus2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 2v3", fileID: fileID, line: line),
-        Path(d: "M16 2v3", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "M10 15h4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func calendarMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4055,6 +4054,21 @@ extension Lucide {
         Path(d: "M21 14V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3", fileID: fileID, line: line),
         Path(d: "M3 9h18", fileID: fileID, line: line),
         Path(d: "M8 2v3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func calendarMinus2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 2v3", fileID: fileID, line: line),
+        Path(d: "M16 2v3", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "M10 15h4", fileID: fileID, line: line),
       ])
   }
 
@@ -4075,22 +4089,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func calendarPlus2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 2v3", fileID: fileID, line: line),
-        Path(d: "M16 2v3", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "M10 15h4", fileID: fileID, line: line),
-        Path(d: "M12 13v4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func calendarPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4103,6 +4101,22 @@ extension Lucide {
         Path(d: "M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3", fileID: fileID, line: line),
         Path(d: "M3 9h18", fileID: fileID, line: line),
         Path(d: "M8 2v3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func calendarPlus2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 2v3", fileID: fileID, line: line),
+        Path(d: "M16 2v3", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "M10 15h4", fileID: fileID, line: line),
+        Path(d: "M12 13v4", fileID: fileID, line: line),
       ])
   }
 
@@ -4159,22 +4173,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func calendarX2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 2v3", fileID: fileID, line: line),
-        Path(d: "m17 16 5 5", fileID: fileID, line: line),
-        Path(d: "m17 21 5-5", fileID: fileID, line: line),
-        Path(d: "M21 12V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8", fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "M8 2v3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func calendarX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4191,16 +4189,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func calendar(
+  public static func calendarX2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M8 2v3", fileID: fileID, line: line),
         Path(d: "M16 2v3", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "m17 16 5 5", fileID: fileID, line: line),
+        Path(d: "m17 21 5-5", fileID: fileID, line: line),
+        Path(d: "M21 12V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8", fileID: fileID, line: line),
         Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "M8 2v3", fileID: fileID, line: line),
       ])
   }
 
@@ -4221,6 +4221,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func camera(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 13, r: 3, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cameraOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4235,14 +4247,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func camera(
+  public static func can(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 13, r: 3, fileID: fileID, line: line),
+        Path(d: "M21 10.5a9 2.5 0 01-18 0v8a9 2.5 0 0018 0z", fileID: fileID, line: line),
+        Path(d: "M21 10.5A9 2.5 25.32 004.59 3.47 9 2.5 25.32 0021 10.5", fileID: fileID, line: line),
+        Path(d: "M3 10.5a9 2.5 0 016.527-2.405", fileID: fileID, line: line),
+        Path(d: "M9 16.858a31 31 0 006 0", fileID: fileID, line: line),
       ])
   }
 
@@ -4263,16 +4277,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func can(
+  public static func candy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M21 10.5a9 2.5 0 01-18 0v8a9 2.5 0 0018 0z", fileID: fileID, line: line),
-        Path(d: "M21 10.5A9 2.5 25.32 004.59 3.47 9 2.5 25.32 0021 10.5", fileID: fileID, line: line),
-        Path(d: "M3 10.5a9 2.5 0 016.527-2.405", fileID: fileID, line: line),
-        Path(d: "M9 16.858a31 31 0 006 0", fileID: fileID, line: line),
+        Path(d: "M10 7v10.9", fileID: fileID, line: line),
+        Path(d: "M14 6.1V17", fileID: fileID, line: line),
+        Path(d: "M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4", fileID: fileID, line: line),
+        Path(d: "M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07", fileID: fileID, line: line),
+        Path(d: "M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4", fileID: fileID, line: line),
       ])
   }
 
@@ -4309,17 +4324,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func candy(
+  public static func cannabis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10 7v10.9", fileID: fileID, line: line),
-        Path(d: "M14 6.1V17", fileID: fileID, line: line),
-        Path(d: "M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4", fileID: fileID, line: line),
-        Path(d: "M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07", fileID: fileID, line: line),
-        Path(d: "M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4", fileID: fileID, line: line),
+        Path(d: "M12 22v-4", fileID: fileID, line: line),
+        Path(d: "M7 12c-1.5 0-4.5 1.5-5 3 3.5 1.5 6 1 6 1-1.5 1.5-2 3.5-2 5 2.5 0 4.5-1.5 6-3 1.5 1.5 3.5 3 6 3 0-1.5-.5-3.5-2-5 0 0 2.5.5 6-1-.5-1.5-3.5-3-5-3 1.5-1 4-4 4-6-2.5 0-5.5 1.5-7 3 0-2.5-.5-5-2-7-1.5 2-2 4.5-2 7-1.5-1.5-4.5-3-7-3 0 2 2.5 5 4 6", fileID: fileID, line: line),
       ])
   }
 
@@ -4340,14 +4352,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func cannabis(
+  public static func captions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 22v-4", fileID: fileID, line: line),
-        Path(d: "M7 12c-1.5 0-4.5 1.5-5 3 3.5 1.5 6 1 6 1-1.5 1.5-2 3.5-2 5 2.5 0 4.5-1.5 6-3 1.5 1.5 3.5 3 6 3 0-1.5-.5-3.5-2-5 0 0 2.5.5 6-1-.5-1.5-3.5-3-5-3 1.5-1 4-4 4-6-2.5 0-5.5 1.5-7 3 0-2.5-.5-5-2-7-1.5 2-2 4.5-2 7-1.5-1.5-4.5-3-7-3 0 2 2.5 5 4 6", fileID: fileID, line: line),
+        Rect(x: 3, y: 5, width: 18, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
+        Path(d: "M7 15h4M15 15h2M7 11h2M13 11h4", fileID: fileID, line: line),
       ])
   }
 
@@ -4368,14 +4380,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func captions(
+  public static func car(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Rect(x: 3, y: 5, width: 18, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
-        Path(d: "M7 15h4M15 15h2M7 11h2M13 11h4", fileID: fileID, line: line),
+        Path(d: "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2", fileID: fileID, line: line),
+        Circle(cx: 7, cy: 17, r: 2, fileID: fileID, line: line),
+        Path(d: "M9 17h6", fileID: fileID, line: line),
+        Circle(cx: 17, cy: 17, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -4429,20 +4443,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func car(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2", fileID: fileID, line: line),
-        Circle(cx: 7, cy: 17, r: 2, fileID: fileID, line: line),
-        Path(d: "M9 17h6", fileID: fileID, line: line),
-        Circle(cx: 17, cy: 17, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func caravan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4484,6 +4484,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func carton(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13 22V10a2 2 0 01.539-1.367L16 6H8L5.539 8.633A2 2 0 005 10v10a2 2 0 002 2h10a2 2 0 002-2V10a2 2 0 00-.539-1.367L16 6V3a1 1 0 00-1-1H9a1 1 0 00-1 1v3", fileID: fileID, line: line),
+        Path(d: "M5 10h8", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cartonOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4496,18 +4508,6 @@ extension Lucide {
         Path(d: "M19 13.343V10a2 2 0 00-.539-1.367L16 6V3a1 1 0 00-1-1H9a1 1 0 00-.857.486", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M7.034 7.034 5.539 8.633A2 2 0 005 10", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func carton(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M13 22V10a2 2 0 01.539-1.367L16 6H8L5.539 8.633A2 2 0 005 10v10a2 2 0 002 2h10a2 2 0 002-2V10a2 2 0 00-.539-1.367L16 6V3a1 1 0 00-1-1H9a1 1 0 00-1 1v3", fileID: fileID, line: line),
-        Path(d: "M5 10h8", fileID: fileID, line: line),
       ])
   }
 
@@ -4614,6 +4614,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func cctv(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97", fileID: fileID, line: line),
+        Path(d: "M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z", fileID: fileID, line: line),
+        Path(d: "M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15", fileID: fileID, line: line),
+        Path(d: "M2 21v-4", fileID: fileID, line: line),
+        Path(d: "M7 9h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cctvOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4624,21 +4639,6 @@ extension Lucide {
         Path(d: "m15.166 15.166-.719 1.439a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.9 2.9 0 0 1 .873-1.037", fileID: fileID, line: line),
         Path(d: "M2 19h3.76a2 2 0 0 0 1.8-1.1l1.441-2.902", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
-        Path(d: "M2 21v-4", fileID: fileID, line: line),
-        Path(d: "M7 9h.01", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cctv(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97", fileID: fileID, line: line),
-        Path(d: "M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z", fileID: fileID, line: line),
-        Path(d: "M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15", fileID: fileID, line: line),
         Path(d: "M2 21v-4", fileID: fileID, line: line),
         Path(d: "M7 9h.01", fileID: fileID, line: line),
       ])
@@ -4668,6 +4668,20 @@ extension Lucide {
       shapes: [
         Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
         Path(d: "M7 11.207a.5.5 0 0 1 .146-.353l2-2a.5.5 0 0 1 .708 0l3.292 3.292a.5.5 0 0 0 .708 0l4.292-4.292a.5.5 0 0 1 .854.353V16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func chartBar(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
+        Path(d: "M7 16h8", fileID: fileID, line: line),
+        Path(d: "M7 11h12", fileID: fileID, line: line),
+        Path(d: "M7 6h3", fileID: fileID, line: line),
       ])
   }
 
@@ -4728,20 +4742,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chartBar(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
-        Path(d: "M7 16h8", fileID: fileID, line: line),
-        Path(d: "M7 11h12", fileID: fileID, line: line),
-        Path(d: "M7 6h3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func chartCandlestick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4755,6 +4755,20 @@ extension Lucide {
         Rect(x: 15, y: 5, width: 4, height: 8, rx: 1, fileID: fileID, line: line),
         Path(d: "M17 13v3", fileID: fileID, line: line),
         Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func chartColumn(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
+        Path(d: "M18 17V9", fileID: fileID, line: line),
+        Path(d: "M13 17V5", fileID: fileID, line: line),
+        Path(d: "M8 17v-3", fileID: fileID, line: line),
       ])
   }
 
@@ -4815,20 +4829,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chartColumn(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 3v16a2 2 0 0 0 2 2h16", fileID: fileID, line: line),
-        Path(d: "M18 17V9", fileID: fileID, line: line),
-        Path(d: "M13 17V5", fileID: fileID, line: line),
-        Path(d: "M8 17v-3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func chartGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4872,6 +4872,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func chartNoAxesColumn(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M5 21v-6", fileID: fileID, line: line),
+        Path(d: "M12 21V3", fileID: fileID, line: line),
+        Path(d: "M19 21V9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func chartNoAxesColumnDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4894,19 +4907,6 @@ extension Lucide {
         Path(d: "M5 21v-6", fileID: fileID, line: line),
         Path(d: "M12 21V9", fileID: fileID, line: line),
         Path(d: "M19 21V3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func chartNoAxesColumn(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M5 21v-6", fileID: fileID, line: line),
-        Path(d: "M12 21V3", fileID: fileID, line: line),
-        Path(d: "M19 21V9", fileID: fileID, line: line),
       ])
   }
 
@@ -4980,6 +4980,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func check(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 6 9 17l-5-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func checkCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5001,17 +5012,6 @@ extension Lucide {
         Path(d: "M20 4L9 15", fileID: fileID, line: line),
         Path(d: "M21 19L3 19", fileID: fileID, line: line),
         Path(d: "M9 15L4 10", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func check(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 6 9 17l-5-5", fileID: fileID, line: line),
       ])
   }
 
@@ -5203,6 +5203,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func chevronsDown(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m7 6 5 5 5-5", fileID: fileID, line: line),
+        Path(d: "m7 13 5 5 5-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func chevronsDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5215,14 +5227,26 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chevronsDown(
+  public static func chevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m7 6 5 5 5-5", fileID: fileID, line: line),
-        Path(d: "m7 13 5 5 5-5", fileID: fileID, line: line),
+        Path(d: "m11 17-5-5 5-5", fileID: fileID, line: line),
+        Path(d: "m18 17-5-5 5-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func chevronsLeftRight(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m9 7-5 5 5 5", fileID: fileID, line: line),
+        Path(d: "m15 7 5 5-5 5", fileID: fileID, line: line),
       ])
   }
 
@@ -5242,26 +5266,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chevronsLeftRight(
+  public static func chevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m9 7-5 5 5 5", fileID: fileID, line: line),
-        Path(d: "m15 7 5 5-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func chevronsLeft(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m11 17-5-5 5-5", fileID: fileID, line: line),
-        Path(d: "m18 17-5-5 5-5", fileID: fileID, line: line),
+        Path(d: "m6 17 5-5-5-5", fileID: fileID, line: line),
+        Path(d: "m13 17 5-5-5-5", fileID: fileID, line: line),
       ])
   }
 
@@ -5278,14 +5290,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chevronsRight(
+  public static func chevronsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m6 17 5-5-5-5", fileID: fileID, line: line),
-        Path(d: "m13 17 5-5-5-5", fileID: fileID, line: line),
+        Path(d: "m17 11-5-5-5 5", fileID: fileID, line: line),
+        Path(d: "m17 18-5-5-5 5", fileID: fileID, line: line),
       ])
   }
 
@@ -5302,18 +5314,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func chevronsUp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m17 11-5-5-5 5", fileID: fileID, line: line),
-        Path(d: "m17 18-5-5-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func church(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5325,6 +5325,21 @@ extension Lucide {
         Path(d: "M14 21v-3a2 2 0 0 0-4 0v3", fileID: fileID, line: line),
         Path(d: "m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9", fileID: fileID, line: line),
         Path(d: "M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func cigarette(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14", fileID: fileID, line: line),
+        Path(d: "M18 8c0-2.5-2-2.5-2-5", fileID: fileID, line: line),
+        Path(d: "M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
+        Path(d: "M22 8c0-2.5-2-2.5-2-5", fileID: fileID, line: line),
+        Path(d: "M7 12v4", fileID: fileID, line: line),
       ])
   }
 
@@ -5345,17 +5360,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func cigarette(
+  public static func circle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14", fileID: fileID, line: line),
-        Path(d: "M18 8c0-2.5-2-2.5-2-5", fileID: fileID, line: line),
-        Path(d: "M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
-        Path(d: "M22 8c0-2.5-2-2.5-2-5", fileID: fileID, line: line),
-        Path(d: "M7 12v4", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -5477,18 +5488,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func circleCheckBig(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21.801 10A10 10 0 1 1 17 3.335", fileID: fileID, line: line),
-        Path(d: "m9 11 3 3L22 4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func circleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5497,6 +5496,18 @@ extension Lucide {
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
         Path(d: "m16 9-5.5 5.5L8 12", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func circleCheckBig(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21.801 10A10 10 0 1 1 17 3.335", fileID: fileID, line: line),
+        Path(d: "m9 11 3 3L22 4", fileID: fileID, line: line),
       ])
   }
 
@@ -5601,6 +5612,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func circleDashed(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.1 2.182a10 10 0 0 1 3.8 0", fileID: fileID, line: line),
+        Path(d: "M13.9 21.818a10 10 0 0 1-3.8 0", fileID: fileID, line: line),
+        Path(d: "M17.609 3.721a10 10 0 0 1 2.69 2.7", fileID: fileID, line: line),
+        Path(d: "M2.182 13.9a10 10 0 0 1 0-3.8", fileID: fileID, line: line),
+        Path(d: "M20.279 17.609a10 10 0 0 1-2.7 2.69", fileID: fileID, line: line),
+        Path(d: "M21.818 10.1a10 10 0 0 1 0 3.8", fileID: fileID, line: line),
+        Path(d: "M3.721 6.391a10 10 0 0 1 2.7-2.69", fileID: fileID, line: line),
+        Path(d: "M6.391 20.279a10 10 0 0 1-2.69-2.7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func circleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5616,24 +5645,6 @@ extension Lucide {
         Path(d: "M21.818 10.1a10 10 0 010 3.8", fileID: fileID, line: line),
         Path(d: "M3.721 6.391a10 10 0 012.7-2.69", fileID: fileID, line: line),
         Path(d: "M6.391 20.279a10 10 0 01-2.69-2.7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func circleDashed(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.1 2.182a10 10 0 0 1 3.8 0", fileID: fileID, line: line),
-        Path(d: "M13.9 21.818a10 10 0 0 1-3.8 0", fileID: fileID, line: line),
-        Path(d: "M17.609 3.721a10 10 0 0 1 2.69 2.7", fileID: fileID, line: line),
-        Path(d: "M2.182 13.9a10 10 0 0 1 0-3.8", fileID: fileID, line: line),
-        Path(d: "M20.279 17.609a10 10 0 0 1-2.7 2.69", fileID: fileID, line: line),
-        Path(d: "M21.818 10.1a10 10 0 0 1 0 3.8", fileID: fileID, line: line),
-        Path(d: "M3.721 6.391a10 10 0 0 1 2.7-2.69", fileID: fileID, line: line),
-        Path(d: "M6.391 20.279a10 10 0 0 1-2.69-2.7", fileID: fileID, line: line),
       ])
   }
 
@@ -5665,6 +5676,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func circleDot(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func circleDotDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5680,18 +5703,6 @@ extension Lucide {
         Path(d: "M2.18 13.9a9.93 9.93 0 0 1 0-3.8", fileID: fileID, line: line),
         Path(d: "M3.71 6.4a9.95 9.95 0 0 1 2.7-2.69", fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func circleDot(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -5824,6 +5835,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func circleParking(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+        Path(d: "M9 17V7h4a3 3 0 0 1 0 6H9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func circleParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5836,18 +5859,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M8.357 2.687a10 10 0 0 1 12.956 12.956", fileID: fileID, line: line),
         Path(d: "M9 17V9", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func circleParking(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Path(d: "M9 17V7h4a3 3 0 0 1 0 6H9", fileID: fileID, line: line),
       ])
   }
 
@@ -5960,18 +5971,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func circleSlash2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Path(d: "M22 2 2 22", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func circleSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5980,6 +5979,18 @@ extension Lucide {
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
         Line(x1: .number(9), y1: .number(15), x2: .number(15), y2: .number(9), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func circleSlash2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+        Path(d: "M22 2 2 22", fileID: fileID, line: line),
       ])
   }
 
@@ -6019,19 +6030,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func circleUserRound(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17.925 20.056a6 6 0 0 0-11.851.001", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func circleUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6045,6 +6043,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func circleUserRound(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17.925 20.056a6 6 0 0 0-11.851.001", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func circleX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6054,17 +6065,6 @@ extension Lucide {
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
         Path(d: "m15 9-6 6", fileID: fileID, line: line),
         Path(d: "m9 9 6 6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func circle(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -6146,6 +6146,18 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M10.586 21.414a2 2 0 0 0 3.378-1.791L11.036 4.377a2 2 0 1 1 3.378 1.037C12.414 7.414 7 8 7 13a5 5 0 0 0 5 5 5 4 0 0 0 5-4 3 3 0 0 0-3-3 3 2 0 0 0-3 2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func clipboard(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 8, y: 2, width: 8, height: 4, rx: 1, ry: 1, fileID: fileID, line: line),
+        Path(d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
       ])
   }
 
@@ -6237,6 +6249,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func clipboardPen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16 4h2a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
+        Path(d: "M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z", fileID: fileID, line: line),
+        Path(d: "M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
+        Rect(x: 8, y: 2, width: 8, height: 4, rx: 1, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func clipboardPenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6248,20 +6274,6 @@ extension Lucide {
         Path(d: "M16 4h2a2 2 0 0 1 1.73 1", fileID: fileID, line: line),
         Path(d: "M8 18h1", fileID: fileID, line: line),
         Path(d: "M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func clipboardPen(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 4h2a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
-        Path(d: "M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z", fileID: fileID, line: line),
-        Path(d: "M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
-        Rect(x: 8, y: 2, width: 8, height: 4, rx: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -6309,14 +6321,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func clipboard(
+  public static func clock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Rect(x: 8, y: 2, width: 8, height: 4, rx: 1, ry: 1, fileID: fileID, line: line),
-        Path(d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+        Path(d: "M12 6v6l4 2", fileID: fileID, line: line),
       ])
   }
 
@@ -6578,18 +6590,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func clock(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Path(d: "M12 6v6l4 2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func closedCaption(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6599,6 +6599,17 @@ extension Lucide {
         Path(d: "M10 9.17a3 3 0 1 0 0 5.66", fileID: fileID, line: line),
         Path(d: "M17 9.17a3 3 0 1 0 0 5.66", fileID: fileID, line: line),
         Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func cloud(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", fileID: fileID, line: line),
       ])
   }
 
@@ -6732,6 +6743,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func cloudMoon(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6z", fileID: fileID, line: line),
+        Path(d: "M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cloudMoonRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6742,18 +6765,6 @@ extension Lucide {
         Path(d: "M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36", fileID: fileID, line: line),
         Path(d: "M3 20a5 5 0 1 1 8.9-4H13a3 3 0 0 1 2 5.24", fileID: fileID, line: line),
         Path(d: "M7 19v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cloudMoon(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6z", fileID: fileID, line: line),
-        Path(d: "M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36", fileID: fileID, line: line),
       ])
   }
 
@@ -6771,20 +6782,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func cloudRainWind(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", fileID: fileID, line: line),
-        Path(d: "m9.2 22 3-7", fileID: fileID, line: line),
-        Path(d: "m9 13-3 7", fileID: fileID, line: line),
-        Path(d: "m17 13-3 7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func cloudRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6795,6 +6792,20 @@ extension Lucide {
         Path(d: "M16 14v6", fileID: fileID, line: line),
         Path(d: "M8 14v6", fileID: fileID, line: line),
         Path(d: "M12 16v6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func cloudRainWind(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", fileID: fileID, line: line),
+        Path(d: "m9.2 22 3-7", fileID: fileID, line: line),
+        Path(d: "m9 13-3 7", fileID: fileID, line: line),
+        Path(d: "m17 13-3 7", fileID: fileID, line: line),
       ])
   }
 
@@ -6816,6 +6827,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func cloudSun(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 2v2", fileID: fileID, line: line),
+        Path(d: "m4.93 4.93 1.41 1.41", fileID: fileID, line: line),
+        Path(d: "M20 12h2", fileID: fileID, line: line),
+        Path(d: "m19.07 4.93-1.41 1.41", fileID: fileID, line: line),
+        Path(d: "M15.947 12.65a4 4 0 0 0-5.925-4.128", fileID: fileID, line: line),
+        Path(d: "M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cloudSunRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6830,22 +6857,6 @@ extension Lucide {
         Path(d: "M3 20a5 5 0 1 1 8.9-4H13a3 3 0 0 1 2 5.24", fileID: fileID, line: line),
         Path(d: "M11 20v2", fileID: fileID, line: line),
         Path(d: "M7 19v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cloudSun(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 2v2", fileID: fileID, line: line),
-        Path(d: "m4.93 4.93 1.41 1.41", fileID: fileID, line: line),
-        Path(d: "M20 12h2", fileID: fileID, line: line),
-        Path(d: "m19.07 4.93-1.41 1.41", fileID: fileID, line: line),
-        Path(d: "M15.947 12.65a4 4 0 0 0-5.925-4.128", fileID: fileID, line: line),
-        Path(d: "M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z", fileID: fileID, line: line),
       ])
   }
 
@@ -6874,17 +6885,6 @@ extension Lucide {
         Path(d: "M12 13v8", fileID: fileID, line: line),
         Path(d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", fileID: fileID, line: line),
         Path(d: "m8 17 4-4 4 4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func cloud(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", fileID: fileID, line: line),
       ])
   }
 
@@ -6926,6 +6926,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func code(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m16 18 6-6-6-6", fileID: fileID, line: line),
+        Path(d: "m8 6-6 6 6 6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func codeXml(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6935,18 +6947,6 @@ extension Lucide {
         Path(d: "m18 16 4-4-4-4", fileID: fileID, line: line),
         Path(d: "m6 8-4 4 4 4", fileID: fileID, line: line),
         Path(d: "m14.5 4-5 16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func code(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m16 18 6-6-6-6", fileID: fileID, line: line),
-        Path(d: "m8 6-6 6 6 6", fileID: fileID, line: line),
       ])
   }
 
@@ -7015,6 +7015,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func columns3(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M9 3v18", fileID: fileID, line: line),
+        Path(d: "M15 3v18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func columns3Cog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7033,19 +7046,6 @@ extension Lucide {
         Path(d: "m20.773 19.148.922.383", fileID: fileID, line: line),
         Path(d: "M9 3v18", fileID: fileID, line: line),
         Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func columns3(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M9 3v18", fileID: fileID, line: line),
-        Path(d: "M15 3v18", fileID: fileID, line: line),
       ])
   }
 
@@ -7176,21 +7176,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func contactRound(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 2v2", fileID: fileID, line: line),
-        Path(d: "M17.915 21a6 6 0 10-12 0", fileID: fileID, line: line),
-        Path(d: "M8 2v2", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func contact(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7201,6 +7186,21 @@ extension Lucide {
         Path(d: "M7 21v-2a2 2 0 012-2h6a2 2 0 012 2v2", fileID: fileID, line: line),
         Path(d: "M8 2v2", fileID: fileID, line: line),
         Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func contactRound(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16 2v2", fileID: fileID, line: line),
+        Path(d: "M17.915 21a6 6 0 10-12 0", fileID: fileID, line: line),
+        Path(d: "M8 2v2", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
       ])
   }
@@ -7262,6 +7262,18 @@ extension Lucide {
         Path(d: "M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8", fileID: fileID, line: line),
         Path(d: "m4 8 16-4", fileID: fileID, line: line),
         Path(d: "m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func copy(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
+        Path(d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", fileID: fileID, line: line),
       ])
   }
 
@@ -7329,18 +7341,6 @@ extension Lucide {
         Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, fileID: fileID, line: line),
         Path(d: "m12.5 12.5 5 5", fileID: fileID, line: line),
         Path(d: "m12.5 17.5 5-5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func copy(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
-        Path(d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", fileID: fileID, line: line),
       ])
   }
 
@@ -7465,6 +7465,30 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func cpu(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 20v2", fileID: fileID, line: line),
+        Path(d: "M12 2v2", fileID: fileID, line: line),
+        Path(d: "M17 20v2", fileID: fileID, line: line),
+        Path(d: "M17 2v2", fileID: fileID, line: line),
+        Path(d: "M2 12h2", fileID: fileID, line: line),
+        Path(d: "M2 17h2", fileID: fileID, line: line),
+        Path(d: "M2 7h2", fileID: fileID, line: line),
+        Path(d: "M20 12h2", fileID: fileID, line: line),
+        Path(d: "M20 17h2", fileID: fileID, line: line),
+        Path(d: "M20 7h2", fileID: fileID, line: line),
+        Path(d: "M7 20v2", fileID: fileID, line: line),
+        Path(d: "M7 2v2", fileID: fileID, line: line),
+        Rect(x: 4, y: 4, width: 16, height: 16, rx: 2, fileID: fileID, line: line),
+        Rect(x: 8, y: 8, width: 8, height: 8, rx: 1, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func cpuAi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7491,30 +7515,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func cpu(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 20v2", fileID: fileID, line: line),
-        Path(d: "M12 2v2", fileID: fileID, line: line),
-        Path(d: "M17 20v2", fileID: fileID, line: line),
-        Path(d: "M17 2v2", fileID: fileID, line: line),
-        Path(d: "M2 12h2", fileID: fileID, line: line),
-        Path(d: "M2 17h2", fileID: fileID, line: line),
-        Path(d: "M2 7h2", fileID: fileID, line: line),
-        Path(d: "M20 12h2", fileID: fileID, line: line),
-        Path(d: "M20 17h2", fileID: fileID, line: line),
-        Path(d: "M20 7h2", fileID: fileID, line: line),
-        Path(d: "M7 20v2", fileID: fileID, line: line),
-        Path(d: "M7 2v2", fileID: fileID, line: line),
-        Rect(x: 4, y: 4, width: 16, height: 16, rx: 2, fileID: fileID, line: line),
-        Rect(x: 8, y: 8, width: 8, height: 8, rx: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func creativeCommons(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7524,6 +7524,19 @@ extension Lucide {
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
         Path(d: "M10 9.3a2.8 2.8 0 0 0-3.5 1 3.1 3.1 0 0 0 0 3.4 2.7 2.7 0 0 0 3.5 1", fileID: fileID, line: line),
         Path(d: "M17 9.3a2.8 2.8 0 0 0-3.5 1 3.1 3.1 0 0 0 0 3.4 2.7 2.7 0 0 0 3.5 1", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func creditCard(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(10), x2: .number(22), y2: .number(10), fileID: fileID, line: line),
+        Path(d: "M6 14h2", fileID: fileID, line: line),
       ])
   }
 
@@ -7596,19 +7609,6 @@ extension Lucide {
         Path(d: "M6 14h2", fileID: fileID, line: line),
         Path(d: "m16.5 14.5 5 5", fileID: fileID, line: line),
         Path(d: "m21.5 14.5-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func creditCard(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-        Line(x1: .number(2), y1: .number(10), x2: .number(22), y2: .number(10), fileID: fileID, line: line),
-        Path(d: "M6 14h2", fileID: fileID, line: line),
       ])
   }
 
@@ -7766,6 +7766,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func database(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Ellipse(cx: 12, cy: 5, rx: 9, ry: 3, fileID: fileID, line: line),
+        Path(d: "M3 5V19A9 3 0 0 0 21 19V5", fileID: fileID, line: line),
+        Path(d: "M3 12A9 3 0 0 0 21 12", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func databaseArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7908,19 +7921,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func database(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Ellipse(cx: 12, cy: 5, rx: 9, ry: 3, fileID: fileID, line: line),
-        Path(d: "M3 5V19A9 3 0 0 0 21 19V5", fileID: fileID, line: line),
-        Path(d: "M3 12A9 3 0 0 0 21 12", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func decimalsArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7991,6 +7991,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func diamond(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func diamondMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8026,17 +8037,6 @@ extension Lucide {
         Path(d: "M12 8v8", fileID: fileID, line: line),
         Path(d: "M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41L13.7 2.71a2.41 2.41 0 0 0-3.41 0z", fileID: fileID, line: line),
         Path(d: "M8 12h8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func diamond(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z", fileID: fileID, line: line),
       ])
   }
 
@@ -8157,6 +8157,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func disc(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func disc2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8197,18 +8209,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func disc(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func divide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8218,26 +8218,6 @@ extension Lucide {
         Circle(cx: 12, cy: 6, r: 1, fileID: fileID, line: line),
         Line(x1: .number(5), y1: .number(12), x2: .number(19), y2: .number(12), fileID: fileID, line: line),
         Circle(cx: 12, cy: 18, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func dnaOff(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 2c-1.35 1.5-2.092 3-2.5 4.5L14 8", fileID: fileID, line: line),
-        Path(d: "m17 6-2.891-2.891", fileID: fileID, line: line),
-        Path(d: "M2 15c3.333-3 6.667-3 10-3", fileID: fileID, line: line),
-        Path(d: "m2 2 20 20", fileID: fileID, line: line),
-        Path(d: "m20 9 .891.891", fileID: fileID, line: line),
-        Path(d: "M22 9c-1.5 1.35-3 2.092-4.5 2.5l-1-1", fileID: fileID, line: line),
-        Path(d: "M3.109 14.109 4 15", fileID: fileID, line: line),
-        Path(d: "m6.5 12.5 1 1", fileID: fileID, line: line),
-        Path(d: "m7 18 2.891 2.891", fileID: fileID, line: line),
-        Path(d: "M9 22c1.35-1.5 2.092-3 2.5-4.5L10 16", fileID: fileID, line: line),
       ])
   }
 
@@ -8259,6 +8239,26 @@ extension Lucide {
         Path(d: "m6.5 12.5 1 1", fileID: fileID, line: line),
         Path(d: "m7 18 2.891 2.891", fileID: fileID, line: line),
         Path(d: "M9 22c1.798-1.998 2.518-3.995 2.807-5.993", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func dnaOff(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 2c-1.35 1.5-2.092 3-2.5 4.5L14 8", fileID: fileID, line: line),
+        Path(d: "m17 6-2.891-2.891", fileID: fileID, line: line),
+        Path(d: "M2 15c3.333-3 6.667-3 10-3", fileID: fileID, line: line),
+        Path(d: "m2 2 20 20", fileID: fileID, line: line),
+        Path(d: "m20 9 .891.891", fileID: fileID, line: line),
+        Path(d: "M22 9c-1.5 1.35-3 2.092-4.5 2.5l-1-1", fileID: fileID, line: line),
+        Path(d: "M3.109 14.109 4 15", fileID: fileID, line: line),
+        Path(d: "m6.5 12.5 1 1", fileID: fileID, line: line),
+        Path(d: "m7 18 2.891 2.891", fileID: fileID, line: line),
+        Path(d: "M9 22c1.35-1.5 2.092-3 2.5-4.5L10 16", fileID: fileID, line: line),
       ])
   }
 
@@ -8331,6 +8331,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func doorClosed(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16", fileID: fileID, line: line),
+        Path(d: "M2 21h20", fileID: fileID, line: line),
+        Path(d: "M9 12h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func doorClosedCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8379,19 +8392,6 @@ extension Lucide {
         Path(d: "M2 21h8", fileID: fileID, line: line),
         Path(d: "M9 12h.01", fileID: fileID, line: line),
         Rect(x: 14, y: 13, width: 8, height: 8, rx: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func doorClosed(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16", fileID: fileID, line: line),
-        Path(d: "M2 21h20", fileID: fileID, line: line),
-        Path(d: "M9 12h.01", fileID: fileID, line: line),
       ])
   }
 
@@ -8518,6 +8518,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func droplet(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func dropletOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8527,17 +8538,6 @@ extension Lucide {
         Path(d: "M18.715 13.186C18.29 11.858 17.384 10.607 16 9.5c-2-1.6-3.5-4-4-6.5a10.7 10.7 0 0 1-.884 2.586", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M8.795 8.797A11 11 0 0 1 8 9.5C6 11.1 5 13 5 15a7 7 0 0 0 13.222 3.208", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func droplet(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", fileID: fileID, line: line),
       ])
   }
 
@@ -8598,6 +8598,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func ear(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0", fileID: fileID, line: line),
+        Path(d: "M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func earOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8613,14 +8625,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func ear(
+  public static func earth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0", fileID: fileID, line: line),
-        Path(d: "M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4", fileID: fileID, line: line),
+        Path(d: "M21.54 15H17a2 2 0 0 0-2 2v4.54", fileID: fileID, line: line),
+        Path(d: "M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17", fileID: fileID, line: line),
+        Path(d: "M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -8641,20 +8655,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func earth(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21.54 15H17a2 2 0 0 0-2 2v4.54", fileID: fileID, line: line),
-        Path(d: "M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17", fileID: fileID, line: line),
-        Path(d: "M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func eclipse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8663,6 +8663,17 @@ extension Lucide {
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
         Path(d: "M12 2a7 7 0 1 0 10 10", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func egg(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12", fileID: fileID, line: line),
       ])
   }
 
@@ -8688,17 +8699,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M20 14.347V14c0-6-4-12-8-12-1.078 0-2.157.436-3.157 1.19", fileID: fileID, line: line),
         Path(d: "M6.206 6.21C4.871 8.4 4 11.2 4 14a8 8 0 0 0 14.568 4.568", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func egg(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12", fileID: fileID, line: line),
       ])
   }
 
@@ -8751,19 +8751,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func ellipsisVertical(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 5, r: 1, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 19, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func ellipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8773,6 +8760,19 @@ extension Lucide {
         Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
         Circle(cx: 19, cy: 12, r: 1, fileID: fileID, line: line),
         Circle(cx: 5, cy: 12, r: 1, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func ellipsisVertical(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 5, r: 1, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 19, r: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -8792,15 +8792,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func equalApproximatelyNot(
+  public static func equal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M5 15a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
-        Path(d: "M5 9a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
-        Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(9), x2: .number(19), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(15), x2: .number(19), y2: .number(15), fileID: fileID, line: line),
       ])
   }
 
@@ -8817,6 +8816,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func equalApproximatelyNot(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M5 15a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
+        Path(d: "M5 9a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func equalNot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8826,18 +8838,6 @@ extension Lucide {
         Line(x1: .number(5), y1: .number(9), x2: .number(19), y2: .number(9), fileID: fileID, line: line),
         Line(x1: .number(5), y1: .number(15), x2: .number(19), y2: .number(15), fileID: fileID, line: line),
         Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func equal(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Line(x1: .number(5), y1: .number(9), x2: .number(19), y2: .number(9), fileID: fileID, line: line),
-        Line(x1: .number(5), y1: .number(15), x2: .number(19), y2: .number(15), fileID: fileID, line: line),
       ])
   }
 
@@ -8928,6 +8928,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func eye(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func eyeClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8972,18 +8984,6 @@ extension Lucide {
         Path(d: "M14.084 14.158a3 3 0 0 1-4.242-4.242", fileID: fileID, line: line),
         Path(d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func eye(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -9060,6 +9060,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func faceSlightlySmiling(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 10V9", fileID: fileID, line: line),
+        Path(d: "M16.472 15a6 6 0 01-8.943 0", fileID: fileID, line: line),
+        Path(d: "M9 10V9", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func faceSlightlySmilingPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9072,20 +9086,6 @@ extension Lucide {
         Path(d: "M16.472 15a6 6 0 01-8.943 0", fileID: fileID, line: line),
         Path(d: "M19 2v6", fileID: fileID, line: line),
         Path(d: "M9 10V9", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func faceSlightlySmiling(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 10V9", fileID: fileID, line: line),
-        Path(d: "M16.472 15a6 6 0 01-8.943 0", fileID: fileID, line: line),
-        Path(d: "M9 10V9", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -9194,6 +9194,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func file(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func fileArchive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9253,20 +9265,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileBracesCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14 22h4a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v6", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M5 14a1 1 0 0 0-1 1v2a1 1 0 0 1-1 1 1 1 0 0 1 1 1v2a1 1 0 0 0 1 1", fileID: fileID, line: line),
-        Path(d: "M9 22a1 1 0 0 0 1-1v-2a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileBraces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9281,17 +9279,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileChartColumnIncreasing(
+  public static func fileBracesCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
+        Path(d: "M14 22h4a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v6", fileID: fileID, line: line),
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M8 18v-2", fileID: fileID, line: line),
-        Path(d: "M12 18v-4", fileID: fileID, line: line),
-        Path(d: "M16 18v-6", fileID: fileID, line: line),
+        Path(d: "M5 14a1 1 0 0 0-1 1v2a1 1 0 0 1-1 1 1 1 0 0 1 1 1v2a1 1 0 0 0 1 1", fileID: fileID, line: line),
+        Path(d: "M9 22a1 1 0 0 0 1-1v-2a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
       ])
   }
 
@@ -9307,6 +9304,21 @@ extension Lucide {
         Path(d: "M8 18v-1", fileID: fileID, line: line),
         Path(d: "M12 18v-6", fileID: fileID, line: line),
         Path(d: "M16 18v-3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileChartColumnIncreasing(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "M8 18v-2", fileID: fileID, line: line),
+        Path(d: "M12 18v-4", fileID: fileID, line: line),
+        Path(d: "M16 18v-6", fileID: fileID, line: line),
       ])
   }
 
@@ -9338,19 +9350,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileCheckCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "m14 20 2 2 4-4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9360,6 +9359,19 @@ extension Lucide {
         Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
         Path(d: "m9 15 2 2 4-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileCheckCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "m14 20 2 2 4-4", fileID: fileID, line: line),
       ])
   }
 
@@ -9378,20 +9390,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileCodeCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "m5 16-3 3 3 3", fileID: fileID, line: line),
-        Path(d: "m9 22 3-3-3-3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9402,6 +9400,20 @@ extension Lucide {
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
         Path(d: "M10 12.5 8 15l2 2.5", fileID: fileID, line: line),
         Path(d: "m14 12.5 2 2.5-2 2.5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileCodeCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "m5 16-3 3 3 3", fileID: fileID, line: line),
+        Path(d: "m9 22 3-3-3-3", fileID: fileID, line: line),
       ])
   }
 
@@ -9567,19 +9579,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileMinusCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 14V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M14 18h6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9589,6 +9588,19 @@ extension Lucide {
         Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
         Path(d: "M9 15h6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileMinusCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 14V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "M14 18h6", fileID: fileID, line: line),
       ])
   }
 
@@ -9621,6 +9633,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func filePen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func filePenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9631,19 +9656,6 @@ extension Lucide {
         Path(d: "M14.487 7.858A1 1 0 0 1 14 7V2", fileID: fileID, line: line),
         Path(d: "M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516", fileID: fileID, line: line),
         Path(d: "M8 18h1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func filePen(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z", fileID: fileID, line: line),
       ])
   }
 
@@ -9661,20 +9673,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func filePlusCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M14 19h6", fileID: fileID, line: line),
-        Path(d: "M17 16v6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func filePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9685,6 +9683,20 @@ extension Lucide {
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
         Path(d: "M9 15h6", fileID: fileID, line: line),
         Path(d: "M12 18v-6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func filePlusCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "M14 19h6", fileID: fileID, line: line),
+        Path(d: "M17 16v6", fileID: fileID, line: line),
       ])
   }
 
@@ -9718,20 +9730,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileSearchCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11.1 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.589 3.588A2.4 2.4 0 0 1 20 8v3.25", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "m21 22-2.88-2.88", fileID: fileID, line: line),
-        Circle(cx: 16, cy: 17, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9742,6 +9740,20 @@ extension Lucide {
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
         Circle(cx: 11.5, cy: 14.5, r: 2.5, fileID: fileID, line: line),
         Path(d: "M13.3 16.3 15 18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileSearchCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11.1 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.589 3.588A2.4 2.4 0 0 1 20 8v3.25", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "m21 22-2.88-2.88", fileID: fileID, line: line),
+        Circle(cx: 16, cy: 17, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -9848,21 +9860,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileTypeCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 22h6a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v6", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "M3 16v-1.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5V16", fileID: fileID, line: line),
-        Path(d: "M6 22h2", fileID: fileID, line: line),
-        Path(d: "M7 14v8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9874,6 +9871,21 @@ extension Lucide {
         Path(d: "M11 18h2", fileID: fileID, line: line),
         Path(d: "M12 12v6", fileID: fileID, line: line),
         Path(d: "M9 13v-.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v.5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func fileTypeCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 22h6a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v6", fileID: fileID, line: line),
+        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "M3 16v-1.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5V16", fileID: fileID, line: line),
+        Path(d: "M6 22h2", fileID: fileID, line: line),
+        Path(d: "M7 14v8", fileID: fileID, line: line),
       ])
   }
 
@@ -9934,20 +9946,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func fileXCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5", fileID: fileID, line: line),
-        Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
-        Path(d: "m15 17 5 5", fileID: fileID, line: line),
-        Path(d: "m20 17-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func fileX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9962,14 +9960,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func file(
+  public static func fileXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", fileID: fileID, line: line),
+        Path(d: "M11 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5", fileID: fileID, line: line),
         Path(d: "M14 2v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
+        Path(d: "m15 17 5 5", fileID: fileID, line: line),
+        Path(d: "m20 17-5 5", fileID: fileID, line: line),
       ])
   }
 
@@ -10040,6 +10040,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func fish(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z", fileID: fileID, line: line),
+        Path(d: "M18 12v.5", fileID: fileID, line: line),
+        Path(d: "M16 17.93a9.77 9.77 0 0 1 0-11.86", fileID: fileID, line: line),
+        Path(d: "M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33", fileID: fileID, line: line),
+        Path(d: "M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4", fileID: fileID, line: line),
+        Path(d: "m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func fishOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10060,22 +10076,6 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M2 16s9-15 20-4C11 23 2 8 2 8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func fish(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z", fileID: fileID, line: line),
-        Path(d: "M18 12v.5", fileID: fileID, line: line),
-        Path(d: "M16 17.93a9.77 9.77 0 0 1 0-11.86", fileID: fileID, line: line),
-        Path(d: "M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33", fileID: fileID, line: line),
-        Path(d: "M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4", fileID: fileID, line: line),
-        Path(d: "m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98", fileID: fileID, line: line),
       ])
   }
 
@@ -10102,6 +10102,17 @@ extension Lucide {
         Path(d: "M4 11h1", fileID: fileID, line: line),
         Path(d: "M8 15a2 2 0 0 1-4 0V3a1 1 0 0 1 1-1h.5C14 2 20 9 20 18v4", fileID: fileID, line: line),
         Circle(cx: 18, cy: 18, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func flag(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528", fileID: fileID, line: line),
       ])
   }
 
@@ -10142,13 +10153,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func flag(
+  public static func flame(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528", fileID: fileID, line: line),
+        Path(d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4", fileID: fileID, line: line),
       ])
   }
 
@@ -10166,13 +10177,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func flame(
+  public static func flashlight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4", fileID: fileID, line: line),
+        Path(d: "M12 13v1", fileID: fileID, line: line),
+        Path(d: "M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z", fileID: fileID, line: line),
+        Path(d: "M6 6h12", fileID: fileID, line: line),
       ])
   }
 
@@ -10192,15 +10205,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func flashlight(
+  public static func flaskConical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 13v1", fileID: fileID, line: line),
-        Path(d: "M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z", fileID: fileID, line: line),
-        Path(d: "M6 6h12", fileID: fileID, line: line),
+        Path(d: "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2", fileID: fileID, line: line),
+        Path(d: "M6.453 15h11.094", fileID: fileID, line: line),
+        Path(d: "M8.5 2h7", fileID: fileID, line: line),
       ])
   }
 
@@ -10221,19 +10234,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func flaskConical(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2", fileID: fileID, line: line),
-        Path(d: "M6.453 15h11.094", fileID: fileID, line: line),
-        Path(d: "M8.5 2h7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func flaskRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10243,21 +10243,6 @@ extension Lucide {
         Path(d: "M10 2v6.292a7 7 0 1 0 4 0V2", fileID: fileID, line: line),
         Path(d: "M5 15h14", fileID: fileID, line: line),
         Path(d: "M8.5 2h7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func flower2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 8, r: 2, fileID: fileID, line: line),
-        Path(d: "M12 10v12", fileID: fileID, line: line),
-        Path(d: "M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z", fileID: fileID, line: line),
-        Path(d: "M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z", fileID: fileID, line: line),
       ])
   }
 
@@ -10278,6 +10263,21 @@ extension Lucide {
         Path(d: "M14.12 9.88 16 8", fileID: fileID, line: line),
         Path(d: "m8 16 1.88-1.88", fileID: fileID, line: line),
         Path(d: "M14.12 14.12 16 16", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func flower2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 8, r: 2, fileID: fileID, line: line),
+        Path(d: "M12 10v12", fileID: fileID, line: line),
+        Path(d: "M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z", fileID: fileID, line: line),
+        Path(d: "M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z", fileID: fileID, line: line),
       ])
   }
 
@@ -10329,6 +10329,17 @@ extension Lucide {
         Path(d: "M22 12h-2", fileID: fileID, line: line),
         Path(d: "m15 19-3-3-3 3", fileID: fileID, line: line),
         Path(d: "m15 5-3 3-3-3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func folder(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
       ])
   }
 
@@ -10454,20 +10465,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func folderGit2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M18 19a5 5 0 0 1-5-5v8", fileID: fileID, line: line),
-        Path(d: "M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5", fileID: fileID, line: line),
-        Circle(cx: 13, cy: 12, r: 2, fileID: fileID, line: line),
-        Circle(cx: 20, cy: 19, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func folderGit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10478,6 +10475,20 @@ extension Lucide {
         Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
         Path(d: "M14 13h3", fileID: fileID, line: line),
         Path(d: "M7 13h3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func folderGit2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M18 19a5 5 0 0 1-5-5v8", fileID: fileID, line: line),
+        Path(d: "M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5", fileID: fileID, line: line),
+        Circle(cx: 13, cy: 12, r: 2, fileID: fileID, line: line),
+        Circle(cx: 20, cy: 19, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -10560,6 +10571,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func folderOpen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func folderOpenDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10568,17 +10590,6 @@ extension Lucide {
       shapes: [
         Path(d: "m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
         Circle(cx: 14, cy: 15, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func folderOpen(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
       ])
   }
 
@@ -10634,19 +10645,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func folderSearch2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 11.5, cy: 12.5, r: 2.5, fileID: fileID, line: line),
-        Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
-        Path(d: "M13.3 14.3 15 16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func folderSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10656,6 +10654,19 @@ extension Lucide {
         Path(d: "M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1", fileID: fileID, line: line),
         Path(d: "m21 21-1.9-1.9", fileID: fileID, line: line),
         Circle(cx: 17, cy: 17, r: 3, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func folderSearch2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 11.5, cy: 12.5, r: 2.5, fileID: fileID, line: line),
+        Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
+        Path(d: "M13.3 14.3 15 16", fileID: fileID, line: line),
       ])
   }
 
@@ -10750,17 +10761,6 @@ extension Lucide {
         Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
         Path(d: "m9.5 10.5 5 5", fileID: fileID, line: line),
         Path(d: "m14.5 10.5-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func folder(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z", fileID: fileID, line: line),
       ])
   }
 
@@ -10877,6 +10877,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func funnel(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func funnelPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10903,17 +10914,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func funnel(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func galaxy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10929,19 +10929,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func galleryHorizontalEnd(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 7v10", fileID: fileID, line: line),
-        Path(d: "M6 5v14", fileID: fileID, line: line),
-        Rect(x: 10, y: 3, width: 12, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func galleryHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10951,6 +10938,19 @@ extension Lucide {
         Path(d: "M2 3v18", fileID: fileID, line: line),
         Rect(x: 6, y: 3, width: 12, height: 18, rx: 2, fileID: fileID, line: line),
         Path(d: "M22 3v18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func galleryHorizontalEnd(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 7v10", fileID: fileID, line: line),
+        Path(d: "M6 5v14", fileID: fileID, line: line),
+        Rect(x: 10, y: 3, width: 12, height: 18, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -10970,6 +10970,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func galleryVertical(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 2h18", fileID: fileID, line: line),
+        Rect(x: 3, y: 6, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 22h18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func galleryVerticalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10983,15 +10996,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func galleryVertical(
+  public static func gamepad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M3 2h18", fileID: fileID, line: line),
-        Rect(x: 3, y: 6, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 22h18", fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(12), x2: .number(10), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(10), x2: .number(8), y2: .number(14), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(13), x2: .number(15.01), y2: .number(13), fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(11), x2: .number(18.01), y2: .number(11), fileID: fileID, line: line),
+        Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -11021,21 +11036,6 @@ extension Lucide {
         Path(d: "M18.828 15a2 2 0 0 1-1.414-.586l-1.56-1.56a1.207 1.207 0 0 1 0-1.708l1.56-1.56A2 2 0 0 1 18.828 9H21a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1z", fileID: fileID, line: line),
         Path(d: "M6.586 14.414A2 2 0 0 1 5.172 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2.172a2 2 0 0 1 1.414.586l1.56 1.56a1.207 1.207 0 0 1 0 1.708z", fileID: fileID, line: line),
         Path(d: "M9 3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.172a2 2 0 0 1-.586 1.414l-1.56 1.56a1.207 1.207 0 0 1-1.708 0l-1.56-1.56A2 2 0 0 1 9 5.172z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func gamepad(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Line(x1: .number(6), y1: .number(12), x2: .number(10), y2: .number(12), fileID: fileID, line: line),
-        Line(x1: .number(8), y1: .number(10), x2: .number(8), y2: .number(14), fileID: fileID, line: line),
-        Line(x1: .number(15), y1: .number(13), x2: .number(15.01), y2: .number(13), fileID: fileID, line: line),
-        Line(x1: .number(18), y1: .number(11), x2: .number(18.01), y2: .number(11), fileID: fileID, line: line),
-        Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -11126,6 +11126,28 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func germ(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m11 2 .925 1.848", fileID: fileID, line: line),
+        Path(d: "M13 15h.01", fileID: fileID, line: line),
+        Path(d: "m16 21-1-2.472", fileID: fileID, line: line),
+        Path(d: "m19 2-1 1.804", fileID: fileID, line: line),
+        Path(d: "m2 19 2.746-1.373", fileID: fileID, line: line),
+        Path(d: "m22 16-2.474-2.13", fileID: fileID, line: line),
+        Path(d: "m22 5-1.804 1", fileID: fileID, line: line),
+        Path(d: "m3 10 2 2", fileID: fileID, line: line),
+        Path(d: "M9 16h.01", fileID: fileID, line: line),
+        Path(d: "M9 20v2", fileID: fileID, line: line),
+        Path(d: "M9.33 7.035c-.51 1.478-1.786 2.93-3.09 3.794A5 5 0 009 20a12.1 12.1 0 0011.902-9.916A6 6 0 009.33 7.035", fileID: fileID, line: line),
+        Circle(cx: 15, cy: 9, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func germOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11145,28 +11167,6 @@ extension Lucide {
         Path(d: "m3 10 2 2", fileID: fileID, line: line),
         Path(d: "M9 16h.01", fileID: fileID, line: line),
         Path(d: "M9 20v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func germ(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m11 2 .925 1.848", fileID: fileID, line: line),
-        Path(d: "M13 15h.01", fileID: fileID, line: line),
-        Path(d: "m16 21-1-2.472", fileID: fileID, line: line),
-        Path(d: "m19 2-1 1.804", fileID: fileID, line: line),
-        Path(d: "m2 19 2.746-1.373", fileID: fileID, line: line),
-        Path(d: "m22 16-2.474-2.13", fileID: fileID, line: line),
-        Path(d: "m22 5-1.804 1", fileID: fileID, line: line),
-        Path(d: "m3 10 2 2", fileID: fileID, line: line),
-        Path(d: "M9 16h.01", fileID: fileID, line: line),
-        Path(d: "M9 20v2", fileID: fileID, line: line),
-        Path(d: "M9.33 7.035c-.51 1.478-1.786 2.93-3.09 3.794A5 5 0 009 20a12.1 12.1 0 0011.902-9.916A6 6 0 009.33 7.035", fileID: fileID, line: line),
-        Circle(cx: 15, cy: 9, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -11194,6 +11194,19 @@ extension Lucide {
         Path(d: "M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8", fileID: fileID, line: line),
         Path(d: "M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5", fileID: fileID, line: line),
         Rect(x: 3, y: 7, width: 18, height: 4, rx: 1, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func gitBranch(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 6a9 9 0 0 0-9 9V3", fileID: fileID, line: line),
+        Circle(cx: 18, cy: 6, r: 3, fileID: fileID, line: line),
+        Circle(cx: 6, cy: 18, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -11228,19 +11241,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func gitBranch(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 6a9 9 0 0 0-9 9V3", fileID: fileID, line: line),
-        Circle(cx: 18, cy: 6, r: 3, fileID: fileID, line: line),
-        Circle(cx: 6, cy: 18, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func gitCommitHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11267,6 +11267,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func gitCompare(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
+        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
+        Path(d: "M13 6h3a2 2 0 0 1 2 2v7", fileID: fileID, line: line),
+        Path(d: "M11 18H8a2 2 0 0 1-2-2V9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func gitCompareArrows(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11279,20 +11293,6 @@ extension Lucide {
         Circle(cx: 19, cy: 18, r: 3, fileID: fileID, line: line),
         Path(d: "M12 18H7a2 2 0 0 1-2-2V9", fileID: fileID, line: line),
         Path(d: "m9 15 3 3-3 3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func gitCompare(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
-        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
-        Path(d: "M13 6h3a2 2 0 0 1 2 2v7", fileID: fileID, line: line),
-        Path(d: "M11 18H8a2 2 0 0 1-2-2V9", fileID: fileID, line: line),
       ])
   }
 
@@ -11328,6 +11328,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func gitMerge(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
+        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
+        Path(d: "M6 21V9a9 9 0 0 0 9 9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func gitMergeConflict(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11343,7 +11356,7 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func gitMerge(
+  public static func gitPullRequest(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
@@ -11351,7 +11364,8 @@ extension Lucide {
       shapes: [
         Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
         Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
-        Path(d: "M6 21V9a9 9 0 0 0 9 9", fileID: fileID, line: line),
+        Path(d: "M13 6h3a2 2 0 0 1 2 2v7", fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(9), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -11387,6 +11401,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func gitPullRequestCreate(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
+        Path(d: "M6 9v12", fileID: fileID, line: line),
+        Path(d: "M13 6h3a2 2 0 0 1 2 2v3", fileID: fileID, line: line),
+        Path(d: "M18 15v6", fileID: fileID, line: line),
+        Path(d: "M21 18h-6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func gitPullRequestCreateArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11403,21 +11432,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func gitPullRequestCreate(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
-        Path(d: "M6 9v12", fileID: fileID, line: line),
-        Path(d: "M13 6h3a2 2 0 0 1 2 2v3", fileID: fileID, line: line),
-        Path(d: "M18 15v6", fileID: fileID, line: line),
-        Path(d: "M21 18h-6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func gitPullRequestDraft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11428,20 +11442,6 @@ extension Lucide {
         Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
         Path(d: "M18 6V5", fileID: fileID, line: line),
         Path(d: "M18 11v-1", fileID: fileID, line: line),
-        Line(x1: .number(6), y1: .number(9), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func gitPullRequest(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
-        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
-        Path(d: "M13 6h3a2 2 0 0 1 2 2v7", fileID: fileID, line: line),
         Line(x1: .number(6), y1: .number(9), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
       ])
   }
@@ -11470,6 +11470,19 @@ extension Lucide {
         Path(d: "M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2", fileID: fileID, line: line),
         Path(d: "M2.5 13 5 7c.7-1.3 1.4-2 3-2", fileID: fileID, line: line),
         Path(d: "M21.5 13 19 7c-.7-1.3-1.5-2-3-2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func globe(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+        Path(d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", fileID: fileID, line: line),
+        Path(d: "M2 12h20", fileID: fileID, line: line),
       ])
   }
 
@@ -11540,19 +11553,6 @@ extension Lucide {
         Path(d: "m16 3 5 5", fileID: fileID, line: line),
         Path(d: "M2 12h20A10 10 0 1 1 12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 4-10", fileID: fileID, line: line),
         Path(d: "m21 3-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func globe(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Path(d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", fileID: fileID, line: line),
-        Path(d: "M2 12h20", fileID: fileID, line: line),
       ])
   }
 
@@ -11655,6 +11655,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func grid2x2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 3v18", fileID: fileID, line: line),
+        Path(d: "M3 12h18", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func grid2x2Check(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11693,19 +11706,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func grid2x2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 3v18", fileID: fileID, line: line),
-        Path(d: "M3 12h18", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func grid3x2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11731,6 +11731,25 @@ extension Lucide {
         Path(d: "M3 15h18", fileID: fileID, line: line),
         Path(d: "M9 3v18", fileID: fileID, line: line),
         Path(d: "M15 3v18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func grip(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 5, r: 1, fileID: fileID, line: line),
+        Circle(cx: 19, cy: 5, r: 1, fileID: fileID, line: line),
+        Circle(cx: 5, cy: 5, r: 1, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
+        Circle(cx: 19, cy: 12, r: 1, fileID: fileID, line: line),
+        Circle(cx: 5, cy: 12, r: 1, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 19, r: 1, fileID: fileID, line: line),
+        Circle(cx: 19, cy: 19, r: 1, fileID: fileID, line: line),
+        Circle(cx: 5, cy: 19, r: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -11767,25 +11786,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func grip(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 5, r: 1, fileID: fileID, line: line),
-        Circle(cx: 19, cy: 5, r: 1, fileID: fileID, line: line),
-        Circle(cx: 5, cy: 5, r: 1, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
-        Circle(cx: 19, cy: 12, r: 1, fileID: fileID, line: line),
-        Circle(cx: 5, cy: 12, r: 1, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 19, r: 1, fileID: fileID, line: line),
-        Circle(cx: 19, cy: 19, r: 1, fileID: fileID, line: line),
-        Circle(cx: 5, cy: 19, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func groceries(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11816,20 +11816,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func guitarElectric(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m12.172 11.828 4.242-4.242", fileID: fileID, line: line),
-        Path(d: "M16.414 7.586A2 2 0 0017 6.172V5a2 2 0 011.177-1.823L20.59 2.09a1 1 0 011.32 1.32l-1.088 2.412A2 2 0 0119 7h-1a2 2 0 00-1.586.586", fileID: fileID, line: line),
-        Path(d: "m6 16 2 2", fileID: fileID, line: line),
-        Path(d: "M8.23 9.85a3 3 0 011.28-1.454 1 1 0 011.496.815 4 4 0 003.783 3.783 1 1 0 01.815 1.496 3 3 0 01-1.454 1.28l-.92.38A2 2 0 0012 18a4 4 0 01-4 4 6 6 0 01-6-6 4 4 0 014-4 2 2 0 001.85-1.23z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func guitar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11840,6 +11826,20 @@ extension Lucide {
         Path(d: "M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z", fileID: fileID, line: line),
         Path(d: "m6 16 2 2", fileID: fileID, line: line),
         Path(d: "M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func guitarElectric(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m12.172 11.828 4.242-4.242", fileID: fileID, line: line),
+        Path(d: "M16.414 7.586A2 2 0 0017 6.172V5a2 2 0 011.177-1.823L20.59 2.09a1 1 0 011.32 1.32l-1.088 2.412A2 2 0 0119 7h-1a2 2 0 00-1.586.586", fileID: fileID, line: line),
+        Path(d: "m6 16 2 2", fileID: fileID, line: line),
+        Path(d: "M8.23 9.85a3 3 0 011.28-1.454 1 1 0 011.496.815 4 4 0 003.783 3.783 1 1 0 01.815 1.496 3 3 0 01-1.454 1.28l-.92.38A2 2 0 0012 18a4 4 0 01-4 4 6 6 0 01-6-6 4 4 0 014-4 2 2 0 001.85-1.23z", fileID: fileID, line: line),
       ])
   }
 
@@ -11893,6 +11893,20 @@ extension Lucide {
         Path(d: "m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9", fileID: fileID, line: line),
         Path(d: "m18 15 4-4", fileID: fileID, line: line),
         Path(d: "m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func hand(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2", fileID: fileID, line: line),
+        Path(d: "M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2", fileID: fileID, line: line),
+        Path(d: "M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8", fileID: fileID, line: line),
+        Path(d: "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15", fileID: fileID, line: line),
       ])
   }
 
@@ -11998,20 +12012,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func hand(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2", fileID: fileID, line: line),
-        Path(d: "M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2", fileID: fileID, line: line),
-        Path(d: "M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8", fileID: fileID, line: line),
-        Path(d: "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func handbag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12051,6 +12051,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func hardDrive(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 16h.01", fileID: fileID, line: line),
+        Path(d: "M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z", fileID: fileID, line: line),
+        Path(d: "M21.946 12.013H2.054", fileID: fileID, line: line),
+        Path(d: "M6 16h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func hardDriveDownload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12077,20 +12091,6 @@ extension Lucide {
         Rect(x: 2, y: 14, width: 20, height: 8, rx: 2, fileID: fileID, line: line),
         Path(d: "M6 18h.01", fileID: fileID, line: line),
         Path(d: "M10 18h.01", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func hardDrive(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 16h.01", fileID: fileID, line: line),
-        Path(d: "M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z", fileID: fileID, line: line),
-        Path(d: "M21.946 12.013H2.054", fileID: fileID, line: line),
-        Path(d: "M6 16h.01", fileID: fileID, line: line),
       ])
   }
 
@@ -12183,6 +12183,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func heading(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 12h12", fileID: fileID, line: line),
+        Path(d: "M6 20V4", fileID: fileID, line: line),
+        Path(d: "M18 20V4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func heading1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12271,19 +12284,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func heading(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M6 12h12", fileID: fileID, line: line),
-        Path(d: "M6 20V4", fileID: fileID, line: line),
-        Path(d: "M18 20V4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func headphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12318,6 +12318,17 @@ extension Lucide {
       shapes: [
         Path(d: "M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z", fileID: fileID, line: line),
         Path(d: "M21 16v2a4 4 0 0 1-4 4h-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func heart(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", fileID: fileID, line: line),
       ])
   }
 
@@ -12408,17 +12419,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func heart(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func heater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12493,6 +12493,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func hop(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.82 16.12c1.69.6 3.91.79 5.18.85.55.03 1-.42.97-.97-.06-1.27-.26-3.5-.85-5.18", fileID: fileID, line: line),
+        Path(d: "M11.5 6.5c1.64 0 5-.38 6.71-1.07.52-.2.55-.82.12-1.17A10 10 0 0 0 4.26 18.33c.35.43.96.4 1.17-.12.69-1.71 1.07-5.07 1.07-6.71 1.34.45 3.1.9 4.88.62a.88.88 0 0 0 .73-.74c.3-2.14-.15-3.5-.61-4.88", fileID: fileID, line: line),
+        Path(d: "M15.62 16.95c.2.85.62 2.76.5 4.28a.77.77 0 0 1-.9.7 16.64 16.64 0 0 1-4.08-1.36", fileID: fileID, line: line),
+        Path(d: "M16.13 21.05c1.65.63 3.68.84 4.87.91a.9.9 0 0 0 .96-.96 17.68 17.68 0 0 0-.9-4.87", fileID: fileID, line: line),
+        Path(d: "M16.94 15.62c.86.2 2.77.62 4.29.5a.77.77 0 0 0 .7-.9 16.64 16.64 0 0 0-1.36-4.08", fileID: fileID, line: line),
+        Path(d: "M17.99 5.52a20.82 20.82 0 0 1 3.15 4.5.8.8 0 0 1-.68 1.13c-2.33.2-5.3-.32-8.27-1.57", fileID: fileID, line: line),
+        Path(d: "M4.93 4.93 3 3a.7.7 0 0 1 0-1", fileID: fileID, line: line),
+        Path(d: "M9.58 12.18c1.24 2.98 1.77 5.95 1.57 8.28a.8.8 0 0 1-1.13.68 20.82 20.82 0 0 1-4.5-3.15", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func hopOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12508,24 +12526,6 @@ extension Lucide {
         Path(d: "M5.52 17.99c1.05.95 2.91 2.42 4.5 3.15a.8.8 0 0 0 1.13-.68c.2-2.34-.33-5.3-1.57-8.28", fileID: fileID, line: line),
         Path(d: "M8.35 2.68a10 10 0 0 1 9.98 1.58c.43.35.4.96-.12 1.17-1.5.6-4.3.98-6.07 1.05", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func hop(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.82 16.12c1.69.6 3.91.79 5.18.85.55.03 1-.42.97-.97-.06-1.27-.26-3.5-.85-5.18", fileID: fileID, line: line),
-        Path(d: "M11.5 6.5c1.64 0 5-.38 6.71-1.07.52-.2.55-.82.12-1.17A10 10 0 0 0 4.26 18.33c.35.43.96.4 1.17-.12.69-1.71 1.07-5.07 1.07-6.71 1.34.45 3.1.9 4.88.62a.88.88 0 0 0 .73-.74c.3-2.14-.15-3.5-.61-4.88", fileID: fileID, line: line),
-        Path(d: "M15.62 16.95c.2.85.62 2.76.5 4.28a.77.77 0 0 1-.9.7 16.64 16.64 0 0 1-4.08-1.36", fileID: fileID, line: line),
-        Path(d: "M16.13 21.05c1.65.63 3.68.84 4.87.91a.9.9 0 0 0 .96-.96 17.68 17.68 0 0 0-.9-4.87", fileID: fileID, line: line),
-        Path(d: "M16.94 15.62c.86.2 2.77.62 4.29.5a.77.77 0 0 0 .7-.9 16.64 16.64 0 0 0-1.36-4.08", fileID: fileID, line: line),
-        Path(d: "M17.99 5.52a20.82 20.82 0 0 1 3.15 4.5.8.8 0 0 1-.68 1.13c-2.33.2-5.3-.32-8.27-1.57", fileID: fileID, line: line),
-        Path(d: "M4.93 4.93 3 3a.7.7 0 0 1 0-1", fileID: fileID, line: line),
-        Path(d: "M9.58 12.18c1.24 2.98 1.77 5.95 1.57 8.28a.8.8 0 0 1-1.13.68 20.82 20.82 0 0 1-4.5-3.15", fileID: fileID, line: line),
       ])
   }
 
@@ -12565,6 +12565,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func hourglass(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M5 22h14", fileID: fileID, line: line),
+        Path(d: "M5 2h14", fileID: fileID, line: line),
+        Path(d: "M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22", fileID: fileID, line: line),
+        Path(d: "M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func hourglassCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12588,16 +12602,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func hourglass(
+  public static func house(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M5 22h14", fileID: fileID, line: line),
-        Path(d: "M5 2h14", fileID: fileID, line: line),
-        Path(d: "M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22", fileID: fileID, line: line),
-        Path(d: "M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2", fileID: fileID, line: line),
+        Path(d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", fileID: fileID, line: line),
+        Path(d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", fileID: fileID, line: line),
       ])
   }
 
@@ -12677,18 +12689,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func house(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", fileID: fileID, line: line),
-        Path(d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func houses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12728,6 +12728,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func idCard(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13 19a4 4 0 00-8 0", fileID: fileID, line: line),
+        Path(d: "M16 10h2", fileID: fileID, line: line),
+        Path(d: "M16 14h2", fileID: fileID, line: line),
+        Circle(cx: 9, cy: 12, r: 3, fileID: fileID, line: line),
+        Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func idCardLanyard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12743,17 +12758,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func idCard(
+  public static func image(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M13 19a4 4 0 00-8 0", fileID: fileID, line: line),
-        Path(d: "M16 10h2", fileID: fileID, line: line),
-        Path(d: "M16 14h2", fileID: fileID, line: line),
-        Circle(cx: 9, cy: 12, r: 3, fileID: fileID, line: line),
-        Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2, fileID: fileID, line: line),
+        Circle(cx: 9, cy: 9, r: 2, fileID: fileID, line: line),
+        Path(d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", fileID: fileID, line: line),
       ])
   }
 
@@ -12859,19 +12872,6 @@ extension Lucide {
         Path(d: "m5 21 4.144-4.144a1.21 1.21 0 0 1 1.712 0L13 19", fileID: fileID, line: line),
         Path(d: "M9 3h3", fileID: fileID, line: line),
         Rect(x: 3, y: 11, width: 10, height: 10, rx: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func image(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2, fileID: fileID, line: line),
-        Circle(cx: 9, cy: 9, r: 2, fileID: fileID, line: line),
-        Path(d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", fileID: fileID, line: line),
       ])
   }
 
@@ -13086,6 +13086,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func key(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m2 21 9.6-9.6", fileID: fileID, line: line),
+        Path(d: "m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19", fileID: fileID, line: line),
+        Circle(cx: 15.5, cy: 7.5, r: 5.5, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func keyRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13111,15 +13124,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func key(
+  public static func keyboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m2 21 9.6-9.6", fileID: fileID, line: line),
-        Path(d: "m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19", fileID: fileID, line: line),
-        Circle(cx: 15.5, cy: 7.5, r: 5.5, fileID: fileID, line: line),
+        Path(d: "M10 8h.01", fileID: fileID, line: line),
+        Path(d: "M12 12h.01", fileID: fileID, line: line),
+        Path(d: "M14 8h.01", fileID: fileID, line: line),
+        Path(d: "M16 12h.01", fileID: fileID, line: line),
+        Path(d: "M18 8h.01", fileID: fileID, line: line),
+        Path(d: "M6 8h.01", fileID: fileID, line: line),
+        Path(d: "M7 16h10", fileID: fileID, line: line),
+        Path(d: "M8 12h.01", fileID: fileID, line: line),
+        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -13163,25 +13182,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func keyboard(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 8h.01", fileID: fileID, line: line),
-        Path(d: "M12 12h.01", fileID: fileID, line: line),
-        Path(d: "M14 8h.01", fileID: fileID, line: line),
-        Path(d: "M16 12h.01", fileID: fileID, line: line),
-        Path(d: "M18 8h.01", fileID: fileID, line: line),
-        Path(d: "M6 8h.01", fileID: fileID, line: line),
-        Path(d: "M7 16h10", fileID: fileID, line: line),
-        Path(d: "M8 12h.01", fileID: fileID, line: line),
-        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func lambda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13190,6 +13190,19 @@ extension Lucide {
       shapes: [
         Path(d: "M11.38 10 5 20", fileID: fileID, line: line),
         Path(d: "M19 18a2 2 0 01-2 2c-4.87-.003-5.052-16-10-16a2 2 0 00-2 2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func lamp(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 12v6", fileID: fileID, line: line),
+        Path(d: "M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z", fileID: fileID, line: line),
+        Path(d: "M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z", fileID: fileID, line: line),
       ])
   }
 
@@ -13260,19 +13273,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func lamp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 12v6", fileID: fileID, line: line),
-        Path(d: "M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z", fileID: fileID, line: line),
-        Path(d: "M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func landPlot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13319,15 +13319,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func laptopMinimalCheck(
+  public static func laptop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2 20h20", fileID: fileID, line: line),
-        Path(d: "m9 10 2 2 4-4", fileID: fileID, line: line),
-        Rect(x: 3, y: 4, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
+        Path(d: "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z", fileID: fileID, line: line),
+        Path(d: "M20.054 15.987H3.946", fileID: fileID, line: line),
       ])
   }
 
@@ -13344,14 +13343,28 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func laptop(
+  public static func laptopMinimalCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z", fileID: fileID, line: line),
-        Path(d: "M20.054 15.987H3.946", fileID: fileID, line: line),
+        Path(d: "M2 20h20", fileID: fileID, line: line),
+        Path(d: "m9 10 2 2 4-4", fileID: fileID, line: line),
+        Rect(x: 3, y: 4, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func lasso(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3.704 14.467a10 8 0 1 1 3.115 2.375", fileID: fileID, line: line),
+        Path(d: "M7 22a5 5 0 0 1-2-3.994", fileID: fileID, line: line),
+        Circle(cx: 5, cy: 16, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -13367,19 +13380,6 @@ extension Lucide {
         Path(d: "M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2", fileID: fileID, line: line),
         Path(d: "M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", fileID: fileID, line: line),
         Path(d: "M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func lasso(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3.704 14.467a10 8 0 1 1 3.115 2.375", fileID: fileID, line: line),
-        Path(d: "M7 22a5 5 0 0 1-2-3.994", fileID: fileID, line: line),
-        Circle(cx: 5, cy: 16, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -13407,6 +13407,19 @@ extension Lucide {
         Path(d: "M12 14V4", fileID: fileID, line: line),
         Path(d: "M7.674 10.774 2.58 13.09a1 1 0 000 1.822l8.6 3.91a2 2 0 001.65 0l8.58-3.9a1 1 0 00.59-.92 1 1 0 00-.59-.922l-5.078-2.308", fileID: fileID, line: line),
         Path(d: "m9 7 3-3 3 3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func layers(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z", fileID: fileID, line: line),
+        Path(d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12", fileID: fileID, line: line),
+        Path(d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17", fileID: fileID, line: line),
       ])
   }
 
@@ -13482,19 +13495,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func layers(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z", fileID: fileID, line: line),
-        Path(d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12", fileID: fileID, line: line),
-        Path(d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func layoutArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13550,20 +13550,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func layoutGridCircles(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 17.5, cy: 17.5, r: 3.5, fileID: fileID, line: line),
-        Circle(cx: 17.5, cy: 6.5, r: 3.5, fileID: fileID, line: line),
-        Circle(cx: 6.5, cy: 17.5, r: 3.5, fileID: fileID, line: line),
-        Circle(cx: 6.5, cy: 6.5, r: 3.5, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func layoutGrid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13574,6 +13560,20 @@ extension Lucide {
         Rect(x: 14, y: 3, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
         Rect(x: 14, y: 14, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
         Rect(x: 3, y: 14, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func layoutGridCircles(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 17.5, cy: 17.5, r: 3.5, fileID: fileID, line: line),
+        Circle(cx: 17.5, cy: 6.5, r: 3.5, fileID: fileID, line: line),
+        Circle(cx: 6.5, cy: 17.5, r: 3.5, fileID: fileID, line: line),
+        Circle(cx: 6.5, cy: 6.5, r: 3.5, fileID: fileID, line: line),
       ])
   }
 
@@ -13671,6 +13671,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func lens(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15.725 7.296h.01", fileID: fileID, line: line),
+        Path(d: "M6 12a6 6 0 016-6", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func lensConcave(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13689,19 +13702,6 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M13.433 2a1 1 0 0 1 .824.448 18 18 0 0 1 0 19.104 1 1 0 0 1-.824.448h-2.866a1 1 0 0 1-.824-.448 18 18 0 0 1 0-19.104A1 1 0 0 1 10.567 2z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func lens(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15.725 7.296h.01", fileID: fileID, line: line),
-        Path(d: "M6 12a6 6 0 016-6", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
       ])
   }
 
@@ -13734,19 +13734,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func libraryBig(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 8, height: 18, rx: 1, fileID: fileID, line: line),
-        Path(d: "M7 3v18", fileID: fileID, line: line),
-        Path(d: "M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func library(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13757,6 +13744,19 @@ extension Lucide {
         Path(d: "M12 6v14", fileID: fileID, line: line),
         Path(d: "M8 8v12", fileID: fileID, line: line),
         Path(d: "M4 4v16", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func libraryBig(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 8, height: 18, rx: 1, fileID: fileID, line: line),
+        Path(d: "M7 3v18", fileID: fileID, line: line),
+        Path(d: "M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z", fileID: fileID, line: line),
       ])
   }
 
@@ -13792,6 +13792,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func lightbulb(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5", fileID: fileID, line: line),
+        Path(d: "M9 18h6", fileID: fileID, line: line),
+        Path(d: "M10 22h4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func lightbulbOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13801,19 +13814,6 @@ extension Lucide {
         Path(d: "M16.8 11.2c.8-.9 1.2-2 1.2-3.2a6 6 0 0 0-9.3-5", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M6.3 6.3a4.67 4.67 0 0 0 1.2 5.2c.7.7 1.3 1.5 1.5 2.5", fileID: fileID, line: line),
-        Path(d: "M9 18h6", fileID: fileID, line: line),
-        Path(d: "M10 22h4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func lightbulb(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5", fileID: fileID, line: line),
         Path(d: "M9 18h6", fileID: fileID, line: line),
         Path(d: "M10 22h4", fileID: fileID, line: line),
       ])
@@ -13931,16 +13931,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func link2Off(
+  public static func link(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M9 17H7A5 5 0 0 1 7 7", fileID: fileID, line: line),
-        Path(d: "M15 7h2a5 5 0 0 1 4 8", fileID: fileID, line: line),
-        Line(x1: .number(8), y1: .number(12), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
-        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
+        Path(d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71", fileID: fileID, line: line),
+        Path(d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71", fileID: fileID, line: line),
       ])
   }
 
@@ -13958,14 +13956,32 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func link(
+  public static func link2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71", fileID: fileID, line: line),
-        Path(d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71", fileID: fileID, line: line),
+        Path(d: "M9 17H7A5 5 0 0 1 7 7", fileID: fileID, line: line),
+        Path(d: "M15 7h2a5 5 0 0 1 4 8", fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func list(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 5h.01", fileID: fileID, line: line),
+        Path(d: "M3 12h.01", fileID: fileID, line: line),
+        Path(d: "M3 19h.01", fileID: fileID, line: line),
+        Path(d: "M8 5h13", fileID: fileID, line: line),
+        Path(d: "M8 12h13", fileID: fileID, line: line),
+        Path(d: "M8 19h13", fileID: fileID, line: line),
       ])
   }
 
@@ -14074,6 +14090,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func listFilter(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 5h20", fileID: fileID, line: line),
+        Path(d: "M6 12h12", fileID: fileID, line: line),
+        Path(d: "M9 19h6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func listFilterPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14085,19 +14114,6 @@ extension Lucide {
         Path(d: "M9 19h6", fileID: fileID, line: line),
         Path(d: "M16 5h6", fileID: fileID, line: line),
         Path(d: "M19 8V2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func listFilter(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 5h20", fileID: fileID, line: line),
-        Path(d: "M6 12h12", fileID: fileID, line: line),
-        Path(d: "M9 19h6", fileID: fileID, line: line),
       ])
   }
 
@@ -14305,18 +14321,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func list(
+  public static func loader(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M3 5h.01", fileID: fileID, line: line),
-        Path(d: "M3 12h.01", fileID: fileID, line: line),
-        Path(d: "M3 19h.01", fileID: fileID, line: line),
-        Path(d: "M8 5h13", fileID: fileID, line: line),
-        Path(d: "M8 12h13", fileID: fileID, line: line),
-        Path(d: "M8 19h13", fileID: fileID, line: line),
+        Path(d: "M12 2v4", fileID: fileID, line: line),
+        Path(d: "m16.2 7.8 2.9-2.9", fileID: fileID, line: line),
+        Path(d: "M18 12h4", fileID: fileID, line: line),
+        Path(d: "m16.2 16.2 2.9 2.9", fileID: fileID, line: line),
+        Path(d: "M12 18v4", fileID: fileID, line: line),
+        Path(d: "m4.9 19.1 2.9-2.9", fileID: fileID, line: line),
+        Path(d: "M2 12h4", fileID: fileID, line: line),
+        Path(d: "m4.9 4.9 2.9 2.9", fileID: fileID, line: line),
       ])
   }
 
@@ -14346,20 +14364,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func loader(
+  public static func locate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 2v4", fileID: fileID, line: line),
-        Path(d: "m16.2 7.8 2.9-2.9", fileID: fileID, line: line),
-        Path(d: "M18 12h4", fileID: fileID, line: line),
-        Path(d: "m16.2 16.2 2.9 2.9", fileID: fileID, line: line),
-        Path(d: "M12 18v4", fileID: fileID, line: line),
-        Path(d: "m4.9 19.1 2.9-2.9", fileID: fileID, line: line),
-        Path(d: "M2 12h4", fileID: fileID, line: line),
-        Path(d: "m4.9 4.9 2.9 2.9", fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(12), x2: .number(5), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(12), x2: .number(22), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(2), x2: .number(12), y2: .number(5), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(19), x2: .number(12), y2: .number(22), fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 7, fileID: fileID, line: line),
       ])
   }
 
@@ -14397,30 +14412,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func locate(
+  public static func lock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: .number(2), y1: .number(12), x2: .number(5), y2: .number(12), fileID: fileID, line: line),
-        Line(x1: .number(19), y1: .number(12), x2: .number(22), y2: .number(12), fileID: fileID, line: line),
-        Line(x1: .number(12), y1: .number(2), x2: .number(12), y2: .number(5), fileID: fileID, line: line),
-        Line(x1: .number(12), y1: .number(19), x2: .number(12), y2: .number(22), fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 7, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func lockKeyholeOpen(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 16, r: 1, fileID: fileID, line: line),
-        Rect(x: 3, y: 10, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
-        Path(d: "M7 10V7a5 5 0 0 1 9.33-2.5", fileID: fileID, line: line),
+        Rect(x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2, fileID: fileID, line: line),
+        Path(d: "M7 11V7a5 5 0 0 1 10 0v4", fileID: fileID, line: line),
       ])
   }
 
@@ -14438,6 +14437,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func lockKeyholeOpen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 16, r: 1, fileID: fileID, line: line),
+        Rect(x: 3, y: 10, width: 18, height: 12, rx: 2, fileID: fileID, line: line),
+        Path(d: "M7 10V7a5 5 0 0 1 9.33-2.5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func lockOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14446,18 +14458,6 @@ extension Lucide {
       shapes: [
         Rect(x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2, fileID: fileID, line: line),
         Path(d: "M7 11V7a5 5 0 0 1 9.9-1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func lock(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2, fileID: fileID, line: line),
-        Path(d: "M7 11V7a5 5 0 0 1 10 0v4", fileID: fileID, line: line),
       ])
   }
 
@@ -14544,6 +14544,18 @@ extension Lucide {
         Path(d: "m12 15 4 4", fileID: fileID, line: line),
         Path(d: "M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z", fileID: fileID, line: line),
         Path(d: "m5 8 4 4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mail(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7", fileID: fileID, line: line),
+        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -14712,18 +14724,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mail(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7", fileID: fileID, line: line),
-        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func mailbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14751,6 +14751,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func map(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z", fileID: fileID, line: line),
+        Path(d: "M15 5.764v15", fileID: fileID, line: line),
+        Path(d: "M9 3.236v15", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func mapMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14765,14 +14778,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mapPinCheckInside(
+  public static func mapPin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
-        Path(d: "m9 10 2 2 4-4", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -14786,6 +14799,18 @@ extension Lucide {
         Path(d: "M19.43 12.935c.357-.967.57-1.955.57-2.935a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 1.202 0 32.197 32.197 0 0 0 .813-.728", fileID: fileID, line: line),
         Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
         Path(d: "m16 18 2 2 4-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mapPinCheckInside(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
+        Path(d: "m9 10 2 2 4-4", fileID: fileID, line: line),
       ])
   }
 
@@ -14804,18 +14829,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mapPinMinusInside(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
-        Path(d: "M9 10h6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func mapPinMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14825,6 +14838,18 @@ extension Lucide {
         Path(d: "M18.977 14C19.6 12.701 20 11.343 20 10a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 1.202 0 32 32 0 0 0 .824-.738", fileID: fileID, line: line),
         Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
         Path(d: "M16 18h6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mapPinMinusInside(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
+        Path(d: "M9 10h6", fileID: fileID, line: line),
       ])
   }
 
@@ -14857,19 +14882,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mapPinPlusInside(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
-        Path(d: "M12 7v6", fileID: fileID, line: line),
-        Path(d: "M9 10h6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func mapPinPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14880,6 +14892,19 @@ extension Lucide {
         Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
         Path(d: "M16 18h6", fileID: fileID, line: line),
         Path(d: "M19 15v6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mapPinPlusInside(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
+        Path(d: "M12 7v6", fileID: fileID, line: line),
+        Path(d: "M9 10h6", fileID: fileID, line: line),
       ])
   }
 
@@ -14898,19 +14923,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mapPinXInside(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
-        Path(d: "m14.5 7.5-5 5", fileID: fileID, line: line),
-        Path(d: "m9.5 7.5 5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func mapPinX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14925,14 +14937,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mapPin(
+  public static func mapPinXInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
+        Path(d: "m14.5 7.5-5 5", fileID: fileID, line: line),
+        Path(d: "m9.5 7.5 5 5", fileID: fileID, line: line),
       ])
   }
 
@@ -14965,15 +14978,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func map(
+  public static func mars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z", fileID: fileID, line: line),
-        Path(d: "M15 5.764v15", fileID: fileID, line: line),
-        Path(d: "M9 3.236v15", fileID: fileID, line: line),
+        Path(d: "M16 3h5v5", fileID: fileID, line: line),
+        Path(d: "m21 3-6.75 6.75", fileID: fileID, line: line),
+        Circle(cx: 10, cy: 14, r: 6, fileID: fileID, line: line),
       ])
   }
 
@@ -14992,19 +15005,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mars(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 3h5v5", fileID: fileID, line: line),
-        Path(d: "m21 3-6.75 6.75", fileID: fileID, line: line),
-        Circle(cx: 10, cy: 14, r: 6, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func martini(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15014,20 +15014,6 @@ extension Lucide {
         Path(d: "M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z", fileID: fileID, line: line),
         Path(d: "M12 12v10", fileID: fileID, line: line),
         Path(d: "M7 22h10", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func maximize2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 3h6v6", fileID: fileID, line: line),
-        Path(d: "m21 3-7 7", fileID: fileID, line: line),
-        Path(d: "m3 21 7-7", fileID: fileID, line: line),
-        Path(d: "M9 21H3v-6", fileID: fileID, line: line),
       ])
   }
 
@@ -15042,6 +15028,20 @@ extension Lucide {
         Path(d: "M21 8V5a2 2 0 0 0-2-2h-3", fileID: fileID, line: line),
         Path(d: "M3 16v3a2 2 0 0 0 2 2h3", fileID: fileID, line: line),
         Path(d: "M16 21h3a2 2 0 0 0 2-2v-3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func maximize2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 3h6v6", fileID: fileID, line: line),
+        Path(d: "m21 3-7 7", fileID: fileID, line: line),
+        Path(d: "m3 21 7-7", fileID: fileID, line: line),
+        Path(d: "M9 21H3v-6", fileID: fileID, line: line),
       ])
   }
 
@@ -15062,6 +15062,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func megaphone(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", fileID: fileID, line: line),
+        Path(d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14", fileID: fileID, line: line),
+        Path(d: "M8 6v8", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func megaphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15073,19 +15086,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14", fileID: fileID, line: line),
         Path(d: "M8 8v6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func megaphone(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", fileID: fileID, line: line),
-        Path(d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14", fileID: fileID, line: line),
-        Path(d: "M8 6v8", fileID: fileID, line: line),
       ])
   }
 
@@ -15137,6 +15137,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func messageCircle(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func messageCircleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15162,6 +15173,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func messageCircleDashed(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.1 2.182a10 10 0 0 1 3.8 0", fileID: fileID, line: line),
+        Path(d: "M13.9 21.818a10 10 0 0 1-3.8 0", fileID: fileID, line: line),
+        Path(d: "M17.609 3.72a10 10 0 0 1 2.69 2.7", fileID: fileID, line: line),
+        Path(d: "M2.182 13.9a10 10 0 0 1 0-3.8", fileID: fileID, line: line),
+        Path(d: "M20.28 17.61a10 10 0 0 1-2.7 2.69", fileID: fileID, line: line),
+        Path(d: "M21.818 10.1a10 10 0 0 1 0 3.8", fileID: fileID, line: line),
+        Path(d: "M3.721 6.391a10 10 0 0 1 2.7-2.69", fileID: fileID, line: line),
+        Path(d: "m6.163 21.117-2.906.85a1 1 0 0 1-1.236-1.169l.965-2.98", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func messageCircleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15177,24 +15206,6 @@ extension Lucide {
         Path(d: "M3.721 6.391a10 10 0 012.7-2.69", fileID: fileID, line: line),
         Path(d: "m6.163 21.117-2.906.85a1 1 0 01-1.236-1.169l.965-2.98", fileID: fileID, line: line),
         Path(d: "m16 9-5.5 5.5L8 12", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func messageCircleDashed(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.1 2.182a10 10 0 0 1 3.8 0", fileID: fileID, line: line),
-        Path(d: "M13.9 21.818a10 10 0 0 1-3.8 0", fileID: fileID, line: line),
-        Path(d: "M17.609 3.72a10 10 0 0 1 2.69 2.7", fileID: fileID, line: line),
-        Path(d: "M2.182 13.9a10 10 0 0 1 0-3.8", fileID: fileID, line: line),
-        Path(d: "M20.28 17.61a10 10 0 0 1-2.7 2.69", fileID: fileID, line: line),
-        Path(d: "M21.818 10.1a10 10 0 0 1 0 3.8", fileID: fileID, line: line),
-        Path(d: "M3.721 6.391a10 10 0 0 1 2.7-2.69", fileID: fileID, line: line),
-        Path(d: "m6.163 21.117-2.906.85a1 1 0 0 1-1.236-1.169l.965-2.98", fileID: fileID, line: line),
       ])
   }
 
@@ -15317,13 +15328,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func messageCircle(
+  public static func messageSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", fileID: fileID, line: line),
+        Path(d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", fileID: fileID, line: line),
       ])
   }
 
@@ -15543,17 +15554,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func messageSquare(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func messagesCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15588,6 +15588,19 @@ extension Lucide {
         Path(d: "m12 17 6.59-6.59", fileID: fileID, line: line),
         Path(d: "m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2", fileID: fileID, line: line),
         Circle(cx: 20, cy: 9, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mic(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 19v3", fileID: fileID, line: line),
+        Path(d: "M19 10v2a7 7 0 0 1-14 0v-2", fileID: fileID, line: line),
+        Rect(x: 9, y: 2, width: 6, height: 13, rx: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -15653,19 +15666,6 @@ extension Lucide {
         Path(d: "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12", fileID: fileID, line: line),
         Path(d: "M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5", fileID: fileID, line: line),
         Circle(cx: 16, cy: 7, r: 5, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func mic(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 19v3", fileID: fileID, line: line),
-        Path(d: "M19 10v2a7 7 0 0 1-14 0v-2", fileID: fileID, line: line),
-        Rect(x: 9, y: 2, width: 6, height: 13, rx: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -15751,6 +15751,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func milk(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 2h8", fileID: fileID, line: line),
+        Path(d: "M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2", fileID: fileID, line: line),
+        Path(d: "M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func milkOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15765,15 +15778,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func milk(
+  public static func minimize(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M8 2h8", fileID: fileID, line: line),
-        Path(d: "M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2", fileID: fileID, line: line),
-        Path(d: "M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0", fileID: fileID, line: line),
+        Path(d: "M8 3v3a2 2 0 0 1-2 2H3", fileID: fileID, line: line),
+        Path(d: "M21 8h-3a2 2 0 0 1-2-2V3", fileID: fileID, line: line),
+        Path(d: "M3 16h3a2 2 0 0 1 2 2v3", fileID: fileID, line: line),
+        Path(d: "M16 21v-3a2 2 0 0 1 2-2h3", fileID: fileID, line: line),
       ])
   }
 
@@ -15788,20 +15802,6 @@ extension Lucide {
         Path(d: "M20 10h-6V4", fileID: fileID, line: line),
         Path(d: "m3 21 7-7", fileID: fileID, line: line),
         Path(d: "M4 14h6v6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func minimize(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 3v3a2 2 0 0 1-2 2H3", fileID: fileID, line: line),
-        Path(d: "M21 8h-3a2 2 0 0 1-2-2V3", fileID: fileID, line: line),
-        Path(d: "M3 16h3a2 2 0 0 1 2 2v3", fileID: fileID, line: line),
-        Path(d: "M16 21v-3a2 2 0 0 1 2-2h3", fileID: fileID, line: line),
       ])
   }
 
@@ -15841,6 +15841,19 @@ extension Lucide {
         Path(d: "M15 7.5 9.5 13", fileID: fileID, line: line),
         Path(d: "M7 22h10", fileID: fileID, line: line),
         Circle(cx: 12, cy: 10, r: 8, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func monitor(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(21), x2: .number(16), y2: .number(21), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(17), x2: .number(12), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -16058,15 +16071,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func monitor(
+  public static func moon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-        Line(x1: .number(8), y1: .number(21), x2: .number(16), y2: .number(21), fileID: fileID, line: line),
-        Line(x1: .number(12), y1: .number(17), x2: .number(12), y2: .number(21), fileID: fileID, line: line),
+        Path(d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401", fileID: fileID, line: line),
       ])
   }
 
@@ -16084,13 +16095,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func moon(
+  public static func mop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401", fileID: fileID, line: line),
+        Path(d: "M10 22c2.761 0 5-1.79 5-4-4.42 0-4.08-5-8.5-5a1 1 0 100 9za3 3 0 01-3-3", fileID: fileID, line: line),
+        Path(d: "M12.5 11.5 22 2", fileID: fileID, line: line),
+        Path(d: "m6.98 13.02 2.665-2.664a1.21 1.21 0 011.71 0l2.29 2.288a1.21 1.21 0 010 1.712l-2.088 2.087", fileID: fileID, line: line),
       ])
   }
 
@@ -16111,19 +16124,6 @@ extension Lucide {
         Path(d: "M6 7H2", fileID: fileID, line: line),
         Path(d: "m6.98 13.02 2.665-2.664a1.21 1.21 0 011.71 0l2.29 2.288a1.21 1.21 0 010 1.712l-2.088 2.087", fileID: fileID, line: line),
         Path(d: "M9 2v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func mop(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 22c2.761 0 5-1.79 5-4-4.42 0-4.08-5-8.5-5a1 1 0 100 9za3 3 0 01-3-3", fileID: fileID, line: line),
-        Path(d: "M12.5 11.5 22 2", fileID: fileID, line: line),
-        Path(d: "m6.98 13.02 2.665-2.664a1.21 1.21 0 011.71 0l2.29 2.288a1.21 1.21 0 010 1.712l-2.088 2.087", fileID: fileID, line: line),
       ])
   }
 
@@ -16159,6 +16159,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func mountain(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m8 3 4 8 5-5 5 15H2L8 3z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func mountainSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16171,13 +16182,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mountain(
+  public static func mouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m8 3 4 8 5-5 5 15H2L8 3z", fileID: fileID, line: line),
+        Rect(x: 5, y: 2, width: 14, height: 20, rx: 7, fileID: fileID, line: line),
+        Path(d: "M12 6v4", fileID: fileID, line: line),
       ])
   }
 
@@ -16209,15 +16221,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mousePointer2Off(
+  public static func mousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m15.55 8.45 5.138 2.087a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063L8.45 15.551", fileID: fileID, line: line),
-        Path(d: "M22 2 2 22", fileID: fileID, line: line),
-        Path(d: "m6.816 11.528-2.779-6.84a.495.495 0 0 1 .651-.651l6.84 2.779", fileID: fileID, line: line),
+        Path(d: "M12.586 12.586 19 19", fileID: fileID, line: line),
+        Path(d: "M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z", fileID: fileID, line: line),
       ])
   }
 
@@ -16229,6 +16240,19 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func mousePointer2Off(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m15.55 8.45 5.138 2.087a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063L8.45 15.551", fileID: fileID, line: line),
+        Path(d: "M22 2 2 22", fileID: fileID, line: line),
+        Path(d: "m6.816 11.528-2.779-6.84a.495.495 0 0 1 .651-.651l6.84 2.779", fileID: fileID, line: line),
       ])
   }
 
@@ -16261,18 +16285,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mousePointer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12.586 12.586 19 19", fileID: fileID, line: line),
-        Path(d: "M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func mouseRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16286,14 +16298,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mouse(
+  public static func mouth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Rect(x: 5, y: 2, width: 14, height: 20, rx: 7, fileID: fileID, line: line),
-        Path(d: "M12 6v4", fileID: fileID, line: line),
+        Path(d: "M2 12a50.5 50.5 0 0020 0 1 1 0 00-1-1", fileID: fileID, line: line),
+        Path(d: "M2.457 11.159a1 1 0 00-.307 1.369 11.59 11.59 0 0019.7 0 1 1 0 00-.308-1.368c-2.426-1.568-3.65-2.284-5.479-3.644a2.6 2.6 0 00-3.373.208 1 1 0 01-1.38 0 2.62 2.62 0 00-3.373-.208c-1.83 1.36-3.053 2.076-5.48 3.643", fileID: fileID, line: line),
       ])
   }
 
@@ -16313,14 +16325,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func mouth(
+  public static func move(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2 12a50.5 50.5 0 0020 0 1 1 0 00-1-1", fileID: fileID, line: line),
-        Path(d: "M2.457 11.159a1 1 0 00-.307 1.369 11.59 11.59 0 0019.7 0 1 1 0 00-.308-1.368c-2.426-1.568-3.65-2.284-5.479-3.644a2.6 2.6 0 00-3.373.208 1 1 0 01-1.38 0 2.62 2.62 0 00-3.373-.208c-1.83 1.36-3.053 2.076-5.48 3.643", fileID: fileID, line: line),
+        Path(d: "M12 2v20", fileID: fileID, line: line),
+        Path(d: "m15 19-3 3-3-3", fileID: fileID, line: line),
+        Path(d: "m19 9 3 3-3 3", fileID: fileID, line: line),
+        Path(d: "M2 12h20", fileID: fileID, line: line),
+        Path(d: "m5 9-3 3 3 3", fileID: fileID, line: line),
+        Path(d: "m9 5 3-3 3 3", fileID: fileID, line: line),
       ])
   }
 
@@ -16339,6 +16355,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func moveDiagonal(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11 19H5v-6", fileID: fileID, line: line),
+        Path(d: "M13 5h6v6", fileID: fileID, line: line),
+        Path(d: "M19 5 5 19", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func moveDiagonal2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16352,15 +16381,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func moveDiagonal(
+  public static func moveDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M11 19H5v-6", fileID: fileID, line: line),
-        Path(d: "M13 5h6v6", fileID: fileID, line: line),
-        Path(d: "M19 5 5 19", fileID: fileID, line: line),
+        Path(d: "M8 18L12 22L16 18", fileID: fileID, line: line),
+        Path(d: "M12 2V22", fileID: fileID, line: line),
       ])
   }
 
@@ -16385,18 +16413,6 @@ extension Lucide {
       shapes: [
         Path(d: "M19 13V19H13", fileID: fileID, line: line),
         Path(d: "M5 5L19 19", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func moveDown(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 18L12 22L16 18", fileID: fileID, line: line),
-        Path(d: "M12 2V22", fileID: fileID, line: line),
       ])
   }
 
@@ -16438,6 +16454,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func moveUp(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 6L12 2L16 6", fileID: fileID, line: line),
+        Path(d: "M12 2V22", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func moveUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16462,18 +16490,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func moveUp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 6L12 2L16 6", fileID: fileID, line: line),
-        Path(d: "M12 2V22", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func moveVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16487,18 +16503,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func move(
+  public static func navigation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 2v20", fileID: fileID, line: line),
-        Path(d: "m15 19-3 3-3-3", fileID: fileID, line: line),
-        Path(d: "m19 9 3 3-3 3", fileID: fileID, line: line),
-        Path(d: "M2 12h20", fileID: fileID, line: line),
-        Path(d: "m5 9-3 3 3 3", fileID: fileID, line: line),
-        Path(d: "m9 5 3-3 3 3", fileID: fileID, line: line),
+        Polygon(points: "3 11 22 2 13 21 11 13 3 11", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func navigation2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Polygon(points: "12 2 19 21 12 17 5 21 12 2", fileID: fileID, line: line),
       ])
   }
 
@@ -16516,17 +16538,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func navigation2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Polygon(points: "12 2 19 21 12 17 5 21 12 2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func navigationOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16536,17 +16547,6 @@ extension Lucide {
         Path(d: "M8.43 8.43 3 11l8 2 2 8 2.57-5.43", fileID: fileID, line: line),
         Path(d: "M17.39 11.73 22 2l-9.73 4.61", fileID: fileID, line: line),
         Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func navigation(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Polygon(points: "3 11 22 2 13 21 11 13 3 11", fileID: fileID, line: line),
       ])
   }
 
@@ -16623,6 +16623,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func notebook(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 6h4", fileID: fileID, line: line),
+        Path(d: "M2 10h4", fileID: fileID, line: line),
+        Path(d: "M2 14h4", fileID: fileID, line: line),
+        Path(d: "M2 18h4", fileID: fileID, line: line),
+        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, fileID: fileID, line: line),
+        Path(d: "M16 2v20", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func notebookDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16693,18 +16709,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func notebook(
+  public static func notepadText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2 6h4", fileID: fileID, line: line),
-        Path(d: "M2 10h4", fileID: fileID, line: line),
-        Path(d: "M2 14h4", fileID: fileID, line: line),
-        Path(d: "M2 18h4", fileID: fileID, line: line),
-        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, fileID: fileID, line: line),
-        Path(d: "M16 2v20", fileID: fileID, line: line),
+        Path(d: "M8 2v4", fileID: fileID, line: line),
+        Path(d: "M12 2v4", fileID: fileID, line: line),
+        Path(d: "M16 2v4", fileID: fileID, line: line),
+        Rect(x: 4, y: 4, width: 16, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M8 10h6", fileID: fileID, line: line),
+        Path(d: "M8 14h8", fileID: fileID, line: line),
+        Path(d: "M8 18h5", fileID: fileID, line: line),
       ])
   }
 
@@ -16732,19 +16749,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func notepadText(
+  public static func nut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M8 2v4", fileID: fileID, line: line),
-        Path(d: "M12 2v4", fileID: fileID, line: line),
-        Path(d: "M16 2v4", fileID: fileID, line: line),
-        Rect(x: 4, y: 4, width: 16, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M8 10h6", fileID: fileID, line: line),
-        Path(d: "M8 14h8", fileID: fileID, line: line),
-        Path(d: "M8 18h5", fileID: fileID, line: line),
+        Path(d: "M16.847 5.847 20 9a7.23 7.23 0 011.551 7.516C21.241 17.352 21 17.932 21 19v1a1 1 0 01-1 1h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 019.002 20l-3.155-3.153", fileID: fileID, line: line),
+        Path(d: "M18.21 5.43c-1.71.69-5.07 1.07-6.71 1.07.46 1.38.91 2.74.61 4.88a.88.88 0 01-.73.74c-1.78.28-3.54-.17-4.88-.62 0 1.64-.38 5-1.07 6.71-.21.52-.82.55-1.17.12A10 10 0 0118.33 4.26c.43.35.4.97-.12 1.17", fileID: fileID, line: line),
+        Path(d: "M4.93 4.93 3 3a.7.7 0 010-1", fileID: fileID, line: line),
       ])
   }
 
@@ -16764,15 +16777,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func nut(
+  public static func octagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M16.847 5.847 20 9a7.23 7.23 0 011.551 7.516C21.241 17.352 21 17.932 21 19v1a1 1 0 01-1 1h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 019.002 20l-3.155-3.153", fileID: fileID, line: line),
-        Path(d: "M18.21 5.43c-1.71.69-5.07 1.07-6.71 1.07.46 1.38.91 2.74.61 4.88a.88.88 0 01-.73.74c-1.78.28-3.54-.17-4.88-.62 0 1.64-.38 5-1.07 6.71-.21.52-.82.55-1.17.12A10 10 0 0118.33 4.26c.43.35.4.97-.12 1.17", fileID: fileID, line: line),
-        Path(d: "M4.93 4.93 3 3a.7.7 0 010-1", fileID: fileID, line: line),
+        Path(d: "M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z", fileID: fileID, line: line),
       ])
   }
 
@@ -16828,17 +16839,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func octagon(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func omega(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16886,6 +16886,20 @@ extension Lucide {
         Path(d: "M12 12V4a1 1 0 0 1 1-1h6.297a1 1 0 0 1 .651 1.759l-4.696 4.025", fileID: fileID, line: line),
         Path(d: "m12 21-7.414-7.414A2 2 0 0 1 4 12.172V6.415a1.002 1.002 0 0 1 1.707-.707L20 20.009", fileID: fileID, line: line),
         Path(d: "m12.214 3.381 8.414 14.966a1 1 0 0 1-.167 1.199l-1.168 1.163a1 1 0 0 1-.706.291H6.351a1 1 0 0 1-.625-.219L3.25 18.8a1 1 0 0 1 .631-1.781l4.165.027", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func package(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z", fileID: fileID, line: line),
+        Path(d: "M12 22V12", fileID: fileID, line: line),
+        Polyline(points: "3.29 7 12 12 20.71 7", fileID: fileID, line: line),
+        Path(d: "m7.5 4.27 9 5.15", fileID: fileID, line: line),
       ])
   }
 
@@ -16995,20 +17009,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func package(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z", fileID: fileID, line: line),
-        Path(d: "M12 22V12", fileID: fileID, line: line),
-        Polyline(points: "3.29 7 12 12 20.71 7", fileID: fileID, line: line),
-        Path(d: "m7.5 4.27 9 5.15", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func paintBucket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17036,6 +17036,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func paintbrush(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m14.622 17.897-10.68-2.913", fileID: fileID, line: line),
+        Path(d: "M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z", fileID: fileID, line: line),
+        Path(d: "M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func paintbrushVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17046,19 +17059,6 @@ extension Lucide {
         Path(d: "M14 2v4", fileID: fileID, line: line),
         Path(d: "M17 2a1 1 0 0 1 1 1v9H6V3a1 1 0 0 1 1-1z", fileID: fileID, line: line),
         Path(d: "M6 12a1 1 0 0 0-1 1v1a2 2 0 0 0 2 2h2a1 1 0 0 1 1 1v2.9a2 2 0 1 0 4 0V17a1 1 0 0 1 1-1h2a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func paintbrush(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m14.622 17.897-10.68-2.913", fileID: fileID, line: line),
-        Path(d: "M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z", fileID: fileID, line: line),
-        Path(d: "M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15", fileID: fileID, line: line),
       ])
   }
 
@@ -17090,6 +17090,18 @@ extension Lucide {
         Path(d: "M2 14.5C2 19.47 6.48 22 12 22s10-2.53 10-7.5a10 10 0 0 0-1.3-4.83 4.5 4.5 0 1 0-7.05-5.5 8 8 0 0 0-3.3 0 4.5 4.5 0 1 0-7.04 5.5A10 10 0 0 0 2 14.5", fileID: fileID, line: line),
         Path(d: "M6.099 6.599a8 8 0 0 1 .5-.5", fileID: fileID, line: line),
         Path(d: "m9 12-2 2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func panelBottom(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 15h18", fileID: fileID, line: line),
       ])
   }
 
@@ -17135,14 +17147,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func panelBottom(
+  public static func panelLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 15h18", fileID: fileID, line: line),
+        Path(d: "M9 3v18", fileID: fileID, line: line),
       ])
   }
 
@@ -17207,14 +17219,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func panelLeft(
+  public static func panelRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M9 3v18", fileID: fileID, line: line),
+        Path(d: "M15 3v18", fileID: fileID, line: line),
       ])
   }
 
@@ -17260,14 +17272,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func panelRight(
+  public static func panelTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M15 3v18", fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
       ])
   }
 
@@ -17328,18 +17340,6 @@ extension Lucide {
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
         Path(d: "M3 9h18", fileID: fileID, line: line),
         Path(d: "m15 14-3 3-3-3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func panelTop(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
       ])
   }
 
@@ -17523,6 +17523,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func pen(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func penLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17562,13 +17573,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func pen(
+  public static func pencil(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", fileID: fileID, line: line),
+        Path(d: "m15 5 4 4", fileID: fileID, line: line),
       ])
   }
 
@@ -17630,18 +17642,6 @@ extension Lucide {
         Path(d: "M4 5v4", fileID: fileID, line: line),
         Path(d: "M6 7H2", fileID: fileID, line: line),
         Path(d: "M9 2v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func pencil(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z", fileID: fileID, line: line),
-        Path(d: "m15 5 4 4", fileID: fileID, line: line),
       ])
   }
 
@@ -17724,6 +17724,17 @@ extension Lucide {
         Path(d: "M20 11H4", fileID: fileID, line: line),
         Path(d: "M20 7H4", fileID: fileID, line: line),
         Path(d: "M7 21V4a1 1 0 0 1 1-1h4a1 1 0 0 1 0 12H7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func phone(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384", fileID: fileID, line: line),
       ])
   }
 
@@ -17819,17 +17830,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func phone(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func pi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17873,18 +17873,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func pictureInPicture2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4", fileID: fileID, line: line),
-        Rect(x: 12, y: 13, width: 10, height: 7, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func pictureInPicture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17900,6 +17888,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func pictureInPicture2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4", fileID: fileID, line: line),
+        Rect(x: 12, y: 13, width: 10, height: 7, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func piggyBank(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17909,6 +17909,19 @@ extension Lucide {
         Path(d: "M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z", fileID: fileID, line: line),
         Path(d: "M16 10h.01", fileID: fileID, line: line),
         Path(d: "M2 8v1a2 2 0 0 0 2 2h1", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func pilcrow(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13 4v16", fileID: fileID, line: line),
+        Path(d: "M17 4v16", fileID: fileID, line: line),
+        Path(d: "M19 4H9.5a4.5 4.5 0 0 0 0 9H13", fileID: fileID, line: line),
       ])
   }
 
@@ -17943,15 +17956,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func pilcrow(
+  public static func pill(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M13 4v16", fileID: fileID, line: line),
-        Path(d: "M17 4v16", fileID: fileID, line: line),
-        Path(d: "M19 4H9.5a4.5 4.5 0 0 0 0 9H13", fileID: fileID, line: line),
+        Path(d: "m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z", fileID: fileID, line: line),
+        Path(d: "m8.5 8.5 7 7", fileID: fileID, line: line),
       ])
   }
 
@@ -17969,14 +17981,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func pill(
+  public static func pin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z", fileID: fileID, line: line),
-        Path(d: "m8.5 8.5 7 7", fileID: fileID, line: line),
+        Path(d: "M12 17v5", fileID: fileID, line: line),
+        Path(d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z", fileID: fileID, line: line),
       ])
   }
 
@@ -17991,18 +18003,6 @@ extension Lucide {
         Path(d: "M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func pin(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 17v5", fileID: fileID, line: line),
-        Path(d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z", fileID: fileID, line: line),
       ])
   }
 
@@ -18035,6 +18035,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func plane(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func planeLanding(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18059,17 +18070,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func plane(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func plantPot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18079,6 +18079,17 @@ extension Lucide {
         Path(d: "M14 8.536V6a4 4 0 014-4h1.5a.5.5 0 01.5.5V4a4 4 0 01-4 4 4 4 0 00-4 4 5 5 0 01-8-4 5 5 0 018 4c0 2 1 3 1 5", fileID: fileID, line: line),
         Path(d: "m18 17-1.085 3.58A2 2 0 0115 22H9.002a2 2 0 01-1.913-1.418L6 17", fileID: fileID, line: line),
         Path(d: "M5 17h14", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func play(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z", fileID: fileID, line: line),
       ])
   }
 
@@ -18096,17 +18107,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func play(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func playingCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18115,6 +18115,19 @@ extension Lucide {
       shapes: [
         Path(d: "M12.832 8.445a1 1 0 00-1.589-.098l-2.075 3.098a1 1 0 000 1.11l2 3a1 1 0 001.664 0l2-3a1 1 0 000-1.11z", fileID: fileID, line: line),
         Rect(x: 5, y: 2, width: 14, height: 20, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func playingCards(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14.832 8.445a1 1 0 00-1.589-.098l-2.075 3.098a1 1 0 000 1.11l2 3a1 1 0 001.664 0l2-3a1 1 0 000-1.11z", fileID: fileID, line: line),
+        Path(d: "m7.18 20.827-5-11a2 2 0 01.993-2.647L7 5.44", fileID: fileID, line: line),
+        Rect(x: 7, y: 2, width: 14, height: 20, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -18132,15 +18145,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func playingCards(
+  public static func plug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M14.832 8.445a1 1 0 00-1.589-.098l-2.075 3.098a1 1 0 000 1.11l2 3a1 1 0 001.664 0l2-3a1 1 0 000-1.11z", fileID: fileID, line: line),
-        Path(d: "m7.18 20.827-5-11a2 2 0 01.993-2.647L7 5.44", fileID: fileID, line: line),
-        Rect(x: 7, y: 2, width: 14, height: 20, rx: 2, fileID: fileID, line: line),
+        Path(d: "M12 22v-5", fileID: fileID, line: line),
+        Path(d: "M15 8V2", fileID: fileID, line: line),
+        Path(d: "M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z", fileID: fileID, line: line),
+        Path(d: "M9 8V2", fileID: fileID, line: line),
       ])
   }
 
@@ -18171,20 +18185,6 @@ extension Lucide {
         Path(d: "M7.5 13.5 10 11", fileID: fileID, line: line),
         Path(d: "M10.5 16.5 13 14", fileID: fileID, line: line),
         Path(d: "m18 3-4 4h6l-4 4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func plug(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 22v-5", fileID: fileID, line: line),
-        Path(d: "M15 8V2", fileID: fileID, line: line),
-        Path(d: "M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z", fileID: fileID, line: line),
-        Path(d: "M9 8V2", fileID: fileID, line: line),
       ])
   }
 
@@ -18229,6 +18229,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func pointer(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M22 14a8 8 0 0 1-8 8", fileID: fileID, line: line),
+        Path(d: "M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2", fileID: fileID, line: line),
+        Path(d: "M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1", fileID: fileID, line: line),
+        Path(d: "M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10", fileID: fileID, line: line),
+        Path(d: "M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func pointerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18241,21 +18256,6 @@ extension Lucide {
         Path(d: "m7 15-1.8-1.8a2 2 0 0 0-2.79 2.86L6 19.7a7.74 7.74 0 0 0 6 2.3h2a8 8 0 0 0 5.657-2.343", fileID: fileID, line: line),
         Path(d: "M6 6v8", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func pointer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M22 14a8 8 0 0 1-8 8", fileID: fileID, line: line),
-        Path(d: "M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2", fileID: fileID, line: line),
-        Path(d: "M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1", fileID: fileID, line: line),
-        Path(d: "M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10", fileID: fileID, line: line),
-        Path(d: "M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15", fileID: fileID, line: line),
       ])
   }
 
@@ -18300,6 +18300,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func power(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 2v10", fileID: fileID, line: line),
+        Path(d: "M18.4 6.6a9 9 0 1 1-12.77.04", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func powerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18314,18 +18326,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func power(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 2v10", fileID: fileID, line: line),
-        Path(d: "M18.4 6.6a9 9 0 1 1-12.77.04", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func presentation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18335,6 +18335,19 @@ extension Lucide {
         Path(d: "M2 3h20", fileID: fileID, line: line),
         Path(d: "M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3", fileID: fileID, line: line),
         Path(d: "m7 21 5-5 5 5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func printer(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2", fileID: fileID, line: line),
+        Path(d: "M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6", fileID: fileID, line: line),
+        Rect(x: 6, y: 14, width: 12, height: 8, rx: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -18381,19 +18394,6 @@ extension Lucide {
         Path(d: "m16.5 21.5 5-5", fileID: fileID, line: line),
         Path(d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.5", fileID: fileID, line: line),
         Path(d: "M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func printer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2", fileID: fileID, line: line),
-        Path(d: "M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6", fileID: fileID, line: line),
-        Rect(x: 6, y: 14, width: 12, height: 8, rx: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -18542,6 +18542,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func radio(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16.247 7.761a6 6 0 0 1 0 8.478", fileID: fileID, line: line),
+        Path(d: "M19.075 4.933a10 10 0 0 1 0 14.134", fileID: fileID, line: line),
+        Path(d: "M4.925 19.067a10 10 0 0 1 0-14.134", fileID: fileID, line: line),
+        Path(d: "M7.753 16.239a6 6 0 0 1 0-8.478", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func radioOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18585,21 +18600,6 @@ extension Lucide {
         Path(d: "M19.1 1.9a9.96 9.96 0 0 1 0 14.1", fileID: fileID, line: line),
         Path(d: "M9.5 18h5", fileID: fileID, line: line),
         Path(d: "m8 22 4-11 4 11", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func radio(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16.247 7.761a6 6 0 0 1 0 8.478", fileID: fileID, line: line),
-        Path(d: "M19.075 4.933a10 10 0 0 1 0 14.134", fileID: fileID, line: line),
-        Path(d: "M4.925 19.067a10 10 0 0 1 0-14.134", fileID: fileID, line: line),
-        Path(d: "M7.753 16.239a6 6 0 0 1 0-8.478", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -18654,6 +18654,19 @@ extension Lucide {
       shapes: [
         Rect(x: 6, y: 2, width: 12, height: 20, rx: 2, fileID: fileID, line: line),
         Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func receipt(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 17V7", fileID: fileID, line: line),
+        Path(d: "M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8", fileID: fileID, line: line),
+        Path(d: "M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z", fileID: fileID, line: line),
       ])
   }
 
@@ -18781,19 +18794,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func receipt(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 17V7", fileID: fileID, line: line),
-        Path(d: "M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8", fileID: fileID, line: line),
-        Path(d: "M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func rectangleCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18869,6 +18869,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func redo(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21 7v6h-6", fileID: fileID, line: line),
+        Path(d: "M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func redo2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18894,14 +18906,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func redo(
+  public static func refreshCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M21 7v6h-6", fileID: fileID, line: line),
-        Path(d: "M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7", fileID: fileID, line: line),
+        Path(d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", fileID: fileID, line: line),
+        Path(d: "M3 3v5h5", fileID: fileID, line: line),
+        Path(d: "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16", fileID: fileID, line: line),
+        Path(d: "M16 16h5v5", fileID: fileID, line: line),
       ])
   }
 
@@ -18921,16 +18935,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func refreshCcw(
+  public static func refreshCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", fileID: fileID, line: line),
-        Path(d: "M3 3v5h5", fileID: fileID, line: line),
-        Path(d: "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16", fileID: fileID, line: line),
-        Path(d: "M16 16h5v5", fileID: fileID, line: line),
+        Path(d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", fileID: fileID, line: line),
+        Path(d: "M21 3v5h-5", fileID: fileID, line: line),
+        Path(d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", fileID: fileID, line: line),
+        Path(d: "M8 16H3v5", fileID: fileID, line: line),
       ])
   }
 
@@ -18948,20 +18962,6 @@ extension Lucide {
         Path(d: "M21 12c0 1-.16 1.97-.47 2.87", fileID: fileID, line: line),
         Path(d: "M21 3v5h-5", fileID: fileID, line: line),
         Path(d: "M22 22 2 2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func refreshCw(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", fileID: fileID, line: line),
-        Path(d: "M21 3v5h-5", fileID: fileID, line: line),
-        Path(d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", fileID: fileID, line: line),
-        Path(d: "M8 16H3v5", fileID: fileID, line: line),
       ])
   }
 
@@ -19004,6 +19004,20 @@ extension Lucide {
         Path(d: "M13 4 8 20", fileID: fileID, line: line),
         Path(d: "m15 15 5 5", fileID: fileID, line: line),
         Path(d: "m20 15-5 5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func `repeat`(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m17 2 4 4-4 4", fileID: fileID, line: line),
+        Path(d: "M3 11v-1a4 4 0 0 1 4-4h14", fileID: fileID, line: line),
+        Path(d: "m7 22-4-4 4-4", fileID: fileID, line: line),
+        Path(d: "M21 13v1a4 4 0 0 1-4 4H3", fileID: fileID, line: line),
       ])
   }
 
@@ -19054,16 +19068,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func `repeat`(
+  public static func replace(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m17 2 4 4-4 4", fileID: fileID, line: line),
-        Path(d: "M3 11v-1a4 4 0 0 1 4-4h14", fileID: fileID, line: line),
-        Path(d: "m7 22-4-4 4-4", fileID: fileID, line: line),
-        Path(d: "M21 13v1a4 4 0 0 1-4 4H3", fileID: fileID, line: line),
+        Path(d: "M14 4a1 1 0 0 1 1-1", fileID: fileID, line: line),
+        Path(d: "M15 10a1 1 0 0 1-1-1", fileID: fileID, line: line),
+        Path(d: "M21 4a1 1 0 0 0-1-1", fileID: fileID, line: line),
+        Path(d: "M21 9a1 1 0 0 1-1 1", fileID: fileID, line: line),
+        Path(d: "m3 7 3 3 3-3", fileID: fileID, line: line),
+        Path(d: "M6 10V5a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
+        Rect(x: 3, y: 14, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -19087,19 +19104,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func replace(
+  public static func reply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M14 4a1 1 0 0 1 1-1", fileID: fileID, line: line),
-        Path(d: "M15 10a1 1 0 0 1-1-1", fileID: fileID, line: line),
-        Path(d: "M21 4a1 1 0 0 0-1-1", fileID: fileID, line: line),
-        Path(d: "M21 9a1 1 0 0 1-1 1", fileID: fileID, line: line),
-        Path(d: "m3 7 3 3 3-3", fileID: fileID, line: line),
-        Path(d: "M6 10V5a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
-        Rect(x: 3, y: 14, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
+        Path(d: "M20 18v-2a4 4 0 0 0-4-4H4", fileID: fileID, line: line),
+        Path(d: "m9 17-5-5 5-5", fileID: fileID, line: line),
       ])
   }
 
@@ -19113,18 +19125,6 @@ extension Lucide {
         Path(d: "m12 17-5-5 5-5", fileID: fileID, line: line),
         Path(d: "M22 18v-2a4 4 0 0 0-4-4H7", fileID: fileID, line: line),
         Path(d: "m7 17-5-5 5-5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func reply(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M20 18v-2a4 4 0 0 0-4-4H4", fileID: fileID, line: line),
-        Path(d: "m9 17-5-5 5-5", fileID: fileID, line: line),
       ])
   }
 
@@ -19277,6 +19277,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func rotateCcw(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", fileID: fileID, line: line),
+        Path(d: "M3 3v5h5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func rotateCcwClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19318,14 +19330,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func rotateCcw(
+  public static func rotateCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", fileID: fileID, line: line),
-        Path(d: "M3 3v5h5", fileID: fileID, line: line),
+        Path(d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", fileID: fileID, line: line),
+        Path(d: "M21 3v5h-5", fileID: fileID, line: line),
       ])
   }
 
@@ -19376,14 +19388,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func rotateCw(
+  public static func route(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", fileID: fileID, line: line),
-        Path(d: "M21 3v5h-5", fileID: fileID, line: line),
+        Circle(cx: 6, cy: 19, r: 3, fileID: fileID, line: line),
+        Path(d: "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15", fileID: fileID, line: line),
+        Circle(cx: 18, cy: 5, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -19400,19 +19413,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M21 15.3a3.5 3.5 0 0 0-3.3-3.3", fileID: fileID, line: line),
         Path(d: "M15 5h-4.3", fileID: fileID, line: line),
-        Circle(cx: 18, cy: 5, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func route(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 6, cy: 19, r: 3, fileID: fileID, line: line),
-        Path(d: "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15", fileID: fileID, line: line),
         Circle(cx: 18, cy: 5, r: 3, fileID: fileID, line: line),
       ])
   }
@@ -19501,6 +19501,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func ruler(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z", fileID: fileID, line: line),
+        Path(d: "m14.5 12.5 2-2", fileID: fileID, line: line),
+        Path(d: "m11.5 9.5 2-2", fileID: fileID, line: line),
+        Path(d: "m8.5 6.5 2-2", fileID: fileID, line: line),
+        Path(d: "m17.5 15.5 2-2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func rulerDimensionLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19515,21 +19530,6 @@ extension Lucide {
         Path(d: "M22 8V4", fileID: fileID, line: line),
         Path(d: "M6 15v-3", fileID: fileID, line: line),
         Rect(x: 2, y: 12, width: 20, height: 8, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func ruler(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z", fileID: fileID, line: line),
-        Path(d: "m14.5 12.5 2-2", fileID: fileID, line: line),
-        Path(d: "m11.5 9.5 2-2", fileID: fileID, line: line),
-        Path(d: "m8.5 6.5 2-2", fileID: fileID, line: line),
-        Path(d: "m17.5 15.5 2-2", fileID: fileID, line: line),
       ])
   }
 
@@ -19588,20 +19588,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func satelliteDish(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M18 12a6 6 0 00-6-6", fileID: fileID, line: line),
-        Path(d: "M2.824 10.459a8 8 0 0010.717 10.717c.558-.276.623-1.012.183-1.452l-9.448-9.448c-.44-.44-1.176-.375-1.452.183", fileID: fileID, line: line),
-        Path(d: "M22 12A10 10 0 0012 2", fileID: fileID, line: line),
-        Path(d: "m9 15 4-4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func satellite(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19617,6 +19603,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func satelliteDish(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M18 12a6 6 0 00-6-6", fileID: fileID, line: line),
+        Path(d: "M2.824 10.459a8 8 0 0010.717 10.717c.558-.276.623-1.012.183-1.452l-9.448-9.448c-.44-.44-1.176-.375-1.452.183", fileID: fileID, line: line),
+        Path(d: "M22 12A10 10 0 0012 2", fileID: fileID, line: line),
+        Path(d: "m9 15 4-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func saudiRiyal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19627,6 +19627,19 @@ extension Lucide {
         Path(d: "M14.5 4v11.22a1 1 0 0 0 1.242.97L20 15.2", fileID: fileID, line: line),
         Path(d: "m2.978 19.351 5.549-1.363A2 2 0 0 0 10 16V2", fileID: fileID, line: line),
         Path(d: "M20 10 4 13.5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func save(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", fileID: fileID, line: line),
+        Path(d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7", fileID: fileID, line: line),
+        Path(d: "M7 3v4a1 1 0 0 0 1 1h7", fileID: fileID, line: line),
       ])
   }
 
@@ -19704,15 +19717,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func save(
+  public static func scale(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", fileID: fileID, line: line),
-        Path(d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7", fileID: fileID, line: line),
-        Path(d: "M7 3v4a1 1 0 0 0 1 1h7", fileID: fileID, line: line),
+        Path(d: "M12 3v18", fileID: fileID, line: line),
+        Path(d: "m19 8 3 8a5 5 0 0 1-6 0zV7", fileID: fileID, line: line),
+        Path(d: "M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1", fileID: fileID, line: line),
+        Path(d: "m5 8 3 8a5 5 0 0 1-6 0zV7", fileID: fileID, line: line),
+        Path(d: "M7 21h10", fileID: fileID, line: line),
       ])
   }
 
@@ -19731,21 +19746,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func scale(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 3v18", fileID: fileID, line: line),
-        Path(d: "m19 8 3 8a5 5 0 0 1-6 0zV7", fileID: fileID, line: line),
-        Path(d: "M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1", fileID: fileID, line: line),
-        Path(d: "m5 8 3 8a5 5 0 0 1-6 0zV7", fileID: fileID, line: line),
-        Path(d: "M7 21h10", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func scaling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19756,6 +19756,20 @@ extension Lucide {
         Path(d: "M14 15H9v-5", fileID: fileID, line: line),
         Path(d: "M16 3h5v5", fileID: fileID, line: line),
         Path(d: "M21 3 9 15", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func scan(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 7V5a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
+        Path(d: "M17 3h2a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
+        Path(d: "M21 17v2a2 2 0 0 1-2 2h-2", fileID: fileID, line: line),
+        Path(d: "M7 21H5a2 2 0 0 1-2-2v-2", fileID: fileID, line: line),
       ])
   }
 
@@ -19923,20 +19937,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func scan(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 7V5a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
-        Path(d: "M17 3h2a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
-        Path(d: "M21 17v2a2 2 0 0 1-2 2h-2", fileID: fileID, line: line),
-        Path(d: "M7 21H5a2 2 0 0 1-2-2v-2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func school(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19949,6 +19949,21 @@ extension Lucide {
         Path(d: "m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11", fileID: fileID, line: line),
         Path(d: "M6 4.933V21", fileID: fileID, line: line),
         Circle(cx: 12, cy: 9, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func scissors(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
+        Path(d: "M8.12 8.12 12 12", fileID: fileID, line: line),
+        Path(d: "M20 4 8.12 15.88", fileID: fileID, line: line),
+        Circle(cx: 6, cy: 18, r: 3, fileID: fileID, line: line),
+        Path(d: "M14.8 14.8 20 20", fileID: fileID, line: line),
       ])
   }
 
@@ -19966,21 +19981,6 @@ extension Lucide {
         Path(d: "M10.8 14.8 14 18", fileID: fileID, line: line),
         Path(d: "M16 12h-2", fileID: fileID, line: line),
         Path(d: "M22 12h-2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func scissors(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
-        Path(d: "M8.12 8.12 12 12", fileID: fileID, line: line),
-        Path(d: "M20 4 8.12 15.88", fileID: fileID, line: line),
-        Circle(cx: 6, cy: 18, r: 3, fileID: fileID, line: line),
-        Path(d: "M14.8 14.8 20 20", fileID: fileID, line: line),
       ])
   }
 
@@ -20011,21 +20011,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func screenShareOff(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3", fileID: fileID, line: line),
-        Path(d: "M8 21h8", fileID: fileID, line: line),
-        Path(d: "M12 17v4", fileID: fileID, line: line),
-        Path(d: "m22 3-5 5", fileID: fileID, line: line),
-        Path(d: "m17 3 5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func screenShare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20037,6 +20022,21 @@ extension Lucide {
         Path(d: "M12 17v4", fileID: fileID, line: line),
         Path(d: "m17 8 5-5", fileID: fileID, line: line),
         Path(d: "M17 3h5v5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func screenShareOff(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3", fileID: fileID, line: line),
+        Path(d: "M8 21h8", fileID: fileID, line: line),
+        Path(d: "M12 17v4", fileID: fileID, line: line),
+        Path(d: "m22 3-5 5", fileID: fileID, line: line),
+        Path(d: "m17 3 5 5", fileID: fileID, line: line),
       ])
   }
 
@@ -20056,6 +20056,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func scroll(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M19 17V5a2 2 0 0 0-2-2H4", fileID: fileID, line: line),
+        Path(d: "M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func scrollText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20070,14 +20082,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func scroll(
+  public static func search(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M19 17V5a2 2 0 0 0-2-2H4", fileID: fileID, line: line),
-        Path(d: "M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3", fileID: fileID, line: line),
+        Path(d: "m21 21-4.34-4.34", fileID: fileID, line: line),
+        Circle(cx: 11, cy: 11, r: 8, fileID: fileID, line: line),
       ])
   }
 
@@ -20150,18 +20162,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func search(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m21 21-4.34-4.34", fileID: fileID, line: line),
-        Circle(cx: 11, cy: 11, r: 8, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func section(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20170,6 +20170,18 @@ extension Lucide {
       shapes: [
         Path(d: "M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0", fileID: fileID, line: line),
         Path(d: "M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func send(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", fileID: fileID, line: line),
+        Path(d: "m21.854 2.147-10.94 10.939", fileID: fileID, line: line),
       ])
   }
 
@@ -20200,18 +20212,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func send(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", fileID: fileID, line: line),
-        Path(d: "m21.854 2.147-10.94 10.939", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func separatorHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20234,6 +20234,20 @@ extension Lucide {
         Path(d: "M12 3v18", fileID: fileID, line: line),
         Path(d: "m16 16 4-4-4-4", fileID: fileID, line: line),
         Path(d: "m8 8-4 4 4 4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func server(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 2, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
+        Rect(x: 2, y: 14, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(6), x2: .number(6.01), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(18), x2: .number(6.01), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -20323,16 +20337,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func server(
+  public static func settings(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Rect(x: 2, y: 2, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
-        Rect(x: 2, y: 14, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: .number(6), y1: .number(6), x2: .number(6.01), y2: .number(6), fileID: fileID, line: line),
-        Line(x1: .number(6), y1: .number(18), x2: .number(6.01), y2: .number(18), fileID: fileID, line: line),
+        Path(d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -20351,18 +20363,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func settings(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func shapes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20372,6 +20372,19 @@ extension Lucide {
         Path(d: "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z", fileID: fileID, line: line),
         Rect(x: 3, y: 14, width: 7, height: 7, rx: 1, fileID: fileID, line: line),
         Circle(cx: 17.5, cy: 17.5, r: 3.5, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func share(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 2v13", fileID: fileID, line: line),
+        Path(d: "m16 6-4-4-4 4", fileID: fileID, line: line),
+        Path(d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", fileID: fileID, line: line),
       ])
   }
 
@@ -20387,19 +20400,6 @@ extension Lucide {
         Circle(cx: 18, cy: 19, r: 3, fileID: fileID, line: line),
         Line(x1: .number(8.59), y1: .number(13.51), x2: .number(15.42), y2: .number(17.49), fileID: fileID, line: line),
         Line(x1: .number(15.41), y1: .number(6.51), x2: .number(8.59), y2: .number(10.49), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func share(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 2v13", fileID: fileID, line: line),
-        Path(d: "m16 6-4-4-4 4", fileID: fileID, line: line),
-        Path(d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", fileID: fileID, line: line),
       ])
   }
 
@@ -20447,6 +20447,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func shield(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func shieldAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20484,26 +20495,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func shieldCogCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11 22c-3.806-1.45-7-3.966-7-9V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v4", fileID: fileID, line: line),
-        Path(d: "M14.923 16.547 14 16.164", fileID: fileID, line: line),
-        Path(d: "m14.923 18.843-.923.383", fileID: fileID, line: line),
-        Path(d: "M16.547 14.923 16.164 14", fileID: fileID, line: line),
-        Path(d: "m16.547 20.467-.383.924", fileID: fileID, line: line),
-        Path(d: "m18.843 14.923.383-.923", fileID: fileID, line: line),
-        Path(d: "m19.225 21.391-.382-.924", fileID: fileID, line: line),
-        Path(d: "m20.467 16.547.923-.383", fileID: fileID, line: line),
-        Path(d: "m20.467 18.843.923.383", fileID: fileID, line: line),
-        Circle(cx: 17.695, cy: 17.695, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func shieldCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20520,6 +20511,26 @@ extension Lucide {
         Path(d: "m9.305 10.547-.923-.383", fileID: fileID, line: line),
         Path(d: "m9.305 12.843-.923.383", fileID: fileID, line: line),
         Circle(cx: 12.077, cy: 11.695, r: 3, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func shieldCogCorner(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11 22c-3.806-1.45-7-3.966-7-9V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v4", fileID: fileID, line: line),
+        Path(d: "M14.923 16.547 14 16.164", fileID: fileID, line: line),
+        Path(d: "m14.923 18.843-.923.383", fileID: fileID, line: line),
+        Path(d: "M16.547 14.923 16.164 14", fileID: fileID, line: line),
+        Path(d: "m16.547 20.467-.383.924", fileID: fileID, line: line),
+        Path(d: "m18.843 14.923.383-.923", fileID: fileID, line: line),
+        Path(d: "m19.225 21.391-.382-.924", fileID: fileID, line: line),
+        Path(d: "m20.467 16.547.923-.383", fileID: fileID, line: line),
+        Path(d: "m20.467 18.843.923.383", fileID: fileID, line: line),
+        Circle(cx: 17.695, cy: 17.695, r: 3, fileID: fileID, line: line),
       ])
   }
 
@@ -20666,13 +20677,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func shield(
+  public static func ship(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", fileID: fileID, line: line),
+        Path(d: "M12 2v2", fileID: fileID, line: line),
+        Path(d: "M12 9.189V13", fileID: fileID, line: line),
+        Path(d: "M19 12V6a2 2 0 00-2-2H7a2 2 0 00-2 2v6", fileID: fileID, line: line),
+        Path(d: "M19.38 19A11.6 11.6 0 0021 13l-8.188-3.639a2 2 0 00-1.624 0L3 13.001a11.6 11.6 0 002.81 7.76", fileID: fileID, line: line),
+        Path(d: "M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1", fileID: fileID, line: line),
       ])
   }
 
@@ -20708,21 +20723,6 @@ extension Lucide {
         Path(d: "M9.5 12H2", fileID: fileID, line: line),
         Path(d: "M10.23 10.23 5 5", fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 2.5, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func ship(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 2v2", fileID: fileID, line: line),
-        Path(d: "M12 9.189V13", fileID: fileID, line: line),
-        Path(d: "M19 12V6a2 2 0 00-2-2H7a2 2 0 00-2 2v6", fileID: fileID, line: line),
-        Path(d: "M19.38 19A11.6 11.6 0 0021 13l-8.188-3.639a2 2 0 00-1.624 0L3 13.001a11.6 11.6 0 002.81 7.76", fileID: fileID, line: line),
-        Path(d: "M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1", fileID: fileID, line: line),
       ])
   }
 
@@ -20768,6 +20768,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func shoppingCart(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18", fileID: fileID, line: line),
+        Path(d: "M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25", fileID: fileID, line: line),
+        Circle(cx: 18, cy: 20, r: 2, fileID: fileID, line: line),
+        Circle(cx: 8, cy: 20, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func shoppingCartMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20795,20 +20809,6 @@ extension Lucide {
         Path(d: "m2.05 2.05 1.099-.028a1 1 0 011.008.815l2.69 14.347A1 1 0 007.83 18H18", fileID: fileID, line: line),
         Path(d: "M4.564 5H12", fileID: fileID, line: line),
         Path(d: "M6.25 14h12.712a2 2 0 001.991-1.57l.172-1.041", fileID: fileID, line: line),
-        Circle(cx: 18, cy: 20, r: 2, fileID: fileID, line: line),
-        Circle(cx: 8, cy: 20, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func shoppingCart(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18", fileID: fileID, line: line),
-        Path(d: "M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25", fileID: fileID, line: line),
         Circle(cx: 18, cy: 20, r: 2, fileID: fileID, line: line),
         Circle(cx: 8, cy: 20, r: 2, fileID: fileID, line: line),
       ])
@@ -20865,6 +20865,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func shrimp(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 2a3.28 3.28 0 003.227 1.798l6.17-.561A1 1 0 1119.614 8H8.5a6.44 6.44 0 00-5.63 9.75A6.5 6.5 0 008.5 21c1.38 0 2-.5 2.5-1", fileID: fileID, line: line),
+        Path(d: "M10 8a8.5 8.5 0 000 8", fileID: fileID, line: line),
+        Path(d: "M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 010-5H12a7 7 0 007-7V8", fileID: fileID, line: line),
+        Path(d: "M13 12h.01", fileID: fileID, line: line),
+        Path(d: "M8 16c-2 0-4.5-4-4-6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func shrimpOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20878,21 +20893,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M8 16c-2 0-4.5-4-4-6", fileID: fileID, line: line),
         Path(d: "M9.43 9.33A8.5 8.5 0 0010 16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func shrimp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 2a3.28 3.28 0 003.227 1.798l6.17-.561A1 1 0 1119.614 8H8.5a6.44 6.44 0 00-5.63 9.75A6.5 6.5 0 008.5 21c1.38 0 2-.5 2.5-1", fileID: fileID, line: line),
-        Path(d: "M10 8a8.5 8.5 0 000 8", fileID: fileID, line: line),
-        Path(d: "M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 010-5H12a7 7 0 007-7V8", fileID: fileID, line: line),
-        Path(d: "M13 12h.01", fileID: fileID, line: line),
-        Path(d: "M8 16c-2 0-4.5-4-4-6", fileID: fileID, line: line),
       ])
   }
 
@@ -20950,6 +20950,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func signal(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 20h.01", fileID: fileID, line: line),
+        Path(d: "M7 20v-4", fileID: fileID, line: line),
+        Path(d: "M12 20v-8", fileID: fileID, line: line),
+        Path(d: "M17 20V8", fileID: fileID, line: line),
+        Path(d: "M22 4v16", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func signalHigh(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21000,21 +21015,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func signal(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 20h.01", fileID: fileID, line: line),
-        Path(d: "M7 20v-4", fileID: fileID, line: line),
-        Path(d: "M12 20v-8", fileID: fileID, line: line),
-        Path(d: "M17 20V8", fileID: fileID, line: line),
-        Path(d: "M22 4v16", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func signature(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21023,6 +21023,19 @@ extension Lucide {
       shapes: [
         Path(d: "m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284", fileID: fileID, line: line),
         Path(d: "M3 21h18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func signpost(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 13v8", fileID: fileID, line: line),
+        Path(d: "M12 3v3", fileID: fileID, line: line),
+        Path(d: "M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z", fileID: fileID, line: line),
       ])
   }
 
@@ -21037,19 +21050,6 @@ extension Lucide {
         Path(d: "M14 5h6l2 2-2 2h-6", fileID: fileID, line: line),
         Path(d: "M10 22V4a2 2 0 1 1 4 0v18", fileID: fileID, line: line),
         Path(d: "M8 22h8", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func signpost(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 13v8", fileID: fileID, line: line),
-        Path(d: "M12 3v3", fileID: fileID, line: line),
-        Path(d: "M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z", fileID: fileID, line: line),
       ])
   }
 
@@ -21184,6 +21184,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func smartphone(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 5, y: 2, width: 14, height: 20, rx: 2, ry: 2, fileID: fileID, line: line),
+        Path(d: "M12 18h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func smartphoneCharging(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21220,18 +21232,6 @@ extension Lucide {
         Path(d: "M11 18h.01", fileID: fileID, line: line),
         Path(d: "M22 22a4 4 0 00-8 0", fileID: fileID, line: line),
         Circle(cx: 18, cy: 15, r: 3, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func smartphone(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 5, y: 2, width: 14, height: 20, rx: 2, ry: 2, fileID: fileID, line: line),
-        Path(d: "M12 18h.01", fileID: fileID, line: line),
       ])
   }
 
@@ -21410,6 +21410,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func spellCheck(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m20 15-5.5 5.5L12 18", fileID: fileID, line: line),
+        Path(d: "m4 16 6-12 5.115 10.23", fileID: fileID, line: line),
+        Path(d: "M6 12h8", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func spellCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21423,15 +21436,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func spellCheck(
+  public static func spline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m20 15-5.5 5.5L12 18", fileID: fileID, line: line),
-        Path(d: "m4 16 6-12 5.115 10.23", fileID: fileID, line: line),
-        Path(d: "M6 12h8", fileID: fileID, line: line),
+        Circle(cx: 19, cy: 5, r: 2, fileID: fileID, line: line),
+        Circle(cx: 5, cy: 19, r: 2, fileID: fileID, line: line),
+        Path(d: "M5 17A12 12 0 0 1 17 5", fileID: fileID, line: line),
       ])
   }
 
@@ -21446,19 +21459,6 @@ extension Lucide {
         Path(d: "M5 17A12 12 0 0 1 17 5", fileID: fileID, line: line),
         Circle(cx: 19, cy: 5, r: 2, fileID: fileID, line: line),
         Circle(cx: 5, cy: 19, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func spline(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 19, cy: 5, r: 2, fileID: fileID, line: line),
-        Circle(cx: 5, cy: 19, r: 2, fileID: fileID, line: line),
-        Path(d: "M5 17A12 12 0 0 1 17 5", fileID: fileID, line: line),
       ])
   }
 
@@ -21550,6 +21550,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func square(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func squareActivity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21558,6 +21569,19 @@ extension Lucide {
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
         Path(d: "M17 12h-2l-2 5-2-10-2 5H7", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func squareArrowDown(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M12 8v8", fileID: fileID, line: line),
+        Path(d: "m8 12 4 4 4-4", fileID: fileID, line: line),
       ])
   }
 
@@ -21584,19 +21608,6 @@ extension Lucide {
         Path(d: "M15 15 9 9", fileID: fileID, line: line),
         Path(d: "M9 15h6V9", fileID: fileID, line: line),
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func squareArrowDown(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M12 8v8", fileID: fileID, line: line),
-        Path(d: "m8 12 4 4 4-4", fileID: fileID, line: line),
       ])
   }
 
@@ -21666,6 +21677,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func squareArrowRight(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M8 12h8", fileID: fileID, line: line),
+        Path(d: "m12 16 4-4-4-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func squareArrowRightEnter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21692,15 +21716,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareArrowRight(
+  public static func squareArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M8 12h8", fileID: fileID, line: line),
-        Path(d: "m12 16 4-4-4-4", fileID: fileID, line: line),
+        Path(d: "m16 12-4-4-4 4", fileID: fileID, line: line),
+        Path(d: "M12 16V8", fileID: fileID, line: line),
       ])
   }
 
@@ -21727,19 +21751,6 @@ extension Lucide {
         Path(d: "M15 15V9H9", fileID: fileID, line: line),
         Path(d: "m9 15 6-6", fileID: fileID, line: line),
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func squareArrowUp(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "m16 12-4-4-4 4", fileID: fileID, line: line),
-        Path(d: "M12 16V8", fileID: fileID, line: line),
       ])
   }
 
@@ -21834,18 +21845,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareCheckBig(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344", fileID: fileID, line: line),
-        Path(d: "m9 11 3 3L22 4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func squareCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21854,6 +21853,18 @@ extension Lucide {
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
         Path(d: "m16 9-5.5 5.5L8 12", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func squareCheckBig(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344", fileID: fileID, line: line),
+        Path(d: "m9 11 3 3L22 4", fileID: fileID, line: line),
       ])
   }
 
@@ -21919,17 +21930,24 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareDashedBottomCode(
+  public static func squareDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M10 9.5 8 12l2 2.5", fileID: fileID, line: line),
-        Path(d: "M14 21h1", fileID: fileID, line: line),
-        Path(d: "m14 9.5 2 2.5-2 2.5", fileID: fileID, line: line),
-        Path(d: "M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2", fileID: fileID, line: line),
+        Path(d: "M5 3a2 2 0 0 0-2 2", fileID: fileID, line: line),
+        Path(d: "M19 3a2 2 0 0 1 2 2", fileID: fileID, line: line),
+        Path(d: "M21 19a2 2 0 0 1-2 2", fileID: fileID, line: line),
+        Path(d: "M5 21a2 2 0 0 1-2-2", fileID: fileID, line: line),
+        Path(d: "M9 3h1", fileID: fileID, line: line),
         Path(d: "M9 21h1", fileID: fileID, line: line),
+        Path(d: "M14 3h1", fileID: fileID, line: line),
+        Path(d: "M14 21h1", fileID: fileID, line: line),
+        Path(d: "M3 9v1", fileID: fileID, line: line),
+        Path(d: "M21 9v1", fileID: fileID, line: line),
+        Path(d: "M3 14v1", fileID: fileID, line: line),
+        Path(d: "M21 14v1", fileID: fileID, line: line),
       ])
   }
 
@@ -21943,6 +21961,21 @@ extension Lucide {
         Path(d: "M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2", fileID: fileID, line: line),
         Path(d: "M9 21h1", fileID: fileID, line: line),
         Path(d: "M14 21h1", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func squareDashedBottomCode(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 9.5 8 12l2 2.5", fileID: fileID, line: line),
+        Path(d: "M14 21h1", fileID: fileID, line: line),
+        Path(d: "m14 9.5 2 2.5-2 2.5", fileID: fileID, line: line),
+        Path(d: "M5 21a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2", fileID: fileID, line: line),
+        Path(d: "M9 21h1", fileID: fileID, line: line),
       ])
   }
 
@@ -22060,27 +22093,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareDashedXCorner(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14 3h1", fileID: fileID, line: line),
-        Path(d: "m16 16 5 5", fileID: fileID, line: line),
-        Path(d: "M19 3a2 2 0 012 2", fileID: fileID, line: line),
-        Path(d: "m21 16-5 5", fileID: fileID, line: line),
-        Path(d: "M21 9v1", fileID: fileID, line: line),
-        Path(d: "M3 14v1", fileID: fileID, line: line),
-        Path(d: "M3 9v1", fileID: fileID, line: line),
-        Path(d: "M5 21a2 2 0 01-2-2", fileID: fileID, line: line),
-        Path(d: "M5 3a2 2 0 00-2 2", fileID: fileID, line: line),
-        Path(d: "M9 21h1", fileID: fileID, line: line),
-        Path(d: "M9 3h1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func squareDashedX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22105,24 +22117,23 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareDashed(
+  public static func squareDashedXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M5 3a2 2 0 0 0-2 2", fileID: fileID, line: line),
-        Path(d: "M19 3a2 2 0 0 1 2 2", fileID: fileID, line: line),
-        Path(d: "M21 19a2 2 0 0 1-2 2", fileID: fileID, line: line),
-        Path(d: "M5 21a2 2 0 0 1-2-2", fileID: fileID, line: line),
-        Path(d: "M9 3h1", fileID: fileID, line: line),
-        Path(d: "M9 21h1", fileID: fileID, line: line),
         Path(d: "M14 3h1", fileID: fileID, line: line),
-        Path(d: "M14 21h1", fileID: fileID, line: line),
-        Path(d: "M3 9v1", fileID: fileID, line: line),
+        Path(d: "m16 16 5 5", fileID: fileID, line: line),
+        Path(d: "M19 3a2 2 0 012 2", fileID: fileID, line: line),
+        Path(d: "m21 16-5 5", fileID: fileID, line: line),
         Path(d: "M21 9v1", fileID: fileID, line: line),
         Path(d: "M3 14v1", fileID: fileID, line: line),
-        Path(d: "M21 14v1", fileID: fileID, line: line),
+        Path(d: "M3 9v1", fileID: fileID, line: line),
+        Path(d: "M5 21a2 2 0 01-2-2", fileID: fileID, line: line),
+        Path(d: "M5 3a2 2 0 00-2 2", fileID: fileID, line: line),
+        Path(d: "M9 21h1", fileID: fileID, line: line),
+        Path(d: "M9 3h1", fileID: fileID, line: line),
       ])
   }
 
@@ -22296,6 +22307,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func squareParking(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M9 17V7h4a3 3 0 0 1 0 6H9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func squareParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22307,18 +22330,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M13 13a3 3 0 1 0 0-6H9v2", fileID: fileID, line: line),
         Path(d: "M9 17v-2.3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func squareParking(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M9 17V7h4a3 3 0 0 1 0 6H9", fileID: fileID, line: line),
       ])
   }
 
@@ -22608,19 +22619,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func squareUserRound(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M18 21a6 6 0 0 0-12 0", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func squareUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22634,6 +22632,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func squareUserRound(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M18 21a6 6 0 0 0-12 0", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 11, r: 4, fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func squareX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22643,17 +22654,6 @@ extension Lucide {
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2, fileID: fileID, line: line),
         Path(d: "m15 9-6 6", fileID: fileID, line: line),
         Path(d: "m9 9 6 6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func square(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -22718,6 +22718,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func squircle(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func squircleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22732,17 +22743,6 @@ extension Lucide {
         Path(d: "M3.043 10.23a34 34 0 0 0 .001 3.541", fileID: fileID, line: line),
         Path(d: "M6.26 20.179c-1.15-.508-1.93-1.29-2.44-2.438", fileID: fileID, line: line),
         Path(d: "M6.26 3.82c-1.149.51-1.93 1.291-2.44 2.44", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func squircle(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9", fileID: fileID, line: line),
       ])
   }
 
@@ -22770,6 +22770,17 @@ extension Lucide {
         Path(d: "M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13", fileID: fileID, line: line),
         Path(d: "M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z", fileID: fileID, line: line),
         Path(d: "M5 22h14", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func star(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z", fileID: fileID, line: line),
       ])
   }
 
@@ -22848,17 +22859,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func star(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func stepBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22909,6 +22909,18 @@ extension Lucide {
         Path(d: "M8 13h.01", fileID: fileID, line: line),
         Path(d: "M16 13h.01", fileID: fileID, line: line),
         Path(d: "M10 16s.8 1 2 1c1.3 0 2-1 2-1", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func stickyNote(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z", fileID: fileID, line: line),
+        Path(d: "M15 3v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
       ])
   }
 
@@ -22977,18 +22989,6 @@ extension Lucide {
         Path(d: "m16 16 5 5", fileID: fileID, line: line),
         Path(d: "M21 12V9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7", fileID: fileID, line: line),
         Path(d: "m21 16-5 5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func stickyNote(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z", fileID: fileID, line: line),
-        Path(d: "M15 3v5a1 1 0 0 0 1 1h5", fileID: fileID, line: line),
       ])
   }
 
@@ -23098,6 +23098,25 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func sun(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 12, r: 4, fileID: fileID, line: line),
+        Path(d: "M12 2v2", fileID: fileID, line: line),
+        Path(d: "M12 20v2", fileID: fileID, line: line),
+        Path(d: "m4.93 4.93 1.41 1.41", fileID: fileID, line: line),
+        Path(d: "m17.66 17.66 1.41 1.41", fileID: fileID, line: line),
+        Path(d: "M2 12h2", fileID: fileID, line: line),
+        Path(d: "M20 12h2", fileID: fileID, line: line),
+        Path(d: "m6.34 17.66-1.41 1.41", fileID: fileID, line: line),
+        Path(d: "m19.07 4.93-1.41 1.41", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func sunDim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23168,25 +23187,6 @@ extension Lucide {
         Path(d: "m20 10-1.5 2 1.5 2", fileID: fileID, line: line),
         Path(d: "m3.64 18.36.7-.7", fileID: fileID, line: line),
         Path(d: "m4.34 6.34-.7-.7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func sun(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 12, r: 4, fileID: fileID, line: line),
-        Path(d: "M12 2v2", fileID: fileID, line: line),
-        Path(d: "M12 20v2", fileID: fileID, line: line),
-        Path(d: "m4.93 4.93 1.41 1.41", fileID: fileID, line: line),
-        Path(d: "m17.66 17.66 1.41 1.41", fileID: fileID, line: line),
-        Path(d: "M2 12h2", fileID: fileID, line: line),
-        Path(d: "M20 12h2", fileID: fileID, line: line),
-        Path(d: "m6.34 17.66-1.41 1.41", fileID: fileID, line: line),
-        Path(d: "m19.07 4.93-1.41 1.41", fileID: fileID, line: line),
       ])
   }
 
@@ -23330,6 +23330,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func table(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 3v18", fileID: fileID, line: line),
+        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
+        Path(d: "M3 9h18", fileID: fileID, line: line),
+        Path(d: "M3 15h18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func table2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23444,16 +23458,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func table(
+  public static func tablet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 3v18", fileID: fileID, line: line),
-        Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Path(d: "M3 9h18", fileID: fileID, line: line),
-        Path(d: "M3 15h18", fileID: fileID, line: line),
+        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, ry: 2, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(18), x2: .number(12.01), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -23471,18 +23483,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func tablet(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: .number(12), y1: .number(18), x2: .number(12.01), y2: .number(18), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func tablets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23493,6 +23493,18 @@ extension Lucide {
         Circle(cx: 17, cy: 17, r: 5, fileID: fileID, line: line),
         Path(d: "M12 17h10", fileID: fileID, line: line),
         Path(d: "m3.46 10.54 7.08-7.08", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func tag(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z", fileID: fileID, line: line),
+        Circle(cx: 7.5, cy: 7.5, r: 0.5, fill: .currentColor, fileID: fileID, line: line),
       ])
   }
 
@@ -23520,18 +23532,6 @@ extension Lucide {
         Path(d: "m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.43 2.43 0 0 0 3.42 0l1.79-1.79", fileID: fileID, line: line),
         Path(d: "m16.5 10.5 5 5", fileID: fileID, line: line),
         Path(d: "m21.5 10.5-5 5", fileID: fileID, line: line),
-        Circle(cx: 7.5, cy: 7.5, r: 0.5, fill: .currentColor, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func tag(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z", fileID: fileID, line: line),
         Circle(cx: 7.5, cy: 7.5, r: 0.5, fill: .currentColor, fileID: fileID, line: line),
       ])
   }
@@ -23659,6 +23659,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func tent(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3.5 21 14 3", fileID: fileID, line: line),
+        Path(d: "M20.5 21 10 3", fileID: fileID, line: line),
+        Path(d: "M15.5 21 12 15l-3.5 6", fileID: fileID, line: line),
+        Path(d: "M2 21h20", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func tentTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23676,20 +23690,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func tent(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3.5 21 14 3", fileID: fileID, line: line),
-        Path(d: "M20.5 21 10 3", fileID: fileID, line: line),
-        Path(d: "M15.5 21 12 15l-3.5 6", fileID: fileID, line: line),
-        Path(d: "M2 21h20", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func terminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23698,19 +23698,6 @@ extension Lucide {
       shapes: [
         Path(d: "M12 19h8", fileID: fileID, line: line),
         Path(d: "m4 17 6-6-6-6", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func testTubeDiagonal(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01a2.83 2.83 0 0 1 0-4L17 3", fileID: fileID, line: line),
-        Path(d: "m16 2 6 6", fileID: fileID, line: line),
-        Path(d: "M12 16H4", fileID: fileID, line: line),
       ])
   }
 
@@ -23724,6 +23711,19 @@ extension Lucide {
         Path(d: "M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2", fileID: fileID, line: line),
         Path(d: "M8.5 2h7", fileID: fileID, line: line),
         Path(d: "M14.5 16h-5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func testTubeDiagonal(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01a2.83 2.83 0 0 1 0-4L17 3", fileID: fileID, line: line),
+        Path(d: "m16 2 6 6", fileID: fileID, line: line),
+        Path(d: "M12 16H4", fileID: fileID, line: line),
       ])
   }
 
@@ -23770,6 +23770,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func textAlignJustify(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 5h18", fileID: fileID, line: line),
+        Path(d: "M3 12h18", fileID: fileID, line: line),
+        Path(d: "M3 19h18", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func textAlignJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23809,19 +23822,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func textAlignJustify(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 5h18", fileID: fileID, line: line),
-        Path(d: "M3 12h18", fileID: fileID, line: line),
-        Path(d: "M3 19h18", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func textAlignStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23831,6 +23831,19 @@ extension Lucide {
         Path(d: "M21 5H3", fileID: fileID, line: line),
         Path(d: "M15 12H3", fileID: fileID, line: line),
         Path(d: "M17 19H3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func textCursor(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1", fileID: fileID, line: line),
+        Path(d: "M7 22h1a4 4 0 0 0 4-4", fileID: fileID, line: line),
+        Path(d: "M7 2h1a4 4 0 0 1 4 4", fileID: fileID, line: line),
       ])
   }
 
@@ -23846,19 +23859,6 @@ extension Lucide {
         Path(d: "M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1", fileID: fileID, line: line),
         Path(d: "M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1", fileID: fileID, line: line),
         Path(d: "M9 6v12", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func textCursor(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1", fileID: fileID, line: line),
-        Path(d: "M7 22h1a4 4 0 0 0 4-4", fileID: fileID, line: line),
-        Path(d: "M7 2h1a4 4 0 0 1 4 4", fileID: fileID, line: line),
       ])
   }
 
@@ -23940,6 +23940,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func thermometer(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func thermometerSnowflake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23970,17 +23981,6 @@ extension Lucide {
         Path(d: "M20 14.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z", fileID: fileID, line: line),
         Path(d: "m4.93 4.93 1.41 1.41", fileID: fileID, line: line),
         Path(d: "m6.34 17.66-1.41 1.41", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func thermometer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z", fileID: fileID, line: line),
       ])
   }
 
@@ -24023,6 +24023,20 @@ extension Lucide {
         Path(d: "M8 8 3 3", fileID: fileID, line: line),
         Circle(cx: 18.5, cy: 5.5, r: 2.5, fileID: fileID, line: line),
         Circle(cx: 5.5, cy: 18.5, r: 2.5, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func ticket(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z", fileID: fileID, line: line),
+        Path(d: "M13 5v2", fileID: fileID, line: line),
+        Path(d: "M13 17v2", fileID: fileID, line: line),
+        Path(d: "M13 11v2", fileID: fileID, line: line),
       ])
   }
 
@@ -24103,16 +24117,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func ticket(
+  public static func tickets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z", fileID: fileID, line: line),
-        Path(d: "M13 5v2", fileID: fileID, line: line),
-        Path(d: "M13 17v2", fileID: fileID, line: line),
-        Path(d: "M13 11v2", fileID: fileID, line: line),
+        Path(d: "m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8", fileID: fileID, line: line),
+        Path(d: "M6 10V8", fileID: fileID, line: line),
+        Path(d: "M6 14v1", fileID: fileID, line: line),
+        Path(d: "M6 19v2", fileID: fileID, line: line),
+        Rect(x: 2, y: 8, width: 20, height: 13, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -24125,21 +24140,6 @@ extension Lucide {
       shapes: [
         Path(d: "M10.5 17h1.227a2 2 0 0 0 1.345-.52L18 12", fileID: fileID, line: line),
         Path(d: "m12 13.5 3.794.506", fileID: fileID, line: line),
-        Path(d: "m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8", fileID: fileID, line: line),
-        Path(d: "M6 10V8", fileID: fileID, line: line),
-        Path(d: "M6 14v1", fileID: fileID, line: line),
-        Path(d: "M6 19v2", fileID: fileID, line: line),
-        Rect(x: 2, y: 8, width: 20, height: 13, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func tickets(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
         Path(d: "m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8", fileID: fileID, line: line),
         Path(d: "M6 10V8", fileID: fileID, line: line),
         Path(d: "M6 14v1", fileID: fileID, line: line),
@@ -24163,6 +24163,19 @@ extension Lucide {
         Path(d: "M9.414 13.414a2 2 0 0 0 1.414.586H19a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-8.172a2 2 0 0 0-1.414.586L8 12z", fileID: fileID, line: line),
         Path(d: "M9.414 21.414a2 2 0 0 0 1.414.586H19a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-8.172a2 2 0 0 0-1.414.586L8 20z", fileID: fileID, line: line),
         Path(d: "M9.414 5.414A2 2 0 0 0 10.828 6H19a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1h-8.172a2 2 0 0 0-1.414.586L8 4z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func timer(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Line(x1: .number(10), y1: .number(2), x2: .number(14), y2: .number(2), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(14), x2: .number(15), y2: .number(11), fileID: fileID, line: line),
+        Circle(cx: 12, cy: 14, r: 8, fileID: fileID, line: line),
       ])
   }
 
@@ -24192,19 +24205,6 @@ extension Lucide {
         Path(d: "M12 14v-4", fileID: fileID, line: line),
         Path(d: "M4 13a8 8 0 0 1 8-7 8 8 0 1 1-5.3 14L4 17.6", fileID: fileID, line: line),
         Path(d: "M9 17H4v5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func timer(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Line(x1: .number(10), y1: .number(2), x2: .number(14), y2: .number(2), fileID: fileID, line: line),
-        Line(x1: .number(12), y1: .number(14), x2: .number(15), y2: .number(11), fileID: fileID, line: line),
-        Circle(cx: 12, cy: 14, r: 8, fileID: fileID, line: line),
       ])
   }
 
@@ -24288,6 +24288,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func toothbrush(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 11c-2 2-4 2-6 4l-7 7", fileID: fileID, line: line),
+        Path(d: "m22 4-7.414 7.414-2-2A2 2 0 0114 6c0-.512.196-1.024.586-1.414A2 2 0 0116 4a2 2 0 013.262-1.552l2.152 2.138", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func toothbrushSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24303,18 +24315,6 @@ extension Lucide {
         Path(d: "M4 5v4", fileID: fileID, line: line),
         Path(d: "M6 7H2", fileID: fileID, line: line),
         Path(d: "M9 2v2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func toothbrush(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 11c-2 2-4 2-6 4l-7 7", fileID: fileID, line: line),
-        Path(d: "m22 4-7.414 7.414-2-2A2 2 0 0114 6c0-.512.196-1.024.586-1.414A2 2 0 0116 4a2 2 0 013.262-1.552l2.152 2.138", fileID: fileID, line: line),
       ])
   }
 
@@ -24346,6 +24346,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func touchpad(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
+        Path(d: "M2 14h20", fileID: fileID, line: line),
+        Path(d: "M12 20v-6", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func touchpadOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24358,19 +24371,6 @@ extension Lucide {
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2", fileID: fileID, line: line),
         Path(d: "M9.656 4H20a2 2 0 0 1 2 2v10.344", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func touchpad(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Rect(x: 2, y: 4, width: 20, height: 16, rx: 2, fileID: fileID, line: line),
-        Path(d: "M2 14h20", fileID: fileID, line: line),
-        Path(d: "M12 20v-6", fileID: fileID, line: line),
       ])
   }
 
@@ -24467,6 +24467,22 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func trainFront(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M8 3.1V7a4 4 0 0 0 8 0V3.1", fileID: fileID, line: line),
+        Path(d: "m9 15-1-1", fileID: fileID, line: line),
+        Path(d: "m15 15 1-1", fileID: fileID, line: line),
+        Path(d: "M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z", fileID: fileID, line: line),
+        Path(d: "m8 19-2 3", fileID: fileID, line: line),
+        Path(d: "m16 19 2 3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func trainFrontTunnel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24480,22 +24496,6 @@ extension Lucide {
         Path(d: "M10 19a4 4 0 0 1-4-4v-3a6 6 0 1 1 12 0v3a4 4 0 0 1-4 4Z", fileID: fileID, line: line),
         Path(d: "m9 19-2 3", fileID: fileID, line: line),
         Path(d: "m15 19 2 3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func trainFront(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 3.1V7a4 4 0 0 0 8 0V3.1", fileID: fileID, line: line),
-        Path(d: "m9 15-1-1", fileID: fileID, line: line),
-        Path(d: "m15 15 1-1", fileID: fileID, line: line),
-        Path(d: "M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z", fileID: fileID, line: line),
-        Path(d: "m8 19-2 3", fileID: fileID, line: line),
-        Path(d: "m16 19 2 3", fileID: fileID, line: line),
       ])
   }
 
@@ -24552,6 +24552,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func trash(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10 11v6", fileID: fileID, line: line),
+        Path(d: "M14 11v6", fileID: fileID, line: line),
+        Path(d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", fileID: fileID, line: line),
+        Path(d: "M3 6h18", fileID: fileID, line: line),
+        Path(d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func trashOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24566,21 +24581,6 @@ extension Lucide {
         Path(d: "M21 6h-9.344", fileID: fileID, line: line),
         Path(d: "M3 6h3", fileID: fileID, line: line),
         Path(d: "M5 6v14a2 2 0 002 2h10a2 2 0 002-2v-1", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func trash(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10 11v6", fileID: fileID, line: line),
-        Path(d: "M14 11v6", fileID: fileID, line: line),
-        Path(d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", fileID: fileID, line: line),
-        Path(d: "M3 6h18", fileID: fileID, line: line),
-        Path(d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", fileID: fileID, line: line),
       ])
   }
 
@@ -24649,6 +24649,18 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func trendingUp(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M16 7h6v6", fileID: fileID, line: line),
+        Path(d: "m22 7-8.5 8.5-5-5L2 17", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func trendingUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24663,14 +24675,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func trendingUp(
+  public static func triangle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M16 7h6v6", fileID: fileID, line: line),
-        Path(d: "m22 7-8.5 8.5-5-5L2 17", fileID: fileID, line: line),
+        Path(d: "M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z", fileID: fileID, line: line),
       ])
   }
 
@@ -24714,17 +24725,6 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M22 18a2 2 0 0 1-2 2H3c-1.1 0-1.3-.6-.4-1.3L20.4 4.3c.9-.7 1.6-.4 1.6.7Z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func triangle(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z", fileID: fileID, line: line),
       ])
   }
 
@@ -24777,6 +24777,21 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func truck(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2", fileID: fileID, line: line),
+        Path(d: "M15 18H9", fileID: fileID, line: line),
+        Path(d: "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14", fileID: fileID, line: line),
+        Circle(cx: 17, cy: 18, r: 2, fileID: fileID, line: line),
+        Circle(cx: 7, cy: 18, r: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func truckElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24790,21 +24805,6 @@ extension Lucide {
         Path(d: "M4 3 2.15 5.15a.495.495 0 0 0 .35.86h2.15a.47.47 0 0 1 .35.86L3 9.02", fileID: fileID, line: line),
         Circle(cx: 17, cy: 19, r: 2, fileID: fileID, line: line),
         Circle(cx: 7, cy: 19, r: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func truck(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2", fileID: fileID, line: line),
-        Path(d: "M15 18H9", fileID: fileID, line: line),
-        Path(d: "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14", fileID: fileID, line: line),
-        Circle(cx: 17, cy: 18, r: 2, fileID: fileID, line: line),
-        Circle(cx: 7, cy: 18, r: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -24863,15 +24863,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func tvMinimalPlay(
+  public static func tv(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z", fileID: fileID, line: line),
-        Path(d: "M7 21h10", fileID: fileID, line: line),
-        Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+        Path(d: "m17 2-5 5-5-5", fileID: fileID, line: line),
+        Rect(x: 2, y: 7, width: 20, height: 15, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -24888,14 +24887,28 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func tv(
+  public static func tvMinimalPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m17 2-5 5-5-5", fileID: fileID, line: line),
-        Rect(x: 2, y: 7, width: 20, height: 15, rx: 2, fileID: fileID, line: line),
+        Path(d: "M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z", fileID: fileID, line: line),
+        Path(d: "M7 21h10", fileID: fileID, line: line),
+        Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func type(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 4v16", fileID: fileID, line: line),
+        Path(d: "M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2", fileID: fileID, line: line),
+        Path(d: "M9 20h6", fileID: fileID, line: line),
       ])
   }
 
@@ -24911,15 +24924,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func type(
+  public static func umbrella(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 4v16", fileID: fileID, line: line),
-        Path(d: "M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2", fileID: fileID, line: line),
-        Path(d: "M9 20h6", fileID: fileID, line: line),
+        Path(d: "M12 13v7a2 2 0 0 0 4 0", fileID: fileID, line: line),
+        Path(d: "M12 2v2", fileID: fileID, line: line),
+        Path(d: "M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z", fileID: fileID, line: line),
       ])
   }
 
@@ -24939,19 +24952,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func umbrella(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M12 13v7a2 2 0 0 0 4 0", fileID: fileID, line: line),
-        Path(d: "M12 2v2", fileID: fileID, line: line),
-        Path(d: "M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func underline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24960,6 +24960,18 @@ extension Lucide {
       shapes: [
         Path(d: "M6 4v6a6 6 0 0 0 12 0V4", fileID: fileID, line: line),
         Line(x1: .number(4), y1: .number(20), x2: .number(20), y2: .number(20), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func undo(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M3 7v6h6", fileID: fileID, line: line),
+        Path(d: "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13", fileID: fileID, line: line),
       ])
   }
 
@@ -24985,18 +24997,6 @@ extension Lucide {
         Path(d: "M21 17a9 9 0 0 0-15-6.7L3 13", fileID: fileID, line: line),
         Path(d: "M3 7v6h6", fileID: fileID, line: line),
         Circle(cx: 12, cy: 17, r: 1, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func undo(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 7v6h6", fileID: fileID, line: line),
-        Path(d: "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13", fileID: fileID, line: line),
       ])
   }
 
@@ -25066,17 +25066,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func unlink2(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func unlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25089,6 +25078,17 @@ extension Lucide {
         Line(x1: .number(2), y1: .number(8), x2: .number(5), y2: .number(8), fileID: fileID, line: line),
         Line(x1: .number(16), y1: .number(19), x2: .number(16), y2: .number(22), fileID: fileID, line: line),
         Line(x1: .number(19), y1: .number(16), x2: .number(22), y2: .number(16), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func unlink2(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2", fileID: fileID, line: line),
       ])
   }
 
@@ -25122,18 +25122,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func usbCPort(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M6 12h12", fileID: fileID, line: line),
-        Rect(x: 2, y: 8, width: 20, height: 8, rx: 4, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func usb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25147,6 +25135,30 @@ extension Lucide {
         Path(d: "M9.26 7.68 5 12l2 5", fileID: fileID, line: line),
         Path(d: "m10 14 5 2 3.5-3.5", fileID: fileID, line: line),
         Path(d: "m18 12 1-1 1 1-1 1Z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func usbCPort(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M6 12h12", fileID: fileID, line: line),
+        Rect(x: 2, y: 8, width: 20, height: 8, rx: 4, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func user(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 7, r: 4, fileID: fileID, line: line),
       ])
   }
 
@@ -25266,6 +25278,18 @@ extension Lucide {
         Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
         Line(x1: .number(19), y1: .number(8), x2: .number(19), y2: .number(14), fileID: fileID, line: line),
         Line(x1: .number(22), y1: .number(11), x2: .number(16), y2: .number(11), fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func userRound(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 8, r: 5, fileID: fileID, line: line),
+        Path(d: "M20 21a8 8 0 0 0-16 0", fileID: fileID, line: line),
       ])
   }
 
@@ -25430,18 +25454,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func userRound(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Circle(cx: 12, cy: 8, r: 5, fileID: fileID, line: line),
-        Path(d: "M20 21a8 8 0 0 0-16 0", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func userSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25496,14 +25508,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func user(
+  public static func users(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 7, r: 4, fileID: fileID, line: line),
+        Path(d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
+        Path(d: "M16 3.128a4 4 0 0 1 0 7.744", fileID: fileID, line: line),
+        Path(d: "M22 21v-2a4 4 0 0 0-3-3.87", fileID: fileID, line: line),
+        Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
       ])
   }
 
@@ -25524,6 +25538,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func usersRound(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M18 21a8 8 0 0 0-16 0", fileID: fileID, line: line),
+        Circle(cx: 10, cy: 8, r: 5, fileID: fileID, line: line),
+        Path(d: "M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func usersRoundCollaboration(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25540,29 +25567,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func usersRound(
+  public static func utensils(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M18 21a8 8 0 0 0-16 0", fileID: fileID, line: line),
-        Circle(cx: 10, cy: 8, r: 5, fileID: fileID, line: line),
-        Path(d: "M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func users(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
-        Path(d: "M16 3.128a4 4 0 0 1 0 7.744", fileID: fileID, line: line),
-        Path(d: "M22 21v-2a4 4 0 0 0-3-3.87", fileID: fileID, line: line),
-        Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
+        Path(d: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2", fileID: fileID, line: line),
+        Path(d: "M7 2v20", fileID: fileID, line: line),
+        Path(d: "M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7", fileID: fileID, line: line),
       ])
   }
 
@@ -25577,19 +25590,6 @@ extension Lucide {
         Path(d: "M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7", fileID: fileID, line: line),
         Path(d: "m2.1 21.8 6.4-6.3", fileID: fileID, line: line),
         Path(d: "m19 5-7 7", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func utensils(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2", fileID: fileID, line: line),
-        Path(d: "M7 2v20", fileID: fileID, line: line),
-        Path(d: "M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7", fileID: fileID, line: line),
       ])
   }
 
@@ -25722,6 +25722,19 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func venus(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 15v7", fileID: fileID, line: line),
+        Path(d: "M9 19h6", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 9, r: 6, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func venusAndMars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25737,15 +25750,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func venus(
+  public static func vibrate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 15v7", fileID: fileID, line: line),
-        Path(d: "M9 19h6", fileID: fileID, line: line),
-        Circle(cx: 12, cy: 9, r: 6, fileID: fileID, line: line),
+        Path(d: "m2 8 2 2-2 2 2 2-2 2", fileID: fileID, line: line),
+        Path(d: "m22 8-2 2 2 2-2 2 2 2", fileID: fileID, line: line),
+        Rect(x: 8, y: 5, width: 8, height: 14, rx: 1, fileID: fileID, line: line),
       ])
   }
 
@@ -25765,15 +25778,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func vibrate(
+  public static func video(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "m2 8 2 2-2 2 2 2-2 2", fileID: fileID, line: line),
-        Path(d: "m22 8-2 2 2 2-2 2 2 2", fileID: fileID, line: line),
-        Rect(x: 8, y: 5, width: 8, height: 14, rx: 1, fileID: fileID, line: line),
+        Path(d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5", fileID: fileID, line: line),
+        Rect(x: 2, y: 6, width: 14, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -25787,18 +25799,6 @@ extension Lucide {
         Path(d: "M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196", fileID: fileID, line: line),
         Path(d: "M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func video(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5", fileID: fileID, line: line),
-        Rect(x: 2, y: 6, width: 14, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
 
@@ -25828,36 +25828,6 @@ extension Lucide {
         Path(d: "M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2", fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 1, fileID: fileID, line: line),
         Path(d: "M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func virusOff(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M10.01 10h.01", fileID: fileID, line: line),
-        Path(d: "M12 14.991h.01", fileID: fileID, line: line),
-        Path(d: "M12 22v-3", fileID: fileID, line: line),
-        Path(d: "M12 2v3", fileID: fileID, line: line),
-        Path(d: "M13 22h-2", fileID: fileID, line: line),
-        Path(d: "M13 2h-2", fileID: fileID, line: line),
-        Path(d: "m16.5 19.794-1-1.733", fileID: fileID, line: line),
-        Path(d: "m16.5 4.205-1 1.732", fileID: fileID, line: line),
-        Path(d: "M18.891 13.235a7 7 0 00-8.126-8.126", fileID: fileID, line: line),
-        Path(d: "m19.794 7.5-1.732 1", fileID: fileID, line: line),
-        Path(d: "M2 12h3", fileID: fileID, line: line),
-        Path(d: "M2 13v-2", fileID: fileID, line: line),
-        Path(d: "m2 2 20 20", fileID: fileID, line: line),
-        Path(d: "M22 12h-3", fileID: fileID, line: line),
-        Path(d: "M22 13v-2", fileID: fileID, line: line),
-        Path(d: "m4.206 16.5 1.732-1", fileID: fileID, line: line),
-        Path(d: "m4.206 7.5 1.732 1", fileID: fileID, line: line),
-        Path(d: "M7.05 7.05a7 7 0 009.9 9.9", fileID: fileID, line: line),
-        Path(d: "m7.5 19.794 1-1.733", fileID: fileID, line: line),
-        Path(d: "M9 12h.01", fileID: fileID, line: line),
       ])
   }
 
@@ -25892,6 +25862,36 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func virusOff(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M10.01 10h.01", fileID: fileID, line: line),
+        Path(d: "M12 14.991h.01", fileID: fileID, line: line),
+        Path(d: "M12 22v-3", fileID: fileID, line: line),
+        Path(d: "M12 2v3", fileID: fileID, line: line),
+        Path(d: "M13 22h-2", fileID: fileID, line: line),
+        Path(d: "M13 2h-2", fileID: fileID, line: line),
+        Path(d: "m16.5 19.794-1-1.733", fileID: fileID, line: line),
+        Path(d: "m16.5 4.205-1 1.732", fileID: fileID, line: line),
+        Path(d: "M18.891 13.235a7 7 0 00-8.126-8.126", fileID: fileID, line: line),
+        Path(d: "m19.794 7.5-1.732 1", fileID: fileID, line: line),
+        Path(d: "M2 12h3", fileID: fileID, line: line),
+        Path(d: "M2 13v-2", fileID: fileID, line: line),
+        Path(d: "m2 2 20 20", fileID: fileID, line: line),
+        Path(d: "M22 12h-3", fileID: fileID, line: line),
+        Path(d: "M22 13v-2", fileID: fileID, line: line),
+        Path(d: "m4.206 16.5 1.732-1", fileID: fileID, line: line),
+        Path(d: "m4.206 7.5 1.732 1", fileID: fileID, line: line),
+        Path(d: "M7.05 7.05a7 7 0 009.9 9.9", fileID: fileID, line: line),
+        Path(d: "m7.5 19.794 1-1.733", fileID: fileID, line: line),
+        Path(d: "M9 12h.01", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func voicemail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25917,6 +25917,17 @@ extension Lucide {
         Path(d: "M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10", fileID: fileID, line: line),
         Path(d: "M8.17 15.366a16 16 0 0 1-1.713-11.69", fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func volume(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", fileID: fileID, line: line),
       ])
   }
 
@@ -25974,17 +25985,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func volume(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func vote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25994,6 +25994,18 @@ extension Lucide {
         Path(d: "m9 12 2 2 4-4", fileID: fileID, line: line),
         Path(d: "M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z", fileID: fileID, line: line),
         Path(d: "M22 19H2", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func wallet(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
+        Path(d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4", fileID: fileID, line: line),
       ])
   }
 
@@ -26023,18 +26035,6 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func wallet(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", fileID: fileID, line: line),
-        Path(d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
   public static func wallpaper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26046,24 +26046,6 @@ extension Lucide {
         Path(d: "m9 17 6.1-6.1a2 2 0 0 1 2.81.01L22 15", fileID: fileID, line: line),
         Circle(cx: 8, cy: 9, r: 2, fileID: fileID, line: line),
         Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func wandSparkles(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72", fileID: fileID, line: line),
-        Path(d: "m14 7 3 3", fileID: fileID, line: line),
-        Path(d: "M5 6v4", fileID: fileID, line: line),
-        Path(d: "M19 14v4", fileID: fileID, line: line),
-        Path(d: "M10 2v2", fileID: fileID, line: line),
-        Path(d: "M7 8H3", fileID: fileID, line: line),
-        Path(d: "M21 16h-4", fileID: fileID, line: line),
-        Path(d: "M11 3H9", fileID: fileID, line: line),
       ])
   }
 
@@ -26083,6 +26065,24 @@ extension Lucide {
         Path(d: "M17.8 6.2 19 5", fileID: fileID, line: line),
         Path(d: "m3 21 9-9", fileID: fileID, line: line),
         Path(d: "M12.2 6.2 11 5", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func wandSparkles(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72", fileID: fileID, line: line),
+        Path(d: "m14 7 3 3", fileID: fileID, line: line),
+        Path(d: "M5 6v4", fileID: fileID, line: line),
+        Path(d: "M19 14v4", fileID: fileID, line: line),
+        Path(d: "M10 2v2", fileID: fileID, line: line),
+        Path(d: "M7 8H3", fileID: fileID, line: line),
+        Path(d: "M21 16h-4", fileID: fileID, line: line),
+        Path(d: "M11 3H9", fileID: fileID, line: line),
       ])
   }
 
@@ -26216,6 +26216,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func webcam(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Circle(cx: 12, cy: 10, r: 8, fileID: fileID, line: line),
+        Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
+        Path(d: "M7 22h10", fileID: fileID, line: line),
+        Path(d: "M12 22v-4", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func webcamOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26233,16 +26247,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func webcam(
+  public static func webhook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Circle(cx: 12, cy: 10, r: 8, fileID: fileID, line: line),
-        Circle(cx: 12, cy: 10, r: 3, fileID: fileID, line: line),
-        Path(d: "M7 22h10", fileID: fileID, line: line),
-        Path(d: "M12 22v-4", fileID: fileID, line: line),
+        Path(d: "M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2", fileID: fileID, line: line),
+        Path(d: "m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06", fileID: fileID, line: line),
+        Path(d: "m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8", fileID: fileID, line: line),
       ])
   }
 
@@ -26264,15 +26277,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func webhook(
+  public static func weight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2", fileID: fileID, line: line),
-        Path(d: "m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06", fileID: fileID, line: line),
-        Path(d: "m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8", fileID: fileID, line: line),
+        Circle(cx: 12, cy: 5, r: 3, fileID: fileID, line: line),
+        Path(d: "M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z", fileID: fileID, line: line),
       ])
   }
 
@@ -26290,14 +26302,20 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func weight(
+  public static func wheat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Circle(cx: 12, cy: 5, r: 3, fileID: fileID, line: line),
-        Path(d: "M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z", fileID: fileID, line: line),
+        Path(d: "M2 22 16 8", fileID: fileID, line: line),
+        Path(d: "M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
+        Path(d: "M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
+        Path(d: "M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
+        Path(d: "M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z", fileID: fileID, line: line),
+        Path(d: "M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
+        Path(d: "M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
+        Path(d: "M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
       ])
   }
 
@@ -26318,24 +26336,6 @@ extension Lucide {
         Path(d: "m16 16-.53.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.49 3.49 0 0 1 1.97-.98", fileID: fileID, line: line),
         Path(d: "M18.74 13.09c.26-.15.51-.34.73-.56L21 11l-1.53-1.53a3.5 3.5 0 0 0-4.62-.28", fileID: fileID, line: line),
         Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func wheat(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M2 22 16 8", fileID: fileID, line: line),
-        Path(d: "M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
-        Path(d: "M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
-        Path(d: "M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z", fileID: fileID, line: line),
-        Path(d: "M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z", fileID: fileID, line: line),
-        Path(d: "M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
-        Path(d: "M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
-        Path(d: "M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
       ])
   }
 
@@ -26363,6 +26363,20 @@ extension Lucide {
         Circle(cx: 17, cy: 12, r: 3, fileID: fileID, line: line),
         Path(d: "M14 7v8", fileID: fileID, line: line),
         Path(d: "M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
+  public static func wifi(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M12 20h.01", fileID: fileID, line: line),
+        Path(d: "M2 8.82a15 15 0 0 1 20 0", fileID: fileID, line: line),
+        Path(d: "M5 12.859a10 10 0 0 1 14 0", fileID: fileID, line: line),
+        Path(d: "M8.5 16.429a5 5 0 0 1 7 0", fileID: fileID, line: line),
       ])
   }
 
@@ -26488,16 +26502,15 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func wifi(
+  public static func wind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12 20h.01", fileID: fileID, line: line),
-        Path(d: "M2 8.82a15 15 0 0 1 20 0", fileID: fileID, line: line),
-        Path(d: "M5 12.859a10 10 0 0 1 14 0", fileID: fileID, line: line),
-        Path(d: "M8.5 16.429a5 5 0 0 1 7 0", fileID: fileID, line: line),
+        Path(d: "M12.8 19.6A2 2 0 1 0 14 16H2", fileID: fileID, line: line),
+        Path(d: "M17.5 8a2.5 2.5 0 1 1 2 4H2", fileID: fileID, line: line),
+        Path(d: "M9.8 4.4A2 2 0 1 1 11 8H2", fileID: fileID, line: line),
       ])
   }
 
@@ -26530,15 +26543,16 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func wind(
+  public static func wine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M12.8 19.6A2 2 0 1 0 14 16H2", fileID: fileID, line: line),
-        Path(d: "M17.5 8a2.5 2.5 0 1 1 2 4H2", fileID: fileID, line: line),
-        Path(d: "M9.8 4.4A2 2 0 1 1 11 8H2", fileID: fileID, line: line),
+        Path(d: "M8 22h8", fileID: fileID, line: line),
+        Path(d: "M7 10h10", fileID: fileID, line: line),
+        Path(d: "M12 15v7", fileID: fileID, line: line),
+        Path(d: "M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z", fileID: fileID, line: line),
       ])
   }
 
@@ -26554,20 +26568,6 @@ extension Lucide {
         Path(d: "M12 15v7", fileID: fileID, line: line),
         Path(d: "M7.307 7.307A12.33 12.33 0 0 0 7 10a5 5 0 0 0 7.391 4.391M8.638 2.981C8.75 2.668 8.872 2.34 9 2h6c1.5 4 2 6 2 8 0 .407-.05.809-.145 1.198", fileID: fileID, line: line),
         Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func wine(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M8 22h8", fileID: fileID, line: line),
-        Path(d: "M7 10h10", fileID: fileID, line: line),
-        Path(d: "M12 15v7", fileID: fileID, line: line),
-        Path(d: "M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z", fileID: fileID, line: line),
       ])
   }
 
@@ -26598,6 +26598,17 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
+  public static func wrench(
+    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
+  ) -> SVG {
+    icon(
+      class: `class`, fileID: fileID, line: line,
+      shapes: [
+        Path(d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z", fileID: fileID, line: line),
+      ])
+  }
+
+  @_alwaysEmitIntoClient
   public static func wrenchOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26611,13 +26622,14 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func wrench(
+  public static func x(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z", fileID: fileID, line: line),
+        Path(d: "M18 6 6 18", fileID: fileID, line: line),
+        Path(d: "m6 6 12 12", fileID: fileID, line: line),
       ])
   }
 
@@ -26635,14 +26647,13 @@ extension Lucide {
   }
 
   @_alwaysEmitIntoClient
-  public static func x(
+  public static func zap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Path(d: "M18 6 6 18", fileID: fileID, line: line),
-        Path(d: "m6 6 12 12", fileID: fileID, line: line),
+        Path(d: "M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z", fileID: fileID, line: line),
       ])
   }
 
@@ -26657,17 +26668,6 @@ extension Lucide {
         Path(d: "m18.889 13.232.672-.672A1.5 1.5 0 0018.5 10h-2.844", fileID: fileID, line: line),
         Path(d: "m2 2 20 20", fileID: fileID, line: line),
         Path(d: "m7.94 7.94-3.5 3.499A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l5.5-5.5", fileID: fileID, line: line),
-      ])
-  }
-
-  @_alwaysEmitIntoClient
-  public static func zap(
-    class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) -> SVG {
-    icon(
-      class: `class`, fileID: fileID, line: line,
-      shapes: [
-        Path(d: "M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z", fileID: fileID, line: line),
       ])
   }
 
