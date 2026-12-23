@@ -192,6 +192,10 @@ export const table = look(import.meta.dirname, [
           color: "oklch(0.359 0.012 285.8 / 0.76)",
         }),
       },
+      {
+        target: ".cui-console-select-chevron",
+        want: kit("its chevron on the select's middle, 8.5px of the 30px above it and below", { "box-y": "8.5px" }),
+      },
     ],
   },
   {
