@@ -9,6 +9,7 @@ import type { PlannedLook } from "../browser/harness/plan.ts";
 import { type Parts, tables } from "../browser/harness/tables.ts";
 import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
+import { macRefusal } from "./mac.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
@@ -351,6 +352,14 @@ if (import.meta.main) {
   try {
     const args = process.argv.slice(2);
     const { targets, parts, device } = parseArguments(args);
+    const refusal = macRefusal(
+      "safari: Safari is read on macOS alone, on the Mac and on an iPhone's simulator",
+      ["npm run safari", ...(args.length > 0 ? ["--", ...args] : [])].join(" "),
+      process.platform,
+    );
+    if (refusal !== undefined) {
+      throw new Error(refusal);
+    }
     const here = targets.includes("mac") || device !== undefined;
     const looks = here
       ? await tables(parts).catch((error: unknown) => {
