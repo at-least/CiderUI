@@ -50,17 +50,20 @@ test("each package: a document shows a site, and each checkout's folder, is the 
     assert.ok(url !== undefined, `${path} holds no \`.package(url: "…"\``);
     return posix.basename(url, ".git");
   };
-  const names = [nameIn("README.md"), nameIn("Package.swift")];
-  const want = names.join(" or ");
+  const kit = nameIn("README.md");
+  const typedHTML = nameIn("Package.swift");
   const wrong = ["README.md", "DESIGN.md"].flatMap((path) => {
-    const shown = [...read(path).matchAll(/package: "([^"]+)"|\.build\/checkouts\/([\w.-]+)/g)];
+    const shown = [...read(path).matchAll(/package: "([^"]+)"|\.build\/checkouts\/([\w-]+(?:\.[\w-]+)*)/g)];
     assert.ok(
       shown.length > 0,
       `${path} shows no \`package: "…"\` and no .build/checkouts/ folder: take it off this test's list`,
     );
     return shown
-      .filter(([, name, folder]) => !names.includes(name ?? folder ?? ""))
-      .map(([whole]) => `${path}: ${whole}: SwiftPM knows no package by that name: write ${want}`);
+      .filter(([, name, folder]) => ![kit, typedHTML].includes(name ?? folder ?? ""))
+      .map(
+        ([whole]) =>
+          `${path}: ${whole}: SwiftPM knows no package by that name: write ${kit} for the kit, ${typedHTML} for TypedHTML`,
+      );
   });
   assert.deepEqual(wrong, []);
 });
