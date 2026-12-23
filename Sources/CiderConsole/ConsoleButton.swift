@@ -32,32 +32,6 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
-  public init(
-    action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
-    destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx? = nil,
-    scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
-  ) {
-    content = Self.content(
-      label: nil, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: nil,
-      scriptData: scriptData,
-      site: CallSite(fileID: fileID, line: line))
-  }
-
-  public init(
-    action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
-    destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx,
-    confirm: ConsoleConfirm?, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    content = Self.content(
-      label: nil, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: confirm?.asking(hx, fileID: fileID, line: line) ?? hx, confirm: confirm,
-      scriptData: scriptData,
-      site: CallSite(fileID: fileID, line: line))
-  }
-
   /// A button another part writes, its words refused under that part's `parameter` (decision 135).
   init(label: Words, named parameter: StaticString, action: Action, site: CallSite) {
     content = Self.content(

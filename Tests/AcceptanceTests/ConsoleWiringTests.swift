@@ -289,6 +289,15 @@ private func content(
     ), "got: \(got)")
 }
 
+@Test func aCheckboxWhoseWordsStandElsewhereIsNamedByItsAriaLabelBesideNoWords() {
+  let got = P(children: [ConsoleCheckbox(ariaLabel: "Select SIGABRT", name: "issue")]).render().html
+  #expect(
+    got.hasPrefix(
+      #"<p><label class="cui-console-checkbox"><input name="issue" type="checkbox" class="cui-console-checkbox-input" aria-label="Select SIGABRT"><span class="cui-console-checkbox-box" aria-hidden="true"><svg"#
+    ), "got: \(got)")
+  #expect(got.hasSuffix("</svg></span></label></p>"), "got: \(got)")
+}
+
 @Test func anErrorConsoleMessageIsAnAlert() {
   #expect(
     ConsoleMessage(content: .line(["Failed."]), isError: true).render().html

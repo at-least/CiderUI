@@ -8,7 +8,7 @@ extension ConsoleBanner {
     color: ConsoleColor,
     title: String?,
     body: [any Flow] = [],
-    actions: [any Phrasing] = [],
+    actions: [ConsoleButton] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -19,7 +19,7 @@ extension ConsoleBanner {
   public init(
     title: Words? = nil,
     body: [any Flow] = [],
-    actions: [any Phrasing] = [],
+    actions: [ConsoleButton] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -31,7 +31,19 @@ extension ConsoleBanner {
     color: ConsoleColor?,
     title: Words? = nil,
     body: [any Flow] = [],
-    actions: [any Phrasing] = [],
+    actions: [ConsoleButton] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a banner's actions are its buttons: actions: [ConsoleButton(label:action:)], a link's action .link(\"/path\"); a link among words goes in body:")
+  public init(
+    color: ConsoleColor,
+    title: Words? = nil,
+    body: [any Flow] = [],
+    actions: [any Phrasing],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -362,211 +374,6 @@ extension ConsoleButton {
     size: Size? = nil,
     destructive: Bool = false,
     id: ID? = nil,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx,
-    confirm: ConsoleConfirm?,
-    dataset: [DataAttribute],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-}
-
-extension ConsoleButton {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
-  public init(
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: String,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)")
-  public init(
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a console button links by action: .link(\"/path\"); .button(), .submit() and .command(_:for:) are buttons")
-  public init(
-    href: URLValue,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
-  public init(
-    action: Action,
-    icon: any Phrasing,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]")
-  public init(
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx? = nil,
-    dataset: [DataAttribute],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-}
-
-extension ConsoleButton {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
-  public init(
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: String,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx,
-    confirm: ConsoleConfirm?,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)")
-  public init(
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx,
-    confirm: ConsoleConfirm?,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleButton requires hx: the request the button asks before, hx: Hx(request: .post(\"/path\")), on which confirm: writes its question as hx-confirm")
-  public init(
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    confirm: ConsoleConfirm?,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a console button links by action: .link(\"/path\"); .button(), .submit() and .command(_:for:) are buttons")
-  public init(
-    href: URLValue,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx,
-    confirm: ConsoleConfirm?,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
-  public init(
-    action: Action,
-    icon: any Phrasing,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
-    class: [Class] = [],
-    aria: ARIA? = nil,
-    hx: Hx,
-    confirm: ConsoleConfirm?,
-    scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]")
-  public init(
-    action: Action,
-    icon: SVG? = nil,
-    variant: Variant? = nil,
-    size: Size? = nil,
-    destructive: Bool = false,
-    id: ID,
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx,
@@ -705,9 +512,27 @@ extension ConsoleChart.Bar {
 }
 
 extension ConsoleCheckbox {
-  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
   public init(
     label: String,
+    name: FormName,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    label: Words,
     name: String,
     value: String? = nil,
     checked: Bool = false,
@@ -725,7 +550,7 @@ extension ConsoleCheckbox {
 
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
-    label: String,
+    label: Words,
     name: FormName,
     value: String? = nil,
     checked: Bool = false,
@@ -741,7 +566,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "a String goes to more than one parameter: name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "a String goes to more than one parameter: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   @_disfavoredOverload
   public init(
     label: String,
@@ -753,6 +578,77 @@ extension ConsoleCheckbox {
     id: String? = nil,
     class: [Class] = [],
     aria: ARIA? = nil,
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleCheckbox {
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  public init(
+    ariaLabel: String,
+    name: FormName,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    ariaLabel: Words,
+    name: String,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    ariaLabel: Words,
+    name: FormName,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: String?,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a String goes to more than one parameter: ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @_disfavoredOverload
+  public init(
+    ariaLabel: String,
+    name: String,
+    value: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    required: Bool = false,
+    id: String? = nil,
+    class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -930,8 +826,8 @@ extension ConsoleDialog {
     id: String,
     title: Words,
     children: [any Flow] = [],
-    action: any Phrasing,
-    otherActions: [any Phrasing] = [],
+    action: ConsoleButton,
+    otherActions: [ConsoleButton] = [],
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -945,8 +841,8 @@ extension ConsoleDialog {
     id: ID,
     title: String,
     children: [any Flow] = [],
-    action: any Phrasing,
-    otherActions: [any Phrasing] = [],
+    action: ConsoleButton,
+    otherActions: [ConsoleButton] = [],
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -961,8 +857,8 @@ extension ConsoleDialog {
     id: String,
     title: String,
     children: [any Flow] = [],
-    action: any Phrasing,
-    otherActions: [any Phrasing] = [],
+    action: ConsoleButton,
+    otherActions: [ConsoleButton] = [],
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -976,7 +872,7 @@ extension ConsoleDialog {
     id: ID,
     title: Words,
     children: [any Flow] = [],
-    actions: [any Phrasing],
+    actions: [ConsoleButton],
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -990,6 +886,21 @@ extension ConsoleDialog {
     id: ID,
     title: Words,
     children: [any Flow] = [],
+    otherActions: [ConsoleButton] = [],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a dialog's actions are its buttons, action: the first and otherActions: the rest: each a ConsoleButton(label:action:), .submit() to close the dialog")
+  public init(
+    id: ID,
+    title: Words,
+    children: [any Flow] = [],
+    action: any Phrasing,
     otherActions: [any Phrasing] = [],
     class: [Class] = [],
     hx: Hx? = nil,

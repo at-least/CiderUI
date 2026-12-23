@@ -682,8 +682,8 @@ let consoleExamples: [Example] = [
             column: ConsoleTableColumn(label: "Select") { (row: ControlRow) in
               row.isOwn
                 ? ConsoleCheckbox(
-                  label: "", name: "project", value: row.id, checked: true,
-                  aria: ARIA(label: "Select \(Words(row.name) ?? "the project")")) : nil
+                  ariaLabel: "Select \(Words(row.name) ?? "the project")", name: "project",
+                  value: row.id, checked: true) : nil
             },
             otherColumns: [
               ConsoleTableColumn(label: "Project") { $0.name },
@@ -803,8 +803,8 @@ let consoleExamples: [Example] = [
       ConsoleTable(
         column: ConsoleTableColumn(label: "Select") { (issue: Issue) in
           ConsoleCheckbox(
-            label: "", name: "issue", value: issue.value, checked: issue.isSelected,
-            aria: ARIA(label: "Select \(Words(issue.name) ?? "the issue")"))
+            ariaLabel: "Select \(Words(issue.name) ?? "the issue")", name: "issue",
+            value: issue.value, checked: issue.isSelected)
         },
         otherColumns: [
           ConsoleTableColumn(label: "Issue") {

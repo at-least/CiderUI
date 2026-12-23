@@ -53,12 +53,12 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 @Test func aScriptedConsoleButtonKeepsThePagesIDARIAHtmxAndScriptData() {
   let button = ConsoleButton(
-    action: .button(), variant: .filled, id: "confirm", aria: ARIA(expanded: false),
+    label: "Save", action: .button(), variant: .filled, id: "confirm", aria: ARIA(expanded: false),
     hx: Hx(request: .post("/save")),
     scriptData: [ConsoleButton.ScriptData(name: "row", value: "12")])
   #expect(
     button.render().html
-      == #"<button type="button" id="confirm" class="cui-console-button" aria-expanded="false" hx-post="/save" data-variant="filled" data-row="12"></button>"#
+      == #"<button type="button" id="confirm" class="cui-console-button" aria-expanded="false" hx-post="/save" data-variant="filled" data-row="12">Save</button>"#
   )
 }
 
@@ -74,12 +74,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     button.render().html
       == #"<button type="button" class="cui-console-button" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-color="error" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error" data-row="12">Delete</button>"#,
     "got: \(button.render().html)")
-  let iconOnly = ConsoleButton(
-    action: .button(), id: "delete-12", hx: Hx(request: .post("/jobs/12/delete")), confirm: ask)
-  #expect(
-    iconOnly.render().html
-      == #"<button type="button" id="delete-12" class="cui-console-button" hx-post="/jobs/12/delete" hx-confirm="Delete job 12?" data-confirm-action="Delete" data-confirm-detail="Its runs go too." data-confirm-color="error"></button>"#,
-    "got: \(iconOnly.render().html)")
   let form = ConsoleForm(
     hx: Hx(request: .post("/jobs/12/delete")), confirm: ask, id: "delete-12",
     children: [ConsoleButton(label: "Delete", action: .submit())])
@@ -96,11 +90,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     label: "Run", action: .button(), hx: Hx(request: .post("/jobs/12/run")), confirm: asks)
   let plain = ConsoleButton(label: "Run", action: .button(), hx: Hx(request: .post("/jobs/12/run")))
   #expect(button.render().html == plain.render().html, "got: \(button.render().html)")
-  let iconOnly = ConsoleButton(
-    action: .button(), id: "run-12", hx: Hx(request: .post("/jobs/12/run")), confirm: asks)
-  let plainIcon = ConsoleButton(
-    action: .button(), id: "run-12", hx: Hx(request: .post("/jobs/12/run")))
-  #expect(iconOnly.render().html == plainIcon.render().html, "got: \(iconOnly.render().html)")
 }
 
 @Test func aConsoleFormWritesThePagesClass() {
@@ -116,10 +105,13 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let dialog = ConsoleDialog(
     id: "confirm", title: "Delete job 12?",
     action: ConsoleButton(label: "Cancel", action: .submit(value: "cancel")),
-    otherActions: [ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")])
+    otherActions: [
+      ConsoleButton(
+        label: "Delete", action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")
+    ])
   #expect(
     dialog.render().html.contains(
-      #"<button type="submit" value="cancel" class="cui-console-button">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-button" data-variant="filled"></button>"#
+      #"<button type="submit" value="cancel" class="cui-console-button">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-button" data-variant="filled">Delete</button>"#
     ), "got: \(dialog.render().html)")
 }
 

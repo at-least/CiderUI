@@ -618,6 +618,36 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
+@Test func aCheckboxOfAnEmptyLabelIsRefusedNamingAriaLabel() {
+  let line = #line + 1
+  let part = ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))
+  let got = written(part)
+  let rule =
+    "ConsoleCheckbox label is empty: a box whose words stand elsewhere, as in a table's selecting column, is ConsoleCheckbox(ariaLabel:name:)"
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 1, "\(refusals)")
+    #expect(refusals.first?.isAt(#fileID, line, rule: rule) == true, "\(refusals)")
+  }
+  #expect(got.html.contains(#"aria-label="Select SIGABRT""#), "got: \(got.html)")
+}
+
+@Test func aCheckboxOfBlankWordsIsRefusedNamingTheirParameter() {
+  let line = #line + 1
+  let label = ConsoleCheckbox(label: " ", name: "issue")
+  let ariaLabel = ConsoleCheckbox(ariaLabel: "", name: "issue")
+  for (part, line, parameter, value) in [
+    (label, line, "label", " "), (ariaLabel, line + 1, "ariaLabel", ""),
+  ] {
+    let got = written(part)
+    let rule = "ConsoleCheckbox \(parameter): Words are empty or whitespace"
+    for refusals in [got.checked, got.rendered] {
+      #expect(
+        refusals.contains { $0.isAt(#fileID, line, rule: rule, value: value) }, "\(refusals)")
+    }
+    #expect(!got.html.isEmpty)
+  }
+}
+
 struct BlankLineCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   /// The part of the words given, and the line it is written on.

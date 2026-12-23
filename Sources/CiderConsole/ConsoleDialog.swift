@@ -7,8 +7,8 @@ public struct ConsoleDialog: FlowPart {
   public let content: [any Flow]
 
   public init(
-    id: ID, title: Words, children: [any Flow] = [], action: any Phrasing,
-    otherActions: [any Phrasing] = [], class: [Class] = [], hx: Hx? = nil,
+    id: ID, title: Words, children: [any Flow] = [], action: ConsoleButton,
+    otherActions: [ConsoleButton] = [], class: [Class] = [], hx: Hx? = nil,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
@@ -30,8 +30,8 @@ public struct ConsoleDialog: FlowPart {
   package static let titleSuffix = "-title"
 
   static func content(
-    id: ID, title: Words?, refused: [KitRefusal], children: [any Flow], action: any Phrasing,
-    otherActions: [any Phrasing], class: [Class], hx: Hx?, site: CallSite
+    id: ID, title: Words?, refused: [KitRefusal], children: [any Flow], action: ConsoleButton,
+    otherActions: [ConsoleButton], class: [Class], hx: Hx?, site: CallSite
   ) -> [any Flow] {
     let (fileID, line) = (site.fileID, site.line)
     var refused = refused

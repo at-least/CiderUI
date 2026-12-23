@@ -2,4 +2,4 @@
 import CiderConsole
 import TypedHTML
 
-let button = ConsoleButton(action: .button(), icon: Span(children: ["+"]), id: "add")
+let button = ConsoleButton(label: "Add", action: .button(), icon: Span(children: ["+"]))

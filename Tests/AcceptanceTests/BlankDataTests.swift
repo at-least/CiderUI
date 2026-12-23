@@ -113,7 +113,7 @@ private func everyConsolePart(
         bars: [ConsoleChart.Bar(title: words, value: 1)]),
       refused: []),
     BlankPart(
-      part: ConsoleCheckbox(label: record.name, name: name, value: record.name, id: id),
+      part: ConsoleCheckbox(label: words, name: name, value: record.name, id: id),
       refused: [
         "ConsoleCheckbox name: FormName: a form control's name", "ConsoleCheckbox id: \(emptyID)",
       ]),

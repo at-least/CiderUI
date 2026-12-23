@@ -22,6 +22,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-back-without-label | same | yes → yes |
 | console-badge-neutral | type 'ConsoleColor?' has no member 'neutral' | no → yes |
 | console-badge-words | same | yes → yes |
+| console-banner-actions-from-strings | compiled: actions: took any phrasing, and wrote the word | no → yes |
+| console-banner-actions-link | compiled: actions: took any phrasing, and wrote the link | no → yes |
 | console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
 | console-banner-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
 | console-banner-title-from-string | compiled: title: took a String, an empty one left out and a blank one an empty line | no → yes |
@@ -33,6 +35,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-command-from-string | compiled: a command was a `String` (decision 93), and wrote any word | no → yes |
 | console-button-command-type | compiled: the kit's enum before TypedHTML's `ButtonCommand` (its decision 55) | no → yes |
 | console-button-confirm-without-hx | missing argument for parameter 'hx' in call | no → yes |
+| console-button-confirm-without-label | compiled: a button of no words for a script of the page's to name | no → yes |
 | console-button-dataset | extra argument 'dataset' in call | no → yes |
 | console-button-destructive-variant | type 'ConsoleButton.Variant?' has no member 'destructive' | no → yes |
 | console-button-disabled-link | same | yes → yes |
@@ -41,6 +44,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-icon-from-span | compiled: icon: took any phrasing (decision 73), and wrote the span | no → yes |
 | console-button-icon-from-string | compiled: icon: took any phrasing (decision 73), and wrote the word | no → yes |
 | console-button-icon-not-called | same | yes → yes |
+| console-button-id-without-label | compiled: a button of no words for a script of the page's to name | no → yes |
 | console-button-label-children | cannot convert value of type '[Span]' to expected argument type 'Words' | no → yes |
 | console-button-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | console-button-link-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
@@ -48,7 +52,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-medium-size | same | yes → yes |
 | console-button-secondary-variant | type 'ConsoleButton.Variant?' has no member 'secondary' | no → yes |
 | console-button-without-action | missing argument for parameter 'action' in call | no → yes |
-| console-button-without-label-or-id | same | yes → yes |
+| console-button-without-label | same | yes → yes |
 | console-card-children-not-a-list | same | yes → yes |
 | console-card-title-from-string | same | yes → yes |
 | console-chart-bar-fill | same | yes → yes |
@@ -59,6 +63,9 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-chart-scale | compiled: the page wrote the scale's words before decision 117 | no → yes |
 | console-chart-without-aria-label | same | yes → yes |
 | console-chart-without-axis | missing argument for parameter 'axis' in call | no → yes |
+| console-checkbox-aria-label-and-aria | extra argument 'ariaLabel' in call | no → yes |
+| console-checkbox-aria-label-from-string | extra argument 'ariaLabel' in call | no → yes |
+| console-checkbox-label-from-string | compiled: label: took a String, an empty one a box of no name | no → yes |
 | console-checkbox-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
 | console-checkbox-type | same | yes → yes |
 | console-checkbox-without-label | same | yes → yes |
@@ -74,10 +81,14 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-content-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-content-detail-interpolates-string | compiled: detail: took a String, whatever it interpolated | no → yes |
 | console-content-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-dialog-action-element | compiled: action: took any phrasing, and wrote a button of no look | no → yes |
+| console-dialog-action-from-string | compiled: action: took any phrasing, and wrote the word | no → yes |
 | console-dialog-actions-list | incorrect argument label in call (have 'id:title:actions:', expected 'id:title:action:') | no → yes |
 | console-dialog-aria | same | yes → yes |
+| console-dialog-every-action-from-strings | compiled: an action was any phrasing | no → yes |
 | console-dialog-id-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
 | console-dialog-open | same | yes → yes |
+| console-dialog-other-actions-from-strings | compiled: otherActions: took any phrasing, and wrote the word | no → yes |
 | console-dialog-script-titled | compiled: the page wrote the confirm dialog and its script before decision 135 | no → yes |
 | console-dialog-title-from-string | compiled: the title was a `String`, `""` an empty heading (decision 126) | no → yes |
 | console-dialog-without-action | missing argument for parameter 'action' in call | no → yes |
@@ -271,6 +282,7 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 | kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])` | CiderLint at the site's build; a class made at run time is refused where the part is written and left out of its markup (decisions 85 and 131) |
 | assets-not-routed | a site serving `Page`s and no route for `SiteStylesheet.servedFiles` and `Font.servedFiles` | nothing in the kit: the page links the stylesheet's path, which the site routes (decision 90); its absence is the browser's 404; a console page given `confirmDialog:` loads `ConsoleConfirmScript.servedFiles`' path the same way, and without it the page asks through the browser's own confirm (decision 135). A route that sends a file's response cannot leave out a header, send the gzip without Content-Encoding or misread Accept-Encoding, as the response is all of it (decision 130); a route that drops a header of the response it was given is not refused |
 | empty-words | `PillButton(label: "", action: .button())` | TypedHTML's `Words` refusal at the part's line, naming its parameter (decisions 94 and 131) |
+| checkbox-of-an-empty-label | `ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))` | the kit's refusal at the checkbox's line, naming `ConsoleCheckbox(ariaLabel:name:)` (decisions 108 and 131) |
 | empty-href | `ConsoleTabs.Tab(label: "Jobs", href: "")` | the kit's refusal at the tab's line, the tab written with no href (decisions 85 and 131) |
 | two-tabs-of-one-href | `ConsoleTabs(ariaLabel: "Project", tab: jobs, otherTabs: [jobs])` | the kit's refusal naming both places (decisions 93 and 131) |
 | confirm-question-twice | `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask)` | TypedHTML's refusal at the button's or the form's line (TypedHTML decision 51): the `Hx` already asks, so the question is given once, the confirm's (decision 125) |

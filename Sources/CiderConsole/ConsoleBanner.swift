@@ -6,7 +6,7 @@ public struct ConsoleBanner: FlowPart {
   public let content: [any Flow]
 
   public init(
-    color: ConsoleColor, title: Words? = nil, body: [any Flow] = [], actions: [any Phrasing] = [],
+    color: ConsoleColor, title: Words? = nil, body: [any Flow] = [], actions: [ConsoleButton] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)

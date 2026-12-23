@@ -123,12 +123,13 @@ struct Refusals: Sendable {
     }
     for (index, substitution) in substitutions.enumerated() where substitution.type == partInit.type
     {
-      guard let place = parameters.firstIndex(where: { $0.label == substitution.label }) else {
-        continue
-      }
+      guard parameters.contains(where: { $0.label == substitution.label }) else { continue }
       substitutionsUsed.insert(index)
-      var replaced = parameters
-      replaced.replaceSubrange(place...place, with: substitution.written)
+      // a parameter the substitution writes too is written once, by it
+      let replaced = parameters.flatMap { parameter in
+        if parameter.label == substitution.label { return substitution.written }
+        return substitution.written.contains { $0.label == parameter.label } ? [] : [parameter]
+      }
       twin(substitution.message, parameters: replaced)
     }
     return twins
@@ -306,6 +307,21 @@ let refusals = [
         written: [Parameter(label: "dataset", type: "[DataAttribute]")],
         message:
           "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]"
+      ),
+      Substitution(
+        type: "ConsoleBanner", label: "actions",
+        written: [Parameter(label: "actions", type: "[any Phrasing]")],
+        message:
+          "a banner's actions are its buttons: actions: [ConsoleButton(label:action:)], a link's action .link(\"/path\"); a link among words goes in body:"
+      ),
+      Substitution(
+        type: "ConsoleDialog", label: "action",
+        written: [
+          Parameter(label: "action", type: "any Phrasing"),
+          Parameter(label: "otherActions", type: "[any Phrasing]", defaultText: " = []"),
+        ],
+        message:
+          "a dialog's actions are its buttons, action: the first and otherActions: the rest: each a ConsoleButton(label:action:), .submit() to close the dialog"
       ),
       Substitution(
         type: "ConsoleMessage", label: "isError",
