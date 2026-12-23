@@ -16,7 +16,7 @@ import {
   type Painted,
   shortOnADarkCardsBanner,
 } from "./verdict.ts";
-import { markOutlined, neverFocused, type Stop, type Unread, walkEveryPass } from "./walk.ts";
+import { markOutlined, neverFocused, type Pass, passName, type Stop, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 
@@ -46,7 +46,7 @@ function paint({ outlineColor, fill, inside }: { outlineColor: string; fill: str
   return { ground: over(ground), outline: over([...ground, outlineColor]), fill: over([...under, fill]) };
 }
 
-async function readOutline(page: Page, stop: Stop, example: string, width: number): Promise<OutlineRead> {
+async function readOutline(page: Page, stop: Stop, example: string, pass: Pass): Promise<OutlineRead> {
   await page.evaluate(markOutlined, stop.index);
   const got = await style(page, "[data-cui-outlined]", ["background-color", ...outline]);
   const [style_, lineWidth, outlineColor, fill, offset] = [
@@ -59,7 +59,7 @@ async function readOutline(page: Page, stop: Stop, example: string, width: numbe
   const draws = style_ !== "none" && lineWidth !== "0px";
   return {
     example,
-    width,
+    pass: passName(pass),
     stop: stop.name,
     style: style_,
     lineWidth,
@@ -91,8 +91,8 @@ async function outlinesOf(browser: Browser, example: Example, planted = ""): Pro
       on(surface, example),
     );
     const where = exampleOn(example, surface.name);
-    const walked = await walkEveryPass(playwrightDriver(page), async (stop, width) => {
-      reads.push(await readOutline(page, stop, where, width));
+    const walked = await walkEveryPass(playwrightDriver(page), async (stop, pass) => {
+      reads.push(await readOutline(page, stop, where, pass));
     });
     unread.push(...walked.unread.map((one) => ({ where, one })));
   }
@@ -115,7 +115,7 @@ test("a control inside a closed dialog is read once the dialog is opened, its sh
   }
   const { reads } = await outlinesOf(browser, dialog, "dialog button:focus-visible{outline-color:transparent}");
   expect(reads.flatMap((read) => outlineVerdict(read, []).failures).join("\n")).toContain(
-    "console-dialog/dialog on page at 390px: button.cui-console-button focused draws its outline",
+    "console-dialog/dialog on page at 390px with everything opened: button.cui-console-button focused draws its outline",
   );
 });
 
@@ -134,7 +134,7 @@ for (const example of consoleExamples) {
           : [
               {
                 type: "outline",
-                description: `${read.example} at ${String(read.width)}px: ${read.stop}: outline rgb(${read.painted.outline.join(", ")}) on rgb(${read.painted.ground.join(", ")}), ${contrast(read.painted.outline, read.painted.ground).toFixed(2)}:1`,
+                description: `${read.example} at ${read.pass}: ${read.stop}: outline rgb(${read.painted.outline.join(", ")}) on rgb(${read.painted.ground.join(", ")}), ${contrast(read.painted.outline, read.painted.ground).toFixed(2)}:1`,
               },
             ],
       ),
@@ -142,7 +142,7 @@ for (const example of consoleExamples) {
     expect(reads.flatMap((read) => outlineVerdict(read, shortOnADarkCardsBanner).failures)).toEqual([]);
     expect(
       unread.filter(({ one }) => !neverFocused(one)).map(unreadLine),
-      "a stop no walk focused, at 1200px or 390px with everything opened: read its outline another way",
+      "a stop no walk focused, at 1200px or 390px, as the page comes or with everything opened: read its outline another way",
     ).toEqual([]);
   });
 }

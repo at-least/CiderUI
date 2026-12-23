@@ -177,13 +177,22 @@ async function walk(driver: Driver, read: (stop: Stop) => Promise<void>): Promis
   return { unread, reachedUnnamed: stops.slice(named) };
 }
 
-// the page as it comes, then with everything opened, then so at a phone's width, where a sheet's buttons show and a row
-// of tabs scrolls
-const passes = [
+export interface Pass {
+  readonly width: number;
+  readonly opened: boolean;
+}
+
+// the page as it comes at each width, then with everything opened, which nothing closes again; at a phone's width a
+// sheet's buttons show and a row of tabs scrolls
+const passes: readonly Pass[] = [
   { width: 1200, opened: false },
+  { width: 390, opened: false },
   { width: 1200, opened: true },
   { width: 390, opened: true },
-] as const;
+];
+
+export const passName = ({ width, opened }: Pass): string =>
+  `${String(width)}px ${opened ? "with everything opened" : "as the page comes"}`;
 
 interface Walks {
   readonly stops: number;
@@ -192,34 +201,26 @@ interface Walks {
   readonly reachedUnnamed: readonly string[];
 }
 
-// each stop is read once at each width it is reached at, as a stylesheet may draw its focus otherwise at one
-export async function walkEveryPass(
-  driver: Driver,
-  read: (stop: Stop, width: number) => Promise<void>,
-): Promise<Walks> {
+// each stop is read in each pass it is reached in, as a stylesheet may draw its focus otherwise at one width, or closed
+export async function walkEveryPass(driver: Driver, read: (stop: Stop, pass: Pass) => Promise<void>): Promise<Walks> {
   const key = (stop: Stop): string => `${String(stop.index)} ${stop.name}`;
   const done = new Set<string>();
-  const doneAtWidth = new Set<string>();
   const reachedUnnamed = new Set<string>();
   let unread: readonly Unread[] = [];
-  for (const { width, opened } of passes) {
-    await driver.resize(width, defaultHeight);
-    if (opened) {
+  for (const pass of passes) {
+    await driver.resize(pass.width, defaultHeight);
+    if (pass.opened) {
       await driver.evaluate(openEverything, undefined);
     }
     await settle(driver);
-    const pass = await walk(driver, async (stop) => {
-      const atWidth = `${String(width)} ${key(stop)}`;
-      if (!doneAtWidth.has(atWidth)) {
-        await read(stop, width);
-        doneAtWidth.add(atWidth);
-        done.add(key(stop));
-      }
+    const walked = await walk(driver, async (stop) => {
+      await read(stop, pass);
+      done.add(key(stop));
     });
-    for (const stop of pass.reachedUnnamed) {
+    for (const stop of walked.reachedUnnamed) {
       reachedUnnamed.add(stop.name);
     }
-    unread = pass.unread;
+    unread = walked.unread;
   }
   return {
     stops: done.size,

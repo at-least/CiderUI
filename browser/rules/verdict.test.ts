@@ -97,7 +97,7 @@ const tint: RGB = [60, 50, 20];
 
 const read = (example: string, at: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
   example,
-  width: 1200,
+  pass: "1200px as the page comes",
   stop: at,
   style,
   lineWidth,
@@ -114,7 +114,9 @@ test("a focused outline of no line fails", () => {
     assert.deepEqual(
       outlineVerdict(one, []),
       {
-        failures: [`a on page at 1200px: a.cui-console-link focused draws outline ${drawn}, want a line of some width`],
+        failures: [
+          `a on page at 1200px as the page comes: a.cui-console-link focused draws outline ${drawn}, want a line of some width`,
+        ],
         letOffAs: "",
       },
       name,
@@ -130,7 +132,7 @@ test("a focused outline under 3:1 on its ground fails, one at 3:1 or more passes
     ),
     {
       failures: [
-        "a on card dark at 1200px: a.cui-console-link focused draws its outline rgb(0, 113, 227) on rgb(60, 50, 20), 2.70:1, want at least 3:1",
+        "a on card dark at 1200px as the page comes: a.cui-console-link focused draws its outline rgb(0, 113, 227) on rgb(60, 50, 20), 2.70:1, want at least 3:1",
       ],
       letOffAs: "",
     },
@@ -194,7 +196,7 @@ test("a focused outline in its own fill fails", () => {
     ),
     {
       failures: [
-        "a on page at 1200px: a.cui-console-button focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
+        "a on page at 1200px as the page comes: a.cui-console-button focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
       ],
       letOffAs: "",
     },

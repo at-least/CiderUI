@@ -9,7 +9,7 @@ import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
 import { focusVerdict, idleExceptions, insideAt, noRing, outline, type Ring, ringInside } from "./verdict.ts";
-import { markOutlined, neverFocused, type Unread, walkEveryPass } from "./walk.ts";
+import { markOutlined, neverFocused, passName, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 
@@ -107,13 +107,13 @@ async function readExample(browser: Browser, example: Example, planted = ""): Pr
     off.push(...found.spacing.map((line) => `${at}: ${what}: ${line}`));
   }
   const used = new Set<string>();
-  const { stops, unread, reachedUnnamed } = await walkEveryPass(playwrightDriver(page), async (stop, width) => {
+  const { stops, unread, reachedUnnamed } = await walkEveryPass(playwrightDriver(page), async (stop, pass) => {
     await page.evaluate(markOutlined, stop.index);
     const read = await style(page, "[data-cui-outlined]", outline);
     const inside = await page.evaluate(
       (selectors) =>
         selectors.find((one) => document.querySelector("[data-cui-outlined]")?.matches(one) === true) ?? "",
-      insideAt(width),
+      insideAt(pass.width),
     );
     const verdict = focusVerdict({ own: stop.own, inside, focused: ringOf((prop) => read[prop]) }, ring);
     for (const name of verdict.used) {
@@ -121,7 +121,7 @@ async function readExample(browser: Browser, example: Example, planted = ""): Pr
     }
     if (verdict.off.length > 0) {
       off.push(
-        `at ${String(width)}px: ${stop.name}'s focus is base.css's one ring, apple.com's (rule 9): ${verdict.off.join(" ")}`,
+        `at ${passName(pass)}: ${stop.name}'s focus is base.css's one ring, apple.com's (rule 9): ${verdict.off.join(" ")}`,
       );
     }
   });
@@ -146,7 +146,7 @@ test("the rules read a button's text and its stop", async ({ browser, browserNam
   }
 });
 
-test("a ring taken away at a phone's width alone, or from what shows an unseen input's focus, is found", async ({
+test("a ring taken away at a phone's width alone, of a disclosure closed or open alone, or from what shows an unseen input's focus, is found", async ({
   browser,
   browserName,
 }) => {
@@ -157,21 +157,40 @@ test("a ring taken away at a phone's width alone, or from what shows an unseen i
       id: "default",
       planted: "@media (width <= 640px){.cui-pill-button:focus-visible{outline-width:0}}",
       stop: "a.cui-pill-button",
-      at: [390],
+      at: ["390px as the page comes", "390px with everything opened"],
+    },
+    {
+      part: "console-disclosure",
+      id: "disclosure",
+      planted: "@media (width <= 640px){details:not([open])>summary:focus-visible{outline:none!important}}",
+      stop: "summary.cui-console-disclosure-summary",
+      at: ["390px as the page comes"],
+    },
+    {
+      part: "console-disclosure",
+      id: "disclosure",
+      planted: "details[open]>summary:focus-visible{outline:none!important}",
+      stop: "summary.cui-console-disclosure-summary",
+      at: ["1200px with everything opened", "390px with everything opened"],
     },
     {
       part: "option-group",
       id: "option",
       planted: ".cui-option-group-label{outline:none!important}",
       stop: "input.cui-option-group-input",
-      at: [1200, 390],
+      at: [
+        "1200px as the page comes",
+        "390px as the page comes",
+        "1200px with everything opened",
+        "390px with everything opened",
+      ],
     },
     {
       part: "global-footer",
       id: "directory",
       planted: ".cui-global-footer-title label{outline:none!important}",
       stop: "input.cui-global-footer-toggle",
-      at: [390],
+      at: ["390px as the page comes", "390px with everything opened"],
     },
   ]) {
     const example = examples.find((one) => one.part === part && one.id === id);
@@ -181,7 +200,7 @@ test("a ring taken away at a phone's width alone, or from what shows an unseen i
     const { off } = await readExample(browser, example, planted);
     const found = off.filter((line) => line.includes(`${stop}'s focus is base.css's one ring`));
     expect([...new Set(found.map((line) => line.slice(0, line.indexOf(":"))))], `${stop} under ${planted}`).toEqual(
-      at.map((width) => `at ${String(width)}px`),
+      at.map((pass) => `at ${pass}`),
     );
   }
 });
@@ -203,7 +222,7 @@ for (const example of examples) {
     expect(read.off).toEqual([]);
     expect(
       read.unread.filter((one) => !neverFocused(one)).map(({ stop, why }) => `${stop.name}: ${why}`),
-      "a stop no walk focused, at 1200px or 390px with everything opened: read its ring another way",
+      "a stop no walk focused, at 1200px or 390px, as the page comes or with everything opened: read its ring another way",
     ).toEqual([]);
   });
 }

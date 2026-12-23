@@ -94,7 +94,8 @@ export interface Painted {
 export interface OutlineRead {
   // exampleOn's
   readonly example: string;
-  readonly width: number;
+  // walk.ts's passName
+  readonly pass: string;
   readonly stop: string;
   readonly style: string;
   readonly lineWidth: string;
@@ -104,7 +105,7 @@ export interface OutlineRead {
 const rgb = (color: RGB): string => `rgb(${color.join(", ")})`;
 
 export function outlineVerdict(read: OutlineRead, letOff: readonly string[]): { failures: string[]; letOffAs: string } {
-  const where = `${read.example} at ${String(read.width)}px`;
+  const where = `${read.example} at ${read.pass}`;
   if (read.style === "none" || read.lineWidth === "0px" || read.painted === undefined) {
     return {
       failures: [
