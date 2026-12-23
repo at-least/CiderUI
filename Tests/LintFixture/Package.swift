@@ -14,6 +14,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   dependencies: [
     .package(name: "cider-ui", path: "../.."),
+    .package(name: "cards", path: "Cards"),
     .package(url: "https://github.com/at-least/typed-html.git", from: "0.16.0"),
   ],
   targets: [
@@ -29,6 +30,30 @@ let package = Package(
       ],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    .target(
+      name: "Shop",
+      dependencies: [
+        "Shared",
+        .product(name: "Cards", package: "cards"),
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
+      swiftSettings: strict,
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
+      ]),
+    .target(
+      name: "Shared",
+      dependencies: ["Names", .product(name: "TypedHTML", package: "typed-html")],
+      swiftSettings: strict,
+      plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    .target(name: "Names", swiftSettings: strict),
+    .target(
+      name: "Reread", dependencies: ["Later"],
+      swiftSettings: strict,
+      plugins: [.plugin(name: "CiderLint", package: "cider-ui")]),
+    .target(name: "Later", swiftSettings: strict),
     .executableTarget(
       name: "Served",
       dependencies: [
@@ -46,6 +71,7 @@ let package = Package(
     .testTarget(
       name: "SiteTests",
       dependencies: [
+        "Shared",
         .product(name: "CiderSite", package: "cider-ui"),
         .product(name: "TypedHTML", package: "typed-html"),
       ],

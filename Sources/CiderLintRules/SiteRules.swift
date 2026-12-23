@@ -1,46 +1,99 @@
 package import SourceRules
 
+/// Decision 104, in a target that takes CiderLint.
 package func siteFindings(_ source: String) -> [SourceFinding] {
-  lex(source).filter { $0.kind == .string }.flatMap(literalFindings)
+  refusedWords(source).map {
+    let fix = fix(for: $0.word, name: $0.name)
+    return SourceFinding(
+      line: $0.line, problem: "\"\($0.word)\"", fix: "\(fix.what): \(fix.own)")
+  }
 }
 
-private func literalFindings(_ literal: Token) -> [SourceFinding] {
-  var findings: [SourceFinding] = []
-  for segment in literal.literalSegments() {
-    for raw in segment.text.split(whereSeparator: isSeparator) {
-      let word = String(raw)
-      if let at = word.firstRange(of: "cui-") {
-        let name = word[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" }
-        findings.append(
-          SourceFinding(
-            line: segment.line, problem: "\"\(word)\"", fix: fix(for: word, name: String(name))))
+/// Decision 104, in a target without the kit that one with CiderLint depends on.
+package func dependencyFindings(
+  _ source: String, in dependency: Dependency
+) -> [SourceFinding] {
+  refusedWords(source).map {
+    SourceFinding(
+      line: $0.line, problem: "\"\($0.word)\"",
+      fix: fix(for: $0.word, name: $0.name).text(inTargetWithoutTheKit: dependency))
+  }
+}
+
+private func refusedWords(_ source: String) -> [(line: Int, word: String, name: String)] {
+  var refused: [(line: Int, word: String, name: String)] = []
+  for literal in lex(source) where literal.kind == .string {
+    for segment in literal.literalSegments() {
+      for raw in segment.text.split(whereSeparator: isSeparator) {
+        let word = String(raw)
+        if let at = word.firstRange(of: "cui-") {
+          let name = word[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" }
+          refused.append((segment.line, word, String(name)))
+        }
       }
     }
   }
-  return findings
+  return refused
 }
 
 private func isSeparator(_ character: Character) -> Bool {
   character.isWhitespace || "\"'<>=,;{}".contains(character)
 }
 
-private func fix(for word: String, name: String) -> String {
+/// What a refused word is, and what to write for it.
+private struct Fix {
+  let what: String
+  /// The whole fix, for a target that has the kit at hand.
+  let own: String
+  /// The part of it that a target without the kit can write as well, nil where there is none.
+  let anywhere: String?
+  /// The part that only a target that depends on ciderui can write, nil where there is none.
+  let withCiderui: String?
+
+  /// The fix as told in a target that does not depend on ciderui: what it can write itself, then what goes to a target
+  /// that does; and of a file SwiftPM fetched, which no site edits, where to change it.
+  func text(inTargetWithoutTheKit dependency: Dependency) -> String {
+    let target = dependency.target
+    let elsewhere = withCiderui.map {
+      "take it out of \(target) and \($0) in a target that depends on ciderui, as \(target), which \(dependency.dependent) depends on, does not"
+    }
+    let checkout = dependency.fetchedPackage.map {
+      "; this file is SwiftPM's checkout of the package \($0): change it in that package's own repository and take the version that has the change, or take away the dependency that brings \(target) to \(dependency.dependent)"
+    }
+    return "\(what): " + [anywhere, elsewhere].compactMap { $0 }.joined(separator: ", or ")
+      + (checkout ?? "")
+  }
+}
+
+private func fix(for word: String, name: String) -> Fix {
   if let utility = slotUtility(word) {
-    return "reads ciderui's color variable directly: write \(utility)"
+    return Fix(
+      what: "reads ciderui's color variable directly", own: "write \(utility)",
+      anywhere: "write \(utility)", withCiderui: nil)
   }
   if word.contains("--cui-") {
-    return
-      "a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
+    let utility = "write a theme utility (theme.css's names, text-body, bg-alt)"
+    return Fix(
+      what: "a variable of ciderui's, which its stylesheets set",
+      own: "\(utility) or the part that draws it",
+      anywhere: utility, withCiderui: "write the part that draws it")
   }
   if let style = styleOfClass[name] {
-    return "ciderui's class: write \(style)"
+    return Fix(
+      what: "ciderui's class", own: "write \(style)",
+      anywhere: nil, withCiderui: "write \(style)")
   }
   if let parts = parts(ofName: name) {
-    return
-      "ciderui's class or id, written by its parts alone: use \(parts.joined(separator: " or "))"
+    let use = "use \(parts.joined(separator: " or "))"
+    return Fix(
+      what: "ciderui's class or id, written by its parts alone", own: use,
+      anywhere: nil, withCiderui: use)
   }
-  return
-    "no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
+  let rename = "name the page's own class without cui-"
+  let use = "use a ciderui part"
+  return Fix(
+    what: "no class of ciderui's, and every cui- name is ciderui's", own: "\(rename), or \(use)",
+    anywhere: rename, withCiderui: use)
 }
 
 private func slotUtility(_ word: String) -> String? {

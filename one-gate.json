@@ -227,7 +227,7 @@
             "scripts/plugin.sh",
             "typedhtml-kit.txt"
           ],
-          "fix": "CiderLint does not refuse what the fixture plants, or refuses more, or the fixture's Served, a program on the kit's products that imports no Foundation, does not link: the line that begins with plugin: says which, and for Served what to write in Package.swift"
+          "fix": "CiderLint does not refuse what the fixture plants, or refuses more, or does not run again when a target depended on changed, or the fixture's Served, a program on the kit's products that imports no Foundation, does not link: the line that begins with plugin: says which, and for Served what to write in Package.swift"
         },
         {
           "step": "browsers",
