@@ -8,12 +8,12 @@ Run 2026-10-22 to 2026-10-23 in every browser (results/), while the answer's hei
 
 | browser | opens, answer shown | chevron turned | its height | held 10px: its text | the question's ring in the large one's answer | the ring of a link beginning an answer |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chromium 151 on Linux | ok | ok | moves (56px, 70.3px at 120ms, 117.6px) | clipped (no ink; 723 pixels of it with nothing clipped) | whole at 1200 and 390px | whole at 1200 and 390px |
-| Chrome 156 on macOS | ok | ok | moves (56px, 75.4px at 120ms, 117.6px) | clipped (no ink; 685) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Chromium 151 on Linux | ok | ok | moves (56px, 70.3px at 120ms, 117.6px) | clipped (no ink; 864 pixels of it with nothing clipped) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Chrome 154 on Linux | ok | ok | moves (56px, 70.3px at 120ms, 117.6px) | clipped (no ink; 864) | whole at 1200 and 390px | whole at 1200 and 390px |
 | Safari 27.0.1 on macOS 27.0.1 | ok | ok | at once: no `interpolate-size` (56px, its full 117.6px at 120ms) | clipped (no ink; 2907, its screen's pixels twice the page's) | whole at 1200 and 390px | whole at 1200 and 390px |
 | Safari 26.5 on the iOS 26.5 simulator | ok | ok | at once: no `interpolate-size` (its full height at 120ms) | not clipped, by neither form: 571 pixels of ink held, with `overflow: clip` and with nothing clipped alike | no keyboard | no keyboard |
 | Safari 27.2 on the iOS 27.2 simulator (2026-12-03) | ok | ok | at once: no `interpolate-size` (its full height at 120ms) | not read | not read | not read |
-| Firefox 153.0 (Playwright's) on Linux | ok | ok | at once: no `interpolate-size` (56px, its full 117.6px at 120ms) | clipped (no ink; 741) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Firefox 153.0 (Playwright's) on Linux | ok | ok | at once: no `interpolate-size` (56px, its full 117.6px at 120ms) | clipped (no ink; 855) | whole at 1200 and 390px | whole at 1200 and 390px |
 
 The ring with the slide: clipping both axes (`overflow: clip`) hid the ring's left side in Chromium and Firefox (0 of the accent's pixels), and its right at 390px, where the answer runs to the window's edge less its 24px; clipping the height alone (`overflow: visible clip`) showed both sides whole (142 of the accent's pixels a side for the question at 1200px, 136 at 390px; 568 and 544 of Safari's, its screen's pixels four to the page's) and still held the height (held-clip.html: no ink). Safari 26.5 on iOS clips no `::details-content` with either rule, though `CSS.supports('selector(::details-content)')` is true there and its height is held (the answer laid out 10px tall; its `getComputedStyle()` of the pseudo-element is the element's own).
 
