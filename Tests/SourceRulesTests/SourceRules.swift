@@ -1,7 +1,5 @@
 import SourceRules
 
-@testable import generate
-
 let allowedImports: Set<String> = ["TypedHTML", "CiderKit", "CiderIcons"]
 
 /// TypedHTML's library rules and decision 83's.
@@ -21,164 +19,76 @@ func libraryFindings(in source: String, isKitFile: Bool = false) -> [SourceFindi
     }
 }
 
-/// The words Swift reads as a keyword in their place alone, beside the reserved ones the generator writes in backquotes.
-private let contextualKeywords: Set<String> = [
-  "actor", "any", "async", "borrowing", "consuming", "convenience", "distributed", "dynamic",
-  "final", "get", "indirect", "infix", "isolated", "lazy", "macro", "mutating", "nonisolated",
-  "nonmutating", "optional", "override", "package", "postfix", "prefix", "required", "sending",
-  "set", "some", "unowned", "weak", "willSet", "didSet",
-]
-
-private func isMarkOrKeyword(_ text: String) -> Bool {
-  guard let first = text.first else { return false }
-  return text.allSatisfy { "(){}[],:;=-+*/%<>!&|^~?.".contains($0) } || "@#".contains(first)
-    || swiftKeywords.contains(text) || contextualKeywords.contains(text)
-}
-
-/// Each comparison of a token's `text` with a mark or a keyword of Swift whose condition does not ask the token's kind,
-/// as a string literal of that text passes for it. Read in a file that imports SourceRules, whose `Token` it is: by `==`
-/// and `!=`, `hasPrefix`, a list's `contains` and `switch`, on the `text` or on a name given it by `let`.
+/// Each comparison of a token's `text` with a string literal whose condition does not ask the token's kind, as a string
+/// literal of the code read passes for the word or the mark of that text. A token is what a name with "token" in it holds,
+/// or a list's so named by a subscript: `token`, `tokens[at]`.
+/// It does not see a token by another name (`$0`, `segment[0]`, `tokens.last`), a text given a name by `let`, a key
+/// path, a list that is a name's (`marks.contains(token.text)`), nor that a kind is asked in a statement of its own just
+/// before.
 func textComparisons(in source: String) -> [SourceFinding] {
+  // another file's `token` is no `Token`, and has no `code`
+  guard source.contains("import SourceRules") else { return [] }
   let tokens = lex(source)
-  guard
-    tokens.indices.dropLast().contains(where: {
-      tokens[$0].code == "import" && tokens[$0 + 1].code == "SourceRules"
-    })
-  else { return [] }
-  var findings: [SourceFinding] = []
-  for index in tokens.indices.dropFirst(2)
-  where tokens[index].code == "text" && memberMarks.contains(tokens[index - 1].code) {
-    let start = expressionStart(endingAt: index - 2, in: tokens)
-    let token = Array(tokens[start...(index - 2)])
-    var places = [start...index]
-    if start >= 2, tokens[start - 1].code == "=", tokens[start - 2].kind == .word,
-      index + 1 == tokens.count || tokens[index + 1].line > tokens[index].line
-    {
-      places += uses(of: tokens[start - 2].code, after: index, in: tokens)
-    }
-    for place in places where !asksTheKind(of: token, near: place, in: tokens) {
-      for literal in literals(comparedWith: place, in: tokens) where isMarkOrKeyword(literal.text) {
-        let written = token.map(\.text).joined()
-        findings.append(
-          SourceFinding(
-            line: tokens[place.upperBound].line,
-            problem: "\(written).text compared with \"\(literal.text)\"",
-            fix:
-              "a string literal of that text passes for it: compare \(written).code, which is \"\" for a string or a regex, or ask \(written).kind in the same condition"
-          ))
-      }
-    }
+  return tokens.indices.compactMap { index in
+    guard tokens[index].code == "text", let start = tokenStart(before: index, in: tokens),
+      isComparedWithAString(start...index, in: tokens), !asksTheKind(start...index, in: tokens)
+    else { return nil }
+    let written = tokens[start..<(index - 1)].map(\.text).joined()
+    return SourceFinding(
+      line: tokens[index].line, problem: "\(written).text compared with a string literal",
+      fix:
+        "a string literal of that text passes for it: compare \(written).code, which is \"\" for a string or a regex, or ask \(written).kind in the same condition"
+    )
   }
-  return findings
 }
 
-private let memberMarks: Set<String> = [".", "?.", "!."]
-
-/// The place where the expression of names, members, calls and subscripts that ends at `end` begins.
-private func expressionStart(endingAt end: Int, in tokens: [Token]) -> Int {
-  var start = end
-  while true {
-    while start > 0, [")", "]"].contains(tokens[start].code) {
-      start = opening(of: start, in: tokens)
-      if start > 0, tokens[start - 1].kind == .word { start -= 1 }
-    }
-    guard start >= 2, memberMarks.contains(tokens[start - 1].code) else { return start }
-    start -= 2
-  }
+/// Where `token` or `tokens[…]` begins, whose member stands at `member`.
+private func tokenStart(before member: Int, in tokens: [Token]) -> Int? {
+  guard member >= 2, [".", "?.", "!."].contains(tokens[member - 1].code) else { return nil }
+  var start = member - 2
+  if tokens[start].code == "]" { start = opening(of: start, in: tokens) - 1 }
+  return start >= 0 && tokens[start].code.lowercased().contains("token") ? start : nil
 }
 
 private func opening(of close: Int, in tokens: [Token]) -> Int {
   var depth = 0
-  for index in stride(from: close, through: 0, by: -1) {
-    if [")", "]", "}"].contains(tokens[index].code) { depth += 1 }
-    if ["(", "[", "{"].contains(tokens[index].code) { depth -= 1 }
-    if depth == 0 { return index }
-  }
-  return 0
+  return tokens[...close].lastIndex {
+    if $0.code == "]" { depth += 1 }
+    if $0.code == "[" { depth -= 1 }
+    return depth == 0
+  } ?? 0
 }
 
-/// Each place the name stands by itself, to the end of the braces its declaration is in.
-private func uses(of name: String, after index: Int, in tokens: [Token]) -> [ClosedRange<Int>] {
-  var places: [ClosedRange<Int>] = []
-  var depth = 0
-  for place in tokens.indices.dropFirst(index + 1) {
-    if tokens[place].code == "{" { depth += 1 }
-    if tokens[place].code == "}" { depth -= 1 }
-    if depth < 0 { break }
-    if tokens[place].code == name, !memberMarks.contains(tokens[place - 1].code) {
-      places.append(place...place)
-    }
+private func isComparedWithAString(_ text: ClosedRange<Int>, in tokens: [Token]) -> Bool {
+  func code(_ index: Int) -> String { tokens.indices.contains(index) ? tokens[index].code : "" }
+  func isString(_ index: Int) -> Bool {
+    tokens.indices.contains(index) && tokens[index].kind == .string
   }
-  return places
+  let (before, after) = (text.lowerBound - 1, text.upperBound + 1)
+  if ["==", "!="].contains(code(after)) { return isString(after + 1) }
+  if ["==", "!="].contains(code(before)) { return isString(before - 1) }
+  if ["hasPrefix", "hasSuffix", "contains"].contains(code(after + 1)) {
+    return isString(after + 3)
+  }
+  if code(before) == "(", code(before - 1) == "contains", code(before - 3) == "]" {
+    return (opening(of: before - 3, in: tokens)..<before).contains(where: isString)
+  }
+  return code(before) == "switch"
 }
 
-/// Whether the condition the text stands in names the same token's `kind`: before it, back to the brace or the keyword
-/// that begins the condition, or after it on its line.
-private func asksTheKind(
-  of token: [Token], near place: ClosedRange<Int>, in tokens: [Token]
-) -> Bool {
-  let asked = token.map(\.text)
-  func asksKind(at index: Int) -> Bool {
-    index >= asked.count + 1 && tokens[index].code == "kind"
-      && memberMarks.contains(tokens[index - 1].code)
+/// Whether the condition the text stands in names the same token's `kind`: before it, or after it on its line.
+private func asksTheKind(_ text: ClosedRange<Int>, in tokens: [Token]) -> Bool {
+  let ends: Set<String> = [
+    "{", "}", ";", "||", "if", "guard", "while", "where", "case", "return", "let", "var", "switch",
+  ]
+  let before = tokens[..<text.lowerBound].reversed().prefix { !ends.contains($0.code) }.count
+  let after = tokens[text.upperBound...].prefix {
+    $0.line == tokens[text.upperBound].line && !ends.contains($0.code)
+  }
+  let condition = tokens[(text.lowerBound - before)..<after.endIndex]
+  let asked = tokens[text].dropLast(2).map(\.text)
+  return condition.indices.contains { index in
+    tokens[index].code == "kind" && index - 1 - asked.count >= condition.startIndex
       && tokens[(index - 1 - asked.count)..<(index - 1)].map(\.text) == asked
   }
-  let boundaries: Set<String> = [
-    "{", "}", ";", "if", "guard", "while", "where", "case", "return", "let", "var", "switch",
-  ]
-  let before = tokens[..<place.lowerBound].lastIndex { boundaries.contains($0.code) } ?? 0
-  let line = tokens[place.upperBound].line
-  let after = tokens[place.upperBound...].prefix { $0.line == line }.endIndex
-  return (before..<after).contains(where: asksKind(at:))
-}
-
-/// The string literals that the expression at `place` is compared with.
-private func literals(comparedWith place: ClosedRange<Int>, in tokens: [Token]) -> [Token] {
-  func code(_ index: Int) -> String { tokens.indices.contains(index) ? tokens[index].code : "" }
-  func strings(_ range: Range<Int>) -> [Token] {
-    tokens[range.clamped(to: tokens.indices)].filter { $0.kind == .string }
-  }
-  let (start, end) = (place.lowerBound, place.upperBound)
-  let equality: Set<String> = ["==", "!="]
-  if equality.contains(code(end + 1)) { return strings(end + 2..<end + 3) }
-  if equality.contains(code(start - 1)) { return strings(start - 2..<start - 1) }
-  if code(end + 1) == ".", code(end + 2) == "hasPrefix" { return strings(end + 4..<end + 5) }
-  if code(start - 1) == "(", code(start - 2) == "contains", start >= 4 {
-    if code(start - 4) == "]" { return strings(opening(of: start - 4, in: tokens)..<start - 4) }
-    return listed(by: code(start - 4), in: tokens)
-  }
-  if code(start - 1) == "switch", code(end + 1) == "{" {
-    return patterns(after: end + 1, in: tokens)
-  }
-  return []
-}
-
-/// The strings of the list the file gives the name by `let <name> = [` or `let <name>: <type> = [`.
-private func listed(by name: String, in tokens: [Token]) -> [Token] {
-  guard
-    let declared = tokens.indices.dropLast().first(where: {
-      tokens[$0].code == "let" && tokens[$0 + 1].code == name
-    }),
-    let equals = tokens[declared...].firstIndex(where: { $0.code == "=" }),
-    equals + 1 < tokens.count, tokens[equals + 1].code == "["
-  else { return [] }
-  let list = tokens[(equals + 1)...]
-  return Array(list.prefix { $0.code != "]" }).filter { $0.kind == .string }
-}
-
-/// The strings of the `case` patterns of the switch whose brace opens at `open`.
-private func patterns(after open: Int, in tokens: [Token]) -> [Token] {
-  var found: [Token] = []
-  var depth = 0
-  var inPattern = false
-  for token in tokens[open...] {
-    if ["{", "(", "["].contains(token.code) { depth += 1 }
-    if ["}", ")", "]"].contains(token.code) { depth -= 1 }
-    if depth == 0 { break }
-    guard depth == 1 else { continue }
-    if token.code == "case" { inPattern = true }
-    if [":", "where"].contains(token.code) { inPattern = false }
-    if inPattern, token.kind == .string { found.append(token) }
-  }
-  return found
 }

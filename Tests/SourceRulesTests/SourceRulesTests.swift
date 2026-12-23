@@ -59,7 +59,7 @@ func aCleanShapeIsNotRefused(source: String) {
   )
 }
 
-@Test func noTokensTextIsComparedWithAMarkOrAKeyword() throws {
+@Test func noTokensTextIsComparedWithAStringLiteral() throws {
   var findings: [String] = []
   for folder in ["Sources", "Tests"] {
     for path in try files(under: folder, suffix: ".swift") {
@@ -70,50 +70,43 @@ func aCleanShapeIsNotRefused(source: String) {
 }
 
 @Test(arguments: [
-  (#"if token.text == "{" { depth += 1 }"#, [#"token.text compared with "{""#]),
-  (#"if "func" != tokens[at + 1].text {}"#, [#"tokens[at+1].text compared with "func""#]),
-  (#"while given?.text != "->" {}"#, [#"given.text compared with "->""#]),
-  (#"if tokens[f(at)].text.hasPrefix("@") {}"#, [#"tokens[f(at)].text compared with "@""#]),
-  (
-    #"if ["let", "a", "var"].contains(tokens[at].text) {}"#,
-    [#"tokens[at].text compared with "let""#, #"tokens[at].text compared with "var""#]
-  ),
-  (
-    "let access: Set<String> = [\"public\"]\nif access.contains(token.text) {}",
-    [#"token.text compared with "public""#]
-  ),
-  (
-    "switch token.text {\ncase \"}\", \"word\": f(\"{\")\ncase \"if\" where a: b\ndefault: c\n}",
-    [#"token.text compared with "}""#, #"token.text compared with "if""#]
-  ),
-  (
-    "let text = tokens[at].text\nif text == \")\" {}",
-    [#"tokens[at].text compared with ")""#]
-  ),
-  (
-    #"if other.kind == .word && token.text == "actor" {}"#, [#"token.text compared with "actor""#]
-  ),
+  (#"if token.text == "{" { depth += 1 }"#, "token"),
+  (#"if "func" != tokens[at + 1].text {}"#, "tokens[at+1]"),
+  (#"while nextToken?.text != "word" {}"#, "nextToken"),
+  (#"if initTokens[places[at]].text.hasPrefix("@") {}"#, "initTokens[places[at]]"),
+  (#"if tokens[f(at)].text.contains("cui-") {}"#, "tokens[f(at)]"),
+  (#"if ["let", kept, "var"].contains(tokens[at].text) {}"#, "tokens[at]"),
+  ("switch token.text {\ncase mark: f(\"{\")\ndefault: c\n}", "token"),
+  (#"if other.kind == .word && token.text == "actor" {}"#, "token"),
+  (#"if token.kind == .word || token.text == "{" {}"#, "token"),
+  (#"if token.text == "{" || token.kind == .word {}"#, "token"),
 ])
-func aPlantedComparisonOfATokensTextIsRefused(line: String, want: [String]) {
-  #expect(textComparisons(in: "import SourceRules\n" + line).map(\.problem) == want)
+func aPlantedComparisonOfATokensTextIsRefused(line: String, token: String) {
+  #expect(
+    textComparisons(in: "import SourceRules\n" + line).map(\.description) == [
+      "2: \(token).text compared with a string literal: a string literal of that text passes for it: compare \(token).code, which is \"\" for a string or a regex, or ask \(token).kind in the same condition"
+    ])
 }
 
+/// The last four have no `code` and no `kind`: an element of `literalSegments()`, a file, a string the kit writes.
 @Test(arguments: [
   #"if token.kind == .string && token.text == "AcceptanceTests" {}"#,
-  #"if token.kind == .string && token.text == "{" {}"#,
   "guard tokens[at].kind == .word,\n  tokens[at].text == \"import\" else { return }",
   #"if token.text == "{", token.kind == .string {}"#,
   #"if token.code == "{" {}"#,
-  #"if token.text == "AcceptanceTests" || token.text.hasPrefix("cui-") {}"#,
-  "{\n  let text = token.text\n}\nif text == \"{\" {}",
+  "words.insert(token.text)",
   #"let line = "token.text == \"{\"""#,
+  #"for segment in token.literalSegments() where segment.text.hasPrefix("--") {}"#,
+  #"if tokens[at].literalSegments()[0].text == "--" {}"#,
+  #"if file.text.hasPrefix("@") {}"#,
+  #"if string.text != "cui-" {}"#,
 ])
-func aComparisonThatNoLiteralPassesForIsNotRefused(line: String) {
+func aTextThatNoLiteralPassesForOrOfNoTokenIsNotRefused(line: String) {
   #expect(textComparisons(in: "import SourceRules\n" + line).map(\.description) == [])
 }
 
 @Test func theTextOfAFileThatReadsNoTokenIsNotJudged() {
-  #expect(textComparisons(in: #"if field.text == "in" {}"#).map(\.description) == [])
+  #expect(textComparisons(in: #"if token.text == "in" {}"#).map(\.description) == [])
 }
 
 @Test func theFilesUnderAFolderAreItsSubfoldersTooByTheirPathsInOrder() throws {
