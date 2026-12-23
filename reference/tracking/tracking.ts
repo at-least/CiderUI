@@ -182,7 +182,7 @@ function againText({ name, browser, mode }: RecordName): string {
 
 // the order is said there alone, and tracking.test.ts holds it
 const runningIt =
-  'the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first';
+  'the commands of "Running it" in reference/tracking/MEASURED.md in their order from the first, each on the system named there';
 
 // derive takes the first row at a place and an analysis' worst is of the rows there are: each is every size's only with
 // one row at each

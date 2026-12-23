@@ -342,7 +342,7 @@ test("a record of any mode without one row at each size and weight is refused wh
     const at = `reference/tracking/results/${name}.json`;
     for (const { rows, faults } of cases) {
       assert.throws(() => written(rows), {
-        message: `${at} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults}: where scale or weights changed since it was read, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first; where they did not, the record is damaged: git checkout ${at}, or read it again (node reference/tracking/probe.ts run safari ${mode})`,
+        message: `${at} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults}: where scale or weights changed since it was read, run the commands of "Running it" in reference/tracking/MEASURED.md in their order from the first, each on the system named there; where they did not, the record is damaged: git checkout ${at}, or read it again (node reference/tracking/probe.ts run safari ${mode})`,
       });
     }
   }
@@ -401,7 +401,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   assert.ok(
     got.report.endsWith(
       "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n" +
-        'to mend it, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first: a record holds the widths of the font and of the letter-spacing it was read at\n' +
+        'to mend it, run the commands of "Running it" in reference/tracking/MEASURED.md in their order from the first, each on the system named there: a record holds the widths of the font and of the letter-spacing it was read at\n' +
         "where it fails after that too, no command mends it: derive fits one table to system-ui in Safari and Chrome, the mean of both at 400 and 600; node reference/tracking/probe.ts analyze <browser> verify, of safari, ios, chrome each, shows which of them is off, and whether system-ui is off with the stack\n",
     ),
     got.report,

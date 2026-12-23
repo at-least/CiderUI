@@ -101,16 +101,21 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 
 ## Running it
 
-`run` runs one browser in one mode and writes `results/<browser>-<mode>.json`; `derive` writes the table, `table.ts` (written: never edited by hand), from the Safari and Chrome measurements; `tracking.test.ts` holds `table.ts` and this file's tables to what `derive` and `tables` give of `results/`. The commands are run in this order, as a record holds the widths of the font and of the letter-spacing it was read at, and `derive` and `tables` read the records there are, and on the Mac, but for Chromium's and Firefox's runs:
+`run` runs one browser in one mode and writes `results/<browser>-<mode>.json`; `derive` writes the table, `table.ts` (written: never edited by hand), from the Safari and Chrome measurements; `tracking.test.ts` holds `table.ts` and this file's tables to what `derive` and `tables` give of `results/`.
+
+- **The order** is the one below: a record holds the widths of the font and of the letter-spacing it was read at, and `derive` and `tables` read the records there are.
+- **The system.** Safari's, the iPhone's and Chrome's runs are the Mac's; Chromium's and Firefox's are Linux's, in the image `scripts/pw.ts` names (`probe.ts`'s header has the command); `derive`, `tables` and `analyze` read files alone and run on either.
+- **From boss** a Mac's run is `on-mini node reference/tracking/probe.ts run …`. The record it writes stays on the mini, in the folder `on-mini`'s header names, and is copied from there into this checkout's `results/` before the next command: `derive` here reads this checkout's records, and the next `on-mini` sets the mini's files back to this checkout's.
+- **A `measure` run ends with FAIL and exit 1**, its record written: `system-ui` off apple.com's cut is the finding (The method), and no reason to stop. A FAIL of `verify` is one.
 
 ```sh
-node reference/tracking/probe.ts run safari measure   # safaridriver; Safari's "Allow remote automation" on
-node reference/tracking/probe.ts run ios measure      # safaridriver on an iPhone simulator made for the run
-node reference/tracking/probe.ts run chrome measure   # the installed Google Chrome
-node reference/tracking/probe.ts run chromium measure # the Linux control: in the image scripts/pw.ts names (probe.ts's header)
+node reference/tracking/probe.ts run safari measure   # the Mac: safaridriver; Safari's "Allow remote automation" on
+node reference/tracking/probe.ts run ios measure      # the Mac: safaridriver on an iPhone simulator made for the run
+node reference/tracking/probe.ts run chrome measure   # the Mac: the installed Google Chrome
+node reference/tracking/probe.ts run chromium measure # Linux: the control
 node reference/tracking/probe.ts derive               # table.ts
-node reference/tracking/probe.ts run safari verify    # and ios, chrome
-node reference/tracking/probe.ts run safari inter     # and chrome; chromium, firefox (Playwright's) on Linux
+node reference/tracking/probe.ts run safari verify    # the Mac; and ios, chrome
+node reference/tracking/probe.ts run safari inter     # the Mac; and chrome; chromium, firefox (Playwright's) on Linux
 node reference/tracking/probe.ts tables               # this file's tables
 node reference/tracking/probe.ts analyze safari measure  # a result's analysis again
 ```
