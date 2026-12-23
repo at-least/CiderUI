@@ -26,7 +26,7 @@ import TypedHTML
 
 /// Decision 135: the script finds what the dialog writes by the names the dialog writes them with.
 @Test func theConfirmScriptReadsEachNameTheDialogAndTheConfirmWrite() {
-  let html = ConsoleConfirmDialog(cancel: "Cancel").content.map { $0.render().html }.joined()
+  let html = ConsoleConfirmDialog(cancel: "Cancel").markup.map { $0.render().html }.joined()
   let names = [
     Kit.confirm, Kit.confirm + ConsoleDialog.titleSuffix, Kit.confirmDetail, Kit.confirmAction,
   ]

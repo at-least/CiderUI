@@ -74,6 +74,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-confirm-color | extra argument 'color' in call | no → yes |
 | console-confirm-dataset-on-a-form | compiled: a form asked so before decision 132, and could be given the question without the data | no → yes |
 | console-confirm-detail-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| console-confirm-dialog-in-children | cannot convert value of type 'ConsoleConfirmDialog' to expected element type 'any Flow' | no → yes |
 | console-confirm-hx-on-a-form | compiled: a form asked so before decision 132, and could be given the question without the data | no → yes |
 | console-confirm-question-in-hx | missing argument for parameter 'question' in call | yes → yes |
 | console-confirm-script-text | cannot find 'ConsoleConfirmScript' in scope | no → yes |

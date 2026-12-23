@@ -648,6 +648,36 @@ import TypedHTML
   }
 }
 
+/// Decision 131: the compiler refuses either in a list of flow, but in a target of the Swift 5 language mode an
+/// unavailable conformance is a warning alone, so the page is written. A cast stands for such a target's call.
+@Test func aSidebarOrAConfirmDialogPlacedInAListOfFlowWritesItsRefusalAlone() throws {
+  let (sidebar, sidebarLine): (any Sendable, Int) = (
+    ConsoleSidebar(
+      wordmark: "Acme", home: "/",
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+      ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"),
+    #line - 4
+  )
+  let (dialog, dialogLine): (any Sendable, Int) = (ConsoleConfirmDialog(cancel: "Cancel"), #line)
+  for (part, line, rule) in [
+    (
+      sidebar, sidebarLine,
+      "a sidebar is no flow a page places: give it to ConsoleContent(sidebar:), which writes it with the button that opens it below 1024px"
+    ),
+    (
+      dialog, dialogLine,
+      "a confirm dialog is no flow a page places: give it to ConsolePage(confirmDialog:), which writes it with the script that opens it"
+    ),
+  ] {
+    let got = written(Div(children: [try #require(part as? any Flow)]))
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == 1, "\(refusals)")
+      #expect(refusals.first?.isAt(#fileID, line, rule: rule) == true, "\(refusals)")
+    }
+    #expect(got.html == "<div></div>")
+  }
+}
+
 struct OptionalLineCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   /// The start tag of the line's element, or nil where no element takes the words this time.

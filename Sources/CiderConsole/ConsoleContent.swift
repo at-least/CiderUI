@@ -21,7 +21,7 @@ public struct ConsoleContent: FlowPart {
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
-      outside = sidebar.content
+      outside = sidebar.markup
       main.append(sidebar.openButton)
     }
     var heading: [any Flow] = []

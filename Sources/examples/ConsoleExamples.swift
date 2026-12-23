@@ -322,7 +322,7 @@ let consoleExamples: [Example] = [
             confirm: ConsoleConfirm(question: "Archive job 12?", action: "Archive"),
             children: [ConsoleButton(label: "Archive job 12", action: .submit())]),
         ])
-    ] + ConsoleConfirmDialog(cancel: "Cancel").content
+    ] + ConsoleConfirmDialog(cancel: "Cancel").markup
   },
   Example(console: "disclosure", id: "disclosure") {
     [
@@ -637,10 +637,10 @@ let consoleExamples: [Example] = [
   },
   Example(console: "sidebar", id: "open") {
     let sidebar = crashCartSidebar()
-    return [Div(class: [Kit.page], children: [sidebar.openButton] + sidebar.content)]
+    return [Div(class: [Kit.page], children: [sidebar.openButton] + sidebar.markup)]
   },
   Example(console: "sidebar", id: "sidebar") {
-    [Div(class: [Kit.page], children: crashCartSidebar().content)]
+    [Div(class: [Kit.page], children: crashCartSidebar().markup)]
   },
   Example(console: "sidebar", id: "skip") {
     [

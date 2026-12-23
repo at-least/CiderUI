@@ -1,3 +1,4 @@
+import CiderKit
 public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
@@ -255,17 +256,36 @@ extension ConsoleField.Control {
   }
 }
 
-/// Decision 107: a sidebar in a list of flow, where the compiler's own words name no fix. `@_implements`, as the
-/// sidebar's `content` is the package's, and a public one beside it would redeclare it.
+// Decision 107: a sidebar or a confirm dialog in a list of flow, where the compiler's own words name no fix. A target of
+// the Swift 5 language mode is given a warning alone and writes the page, so each content is the refusal (decision 131).
+
 @available(
   *, unavailable,
   message:
     "a sidebar is no flow a page places: give it to ConsoleContent(sidebar:), which writes it with the button that opens it below 1024px"
 )
 extension ConsoleSidebar: FlowPart {
-  @_implements(FlowPart,content)
-  public var flowContent: [any Flow] {
-    fatalError("unavailable")
+  public var content: [any Flow] {
+    [
+      KitRefusal(
+        "a sidebar is no flow a page places: give it to ConsoleContent(sidebar:), which writes it with the button that opens it below 1024px",
+        fileID: site.fileID, line: site.line)
+    ]
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "a confirm dialog is no flow a page places: give it to ConsolePage(confirmDialog:), which writes it with the script that opens it"
+)
+extension ConsoleConfirmDialog: FlowPart {
+  public var content: [any Flow] {
+    [
+      KitRefusal(
+        "a confirm dialog is no flow a page places: give it to ConsolePage(confirmDialog:), which writes it with the script that opens it",
+        fileID: site.fileID, line: site.line)
+    ]
   }
 }
 

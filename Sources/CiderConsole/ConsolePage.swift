@@ -32,7 +32,7 @@ public struct ConsolePage: Sendable {
       head: Head(
         title: content.pageTitle, children: kit + head + script, fileID: fileID, line: line),
       body: Body(
-        class: [Kit.page], children: [content] + (confirmDialog?.content ?? []) + overlays,
+        class: [Kit.page], children: [content] + (confirmDialog?.markup ?? []) + overlays,
         fileID: fileID, line: line),
       fileID: fileID, line: line)
   }

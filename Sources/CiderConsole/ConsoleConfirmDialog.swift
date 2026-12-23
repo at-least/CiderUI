@@ -5,12 +5,14 @@ public import TypedHTML
 /// `ConsolePage(confirmDialog:)` writes it with the tag that loads the kit's script, which fills it.
 public struct ConsoleConfirmDialog: Sendable {
   /// The dialog's markup; `package` for the example that shows it (decision 78).
-  package let content: [any Flow]
+  package let markup: [any Flow]
+  let site: CallSite
 
   /// `cancel` is the button that sends nothing, in the page's language.
   public init(cancel: Words, fileID: StaticString = #fileID, line: UInt = #line) {
     let site = CallSite(fileID: fileID, line: line)
-    content = ConsoleDialog.content(
+    self.site = site
+    markup = ConsoleDialog.content(
       id: "\(Kit.confirm)", title: nil, refused: [],
       children: [P(id: "\(Kit.confirmDetail)", children: [], fileID: fileID, line: line)],
       action: ConsoleButton(

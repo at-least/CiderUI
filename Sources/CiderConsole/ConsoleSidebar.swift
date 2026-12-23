@@ -5,11 +5,12 @@ public import TypedHTML
 /// It is no flow a page places: `ConsoleContent(sidebar:)` writes it with the button that opens it below 1024px.
 public struct ConsoleSidebar: Sendable {
   /// The skip link and the navigation; `package`, as the pieces below, for the examples that show them (decision 78).
-  package let content: [any Flow]
+  package let markup: [any Flow]
   package let skipLink: A
   package let menu: [any Flow]
   package let openButton: Button
   let wordmark: Words
+  let site: CallSite
 
   public init(
     wordmark: Words, home: URLValue, section: Section, otherSections: [Section] = [],
@@ -57,7 +58,7 @@ public struct ConsoleSidebar: Sendable {
       href: MainLandmark.href, class: [Kit.button, Kit.sidebarSkip],
       dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
       children: [skipLabel], fileID: fileID, line: line)
-    content = [
+    markup = [
       skipLink,
       Nav(
         id: Kit.sidebarID, class: [Kit.sidebar], popover: .auto,
@@ -83,6 +84,7 @@ public struct ConsoleSidebar: Sendable {
     self.menu = menu
     openButton = site.sidebarButton(Lucide.menu, ariaLabel: openAriaLabel, kit: Kit.sidebarOpen)
     self.wordmark = wordmark
+    self.site = site
   }
 
   public struct Section: Sendable {
