@@ -2,24 +2,7 @@ public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
-// The Go kit's names (go-last), which an agent may remember.
-
-@available(*, unavailable, renamed: "PillButton")
-public typealias Btn = PillButton
-
-@available(*, unavailable, renamed: "TextField")
-public typealias Field = TextField
-
-@available(*, unavailable, renamed: "GlobalNav.Link")
-public typealias GlobalNavLink = GlobalNav.Link
-
-@available(*, unavailable, renamed: "Accordion.Item")
-public typealias AccordionItem = Accordion.Item
-
-@available(*, unavailable, renamed: "DescriptionList.Item")
-public typealias DlItem = DescriptionList.Item
-
-// The Go kit's `site.Dl`, `site.Footer` and `site.Link`, whose names are TypedHTML's elements here.
+// A page that writes TypedHTML's `Dl`, `Footer` or `Link` where it means the kit's part is told the part.
 
 extension Dl {
   @available(*, unavailable, message: "the kit's description list is DescriptionList(items:)")

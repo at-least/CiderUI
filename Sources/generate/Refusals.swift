@@ -143,7 +143,7 @@ struct Refusals: Sendable {
   }
 }
 
-/// A parameter as another library or the Go kit writes it.
+/// A parameter as another library writes it.
 struct Substitution: Sendable {
   let type: String
   let label: String

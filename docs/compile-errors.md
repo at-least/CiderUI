@@ -16,10 +16,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 
 | Mistake | Before | Named |
 |---|---|---|
-| accordion-item-go-name | cannot find 'AccordionItem' in scope | no → yes |
 | accordion-item-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | aria-state-from-string | same | no → no: TypedHTML's `ARIA`, whose states take no `String` refusal: TypedHTML's to name |
-| btn-go-name | cannot find 'Btn' in scope | no → yes |
 | console-back-href-first | compiled: the back's order before decision 129 | no → yes |
 | console-back-without-label | same | yes → yes |
 | console-badge-neutral | type 'ConsoleColor?' has no member 'neutral' | no → yes |
@@ -27,7 +25,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
 | console-banner-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
 | console-banner-title-without-color | missing argument for parameter 'color' in call | no → yes |
-| console-btn-go-name | cannot find 'ConsoleBtn' in scope | no → yes |
 | console-button-action-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleButton.Action' | no → yes |
 | console-button-action-uncalled | same | yes → yes |
 | console-button-children | same | yes → yes |
@@ -81,8 +78,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-dialog-title-from-string | compiled: the title was a `String`, `""` an empty heading (decision 126) | no → yes |
 | console-dialog-without-action | missing argument for parameter 'action' in call | no → yes |
 | console-dialog-without-id | same | yes → yes |
-| console-dl-go-name | cannot find 'ConsoleDl' in scope | no → yes |
-| console-empty-go-name | cannot find 'ConsoleEmpty' in scope | no → yes |
 | console-empty-state-medium | type 'ConsoleEmptyState.Size' has no member 'medium' | no → yes |
 | console-empty-state-without-size | missing argument for parameter 'size' in call | no → yes |
 | console-field-aria | same | yes → yes |
@@ -101,9 +96,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-form-without-hx | missing argument for parameter 'hx' in call | no → yes |
 | console-kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | console-link-download-bool | extra argument 'download' in call | no → yes |
-| console-list-row-go-name | cannot find 'ConsoleListRow' in scope | no → yes |
-| console-menu-item-go-name | cannot find 'ConsoleMenuItem' in scope | no → yes |
-| console-menu-section-go-name | cannot find 'ConsoleMenuSection' in scope | no → yes |
 | console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
 | console-message-dataset | same | yes → yes |
 | console-message-error-label | compiled: the Bool was `error:` (decision 76) | no → yes |
@@ -113,7 +105,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-message-role | same | yes → yes |
 | console-message-text | extra argument 'text' in call | no → yes |
 | console-message-without-content | missing argument for parameter 'content' in call | no → yes |
-| console-page-content-go-name | cannot find 'ConsolePageContent' in scope | no → yes |
 | console-page-content-list | cannot convert value of type '[P]' to expected argument type 'ConsoleContent' | no → yes |
 | console-page-lang-from-string | cannot convert value of type 'String' to expected argument type 'LanguageTag' | no → yes |
 | console-page-render | value of type 'ConsolePage' has no member 'render' | no → yes |
@@ -140,7 +131,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-stylesheet-gzipped | compiled: a site's route read it before decision 130 | no → yes |
 | console-stylesheet-text | compiled: a site's route read it before decision 130 | no → yes |
 | console-stylesheet-vary | compiled: a site's route read it before decision 130 | no → yes |
-| console-tab-go-name | cannot find 'ConsoleTab' in scope | no → yes |
 | console-table-body-children | same | yes → yes |
 | console-table-body-property | value of type 'ConsoleTable<String>' has no member 'body' | no → yes |
 | console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
@@ -155,17 +145,17 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-tabs-tabs-list | incorrect argument label in call (have 'ariaLabel:tabs:', expected 'ariaLabel:tab:') | no → yes |
 | console-tabs-without-aria-label | same | yes → yes |
 | console-tabs-without-tab | missing argument for parameter 'tab' in call | no → yes |
+| description-list-as-dl | extraneous argument label 'items:' in call | no → yes |
 | description-list-children | same | yes → yes |
 | description-list-details-from-string | same | yes → yes |
-| dl-item-go-name | cannot find 'DlItem' in scope | no → yes |
 | font-all | compiled: a site's route read it before decision 130 | no → yes |
 | font-bytes | compiled: a site's route read it before decision 130 | no → yes |
 | font-cache-control | compiled: a site's route read it before decision 130 | no → yes |
 | font-content-type | compiled: a site's route read it before decision 130 | no → yes |
 | font-path | compiled: a site's route read it before decision 130 | no → yes |
+| global-footer-as-footer | extraneous argument labels 'copyright:href:' in call | no → yes |
 | globalfooter-without-href | missing argument for parameter 'href' in call | no → yes |
 | globalnav-link-action-from-string | cannot convert value of type 'String' to expected argument type 'GlobalNav.Action' | no → yes |
-| globalnav-link-go-name | cannot find 'GlobalNavLink' in scope | no → yes |
 | globalnav-link-href | extra argument 'href' in call | no → yes |
 | globalnav-link-without-action | missing argument for parameter 'action' in call | no → yes |
 | globalnav-links-list | incorrect argument label in call (have 'wordmark:home:links:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:', expected 'wordmark:home:link:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:') | no → yes |
@@ -221,10 +211,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | pill-without-label | same | yes → yes |
 | prose-children-not-a-list | same | yes → yes |
 | scheme-as-class | same | no → no: as `type-style-as-class`: `Section` is TypedHTML's, and a scheme's class is its `class` |
-| site-dl-go-name | extraneous argument label 'items:' in call | no → yes |
-| site-field-go-name | cannot find 'Field' in scope | no → yes |
-| site-footer-go-name | extraneous argument labels 'copyright:href:' in call | no → yes |
-| site-link-go-name | incorrect argument label in call (have 'href:children:', expected 'href:hidden:') | no → yes |
 | site-stylesheet-cache-control | compiled: a site's route read it before decision 130 | no → yes |
 | site-stylesheet-content-encoding | compiled: a site's route read it before decision 130 | no → yes |
 | site-stylesheet-content-type | compiled: a site's route read it before decision 130 | no → yes |
@@ -248,6 +234,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | text-field-type-text | compiled: `.text` wrote `type="text"`, a second spelling of the default (decision 112) | no → yes |
 | text-field-validity-error-from-string | compiled: .error took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | text-field-without-label | same | yes → yes |
+| text-link-as-link | incorrect argument label in call (have 'href:children:', expected 'href:hidden:') | no → yes |
 | type-style-as-class | same | no → no: `H1` is TypedHTML's: naming it takes an unavailable init taking `[TypeStyle]` beside each of its elements' (806); the error names both types, and a style's class is its `class` |
 | type-style-as-class-member | same | no → no: `Class` is TypedHTML's: an unavailable member per rung of both ladders would clash in a file importing both sets (`body` is both) |
 | type-style-h1 | type 'TypeStyle' has no member 'h1' | no → yes |

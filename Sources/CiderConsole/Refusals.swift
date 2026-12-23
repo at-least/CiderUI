@@ -2,32 +2,6 @@ public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
-// The Go kit's names (go-last), which an agent may remember.
-
-@available(*, unavailable, renamed: "ConsoleButton")
-public typealias ConsoleBtn = ConsoleButton
-
-@available(*, unavailable, renamed: "ConsoleDescriptionList")
-public typealias ConsoleDl = ConsoleDescriptionList
-
-@available(*, unavailable, renamed: "ConsoleEmptyState")
-public typealias ConsoleEmpty = ConsoleEmptyState
-
-@available(*, unavailable, renamed: "ConsoleContent")
-public typealias ConsolePageContent = ConsoleContent
-
-@available(*, unavailable, renamed: "ConsoleSidebar.Section")
-public typealias ConsoleMenuSection = ConsoleSidebar.Section
-
-@available(*, unavailable, renamed: "ConsoleSidebar.Item")
-public typealias ConsoleMenuItem = ConsoleSidebar.Item
-
-@available(*, unavailable, renamed: "ConsoleTabs.Tab")
-public typealias ConsoleTab = ConsoleTabs.Tab
-
-@available(*, unavailable, renamed: "ConsoleList.Row")
-public typealias ConsoleListRow = ConsoleList.Row
-
 @available(
   *, unavailable,
   message: "an Action is .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)"
