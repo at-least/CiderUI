@@ -174,29 +174,45 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
     String.raw`look\.spec\.ts (pill-button) `,
     "--project=chromium",
   ]);
-  assert.deepEqual(playwrightArgs(["--grep-invert", "dark", "--part=pill-button", "--part=list"]), [
+  assert.deepEqual(playwrightArgs(["--grep-invert=dark", "--part=pill-button", "--part=list"]), [
     "browser/look",
     "-g",
     String.raw`look\.spec\.ts (pill-button|list) `,
-    "--grep-invert",
-    "dark",
+    "--grep-invert=dark",
   ]);
+  for (const own of ["browser/look", "browser/look/look.spec.ts"]) {
+    assert.deepEqual(playwrightArgs(["--part=pill-button", own]), [
+      "browser/look",
+      "-g",
+      String.raw`look\.spec\.ts (pill-button) `,
+      own,
+    ]);
+  }
   assert.throws(() => playwrightArgs(["--part=bnt"]), /^Error: no part bnt: a part is a directory of/);
   assert.throws(
     () => playwrightArgs(["--part", "pill-button"]),
     /^Error: pw: --part names its part after an equals sign: write --part=<name>$/,
   );
-  assert.throws(
-    () => playwrightArgs(["--part=pill-button", "-g", "default"]),
-    /^Error: pw: -g beside --part=pill-button: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out \(a case alone is the rerun line its failure prints\)$/,
-  );
-  for (const [args, filter] of [
+  for (const [grep, ...rest] of [
+    ["-g", "default"],
+    ["--grep", "default"],
+    ["--grep=default"],
+    ["-g=default"],
+    ["-gdefault"],
+  ] as const) {
+    assert.throws(() => playwrightArgs(["--part=pill-button", grep, ...rest]), {
+      message: `pw: ${grep} beside --part=pill-button: --part writes the -g that selects a part's cases, and Playwright reads one: leave one out (a case alone is the rerun line its failure prints)`,
+    });
+  }
+  for (const [args, word] of [
     [["browser/rules/outline.spec.ts", "--part=pill-button"], "browser/rules/outline.spec.ts"],
     [["--part=pill-button", "--project=chromium", "outline"], "outline"],
     [["--part=pill-button", "--headed", "browser/axe"], "browser/axe"],
+    [["--part=pill-button", "-x", "axe"], "axe"],
+    [["--part=pill-button", "--grep-invert", "dark"], "dark"],
   ] as const) {
     assert.throws(() => playwrightArgs(args), {
-      message: `pw: ${filter} beside --part=pill-button: --part runs the look tables alone, so no test of ${filter} would run: write two runs, npm run pw -- --part=pill-button and npm run pw -- ${filter}`,
+      message: `pw: ${word} beside --part=pill-button: --part runs the look tables alone, and a word alone is read as a filter, of whose tests none would run: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter, write two runs, npm run pw -- --part=pill-button and npm run pw -- ${word}`,
     });
   }
 });

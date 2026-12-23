@@ -320,6 +320,9 @@ export function callerOf(value: string | undefined): Run["caller"] {
 
 const partFlag = "--part";
 
+// the filters that name the look tables, which --part runs itself
+const lookFilters: readonly string[] = ["browser/look", "browser/look/look.spec.ts"];
+
 export function playwrightArgs(args: readonly string[]): string[] {
   const rest = args.filter((arg) => !arg.startsWith(`${partFlag}=`));
   const [first, ...others] = args
@@ -331,21 +334,19 @@ export function playwrightArgs(args: readonly string[]): string[] {
   if (first === undefined) {
     return rest;
   }
-  const grep = rest.find((arg) => arg === "-g" || arg === "--grep" || arg.startsWith("--grep="));
+  // -g takes its value in the same word too, -gdefault and -g=default
+  const grep = rest.find((arg) => /^(-g|--grep$|--grep=)/.test(arg));
   if (grep !== undefined) {
     throw new Error(
       `pw: ${grep} beside ${partFlag}=${first}: ${partFlag} writes the -g that selects a part's cases, and Playwright reads one: leave one out (a case alone is the rerun line its failure prints)`,
     );
   }
-  // a word after a flag with no value of its own is that flag's value, unless it is a path of the tests'
-  const filter = rest.find(
-    (arg, i) =>
-      !arg.startsWith("-") && (/^(browser|reference)\/|\.spec\.ts/.test(arg) || !/^-[^=]*$/.test(rest[i - 1] ?? "")),
-  );
-  if (filter !== undefined) {
+  // whether a flag takes the word after it is Playwright's to know, so each word alone is read as a filter
+  const word = rest.find((arg) => !arg.startsWith("-") && !lookFilters.includes(arg));
+  if (word !== undefined) {
     const parts = [first, ...others].map((name) => `${partFlag}=${name}`).join(" ");
     throw new Error(
-      `pw: ${filter} beside ${parts}: ${partFlag} runs the look tables alone, so no test of ${filter} would run: write two runs, npm run pw -- ${parts} and npm run pw -- ${filter}`,
+      `pw: ${word} beside ${parts}: ${partFlag} runs the look tables alone, and a word alone is read as a filter, of whose tests none would run: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter, write two runs, npm run pw -- ${parts} and npm run pw -- ${word}`,
     );
   }
   return ["browser/look", "-g", partsPattern([first, ...others]), ...rest];
