@@ -13,7 +13,5 @@
 /reference/press/ios-records.ts linguist-generated
 /reference/tracking/results/*.json linguist-generated
 /reference/tracking/table.ts linguist-generated
-# Written by scripts/go-last-names.sh.
-/docs/go-last-names.txt linguist-generated
 # Written by npm.
 /package-lock.json linguist-generated

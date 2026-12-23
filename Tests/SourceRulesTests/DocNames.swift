@@ -132,10 +132,9 @@ struct SwiftNames {
   }
 }
 
-/// A decision marked withdrawn is history kept whole, and its spans are not read.
+/// `history` where the span's clause says that its names are gone, so one the kit refuses may stand there. A decision
+/// marked withdrawn is kept whole, and its spans are not read at all.
 enum Citing: Equatable {
-  case swift
-  case go
   case live
   case history
 }
@@ -151,7 +150,6 @@ struct StaleName: Equatable, CustomStringConvertible {
 
 func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing)] {
   var spans: [(Int, String, Citing)] = []
-  var columns: [String] = []
   var paragraph: [(line: Int, text: String, withdrawn: Bool)] = []
   var withdrawn = false
   var fenced = false
@@ -180,7 +178,6 @@ func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing
       withdrawn = text.prefixMatch(of: #/\d+\. \*\*Withdrawn/#) != nil
     }
     guard text.hasPrefix("|") else {
-      columns = []
       if text.trimmingCharacters(in: .whitespaces).isEmpty {
         endParagraph()
       } else {
@@ -189,15 +186,8 @@ func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing
       continue
     }
     endParagraph()
-    let cells = tableCells(of: text)
-    if columns.isEmpty {
-      columns = cells
-      continue
-    }
-    for (place, cell) in cells.enumerated() {
-      let citing: Citing = place < columns.count && columns[place] == "Go" ? .go : .swift
-      spans += codeSpansOf(Array(cell)).map { (offset + 1, $0.span, citing) }
-    }
+    // a table's row is no sentence: no word of it says that a name is gone
+    spans += codeSpansOf(Array(text)).map { (offset + 1, $0.span, .live) }
   }
   endParagraph()
   return spans
@@ -212,8 +202,7 @@ private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, c
     var listed = false
     var marked: Bool {
       listed
-        || words.contains(
-          #/\bGo\b|\bgo-last\b|[Ww]ithdrawn|\b[Gg]one\b|\bunavailable\b/#.wordBoundaryKind(.simple))
+        || words.contains(#/[Ww]ithdrawn|\b[Gg]one\b|\bunavailable\b/#)
     }
   }
   let spans = codeSpansOf(text)
@@ -275,22 +264,6 @@ private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, c
   }
 }
 
-private func tableCells(of row: String) -> [String] {
-  var cells: [String] = []
-  var cell = ""
-  var inCode = false
-  for character in row.dropFirst() {
-    if character == "`" { inCode.toggle() }
-    if character == "|" && !inCode {
-      cells.append(cell.trimmingCharacters(in: .whitespaces))
-      cell = ""
-    } else {
-      cell.append(character)
-    }
-  }
-  return cells
-}
-
 private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: String)] {
   var spans: [(Int, Int, String)] = []
   var index = 0
@@ -321,7 +294,6 @@ struct OtherNames {
   var typeScriptDeclared: Set<String>
   var stylesheets: Set<String>
   var rootFiles: Set<String>
-  var go: Set<String>
   /// What each set declares to refuse, cited in a clause that says it is gone or unavailable.
   var refused: SwiftNames
 }
@@ -357,9 +329,6 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       continue
     }
     let names = [head] + members
-    // a Go package's name (`need`, `site`) is no identifier of the code it qualifies
-    let checked =
-      !leadingDot && head.first?.isLowercase == true && !members.isEmpty ? members : names
     if !leadingDot, members.isEmpty, (arguments ?? "").isEmpty,
       head.first?.isLowercase == true
         ? other.typeScriptWords.contains(head) : other.typeScriptDeclared.contains(head)
@@ -368,22 +337,16 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     }
     let found: (String) -> Bool =
       switch citing {
-      case .swift, .live: { swift.words.contains($0) }
-      case .go: { other.go.contains($0) }
-      case .history:
-        {
-          swift.words.contains($0) || other.go.contains($0) || other.refused.words.contains($0)
-        }
+      case .live: { swift.words.contains($0) }
+      case .history: { swift.words.contains($0) || other.refused.words.contains($0) }
       }
-    if !checked.allSatisfy(found) {
+    if !names.allSatisfy(found) {
       stale.append(StaleName(line: line, span: span))
       continue
     }
-    guard citing != .go, let arguments, isLabels,
+    guard let arguments, isLabels,
       arguments.allSatisfy({ $0.isLetter || $0 == "_" || $0 == ":" })
     else { continue }
-    // a Go call is not Swift's to declare
-    if !checked.allSatisfy(swift.words.contains) { continue }
     let labels = arguments.split(separator: ":").map(String.init)
     let callee = names[names.count - 1]
     let path = (names + (callee.first?.isUppercase == true ? ["init"] : [])).joined(separator: ".")

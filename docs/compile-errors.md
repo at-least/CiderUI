@@ -247,7 +247,7 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 
 | Mistake | Code | Refused |
 |---|---|---|
-| site-part-in-console-page | `ConsoleContent(title: "Jobs", children: [PillButton(label: "Buy", action: .button())])` | nothing: both sets' parts are TypedHTML's `Flow`, and no site made it (decision 101, the markup rules' row 4) |
+| site-part-in-console-page | `ConsoleContent(title: "Jobs", children: [PillButton(label: "Buy", action: .button())])` | nothing: both sets' parts are TypedHTML's `Flow`, and no site made it (decision 101) |
 | kit-class-literal | `Div(class: ["cui-pill-button"], children: [])` | CiderLint at the site's build, naming the part that writes the class (decision 104) |
 | kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])` | CiderLint at the site's build; a class made at run time is refused where the part is written and left out of its markup (decisions 85 and 131) |
 | assets-not-routed | a site serving `Page`s and no route for `SiteStylesheet.servedFiles` and `Font.servedFiles` | nothing in the kit: the page links the stylesheet's path, which the site routes (decision 90); its absence is the browser's 404; a console page given `confirmDialog:` loads `ConsoleConfirmScript.servedFiles`' path the same way, and without it the page asks through the browser's own confirm (decision 135). A route that sends a file's response cannot leave out a header, send the gzip without Content-Encoding or misread Accept-Encoding, as the response is all of it (decision 130); a route that drops a header of the response it was given is not refused |

@@ -77,12 +77,6 @@
           "fix": "mend the error above, or keep the files it wrote again with the change (npm run generate writes every generated file)"
         },
         {
-          "check": "go-last-names",
-          "run": ["scripts/go-last-names.sh"],
-          "leaves-unchanged": ["docs/go-last-names.txt"],
-          "fix": "mend the error above (it reads the tag go-last, which git fetch origin tag go-last brings to a checkout that lacks it), or keep the file it wrote again with the change: its diff is the words the documents gained or lost"
-        },
-        {
           "check": "build",
           "run": ["swift", "build", "--build-tests"],
           "fix": "the Swift kit does not build: mend the errors above"

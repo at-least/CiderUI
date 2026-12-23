@@ -274,7 +274,6 @@ test("npm's packages are installed where node_modules is of another lockfile or 
 
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
   for (const [script, words, said] of [
-    ["go-last-names", ["--check"], "no word --check is known: call scripts/go-last-names.sh with none"],
     ["linux", ["aarch64"], "no word aarch64 is known: call scripts/linux.sh with none"],
     ["plugin", ["Site"], "no word Site is known: call scripts/plugin.sh with none"],
     ["compile-fail", ["a", "b"], "b after a: call scripts/compile-fail.sh with one fixture's name"],

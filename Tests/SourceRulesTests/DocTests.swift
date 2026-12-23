@@ -27,7 +27,7 @@ private func readSwiftNames() throws -> SwiftNames {
     sources: sources + [read(repositoryRoot.appendingPathComponent("Package.swift"))])
 }
 
-/// Decisions 100 and 106.
+/// Decision 100.
 private func readOtherNames() throws -> OtherNames {
   let typeScript = try files(under: repositoryRoot, suffix: ".ts").map {
     try read($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
@@ -53,11 +53,6 @@ private func readOtherNames() throws -> OtherNames {
         }
       }),
     rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: repositoryRoot.path)),
-    go: Set(
-      try read(repositoryRoot.appendingPathComponent("docs/go-last-names.txt")).split(
-        separator: "\n"
-      )
-      .map(String.init)),
     refused: SwiftNames(
       sources: try files(
         under: repositoryRoot.appendingPathComponent("Sources"), suffix: ".swift"
@@ -66,7 +61,7 @@ private func readOtherNames() throws -> OtherNames {
 }
 
 func documents() throws -> [String] {
-  try ["DESIGN.md", "README.md", "AGENTS.md", "docs/comparison.md"]
+  try ["DESIGN.md", "README.md", "AGENTS.md"]
     + files(under: repositoryRoot.appendingPathComponent(".claude/rules"), suffix: ".md").map {
       String($0.path.dropFirst(repositoryRoot.path.count + 1))
     }
@@ -75,22 +70,13 @@ func documents() throws -> [String] {
 @Test(arguments: try documents())
 func everyNameADocumentCitesExists(document: String) throws {
   let other = try readOtherNames()
-  #expect(
-    other.go.count > 100,
-    "docs/go-last-names.txt holds \(other.go.count) names: run scripts/go-last-names.sh"
-  )
-  let script = try read(repositoryRoot.appendingPathComponent("scripts/go-last-names.sh"))
-  #expect(
-    script.contains(document.hasPrefix(".claude/rules/") ? ".claude/rules/*.md" : document),
-    "scripts/go-last-names.sh does not read \(document): add it to its list of documents")
   let text = try read(repositoryRoot.appendingPathComponent(document))
   let stale = try staleNames(in: text, swift: readSwiftNames(), other: other)
   #expect(
     stale.map(\.description) == [],
     """
-    \(document) cites names the code lacks: fix each; a name gone is cited in a clause that says so (Go, go-last, \
-    withdrawn, gone, unavailable) and is refused by a set's Refusals.swift or, Go's, in the Go kit's history (run \
-    scripts/go-last-names.sh)
+    \(document) cites names the code lacks: write each as the code has it. A name that is gone stays in backquotes only \
+    where a set's Refusals.swift refuses it and its clause says withdrawn, gone or unavailable; any other is taken out
     """
   )
 }
@@ -125,22 +111,21 @@ func everyNameADocumentCitesExists(document: String) throws {
     `TextField(name:title:)`, `TextField(other:)`, `PillButton.Action.submit(value:)`, `Pill
     Button`, then `NoSuchThing`.
 
-    | Go | Swift |
+    | Part | Before |
     |---|---|
-    | `Btn` | `PillButton` |
-    | `PillButton` | `Btn` |
+    | `PillButton` | `Pill`, gone |
 
-    1. **A live decision** names `Btn` and `site.Btn`. The Go kit's `site.Btn` went, `Btn` is gone, `NoSuchThing` too.
-    2. **Withdrawn by decision 1.** `Btn` and `NoSuchThing`.
+    1. **A live decision** names `Pill` and `site.PillButton`. The unavailable `Pill` went, `Pill` is gone, `NoSuchThing` too.
+    2. **Withdrawn by decision 1.** `Pill` and `NoSuchThing`.
        Still withdrawn: `NoSuchThing`.
-    3. **Live again**: `Btn`; Go's `Btn`; `Btn` (Go's), `Btn`.
-    4. **Clauses**: (Go's `Btn`.) Then `Btn`. Of go-last: `Btn`! Withdrawn `Btn`? Go's `Btn`
-    - `Btn` alone in a list item.
-    5. **Withdrawn by decision 2**: `Btn`.
+    3. **Live again**: `Pill`; the unavailable `Pill`; `Pill` (gone), `Pill`.
+    4. **Clauses**: (An unavailable `Pill`.) Then `Pill`. Of those gone: `Pill`! Withdrawn `Pill`? An unavailable `Pill`
+    - `Pill` alone in a list item.
+    5. **Withdrawn by decision 2**: `Pill`.
 
-    `Btn` after a blank line.
-    6. **Withdrawn by decision 3**: `Btn`.
-    ## A heading `Btn`
+    `Pill` after a blank line.
+    6. **Withdrawn by decision 3**: `Pill`.
+    ## A heading `Pill`
 
     7. **Others**: `runCase` and `getBBox()`, `Driver`; not `runCase(of:)`, `Runner`, `.none` or `License`;
     `CIDERUI_FIREFOX`, `PillButton.swift`, `GrayText`, `section.footnotes`, `LICENSE`.
@@ -150,14 +135,14 @@ func everyNameADocumentCitesExists(document: String) throws {
     ```
     8. **A span over a list line**: `Pill
     - Button`.
-    9. Gone: `Btn` (and `Btn`); `Btn`. Then `Btn`.
-    10. Names (the Go kit's `Btn`) and `Btn`.
-    11. **Refused**: `Pill` is unavailable; `Pill` alone, and `PillButton(words:)`. `PillButton(words:)` is gone.
+    9. Gone: `Pill` (and `Pill`); `Pill`. Then `Pill`.
+    10. Names (the unavailable `Pill`) and `Pill`.
+    11. **Refused**: `Pill` is unavailable; `Pill` alone, and `PillButton(words:)`.
+    12. **Gone**: `PillButton(words:)` and `Pill(label:)`.
     """
   let other = OtherNames(
     typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
     stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
-    go: ["site", "Btn", "Check"],
     refused: SwiftNames(sources: [
       """
       public typealias Pill = PillButton
@@ -172,12 +157,13 @@ func everyNameADocumentCitesExists(document: String) throws {
       "2: `PillButtonX`", "2: `PillButton(title:)`", "2: `.submit(enabled:)`",
       "2: `CallSite.text(of:named:)`", "3: `TextField(name:title:)`", "3: `TextField(other:)`",
       "3: `PillButton.Action.submit(value:)`", "3: `Pill\nButton`", "4: `NoSuchThing`",
-      "9: `PillButton`", "9: `Btn`", "11: `Btn`", "11: `site.Btn`", "11: `NoSuchThing`",
-      "14: `Btn`", "14: `Btn`", "14: `Btn`", "15: `Btn`", "16: `Btn`", "19: `Btn`", "21: `Btn`",
-      "23: `runCase(of:)`", "23: `Runner`", "23: `.none`", "23: `License`", "29: `Pill\n- Button`",
-      "31: `Btn`",
-      "32: `Btn`",
-      "33: `Pill`", "33: `PillButton(words:)`",
+      "8: `Pill`", "10: `Pill`", "10: `site.PillButton`", "10: `NoSuchThing`",
+      "13: `Pill`", "13: `Pill`", "13: `Pill`", "14: `Pill`", "15: `Pill`", "18: `Pill`",
+      "20: `Pill`",
+      "22: `runCase(of:)`", "22: `Runner`", "22: `.none`", "22: `License`", "28: `Pill\n- Button`",
+      "30: `Pill`",
+      "31: `Pill`",
+      "32: `Pill`", "32: `PillButton(words:)`",
     ])
 }
 
@@ -204,13 +190,13 @@ func publicTypes(in source: String) -> [String] {
 
 @Test(arguments: [
   ("Cites ``NoSuchThing``.", ["1: `NoSuchThing`"]),
-  ("| Swift | Go |\n|---|---|\n| `a|b` | `Btn` |", []),
+  ("| `NoSuchThing` |\n|---|\n| `a|b` or `NoSuchPart` |", ["1: `NoSuchThing`", "3: `NoSuchPart`"]),
   ("Cites `PillButton(label:label:)`.", ["1: `PillButton(label:label:)`"]),
 ])
 func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   let swift = SwiftNames(sources: ["public struct PillButton {\n  public init(label: Words) {}\n}"])
   let other = OtherNames(
-    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [], go: ["Btn"],
+    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [],
     refused: SwiftNames(sources: []))
   #expect(staleNames(in: document, swift: swift, other: other).map(\.description) == stale)
 }
@@ -233,155 +219,6 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
     struct Hidden {}
     """
   #expect(publicTypes(in: source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
-}
-
-struct MissingHeading: Error, CustomStringConvertible {
-  let heading: String
-  var description: String {
-    "docs/comparison.md has no line \"\(heading)\": the test reads its rows there"
-  }
-}
-
-private func checkRows(in comparison: String, under heading: String) throws -> [(
-  count: Int, place: String
-)] {
-  let lines = comparison.split(separator: "\n").map(String.init)
-  guard let start = lines.firstIndex(of: heading) else { throw MissingHeading(heading: heading) }
-  var rows: [(Int, String)] = []
-  for line in lines[(start + 1)...] {
-    if line.hasPrefix("## ") { break }
-    let cells = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-    guard cells.count == 4, let first = cells[0].split(separator: "–").first, let from = Int(first)
-    else { continue }
-    let to = cells[0].split(separator: "–").last.flatMap { Int($0) } ?? from
-    rows.append((to - from + 1, cells[3]))
-  }
-  return rows
-}
-
-private func kind(of place: String) -> (kind: String, rule: String?) {
-  guard let open = place.firstIndex(of: "("), !place.hasPrefix("check()") else {
-    return (place, nil)
-  }
-  let kind = place[..<open].trimmingCharacters(in: .whitespaces)
-  let rule = place[place.index(after: open)...].dropLast()
-  return (kind, Int(rule) == nil ? String(rule) : nil)
-}
-
-private func table(in comparison: String, after caption: String) throws -> [String: [Int]] {
-  let lines = comparison.split(separator: "\n").map(String.init)
-  guard let start = lines.firstIndex(where: { $0.hasPrefix(caption) }) else {
-    throw MissingHeading(heading: caption)
-  }
-  var rows: [String: [Int]] = [:]
-  for line in lines[(start + 1)...].drop(while: { !$0.hasPrefix("|") }) {
-    guard line.hasPrefix("|") else { break }
-    let cells = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-    let numbers = cells.dropFirst().compactMap { Int($0) }
-    if !numbers.isEmpty { rows[cells[0]] = numbers }
-  }
-  return rows
-}
-
-@Test func theComparisonsCountsAreItsRows() throws {
-  let comparison = try read(repositoryRoot.appendingPathComponent("docs/comparison.md"))
-  let kinds = ["compile", "by construction", "runtime", "check()", "gone"]
-  var both = Array(repeating: 0, count: kinds.count + 1)
-  var rules: [String: Int] = [:]
-  for (set, heading) in [
-    ("site", "## The site set's checks"), ("console", "## The console set's checks"),
-  ] {
-    let rows = try checkRows(in: comparison, under: heading)
-    var counts = kinds.map { wanted in
-      rows.filter { kind(of: $0.place).kind == wanted }.map(\.count).reduce(0, +)
-    }
-    counts.append(rows.map(\.count).reduce(0, +))
-    #expect(counts.last == counts.dropLast().reduce(0, +), "a \(set) row of no kind: \(rows)")
-    #expect(
-      try table(in: comparison, after: "## Counts")[set] == counts,
-      "\(set): the rows give \(counts)")
-    both = zip(both, counts).map(+)
-    for row in rows {
-      if let rule = kind(of: row.place).rule { rules[rule, default: 0] += row.count }
-    }
-  }
-  #expect(
-    try table(in: comparison, after: "## Counts")["both"] == both, "both: the rows give \(both)")
-  #expect(
-    try table(in: comparison, after: "The runtime rows by rule").mapValues { $0[0] } == rules,
-    "the rows' rules give \(rules)")
-}
-
-func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
-  var counts: [String: Int] = [:]
-  for source in sources {
-    let tokens = lex(source)
-    var depth = 0
-    var skipping: Int?
-    for (index, token) in tokens.enumerated() {
-      switch token.text {
-      case "{":
-        if skipping == nil, index >= 2, tokens[index - 2].text == "extension",
-          tokens[index - 1].text == "CallSite"
-        {
-          skipping = depth
-        }
-        depth += 1
-      case "}":
-        depth -= 1
-        if skipping == depth { skipping = nil }
-      default:
-        if skipping == nil, names.contains(token.text), index + 1 < tokens.count,
-          tokens[index + 1].text == "(", index == 0 || tokens[index - 1].text != "func"
-        {
-          counts[token.text, default: 0] += 1
-        }
-      }
-    }
-  }
-  return counts
-}
-
-@Test func theComparisonsRefusalSitesAreTheLibrarysCalls() throws {
-  let comparison = try read(repositoryRoot.appendingPathComponent("docs/comparison.md"))
-  let sources = try ["Sources/CiderSite", "Sources/CiderConsole"].flatMap {
-    try files(under: repositoryRoot.appendingPathComponent($0), suffix: ".swift")
-      .filter { $0.lastPathComponent != "Kit.swift" }.map(read)
-  }
-  let written = try table(in: comparison, after: "Refusal sites").reduce(into: [String: Int]()) {
-    let call = $1.key.trimmingCharacters(in: CharacterSet(charactersIn: "`"))
-    $0[call] = $1.value[0]
-  }
-  #expect(written.count > 3, "read \(written)")
-  #expect(callSites(in: sources, of: Set(written.keys)) == written)
-}
-
-@Test func aPlantedCallSiteIsCounted() {
-  let source = """
-    func linkTarget(_ url: URLValue) {}
-    extension CallSite {
-      func linkTarget(_ url: URLValue) { refuse("", into: &refused) }
-    }
-    struct A {
-      init(site: CallSite) {
-        let href = site.linkTarget("", named: "A href", refusing: &refused)
-        site.refuse("x", into: &refused)
-      }
-    }
-    """
-  #expect(callSites(in: [source], of: ["linkTarget", "refuse"]) == ["linkTarget": 1, "refuse": 1])
-}
-
-@Test func theMarkupRulesCountsAreItsRows() throws {
-  let comparison = try read(repositoryRoot.appendingPathComponent("docs/comparison.md"))
-  let places = try checkRows(in: comparison, under: "## The markup checks' rules").map(\.place)
-  let buckets = ["impossible", "ported", "dropped"]
-  #expect(places.allSatisfy(buckets.contains), "a row of no bucket: \(places)")
-  let counts = buckets.map { bucket in places.filter { $0 == bucket }.count } + [places.count]
-  #expect(
-    try table(in: comparison, after: "| | impossible | ported | dropped | total |")["rules"]
-      == counts,
-    "the rows give \(counts)")
 }
 
 /// Decision 77: a minor version of TypedHTML's may refuse what the last one took, and its lint judges this kit's sources
