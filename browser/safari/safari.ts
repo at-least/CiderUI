@@ -270,7 +270,7 @@ export interface CommandBound {
 // A WebDriver command safaridriver leaves unanswered is given up after 60 s, once: WebdriverIO's own default, 120 s tried
 // four times, waited 8 minutes on an iPhone's touch before naming it. The slowest command seen to answer is a fresh
 // iPhone's first touch, 6.3 s, and a session's start with the first case's page, warm-up and checks took under 16 s
-// (2026-12-16), so 60 s is past both with room for a loaded Mac and still ends a stalled run in a minute. No command is
+// (2026-12-15), so 60 s is past both with room for a loaded Mac and still ends a stalled run in a minute. No command is
 // tried again, a session's start included, which a new session each iPhone case makes many of: a refused connection
 // fails that case, naming it, where a retry would hide what the driver did.
 export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, connectionRetryCount: 0 };
@@ -358,7 +358,7 @@ export type Sessions = "one each" | "one for all";
 
 // On the iPhone each case is read in a session made for it and ended after it, so no case meets what another left:
 // two runs' iPhone left the second case's first touch unanswered, after the first case let go of its finger
-// (2026-12-16). On the Mac one session reads every case: no Mac command was left unanswered, and a session a case
+// (2026-12-15). On the Mac one session reads every case: no Mac command was left unanswered, and a session a case
 // would open and close a Safari window on the Mac's one screen for each of most of the cases (10 of pill-button's
 // 13), at a cost not measured.
 export function sessionsOf(target: Target): Sessions {
