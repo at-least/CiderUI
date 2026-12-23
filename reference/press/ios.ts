@@ -6,6 +6,7 @@
 // reference/press/ios-records.ts.
 import { createServer } from "node:http";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { root } from "../../browser/harness/parts.ts";
 import { type Browser, commandBound, openSafari } from "../../browser/safari/safari.ts";
 import { macRefusal } from "../../scripts/mac.ts";
@@ -191,7 +192,7 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
   }
   const html = stringOf(found, "target");
   // the page settled where it scrolled (Safari's bars too) before the target's middle is taken
-  await browser.pause(1000);
+  await setTimeout(1000);
   const place = fields(
     await evaluate(
       browser,
@@ -218,20 +219,20 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
   // timed as the kit's touch press times its own (browser/harness/run.ts's heldPress), which is judged within it
   const from = performance.now();
   await touch(browser, [at, { type: "pointerDown", button: 0 }]);
-  await browser.pause(heldPressMs);
+  await setTimeout(heldPressMs);
   const down = await stateOf(browser, target.select);
   const heldMs = Math.round(performance.now() - from);
   await touch(browser, [{ type: "pointerUp", button: 0 }]);
   // the input state cleared, so the next press starts with no finger down
   await browser.releaseActions();
-  await browser.pause(1000);
+  await setTimeout(1000);
   const lifted = await stateOf(browser, target.select);
   return { html, hit: booleanOf(place["hit"], "hit"), rest, held: down, heldMs, lifted };
 }
 
 async function load(browser: Browser, spec: Spec): Promise<void> {
-  await browser.url(spec.url);
-  await browser.pause(4000);
+  await browser.navigateTo(spec.url);
+  await setTimeout(4000);
   if (spec.inject !== undefined) {
     await evaluate(
       browser,

@@ -55,25 +55,15 @@
           "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in onegate.json, to which a new .spec.ts is added"
         },
         {
-          "check": "webdriverio-imports",
-          "why": "WebdriverIO drives Safari alone, through browser/safari/safari.ts, and no other file loads it (decision 123)",
+          "check": "webdriver-imports",
+          "why": "webdriver drives Safari alone, through browser/safari/safari.ts, and no other file loads it, nor webdriverio, whose page helpers bring cheerio and its advisories (decisions 102 and 123)",
           "refuse-lines": {
-            "pattern": "(from |import |import\\()[\"']webdriverio[\"'/]",
+            "pattern": "(from |import |import\\()[\"']webdriver(io)?[\"'/]",
             "among": ["."],
             "endings": [".ts"],
             "except": ["browser/safari/safari.ts"]
           },
-          "fix": "take a Driver (browser/harness/driver.ts), or move the code to browser/safari/safari.ts"
-        },
-        {
-          "check": "webdriverio-elements",
-          "why": "webdriverio's getHTML loads cheerio, which throws at every selection (adapter.isTag is not a function) under the domutils 4 of package.json's overrides (decision 102); webdriverio calls getHTML by itself too, when an element command finds its element not interactable, so no element is taken of a session: $, $$, custom$ and react$ give one, acceptDialog and dismissDialog click one. The page's own getHTML, called without await, is not refused",
-          "refuse-lines": {
-            "pattern": "\\$\\(|\\.(acceptDialog|dismissDialog)\\(|await [^(]*\\.getHTML\\(",
-            "among": ["."],
-            "endings": [".ts"]
-          },
-          "fix": "read the page by a script of its own, browser.executeScript(\"return document.querySelector('main').outerHTML\", []) for its HTML, and press or type by browser.performActions, as safariDriver does (browser/safari/safari.ts)"
+          "fix": "take a Driver (browser/harness/driver.ts), or move the code to browser/safari/safari.ts, which loads webdriver"
         },
         {
           "check": "dist",

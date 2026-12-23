@@ -1,0 +1,503 @@
+// What a run asks of safaridriver, seen on Linux too: webdriver starts and ends a program of the test's own in its
+// place, and a WebDriver server of the test's own answers behind it.
+import assert from "node:assert/strict";
+import { chmodSync, writeFileSync } from "node:fs";
+import { createServer, type ServerResponse } from "node:http";
+import { join } from "node:path";
+import { type TestContext, test } from "node:test";
+import { type Driver, WindowRefused } from "../harness/driver.ts";
+import { kit } from "../harness/look.ts";
+import { root } from "../harness/parts.ts";
+import { type Case, look, type PlannedLook } from "../harness/plan.ts";
+import { scratchDirectory } from "../harness/scratch.ts";
+import {
+  type Browser,
+  type CaseReading,
+  commandBound,
+  endSession,
+  openWebDriver,
+  readEachCase,
+  readLooks,
+  type Session,
+  safariCapabilities,
+  safariDriver,
+  sessionsOf,
+  type Target,
+} from "./safari.ts";
+
+const keyNames: Readonly<Record<string, string>> = { "\uE00A": "Option", "\uE004": "Tab", "\uE00C": "Escape" };
+
+interface Action {
+  readonly type: string;
+  readonly value?: string;
+}
+
+interface Asked {
+  readonly url?: string;
+  readonly script?: string;
+  readonly width?: number;
+  readonly height?: number;
+  readonly capabilities?: object;
+  readonly actions?: readonly {
+    readonly type: string;
+    readonly parameters?: { readonly pointerType: string };
+    readonly actions: readonly Action[];
+  }[];
+}
+
+// webdriver gives the fields their types: a body that is an object is one of its own
+function isAsked(body: unknown): body is Asked {
+  return typeof body === "object" && body !== null;
+}
+
+// the page's function a script runs, as call() sends it
+function functionOf(script: string): string {
+  return /^return \((?:async )?function (\w+)\(/.exec(script)?.[1] ?? script;
+}
+
+// what a page of the target answers each function a case sends it
+function pageAnswers(target: Target, window: readonly [number, number]): Readonly<Record<string, unknown>> {
+  return {
+    toolbarHeight: 80,
+    windowSize: window,
+    listenForCancelledClicks: null,
+    failedFaces: [],
+    bareCorner: [0, 799],
+    settleFrames: null,
+    hoveredParts: [],
+    centerScrolledIntoView: [100.4, 200.6],
+    markTabStart: null,
+    dropTabMark: null,
+    focused: true,
+    blurFocus: null,
+    cancelClicks: null,
+    readValues: { color: "rgb(0, 0, 0)" },
+    "matchesMedia (hover: hover)": target === "mac",
+    "matchesMedia (forced-colors: active)": false,
+  };
+}
+
+interface StandIn {
+  // each command in the order it was asked, named by what it asks: "script failedFaces", "keys Option down, Tab down"
+  readonly log: string[];
+  readonly state: {
+    // the first command whose line begins so is never answered, nor is any after it
+    stall: string | undefined;
+    // the window every size asked for comes out as
+    window: readonly [number, number];
+    // a session's end is answered with an error
+    refuseEnd: boolean;
+  };
+  // each safaridriver started, by its session's order
+  readonly pids: number[];
+  // a session's opener, its command bound `timeout` ms: refused where the safaridriver opened before still runs
+  open: (session: Session, timeout: number) => () => Promise<Browser>;
+  // openWebDriver on the program, whatever runs
+  start: (session: Session, timeout: number) => Promise<Browser>;
+}
+
+function runs(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function standInDriver(t: TestContext): Promise<StandIn> {
+  const log: string[] = [];
+  const pids: number[] = [];
+  const unanswered: ServerResponse[] = [];
+  const state: StandIn["state"] = { stall: undefined, window: [0, 0], refuseEnd: false };
+  const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
+  let made = 0;
+  let target: Target = "mac";
+  const answerOf = async (method: string, command: string, asked: Asked): Promise<[string, unknown]> => {
+    switch (`${method} ${command}`) {
+      case "POST ":
+        return [`new session ${JSON.stringify(asked.capabilities).replaceAll(program, "the stand-in")}`, null];
+      case "DELETE ":
+        if (state.refuseEnd) {
+          throw new Error("the session is not ended");
+        }
+        return ["end session", null];
+      case "POST url": {
+        // as Safari does, the page is loaded before the command is answered
+        const page = await fetch(asked.url ?? "");
+        return [`url, its page ${String(page.status)}`, null];
+      }
+      case "POST window/rect":
+        return [`window ${String(asked.width)} by ${String(asked.height)}`, null];
+      case "POST actions":
+        return [
+          (asked.actions ?? [])
+            .map(
+              ({ type, parameters, actions }) =>
+                `${parameters?.pointerType ?? `${type}s`} ${actions
+                  .map((action) =>
+                    action.value === undefined
+                      ? action.type
+                      : `${keyNames[action.value] ?? "an unnamed key"} ${action.type}`,
+                  )
+                  .join(", ")}`,
+            )
+            .join("; "),
+          null,
+        ];
+      case "DELETE actions":
+        return ["release actions", null];
+      case "POST execute/sync": {
+        const script = asked.script ?? "";
+        const name = functionOf(script);
+        const run = name === "matchesMedia" ? `${name} ${/\("(.*)"\)$/.exec(script)?.[1] ?? ""}` : name;
+        const answers = pageAnswers(target, state.window);
+        assert.ok(run in answers, `the stand-in page has no answer to ${run}: add it to pageAnswers`);
+        return [`script ${run}`, answers[run]];
+      }
+      default:
+        // no part of a run: seen in the log, which the tests hold whole
+        return [`${method} ${command}`, null];
+    }
+  };
+  const server = createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk: Buffer) => {
+      body += chunk.toString();
+    });
+    request.on("end", () => {
+      const send = (status: number, value: unknown): void => {
+        response.writeHead(status, { "content-type": "application/json" });
+        response.end(JSON.stringify({ value }));
+      };
+      const [, , id, ...rest] = (request.url ?? "").split("/");
+      const asked: unknown = body === "" ? {} : JSON.parse(body);
+      assert.ok(isAsked(asked), `webdriver sent no object: ${body}`);
+      answerOf(request.method ?? "", rest.join("/"), asked).then(
+        ([line, value]) => {
+          log.push(line);
+          if (state.stall !== undefined && line.startsWith(state.stall)) {
+            unanswered.push(response);
+            return;
+          }
+          if (id === undefined) {
+            made += 1;
+            // webdriver keeps the ids of the sessions it ended for the whole process: another test's s1 would be one
+            send(200, {
+              sessionId: `${String(process.hrtime.bigint())}-s${String(made)}`,
+              capabilities:
+                target === "ios" ? { browserName: "Safari", platformName: "iOS" } : { browserName: "Safari" },
+            });
+            return;
+          }
+          send(200, value);
+        },
+        (error: unknown) => {
+          send(500, { error: "unknown error", message: String(error), stacktrace: "" });
+        },
+      );
+    });
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(() => {
+    for (const response of unanswered) {
+      response.destroy();
+    }
+    server.closeAllConnections();
+    server.close();
+    // one a failed test left would outlive the run
+    for (const pid of pids.filter(runs)) {
+      process.kill(pid, "SIGKILL");
+    }
+  });
+  const listening = server.address();
+  assert.ok(
+    listening !== null && typeof listening !== "string",
+    `the stand-in driver listens at ${JSON.stringify(listening)}`,
+  );
+  // in safaridriver's place: it listens at the --port=<port> it is started with and hands each byte to the server
+  writeFileSync(
+    program,
+    `#!${process.execPath}
+const { connect, createServer } = require("node:net");
+createServer((from) => {
+  const to = connect(${String(listening.port)}, "127.0.0.1");
+  from.on("error", () => to.destroy());
+  to.on("error", () => from.destroy());
+  from.pipe(to).pipe(from);
+}).listen(Number(process.argv[2].replace("--port=", "")));
+`,
+  );
+  chmodSync(program, 0o755);
+  const start = async (session: Session, timeout: number): Promise<Browser> => {
+    ({ target } = session);
+    return openWebDriver(
+      { ...commandBound, connectionRetryTimeout: timeout },
+      { ...safariCapabilities(session), "wdio:safaridriverOptions": { path: program } },
+    );
+  };
+  const open = (session: Session, timeout: number) => async (): Promise<Browser> => {
+    assert.deepEqual(pids.filter(runs), [], "a session is opened while the safaridriver of the one before still runs");
+    const browser = await start(session, timeout);
+    const pid = browser.capabilities["wdio:driverPID"];
+    assert.ok(pid !== undefined && runs(pid), `webdriver names no safaridriver that runs: ${String(pid)}`);
+    pids.push(pid);
+    return browser;
+  };
+  return { log, state, pids, open, start };
+}
+
+// longer than any command of these tests takes on a slow machine
+const ample = 60_000;
+
+const touch = (action: "pointerDown" | "pointerMove"): Parameters<Browser["performActions"]>[0] => [
+  {
+    type: "pointer",
+    id: "cui-pointer",
+    parameters: { pointerType: "touch" as const },
+    actions: [action === "pointerDown" ? { type: action, button: 0 } : { type: action, x: 1, y: 1, duration: 0 }],
+  },
+];
+
+async function failuresOf(
+  open: () => Promise<Browser>,
+  target: Target,
+  cases: readonly CaseReading[],
+): Promise<string[]> {
+  const failures: string[] = [];
+  await readEachCase(open, sessionsOf(target), cases, (label, message) => {
+    failures.push(`${label}: ${message}`);
+  });
+  return failures;
+}
+
+// a case of a part's, planned as its look table plans it
+function oneCase(planned: Pick<Case, "touch" | "inputs" | "checks">): PlannedLook[] {
+  return [
+    look(join(root, "components", "site", "pill-button"), [
+      { name: "case", example: "default", widths: [planned.touch === true ? 390 : 1200], ...planned },
+    ]),
+  ];
+}
+
+const pill = ".cui-pill-button";
+const black = kit("the stand-in's page draws it", { color: "rgb(0, 0, 0)" });
+
+test("a case on the Mac asks safaridriver for its session, its page, its window, its scripts and its input alone, in this order", async (t) => {
+  const driver = await standInDriver(t);
+  driver.state.window = [1200, 800];
+  const looks = oneCase({
+    inputs: [{ key: "Escape" }],
+    checks: [
+      { target: pill, state: "focus", want: black },
+      { target: pill, state: "press", want: black },
+    ],
+  });
+  const tally = await readLooks(driver.open({ target: "mac" }, ample), "mac", looks);
+  assert.deepEqual([tally.passed, tally.failures], [1, []]);
+  assert.deepEqual(driver.log, [
+    'new session {"alwaysMatch":{"browserName":"safari","wdio:safaridriverOptions":{"path":"the stand-in"}},"firstMatch":[{}]}',
+    "url, its page 200",
+    "script toolbarHeight",
+    "window 1200 by 880",
+    "script windowSize",
+    "script listenForCancelledClicks",
+    "script failedFaces",
+    "script matchesMedia (hover: hover)",
+    "script matchesMedia (forced-colors: active)",
+    "script settleFrames",
+    // the pointer at rest
+    "script bareCorner",
+    "mouse pointerMove",
+    "script settleFrames",
+    "script hoveredParts",
+    // its input
+    "keys Escape keyDown, Escape keyUp",
+    "script settleFrames",
+    // the focused check
+    "script markTabStart",
+    "keys Option keyDown, Tab keyDown, Tab keyUp, Option keyUp",
+    "script dropTabMark",
+    "script focused",
+    "script settleFrames",
+    "script readValues",
+    "script blurFocus",
+    "script settleFrames",
+    // the pressed check
+    "script centerScrolledIntoView",
+    "mouse pointerMove",
+    "mouse pointerDown",
+    "script settleFrames",
+    "script readValues",
+    "script cancelClicks",
+    "mouse pointerUp",
+    "script cancelClicks",
+    "script blurFocus",
+    "script bareCorner",
+    "mouse pointerMove",
+    "script settleFrames",
+    "script hoveredParts",
+    // the end
+    "release actions",
+    "end session",
+  ]);
+});
+
+test("a case on the iPhone asks for its session on that iPhone, its page, its scripts and its touches alone, in this order", async (t) => {
+  const driver = await standInDriver(t);
+  driver.state.window = [390, 664];
+  const looks = oneCase({ touch: true, inputs: [{ click: pill }], checks: [{ target: pill, want: black }] });
+  const tally = await readLooks(driver.open({ target: "ios", device: "U-1" }, ample), "ios", looks);
+  assert.deepEqual([tally.passed, tally.failures], [1, []]);
+  assert.deepEqual(driver.log, [
+    'new session {"alwaysMatch":{"browserName":"safari","platformName":"iOS","safari:useSimulator":true,"safari:deviceUDID":"U-1","wdio:safaridriverOptions":{"path":"the stand-in"}},"firstMatch":[{}]}',
+    "url, its page 200",
+    "script windowSize",
+    "script listenForCancelledClicks",
+    "script failedFaces",
+    "script matchesMedia (hover: hover)",
+    "script matchesMedia (forced-colors: active)",
+    // the warm-up touch
+    "script bareCorner",
+    "touch pointerMove",
+    "touch pointerDown",
+    "touch pointerUp",
+    "script settleFrames",
+    // its input
+    "script centerScrolledIntoView",
+    "touch pointerMove, pointerDown, pointerUp",
+    "script bareCorner",
+    "touch pointerMove",
+    "script settleFrames",
+    // its check
+    "script readValues",
+    "end session",
+  ]);
+});
+
+test("a Tab is Option-Tab on the Mac, whose own Tab skips links, and each other key is itself", async (t) => {
+  const driver = await standInDriver(t);
+  const open = driver.open({ target: "mac" }, ample);
+  const browser = await open();
+  const pressed: Parameters<Driver["key"]>[0][] = ["Tab", "Escape"];
+  for (const target of ["mac", "ios"] as const) {
+    for (const key of pressed) {
+      await safariDriver(browser, target).key(key);
+    }
+  }
+  await endSession(browser);
+  assert.deepEqual(driver.log.slice(1, -1), [
+    "keys Option keyDown, Tab keyDown, Tab keyUp, Option keyUp",
+    "keys Escape keyDown, Escape keyUp",
+    "keys Tab keyDown, Tab keyUp",
+    "keys Escape keyDown, Escape keyUp",
+  ]);
+});
+
+test("on the iPhone each case reads in a session of its own, so a finger one case left down never reaches the next", async (t) => {
+  const driver = await standInDriver(t);
+  const cases: CaseReading[] = [
+    {
+      label: "[safari ios] part leaves a finger down",
+      read: async (browser, step) => {
+        step("putting a finger down and leaving it");
+        await browser.performActions(touch("pointerDown"));
+      },
+    },
+    {
+      label: "[safari ios] part touches next",
+      read: async (browser, step) => {
+        step("touching");
+        await browser.performActions(touch("pointerMove"));
+      },
+    },
+  ];
+  assert.deepEqual([sessionsOf("ios"), sessionsOf("mac")], ["one each", "one for all"]);
+  assert.deepEqual(await failuresOf(driver.open({ target: "ios" }, ample), "ios", cases), []);
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/ \{.*/, "")),
+    ["new session", "touch pointerDown", "end session", "new session", "touch pointerMove", "end session"],
+  );
+});
+
+test("the next case's session is opened once the last one's safaridriver has ended, though the session's end failed", async (t) => {
+  const driver = await standInDriver(t);
+  // open refuses to while one runs
+  const cases = ["first", "second", "third"].map((label) => ({
+    label,
+    read: async () => {
+      driver.state.refuseEnd = label === "second";
+      return Promise.resolve();
+    },
+  }));
+  assert.deepEqual(await failuresOf(driver.open({ target: "ios" }, ample), "ios", cases), []);
+  assert.deepEqual([driver.pids.length, driver.pids.filter(runs)], [3, []]);
+});
+
+test("webdriver starts no second safaridriver while one runs, which is why each is waited for", async (t) => {
+  const driver = await standInDriver(t);
+  const first = await driver.open({ target: "ios" }, ample)();
+  await assert.rejects(driver.start({ target: "ios" }, ample), /There is already a Safaridriver instance running/);
+  await endSession(first);
+});
+
+test("a window of another size is the screen's refusal on the Mac, and on the iPhone, whose window is its own, an error", async (t) => {
+  const driver = await standInDriver(t);
+  const browser = await driver.open({ target: "mac" }, ample)();
+  driver.state.window = [1470, 800];
+  await safariDriver(browser, "mac").resize(1470, 800);
+  await assert.rejects(safariDriver(browser, "mac").resize(1600, 800), WindowRefused);
+  driver.state.window = [390, 664];
+  await safariDriver(browser, "ios").resize(390, 800);
+  driver.state.window = [402, 700];
+  await assert.rejects(
+    safariDriver(browser, "ios").resize(390, 800),
+    (error) =>
+      error instanceof Error &&
+      !(error instanceof WindowRefused) &&
+      error.message ===
+        "Safari's window is 402 by 700px where the case reads 390 by 800px: read an iPhone 390px wide, upright",
+  );
+  await endSession(browser);
+});
+
+const givenUp = /no answer within the run's commandBound \(browser\/safari\/safari\.ts\), tried once/;
+
+test("a command the driver never answers is given up after the bound, naming the case, its step and the command", async (t) => {
+  const driver = await standInDriver(t);
+  // the session opens and ends within a bound no slow machine reaches: the short one is the unanswered command's alone
+  const bound = 400;
+  let took = 0;
+  const failures = await failuresOf(driver.open({ target: "ios" }, ample), "ios", [
+    {
+      label: "[safari ios] pill-button touch target",
+      read: async (browser, step) => {
+        driver.state.stall = "touch ";
+        step("readying the page, a warm-up touch on a bare corner included");
+        assert.equal(
+          browser.options.connectionRetryTimeout,
+          ample,
+          "the session does not carry the bound it opened with",
+        );
+        browser.options.connectionRetryTimeout = bound;
+        const started = performance.now();
+        try {
+          await browser.performActions(touch("pointerDown"));
+        } finally {
+          took = performance.now() - started;
+          browser.options.connectionRetryTimeout = ample;
+        }
+      },
+    },
+  ]);
+  assert.equal(failures.length, 1, failures.join("\n"));
+  assert.match(
+    failures[0] ?? "",
+    /^\[safari ios\] pill-button touch target: readying the page, a warm-up touch on a bare corner included: .*\/actions" with method "POST" .*pointerDown/,
+  );
+  assert.match(failures[0] ?? "", givenUp);
+  assert.ok(took >= bound, `given up after ${String(Math.round(took))} ms, before the bound's ${String(bound)} ms`);
+  assert.deepEqual(driver.log.slice(1), ["touch pointerDown", "end session"], "the unanswered command was sent again");
+});

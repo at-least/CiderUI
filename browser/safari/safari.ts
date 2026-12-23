@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { Key, remote } from "webdriverio";
+import WebDriver, { type Client } from "webdriver";
 import type { PageReading } from "../../reference/press/ios.ts";
 import { iosPress } from "../../reference/press/ios-records.ts";
 import type { HeldScreen } from "../../scripts/safari.ts";
@@ -88,7 +88,7 @@ async function serve(): Promise<Pages> {
   };
 }
 
-export type Browser = Awaited<ReturnType<typeof remote>>;
+export type Browser = Client;
 
 // the longest a finger was down before its read where Safari drew no :active on apple.com's pills, which a touch press
 // is judged within; the control's pages are the instrument's, not apple.com's
@@ -105,6 +105,20 @@ export function recordedPressBound(pages: Readonly<Record<string, PageReading>>)
           "reference/press/ios-records.ts holds no span a finger was down before its read, which a press is judged within: record it with node reference/press/ios.ts --write on a quiet Mac",
       }
     : { ms: Math.max(...spans) };
+}
+
+// WebDriver's code points of the keys a driver is asked for (https://www.w3.org/TR/webdriver2/#keyboard-actions): a key
+// Driver's type gains is refused here by the compiler until it has its own
+const keys: Readonly<Record<Parameters<Driver["key"]>[0], string>> = { Tab: "\uE004", Escape: "\uE00C" };
+const option = "\uE00A";
+
+// each runs in the page whole, sent as its source, as driver.ts's do
+function toolbarHeight(): number {
+  return outerHeight - innerHeight;
+}
+
+function windowSize(): [number, number] {
+  return [innerWidth, innerHeight];
 }
 
 // Option-Tab on the Mac: Safari's own Tab skips links by default
@@ -143,7 +157,7 @@ export function safariDriver(browser: Browser, target: Target): Driver {
     up: async () => pointer([{ type: "pointerUp", button: 0 }]),
     move: async (x, y) => pointer([{ type: "pointerMove", duration: 0, origin: "viewport", x, y }]),
     key: async (key) => {
-      const pressed = key === "Tab" && target === "mac" ? [Key.Alt, Key.Tab] : [Key[key]];
+      const pressed = key === "Tab" && target === "mac" ? [option, keys.Tab] : [keys[key]];
       await browser.performActions([
         {
           type: "key",
@@ -157,10 +171,10 @@ export function safariDriver(browser: Browser, target: Target): Driver {
     },
     resize: async (width, height) => {
       if (target === "mac") {
-        const toolbar = await browser.execute(() => outerHeight - innerHeight);
+        const toolbar = await driver.evaluate(toolbarHeight, undefined);
         await browser.setWindowRect(null, null, width, height + toolbar);
       }
-      const [innerWidth, innerHeight] = await browser.execute(() => [window.innerWidth, window.innerHeight]);
+      const [innerWidth, innerHeight] = await driver.evaluate(windowSize, undefined);
       if (innerWidth !== width || (target === "mac" && innerHeight !== height)) {
         const message = `Safari's window is ${String(innerWidth)} by ${String(innerHeight)}px where the case reads ${String(width)} by ${String(height)}px`;
         // the iPhone's window is its own: another width is another iPhone, or one turned, on which no case would be read
@@ -198,7 +212,8 @@ async function readCase(
   const driver = safariDriver(browser, target);
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
   step("loading its page");
-  await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
+  // answered once the page has loaded: a session asked for no page load strategy has WebDriver's own, "normal"
+  await browser.navigateTo(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
   const refused = (refusal: WindowRefused): void => {
     skip(tally, `a window the Mac's screen does not hold: ${refusal.message}`);
   };
@@ -267,7 +282,7 @@ export interface CommandBound {
   readonly connectionRetryCount: number;
 }
 
-// A WebDriver command safaridriver leaves unanswered is given up after 60 s, once: WebdriverIO's own default, 120 s tried
+// A WebDriver command safaridriver leaves unanswered is given up after 60 s, once: webdriver's own default, 120 s tried
 // four times, waited 8 minutes on an iPhone's touch before naming it. The slowest command seen to answer is a fresh
 // iPhone's first touch, 6.3 s, and a session's start with the first case's page, warm-up and checks took under 16 s
 // (2026-12-15), so 60 s is past both with room for a loaded Mac and still ends a stalled run in a minute. No command is
@@ -275,34 +290,37 @@ export interface CommandBound {
 // fails that case, naming it, where a retry would hide what the driver did.
 export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, connectionRetryCount: 0 };
 
-// the one place a WebDriver session is made: `where` is safaridriver's capabilities, or a server's address with them
-export async function openWebDriver(
-  bound: CommandBound,
-  where: {
-    readonly capabilities: WebdriverIO.Capabilities;
-    readonly hostname?: string;
-    readonly port?: number;
-    readonly path?: string;
-  },
-): Promise<Browser> {
-  return remote({ logLevel: "error", ...bound, ...where });
+// The one place a WebDriver session is made. webdriver starts a safaridriver for it, on a free port, and asks it for the
+// session alone: no window's handle, no BiDi session (it asks Safari for none) and no timeout. A script is so ended by
+// WebDriver's own 30 s, before commandBound, and a page's load, whose own is 300 s, is given up at commandBound first.
+// logLevel is that of webdriver's own lines: each safaridriver started is still said, with the time it took.
+export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
+  return WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
 }
 
-// _held is onScreen's, and only proves the call is inside it: safaridriver drives the one Safari
-export async function openSafari(_held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
-  // safaridriver's own capabilities, which WebdriverIO's types do not name
+export function safariCapabilities(session: Session): Browser["capabilities"] {
+  if (session.target === "mac") {
+    return { browserName: "safari" };
+  }
+  // safaridriver's own capabilities, which webdriver's types do not name
   const iPhone = {
     browserName: "safari",
     platformName: "iOS",
     "safari:useSimulator": true,
     ...(session.device === undefined ? {} : { "safari:deviceUDID": session.device }),
   };
-  return openWebDriver(bound, { capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone });
+  return iPhone;
 }
 
-// WebdriverIO signals the session's safaridriver and does not wait for its end, and starts no second one while it runs:
-// the next case's session was refused with "There is already a Safaridriver instance running"
-async function endSession(browser: Browser): Promise<void> {
+// _held is onScreen's, and only proves the call is inside it: safaridriver drives the one Safari
+export async function openSafari(_held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
+  return openWebDriver(bound, safariCapabilities(session));
+}
+
+// webdriver kills the session's safaridriver once the session is deleted, or the deleting failed, and does not wait for
+// its end, and the package it starts one by refuses a second while the first runs: the next case's session was refused
+// with "There is already a Safaridriver instance running"
+export async function endSession(browser: Browser): Promise<void> {
   const driver = browser.capabilities["wdio:driverPID"];
   // a session safaridriver no longer answers is no failure of its own: the case's failure names what ended it
   await browser.deleteSession().catch((error: unknown) => {
@@ -311,9 +329,9 @@ async function endSession(browser: Browser): Promise<void> {
   if (driver === undefined) {
     return;
   }
-  const signalled = performance.now();
+  const killed = performance.now();
   while (runs(driver)) {
-    if (performance.now() - signalled > driverEndBound) {
+    if (performance.now() - killed > driverEndBound) {
       console.error(
         `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after its session ended`,
       );
@@ -323,7 +341,7 @@ async function endSession(browser: Browser): Promise<void> {
   }
 }
 
-// ms given to a signalled safaridriver, which has nothing to do but close its port
+// ms given to a killed safaridriver, whose end is the system's to make
 const driverEndBound = 10_000;
 
 function runs(pid: number): boolean {
@@ -339,7 +357,7 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// WebdriverIO's words for a command given up at the bound tell to raise it, where the command is what to look into
+// webdriver's words for a command given up at the bound tell to raise it, where the command is what to look into
 function unanswered(message: string): string {
   return message.replace(
     /Request timed out! Consider increasing the "connectionRetryTimeout" option\. ?/,
@@ -406,34 +424,36 @@ export async function readEachCase(
 }
 
 export async function runSafari(held: HeldScreen, session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
+  return readLooks(async () => openSafari(held, session, commandBound), session.target, looks);
+}
+
+export async function readLooks(
+  open: () => Promise<Browser>,
+  target: Target,
+  looks: readonly PlannedLook[],
+): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
   const cases: CaseReading[] = [];
   const pages = await serve();
   for (const look of looks) {
     for (const testCase of look.cases) {
-      const selection = select(testCase, session.target);
+      const selection = select(testCase, target);
       if ("skip" in selection) {
         skip(tally, selection.skip);
         continue;
       }
-      const label = `[safari ${session.target}] ${look.part} ${testCase.name}`;
+      const label = `[safari ${target}] ${look.part} ${testCase.name}`;
       cases.push({
         label,
-        read: async (browser, step) =>
-          readCase(browser, pages, session.target, look, testCase, selection, tally, label, step),
+        read: async (browser, step) => readCase(browser, pages, target, look, testCase, selection, tally, label, step),
       });
     }
   }
   try {
-    await readEachCase(
-      async () => openSafari(held, session, commandBound),
-      sessionsOf(session.target),
-      cases,
-      (label, message) => {
-        tally.failed += 1;
-        tally.failures.push(`✘ ${label}`, message);
-      },
-    );
+    await readEachCase(open, sessionsOf(target), cases, (label, message) => {
+      tally.failed += 1;
+      tally.failures.push(`✘ ${label}`, message);
+    });
   } finally {
     await pages.close();
   }

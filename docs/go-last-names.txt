@@ -479,7 +479,6 @@ No
 Node
 None
 Not
-Nothing
 OKLab
 Oct
 On
@@ -606,6 +605,7 @@ Variant
 Vary
 VectorEffect
 WCAG
+WebDriver
 WebKit
 What
 Where
@@ -886,6 +886,7 @@ come
 comes
 command
 commandfor
+commands
 comment
 comments
 commit
@@ -1039,6 +1040,7 @@ drawing
 drawn
 draws
 drew
+driven
 drop
 dropped
 drops
@@ -1387,7 +1389,6 @@ layer
 layers
 layout
 lays
-lead
 least
 leave
 leaves
@@ -1546,7 +1547,6 @@ neutral
 never
 new
 newer
-newest
 newly
 news
 newsroom
@@ -1605,6 +1605,7 @@ osx
 other
 others
 otherwise
+ours
 out
 outline
 output
@@ -1793,7 +1794,6 @@ reported
 reports
 repository
 request
-require
 required
 requires
 rerun
@@ -2004,7 +2004,6 @@ stop
 stops
 store
 stored
-stream
 strict
 string
 strings
@@ -2261,6 +2260,7 @@ worker
 workers
 workflows
 working
+works
 worktree
 worktrees
 worst

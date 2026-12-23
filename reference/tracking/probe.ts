@@ -115,8 +115,9 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
       // a command is given up past the page's own longest wait, the 180 s its load is given, once
       const browser = await openSafari(held, target, { connectionRetryTimeout: 200_000, connectionRetryCount: 0 });
       try {
-        await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
-        await browser.url(page);
+        // implicit (left as it is), page load, script
+        await browser.setTimeouts(undefined, 180_000, 120_000);
+        await browser.navigateTo(page);
         const capabilities = browser.capabilities;
         const platform = "safari:platformVersion" in capabilities ? String(capabilities["safari:platformVersion"]) : "";
         const label =
