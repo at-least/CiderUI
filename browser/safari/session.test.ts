@@ -160,7 +160,8 @@ async function standInDriver(t: TestContext): Promise<StandIn> {
         return [`${method} ${command}`, null];
     }
   };
-  const server = createServer((request, response) => {
+  // no bound on a connection that asks nothing, as the stand-in's own does
+  const server = createServer({ headersTimeout: 0, requestTimeout: 0 }, (request, response) => {
     let body = "";
     request.on("data", (chunk: Buffer) => {
       body += chunk.toString();
@@ -207,21 +208,18 @@ async function standInDriver(t: TestContext): Promise<StandIn> {
     }
     server.closeAllConnections();
     server.close();
-    // one a failed test left would outlive the run
-    for (const pid of pids.filter(runs)) {
-      process.kill(pid, "SIGKILL");
-    }
   });
   const listening = server.address();
   assert.ok(
     listening !== null && typeof listening !== "string",
     `the stand-in driver listens at ${JSON.stringify(listening)}`,
   );
-  // in safaridriver's place: it listens at the --port=<port> it is started with and hands each byte to the server
+  // in safaridriver's place: it listens at the --port=<port> it is started with and hands each byte to the server, and one
+  // a failed test leaves ends with the server, by a connection of its own, where it would hold the test run open
   writeFileSync(
-    program,
-    `#!${process.execPath}
-const { connect, createServer } = require("node:net");
+    `${program}.cjs`,
+    `const { connect, createServer } = require("node:net");
+connect(${String(listening.port)}, "127.0.0.1").on("close", () => process.exit());
 createServer((from) => {
   const to = connect(${String(listening.port)}, "127.0.0.1");
   from.on("error", () => to.destroy());
@@ -230,6 +228,8 @@ createServer((from) => {
 }).listen(Number(process.argv[2].replace("--port=", "")));
 `,
   );
+  // by a shell that becomes node, as a first line of #! takes no path with a space, which a Mac's node can have
+  writeFileSync(program, `#!/bin/sh\nexec "${process.execPath}" "${program}.cjs" "$@"\n`);
   chmodSync(program, 0o755);
   const start = async (session: Session, timeout: number): Promise<Browser> => {
     ({ target } = session);
@@ -500,4 +500,61 @@ test("a command the driver never answers is given up after the bound, naming the
   assert.match(failures[0] ?? "", givenUp);
   assert.ok(took >= bound, `given up after ${String(Math.round(took))} ms, before the bound's ${String(bound)} ms`);
   assert.deepEqual(driver.log.slice(1), ["touch pointerDown", "end session"], "the unanswered command was sent again");
+});
+
+// given up long before a slow machine would open it: the bound is the unanswered session's alone
+const short = 400;
+const unopened = /\bno answer within 400 ms, tried once, when running ".*\/session" with method "POST"/;
+
+test("a session safaridriver never opens is given up after the bound, asked once, and its safaridriver ended before the next case's", async (t) => {
+  const driver = await standInDriver(t);
+  driver.state.stall = "new session";
+  const failures: string[] = [];
+  const read = async (): Promise<void> => Promise.resolve();
+  await readEachCase(
+    async () => driver.open({ target: "ios" }, driver.state.stall === undefined ? ample : short)(),
+    sessionsOf("ios"),
+    [
+      { label: "[safari ios] part first", read },
+      { label: "[safari ios] part second", read },
+    ],
+    (label, message) => {
+      failures.push(`${label}: ${message}`);
+      driver.state.stall = undefined;
+    },
+  );
+  assert.equal(failures.length, 1, failures.join("\n"));
+  assert.match(failures[0] ?? "", /^\[safari ios\] part first: opening its session: /);
+  assert.match(failures[0] ?? "", unopened);
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/ \{.*/, "")),
+    ["new session", "new session", "end session"],
+    "the first case's session was asked for again, or the second's was not opened",
+  );
+});
+
+test("the Mac's one session never opened ends the run with the bound and the command, no case read", async (t) => {
+  const driver = await standInDriver(t);
+  driver.state.stall = "new session";
+  const said: string[] = [];
+  await assert.rejects(
+    readEachCase(
+      driver.open({ target: "mac" }, short),
+      sessionsOf("mac"),
+      [
+        {
+          label: "[safari mac] part case",
+          read: async () => {
+            said.push("read");
+            return Promise.resolve();
+          },
+        },
+      ],
+      (label) => {
+        said.push(label);
+      },
+    ),
+    unopened,
+  );
+  assert.deepEqual([said, driver.log.length], [[], 1]);
 });

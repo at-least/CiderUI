@@ -1,5 +1,7 @@
 // decision 102
 
+import { ChildProcess } from "node:child_process";
+import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
@@ -295,7 +297,31 @@ export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, conn
 // WebDriver's own 30 s, before commandBound, and a page's load, whose own is 300 s, is given up at commandBound first.
 // logLevel is that of webdriver's own lines: each safaridriver started is still said, with the time it took.
 export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
-  return WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
+  // webdriver names a session's safaridriver once the session is made: where it is not, the one it started would run on,
+  // each later session be refused for it and Safari be left to it, so node says which it was, and it is ended here
+  const started: ChildProcess[] = [];
+  const keep = (message: unknown): void => {
+    if (typeof message === "object" && message !== null && "process" in message) {
+      if (message.process instanceof ChildProcess) {
+        started.push(message.process);
+      }
+    }
+  };
+  subscribe("child_process", keep);
+  try {
+    return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
+  } catch (error) {
+    for (const { pid } of started) {
+      if (pid !== undefined && runs(pid)) {
+        process.kill(pid, "SIGKILL");
+        await driverEnd(pid);
+      }
+    }
+    // said here for the Mac's one session and the two probes', whose failure to open is no case's
+    throw new Error(unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`), { cause: error });
+  } finally {
+    unsubscribe("child_process", keep);
+  }
 }
 
 export function safariCapabilities(session: Session): Browser["capabilities"] {
@@ -326,14 +352,18 @@ export async function endSession(browser: Browser): Promise<void> {
   await browser.deleteSession().catch((error: unknown) => {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
-  if (driver === undefined) {
-    return;
+  if (driver !== undefined) {
+    await driverEnd(driver);
   }
+}
+
+// until a killed safaridriver has ended
+async function driverEnd(driver: number): Promise<void> {
   const killed = performance.now();
   while (runs(driver)) {
     if (performance.now() - killed > driverEndBound) {
       console.error(
-        `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after its session ended`,
+        `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
       );
       return;
     }
@@ -358,10 +388,10 @@ function messageOf(error: unknown): string {
 }
 
 // webdriver's words for a command given up at the bound tell to raise it, where the command is what to look into
-function unanswered(message: string): string {
+function unanswered(message: string, bound: string): string {
   return message.replace(
     /Request timed out! Consider increasing the "connectionRetryTimeout" option\. ?/,
-    "no answer within the run's commandBound (browser/safari/safari.ts), tried once, ",
+    `no answer within ${bound}, tried once, `,
   );
 }
 
@@ -391,7 +421,11 @@ export async function readEachCase(
   cases: readonly CaseReading[],
   failed: (label: string, message: string) => void,
 ): Promise<void> {
-  const shared = sessions === "one for all" && cases.length > 0 ? await open() : undefined;
+  let shared: Browser | undefined;
+  if (sessions === "one for all" && cases.length > 0) {
+    console.error("safari: opening the one session of every case");
+    shared = await open();
+  }
   try {
     for (const { label, read } of cases) {
       let at = "";
@@ -409,7 +443,7 @@ export async function readEachCase(
         }
         await read(browser, step);
       } catch (error) {
-        failed(label, `${at}: ${unanswered(messageOf(error))}`);
+        failed(label, `${at}: ${unanswered(messageOf(error), "the run's commandBound (browser/safari/safari.ts)")}`);
       } finally {
         if (own !== undefined) {
           await endSession(own);
