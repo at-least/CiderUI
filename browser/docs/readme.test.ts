@@ -101,6 +101,11 @@ test("each version README names is the one the repository takes", () => {
       from: "Package.swift",
       at: /swift-tools-version: ([\d.]+)/,
     },
+    {
+      inReadme: /typed-html\.git`, at ([\d.]+) or a later patch of it/,
+      from: "Package.swift",
+      at: /typed-html\.git", \.upToNextMinor\(from: "([\d.]+)"\)/,
+    },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"tailwindcss": "([\d.]+)"/ },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"@tailwindcss\/cli": "([\d.]+)"/ },
     { inReadme: /\(([\d.]+) or later\) in the same look/, from: "zola/theme.toml", at: /^min_version = "([\d.]+)"$/m },
