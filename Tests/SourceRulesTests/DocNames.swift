@@ -7,17 +7,33 @@ struct SwiftNames {
   var words: Set<String> = []
   var types: Set<String> = []
   var signatures: [String: [[String]]] = [:]
+  /// By a type's path: what its body, and each extension of it, declares by a name. A type of another's sources that is
+  /// extended here is among them, and is not in `declared`.
+  private var members: [String: Set<String>] = [:]
+  /// By a type's path: what it, and each extension of it, is declared to be (its protocols, a class, a raw type).
+  private var inherited: [String: Set<String>] = [:]
+  private var declared: Set<String> = []
 
   init(sources: [String]) {
     for source in sources {
       let tokens = lex(source)
       var scopes: [String] = []
       var pendingType: String?
+      // whether each open brace is a type's own, whose declarations are its members, and not a function's
+      var typeBodies: [Bool] = []
       for (index, token) in tokens.enumerated() {
         if token.kind == .word { words.insert(token.text) }
         let owner = scopes.last ?? ""
+        if typeBodies.last == true {
+          members[owner, default: []].formUnion(memberNames(at: index, in: tokens))
+        }
         switch token.code {
         case "struct", "enum", "class", "protocol", "actor", "extension":
+          // `.class` is a member, and `class func` a method of the type
+          guard index == 0 || ![".", "?."].contains(tokens[index - 1].code),
+            index + 1 < tokens.count,
+            !["func", "var", "let", "subscript"].contains(tokens[index + 1].code)
+          else { continue }
           var next = index + 1
           var path: [String] = []
           while next < tokens.count, tokens[next].kind == .word {
@@ -30,12 +46,18 @@ struct SwiftNames {
             pendingType = ((isExtension || owner.isEmpty ? [] : [owner]) + path).joined(
               separator: ".")
             types.insert(name)
+            if let type = pendingType {
+              if !isExtension { declared.insert(type) }
+              inherited[type, default: []].formUnion(inheritedNames(after: next, in: tokens))
+            }
           }
         case "{":
           scopes.append(pendingType ?? owner)
+          typeBodies.append(pendingType != nil)
           pendingType = nil
         case "}":
           _ = scopes.popLast()
+          _ = typeBodies.popLast()
         case "func", "case":
           guard token.kind == .word, index + 2 < tokens.count, tokens[index + 1].kind == .word,
             !["let", "var"].contains(tokens[index + 1].code)
@@ -53,6 +75,115 @@ struct SwiftNames {
         }
       }
     }
+  }
+
+  /// These names and the others, a type of both having the members of both.
+  func merged(with other: SwiftNames) -> SwiftNames {
+    var merged = self
+    merged.words.formUnion(other.words)
+    merged.declared.formUnion(other.declared)
+    merged.members.merge(other.members) { $0.union($1) }
+    merged.inherited.merge(other.inherited) { $0.union($1) }
+    return merged
+  }
+
+  /// The first name of a dotted path that the type before it is known not to have, with that type; nil where each is a
+  /// member, or where that is not known: the path begins at a value or at a type these sources do not declare, goes on
+  /// from a value, or the type is one of a protocol or a class that neither they nor `standardMembers` hold.
+  func absentMember(of path: [String]) -> (type: String, member: String)? {
+    guard let head = path.first else { return nil }
+    var types = declaredPaths(of: head)
+    guard !types.isEmpty else { return nil }
+    for (place, member) in path.enumerated().dropFirst() {
+      let lineages = types.map(lineage)
+      let nested = lineages.flatMap(\.types).map { "\($0).\(member)" }.filter(declared.contains)
+      if nested.isEmpty {
+        let isKnown = lineages.allSatisfy(\.isKnown)
+        let isMember = lineages.contains { $0.members.contains(member) }
+        return isKnown && !isMember ? (path[..<place].joined(separator: "."), member) : nil
+      }
+      types = nested
+    }
+    return nil
+  }
+
+  private func declaredPaths(of name: String) -> [String] {
+    declared.filter { $0 == name || $0.hasSuffix(".\(name)") }
+  }
+
+  /// The type with each it inherits from, the members of all of them, and whether they are all known.
+  private func lineage(of type: String) -> (types: [String], members: Set<String>, isKnown: Bool) {
+    var types = [type]
+    var members: Set<String> = ["init", "self"]
+    var isKnown = true
+    var read = 0
+    while read < types.count {
+      members.formUnion(self.members[types[read]] ?? [])
+      for name in inherited[types[read]] ?? [] {
+        let paths = declaredPaths(of: name)
+        if paths.isEmpty {
+          // an extension of it here, and what the standard library gives
+          members.formUnion(self.members[name] ?? [])
+          if let given = standardMembers[name] { members.formUnion(given) } else { isKnown = false }
+        }
+        types += paths.filter { !types.contains($0) }
+      }
+      read += 1
+    }
+    return (types, members, isKnown)
+  }
+
+  /// What the declaration whose keyword stands at `index` names: `let a = 1, b = 2` and `case a(Int), b` two.
+  private func memberNames(at index: Int, in tokens: [Token]) -> [String] {
+    guard index + 1 < tokens.count, index == 0 || ![".", "?."].contains(tokens[index - 1].code)
+    else { return [] }
+    let keyword = tokens[index].code
+    let plain: Set<String> = [
+      "func", "struct", "enum", "class", "protocol", "actor", "typealias", "associatedtype",
+    ]
+    if plain.contains(keyword) { return [bareName(tokens[index + 1])] }
+    guard ["let", "var", "case"].contains(keyword) else { return [] }
+    var names = [bareName(tokens[index + 1])]
+    var depth = 0
+    for next in (index + 2)..<max(index + 2, tokens.count) {
+      let code = tokens[next].code
+      if depth == 0, tokens[next].line > tokens[next - 1].line, tokens[next - 1].code != "," {
+        break
+      }
+      if ["(", "[", "{"].contains(code) { depth += 1 }
+      if [")", "]", "}"].contains(code) { depth -= 1 }
+      if depth < 0 { break }
+      if depth == 0, code == ",", next + 1 < tokens.count, tokens[next + 1].kind == .word {
+        names.append(bareName(tokens[next + 1]))
+      }
+    }
+    return names
+  }
+
+  private func bareName(_ token: Token) -> String {
+    token.code.replacing("`", with: "")
+  }
+
+  /// The last name of each type between the colon after a type's name (`name` its place) and its brace or its `where`.
+  /// A generic argument's name is among them, which can only leave more unknown.
+  private func inheritedNames(after name: Int, in tokens: [Token]) -> Set<String> {
+    var index = name + 1
+    if index < tokens.count, tokens[index].code.hasPrefix("<") {
+      var depth = 0
+      while index < tokens.count {
+        let code = tokens[index].code
+        if code != "->" { depth += code.count { $0 == "<" } - code.count { $0 == ">" } }
+        index += 1
+        if depth <= 0 { break }
+      }
+    }
+    guard index < tokens.count, tokens[index].code == ":" else { return [] }
+    let clause = tokens[(index + 1)...].prefix { !["{", "where"].contains($0.code) }
+    return Set(
+      clause.indices.filter { place in
+        tokens[place].kind == .word && !tokens[place].code.hasPrefix("@")
+          && tokens[place - 1].code != "~" && tokens[place + 1].code != "."
+      }.map { tokens[$0].code })
   }
 
   private func path(of name: String, in owner: String) -> String {
@@ -95,6 +226,15 @@ struct SwiftNames {
     return labels.filter { $0 != "fileID" && $0 != "line" }
   }
 
+  /// Whether a protocol or a class of the type that the path names the member of declares it with the labels.
+  func inherits(_ path: [String], labels: [String]) -> Bool {
+    guard let member = path.last else { return false }
+    return declaredPaths(of: path.dropLast().joined(separator: ".")).flatMap {
+      lineage(of: $0).types
+    }
+    .contains { declares("\($0).\(member)", labels: labels) }
+  }
+
   func declares(_ path: String, labels: [String]) -> Bool {
     let declared = signatures.filter { $0.key == path || $0.key.hasSuffix(".\(path)") }
       .flatMap(\.value)
@@ -110,7 +250,7 @@ struct SwiftNames {
 }
 
 /// `history` where the span's clause says that its names are gone, so one the kit refuses may stand there. A decision
-/// marked withdrawn is kept whole, and its spans are not read at all.
+/// marked withdrawn is kept whole, and its spans are not read at all, a table's in it neither.
 enum Citing: Equatable {
   case live
   case history
@@ -119,9 +259,11 @@ enum Citing: Equatable {
 struct StaleName: Equatable, CustomStringConvertible {
   let line: Int
   let span: String
+  /// Where each word of the span is one the code has, and one is not a member of the type before it.
+  var absent = ""
 
   var description: String {
-    "\(line): `\(span)`"
+    "\(line): `\(span)`\(absent)"
   }
 }
 
@@ -164,7 +306,7 @@ func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing
     }
     endParagraph()
     // a table's row is no sentence: no word of it says that a name is gone
-    spans += codeSpansOf(Array(text)).map { (offset + 1, $0.span, .live) }
+    if !withdrawn { spans += codeSpansOf(Array(text)).map { (offset + 1, $0.span, .live) } }
   }
   endParagraph()
   return spans
@@ -261,6 +403,20 @@ private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: 
 
 let standardLibrary: Set<String> = ["fatalError"]
 
+/// The members a type has by a protocol or a raw type of the standard library's, for those the kit's and TypedHTML's
+/// types are declared to be. A type of one that is not here is not known whole, so no member of it is refused.
+private let standardMembers: [String: Set<String>] = [
+  "Sendable": [], "Equatable": [], "Comparable": [], "Error": ["localizedDescription"],
+  "Hashable": ["hash", "hashValue"], "CaseIterable": ["AllCases", "allCases"],
+  "CustomStringConvertible": ["description"], "String": ["RawValue", "rawValue"],
+  "Decodable": [], "ExpressibleByArrayLiteral": ["ArrayLiteralElement"],
+  "ExpressibleByBooleanLiteral": ["BooleanLiteralType"],
+  "ExpressibleByFloatLiteral": ["FloatLiteralType"],
+  "ExpressibleByIntegerLiteral": ["IntegerLiteralType"],
+  "ExpressibleByStringLiteral": ["StringLiteralType"],
+  "ExpressibleByStringInterpolation": ["StringInterpolation", "StringLiteralType"],
+]
+
 /// A span ending in one of these is a path, which browser/docs/pointers.test.ts holds.
 private let pathExtensions: Set<String> = [
   "css", "go", "html", "js", "json", "md", "mjs", "sh", "swift", "toml", "ts", "txt", "yml",
@@ -269,6 +425,8 @@ private let pathExtensions: Set<String> = [
 struct OtherNames {
   var typeScriptWords: Set<String>
   var typeScriptDeclared: Set<String>
+  /// Each dotted name that is the whole of a string: a probe's name for a place on a page (`tab.button`).
+  var typeScriptStrings: Set<String>
   var stylesheets: Set<String>
   var rootFiles: Set<String>
   /// What each set declares to refuse, cited in a clause that says it is gone or unavailable.
@@ -277,6 +435,7 @@ struct OtherNames {
 
 func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [StaleName] {
   var stale: [StaleName] = []
+  let withRefused = swift.merged(with: other.refused)
   let namePattern =
     #/^(\.?)([A-Za-z_][A-Za-z0-9_]*)(?:<[A-Za-z, ]*>)?((?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(([^()]*)\))?\??$/#
   for (line, span, citing) in codeSpans(in: markdown) {
@@ -312,13 +471,14 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     {
       continue
     }
-    let found: (String) -> Bool =
-      switch citing {
-      case .live: { swift.words.contains($0) }
-      case .history: { swift.words.contains($0) || other.refused.words.contains($0) }
-      }
-    if !names.allSatisfy(found) {
+    if other.typeScriptStrings.contains(span) { continue }
+    let cited = citing == .live ? swift : withRefused
+    if !names.allSatisfy(cited.words.contains) {
       stale.append(StaleName(line: line, span: span))
+      continue
+    }
+    if !leadingDot, let (type, member) = cited.absentMember(of: names) {
+      stale.append(StaleName(line: line, span: span, absent: ": \(type) has no \(member)"))
       continue
     }
     guard let arguments, isLabels,
@@ -331,7 +491,7 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     let owner = callee.first?.isUppercase == true ? callee : names.dropLast().last
     if let owner, !swift.types.contains(owner) { continue }
     if owner == nil, standardLibrary.contains(callee) { continue }
-    if swift.declares(path, labels: labels) { continue }
+    if swift.declares(path, labels: labels) || swift.inherits(names, labels: labels) { continue }
     if citing == .history, other.refused.declares(path, labels: labels) { continue }
     stale.append(StaleName(line: line, span: span))
   }

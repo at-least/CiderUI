@@ -36,6 +36,12 @@ private func readOtherNames() throws -> OtherNames {
         )
         .map { String($0.output.1) }
       }),
+    typeScriptStrings: Set(
+      typeScript.flatMap {
+        $0.matches(of: #/(["'`])([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\1/#).map {
+          String($0.output.2)
+        }
+      }),
     stylesheets: Set(
       stylesheets.flatMap {
         $0.matches(of: #/[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*)*/#).map {
@@ -61,7 +67,7 @@ func everyNameADocumentCitesExists(document: String) throws {
   #expect(
     stale.map(\.description) == [],
     """
-    \(document) cites names the code lacks: write each as the code has it. A name that is gone stays in backquotes only \
+    \(document) cites names the code lacks: write each as the code has it, a member after the type that declares it. A name that is gone stays in backquotes only \
     where a set's Refusals.swift refuses it and its clause says withdrawn, gone or unavailable; any other is taken out
     """
   )
@@ -128,6 +134,7 @@ func everyNameADocumentCitesExists(document: String) throws {
     """
   let other = OtherNames(
     typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
+    typeScriptStrings: [],
     stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
     refused: SwiftNames(sources: [
       """
@@ -151,6 +158,103 @@ func everyNameADocumentCitesExists(document: String) throws {
       "31: `Pill`",
       "32: `Pill`", "32: `PillButton(words:)`",
     ])
+}
+
+private let noOtherNames = OtherNames(
+  typeScriptWords: [], typeScriptDeclared: [], typeScriptStrings: [], stylesheets: [],
+  rootFiles: [],
+  refused: SwiftNames(sources: []))
+
+private let memberSources = [
+  #"""
+  public protocol Node {}
+  extension Node {
+    public func render() {}
+  }
+  public protocol FlowPart: Node, Sendable {
+    associatedtype Content
+    var content: Content { get }
+  }
+  public struct Chart: FlowPart {
+    public var content: [Int] {
+      let peak = 1
+      return [peak]
+    }
+    let start = 0, end: Int = 1
+    public struct Bar: Hashable { let `class`: Class }
+    public enum Scale: String, CaseIterable, ~Copyable {
+      case linear, none
+      case log(base: Int)
+      static let usual = Scale.linear
+      func label() { switch self { case .other: fatalError() } }
+    }
+  }
+  extension Chart.Bar { public func drawn() {} }
+  extension String { func trimmed() {} }
+  struct List<Row: Sendable>: Sequence { let rows: [Row] }
+  enum Sheet { static let path = "servedFiles" }
+  func servedFiles(other: Int, allCases: Int, chart: Chart) { chart.content.class.Bar }
+  """#
+]
+
+@Test(arguments: [
+  ("Chart.servedFiles", "Chart has no servedFiles"), ("Chart.peak", "Chart has no peak"),
+  ("Chart.usual", "Chart has no usual"), ("Chart.allCases", "Chart has no allCases"),
+  ("Bar.rows", "Bar has no rows"), ("Chart.Bar.content", "Chart.Bar has no content"),
+  ("Chart.Scale.other", "Chart.Scale has no other"), ("Sheet.start", "Sheet has no start"),
+  ("Chart.Sheet", "Chart has no Sheet"), ("Chart.trimmed()", "Chart has no trimmed"),
+  ("Chart.render.servedFiles", nil),
+])
+func aMemberOfAnotherTypeIsFound(span: String, absent: String?) {
+  let stale = staleNames(
+    in: "Cites `\(span)`.", swift: SwiftNames(sources: memberSources), other: noOtherNames)
+  #expect(stale.map(\.description) == (absent.map { ["1: `\(span)`: \($0)"] } ?? []))
+}
+
+/// Of the type's own, of an extension, a case, a nested type, a static one, a protocol's and one the standard library
+/// gives; then what the check cannot know: a type of an unread protocol, one that is only extended here, and a value.
+@Test(arguments: [
+  "Chart.content", "Chart.start", "Chart.end", "Chart.Bar.drawn()", "Chart.Bar.class",
+  "Chart.Scale.log(base:)", "Scale.none", "Chart.Scale.usual", "Chart.render()", "Chart.Content",
+  "Chart.Scale.allCases", "Chart.Scale.linear.label()", "List.servedFiles", "String.path",
+  "chart.servedFiles", ".servedFiles",
+])
+func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
+  let stale = staleNames(
+    in: "Cites `\(span)`.", swift: SwiftNames(sources: memberSources), other: noOtherNames)
+  #expect(stale.map(\.description) == [])
+}
+
+@Test func aDottedNameThatIsAWholeStringOfTheTypeScriptIsOneTheCodeHas() {
+  var other = noOtherNames
+  other.typeScriptStrings = ["tile.link"]
+  let stale = staleNames(
+    in: "Cites `tile.link`, `tile.button`.", swift: SwiftNames(sources: memberSources), other: other
+  )
+  #expect(stale.map(\.description) == ["1: `tile.button`"])
+}
+
+@Test func aMemberTheKitRefusesIsCitedOnlyWhereItsClauseSaysItIsGone() {
+  var other = noOtherNames
+  other.refused = SwiftNames(sources: ["extension Chart {\n  typealias path = Int\n}"])
+  let stale = staleNames(
+    in: "Cites `Chart.path`. The unavailable `Chart.path` and `Chart.start`; gone: `Chart.rows`.",
+    swift: SwiftNames(sources: memberSources), other: other)
+  #expect(
+    stale.map(\.description) == [
+      "1: `Chart.path`: Chart has no path", "1: `Chart.rows`: Chart has no rows",
+    ])
+}
+
+@Test func aTablesRowInAWithdrawnDecisionIsNotRead() {
+  let document = """
+    1. **Withdrawn by decision 2**: `NoSuchThing`.
+    | `NoSuchThing` |
+    2. **Live**:
+    | `NoSuchPart` |
+    """
+  let stale = staleNames(in: document, swift: SwiftNames(sources: []), other: noOtherNames)
+  #expect(stale.map(\.description) == ["4: `NoSuchPart`"])
 }
 
 func publicTypes(in source: String) -> [String] {
@@ -201,10 +305,7 @@ func publicTypes(in source: String) -> [String] {
 ])
 func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   let swift = SwiftNames(sources: ["public struct PillButton {\n  public init(label: Words) {}\n}"])
-  let other = OtherNames(
-    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [],
-    refused: SwiftNames(sources: []))
-  #expect(staleNames(in: document, swift: swift, other: other).map(\.description) == stale)
+  #expect(staleNames(in: document, swift: swift, other: noOtherNames).map(\.description) == stale)
 }
 
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
