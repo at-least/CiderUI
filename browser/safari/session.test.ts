@@ -601,13 +601,11 @@ test("the Mac's one session never opened ends the run with the bound and the com
   assert.deepEqual([said, driver.log.length], [[], 1]);
 });
 
-// a program in safaridriver's place that never listens: `script`, or none there where it is undefined
-function notListening(t: TestContext, script: string | undefined): string {
+// the path of a program of this script, to start in safaridriver's place
+function safaridriverProgram(t: TestContext, script: string): string {
   const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
-  if (script !== undefined) {
-    writeFileSync(program, script);
-    chmodSync(program, 0o755);
-  }
+  writeFileSync(program, script);
+  chmodSync(program, 0o755);
   return program;
 }
 
@@ -648,7 +646,7 @@ const unconnected = `Unable to connect to "http://localhost:<port>/", make sure 
 It seems like the service failed to start or is rejecting any connections.`;
 
 test("a safaridriver that ended before its session was asked for is not killed by its number, which may be another program's", async (t) => {
-  const program = notListening(t, "#!/bin/sh\nexit 3\n");
+  const program = safaridriverProgram(t, "#!/bin/sh\nexit 3\n");
   // its number is given anew: a program of that number runs until it is killed
   const killed: number[] = [];
   const kill = t.mock.method(process, "kill", (of: number, signal?: NodeJS.Signals | number) => {
@@ -666,17 +664,17 @@ test("a safaridriver that ended before its session was asked for is not killed b
 });
 
 test("a safaridriver that ended by itself before its session opened is said to have, with its exit status", async (t) => {
-  const { thrown } = await unopenedOn(t, notListening(t, "#!/bin/sh\nexit 3\n"));
+  const { thrown } = await unopenedOn(t, safaridriverProgram(t, "#!/bin/sh\nexit 3\n"));
   assert.equal(thrown, `${unconnected}\nIts safaridriver had ended by itself, with exit status 3.`);
 });
 
 test("a safaridriver that a signal ended before its session opened is said to have ended, with the signal", async (t) => {
-  const { thrown } = await unopenedOn(t, notListening(t, "#!/bin/sh\nkill -TERM $$\n"));
+  const { thrown } = await unopenedOn(t, safaridriverProgram(t, "#!/bin/sh\nkill -TERM $$\n"));
   assert.equal(thrown, `${unconnected}\nIts safaridriver had ended by itself, with the signal SIGTERM.`);
 });
 
 test("a safaridriver that is not there is said not to have started, with its path and the reason, and no exit status", async (t) => {
-  const program = notListening(t, undefined);
+  const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "not-there");
   const { thrown } = await unopenedOn(t, program);
   assert.equal(
     thrown,
@@ -686,16 +684,14 @@ test("a safaridriver that is not there is said not to have started, with its pat
 
 test("a session's start and end write nothing to stdout, which is a program's result alone, and what safaridriver writes to its stderr is seen on stderr", async (t) => {
   const driver = await standInDriver(t);
-  const program = join(scratchDirectory(t, "ciderui-safaridriver-"), "safaridriver");
-  writeFileSync(
-    program,
+  const program = safaridriverProgram(
+    t,
     `#!/bin/sh
 echo "a line of its stdout"
 echo "a line of its stderr" >&2
 exec "${driver.program}" "$@"
 `,
   );
-  chmodSync(program, 0o755);
   // a process of its own, whose streams hold what a program that reads Safari would print
   const run = spawn(
     process.execPath,
