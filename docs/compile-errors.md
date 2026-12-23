@@ -112,7 +112,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-number-autocomplete-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleField.Autocomplete' | no → yes |
 | console-field-number-half-open | no exact matches in call to static method 'number' | no → yes |
 | console-field-number-min | no exact matches in call to static method 'number' | no → yes |
-| console-field-number-pattern | same | yes → yes |
+| console-field-number-pattern | extra argument 'pattern' in call | yes → yes |
+| console-field-number-pattern-without-bounds | extraneous argument label 'pattern:' in call | no → yes |
 | console-field-pattern | extra argument 'pattern' in call | no → yes |
 | console-field-without-control | missing argument for parameter 'control' in call | no → yes |
 | console-field-without-label | same | yes → yes |
