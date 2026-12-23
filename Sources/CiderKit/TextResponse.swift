@@ -18,8 +18,10 @@ package func textResponse(
 /// Any client writes the header, so it is compared by bytes: Swift compares and hashes a String in one Unicode form,
 /// which takes the square of the length of a run of combining marks that do not stand in Unicode's order.
 func acceptsGzip(_ acceptEncoding: String?) -> Bool {
+  let capitals = UInt8(ascii: "A")...UInt8(ascii: "Z")
+  let header = (acceptEncoding ?? "").utf8.map { capitals.contains($0) ? $0 + 32 : $0 }
   var taken: [String: Bool] = [:]
-  for item in (acceptEncoding ?? "").map(lowercasedByte).split(separator: UInt8(ascii: ",")) {
+  for item in header.split(separator: UInt8(ascii: ",")) {
     let parts = item.split(separator: UInt8(ascii: ";"), omittingEmptySubsequences: false)
       .map(trimmed)
     guard let coding = ["gzip", "x-gzip", "*"].first(where: { parts[0].elementsEqual($0.utf8) })
@@ -34,15 +36,6 @@ func acceptsGzip(_ acceptEncoding: String?) -> Bool {
   }
   if taken["gzip"] == nil && taken["x-gzip"] == nil { return taken["*"] ?? false }
   return taken["gzip"] == true || taken["x-gzip"] == true
-}
-
-/// A character of one byte as that byte, an ASCII capital as its small letter; any other as a byte UTF-8 never has, so
-/// a comma with a combining mark on it is no comma. The Greek question mark is Unicode's other spelling of a semicolon.
-private func lowercasedByte(_ character: Character) -> UInt8 {
-  guard let byte = character.utf8.first, character.utf8.count == 1 else {
-    return character.utf8.elementsEqual("\u{37E}".utf8) ? UInt8(ascii: ";") : 0xFF
-  }
-  return (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte) ? byte + 32 : byte
 }
 
 private func trimmed(_ text: ArraySlice<UInt8>) -> ArraySlice<UInt8> {

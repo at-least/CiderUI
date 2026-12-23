@@ -61,7 +61,7 @@ private let plainHeaders = [
   [
     "gzip", "gzip, br", "br, gzip", "GZip", " gzip ", "br ,\tgzip ; q=0.5", "gzip;q=0.5",
     "gzip;q=0.001", "gzip;q=1", "gzip;q=1.000", "gzip;Q=1", "x-gzip", "*", "*;q=0.1",
-    "gzip, *;q=0", "identity;q=0, gzip", "gzip\u{37E}q=1", "gzip;q=0, x-gzip",
+    "gzip, *;q=0", "identity;q=0, gzip", "gzip,\u{301}", "gzip;q=0, x-gzip",
     "deflate, gzip;q=1.0, *;q=0.5",
     "x-gzip, gzip;q=0", "gzip;level=9",
   ])
@@ -80,7 +80,7 @@ func aRequestThatTakesGzipIsSentTheGzipAndToldSo(_ sheet: Sheet, acceptEncoding:
     "gzip;q=2", "gzip;q=0.5000", "gzip;q", "gzipped", "not-gzip", "br;q=1, gzip;q=0",
     "gzip;q=1.5", "gzip;q=2.5", "gzip;q=.5", "gzip;q=0.5a", "gzip;q=0.\u{665}", "gzip;q=1.0.0",
     "gzip;q = 0", "gzip;level=1;q=0", "*, *;q=0", "*;q=0, *", "gzip, gzip;q=0",
-    "gzip;q=0, gzip", "gzip,\u{301}", "gzi\u{301}p", "gzip;q=1\u{301}",
+    "gzip;q=0, gzip", "gzip\u{37E}q=1", "gzi\u{301}p", "gzip;q=1\u{301}",
   ])
 func aRequestThatTakesNoGzipIsSentThePlainText(_ sheet: Sheet, acceptEncoding: String?) throws {
   let response = try sheet.response(acceptEncoding: acceptEncoding)
@@ -90,7 +90,7 @@ func aRequestThatTakesNoGzipIsSentThePlainText(_ sheet: Sheet, acceptEncoding: S
 }
 
 /// Any client writes the header: compared as Strings, which Swift first brings to one Unicode form, 64 kB of marks of two
-/// combining classes in turn took over a second, and four times that at twice the length. By bytes it takes about 2 ms;
+/// combining classes in turn took over a second, and four times that at twice the length. By bytes it takes a few ms;
 /// the bound is on the fastest of three, as the machine may be busy.
 @Test func aLongRunOfCombiningMarksInAcceptEncodingCostsNoSecond() throws {
   let marks = String(repeating: "\u{301}\u{316}", count: 16 * 1024)
