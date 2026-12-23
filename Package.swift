@@ -16,7 +16,7 @@ let sourceRules: Target.Dependency = .product(name: "SourceRules", package: "typ
 let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "typed-html")]
 
 let package = Package(
-  name: "ciderui",
+  name: "cider-ui",
   // The standard's floor (OneGate's: Mutex is from macOS 15 on); a site's is no lower.
   platforms: [.macOS(.v15)],
   products: [

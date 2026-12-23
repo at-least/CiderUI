@@ -7,6 +7,15 @@ import { git } from "../../scripts/pw.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 
+const read = (path: string): string => readFileSync(join(root, path), "utf8");
+
+// the name SwiftPM knows the first package by that the file takes by an address: the address's last part
+function nameIn(path: string): string {
+  const url = read(path).match(/\.package\(url: "([^"]+)"/)?.[1];
+  assert.ok(url !== undefined, `${path} holds no \`.package(url: "…"\``);
+  return posix.basename(url, ".git");
+}
+
 test("README's own utilities build a site's classes on the kit's theme", (context) => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const entry = readme.split("```css\n")[1]?.split("```")[0];
@@ -44,12 +53,6 @@ test("README's own utilities build a site's classes on the kit's theme", (contex
 });
 
 test("each package: a document shows a site, and each checkout's folder, is the last part of an address", () => {
-  const read = (path: string): string => readFileSync(join(root, path), "utf8");
-  const nameIn = (path: string): string => {
-    const url = read(path).match(/\.package\(url: "([^"]+)"/)?.[1];
-    assert.ok(url !== undefined, `${path} holds no \`.package(url: "…"\``);
-    return posix.basename(url, ".git");
-  };
   const kit = nameIn("README.md");
   const typedHTML = nameIn("Package.swift");
   const wrong = ["README.md", "DESIGN.md"].flatMap((path) => {
@@ -66,6 +69,20 @@ test("each package: a document shows a site, and each checkout's folder, is the 
       );
   });
   assert.deepEqual(wrong, []);
+});
+
+test("Package.swift's name is the last part of the kit's address, the package: a site writes", () => {
+  const name = read("Package.swift").match(/^let package = Package\(\n {2}name: "([^"]+)"/m)?.[1];
+  assert.ok(
+    name !== undefined,
+    'Package.swift holds no `let package = Package(` with its `name: "…"` on the next line',
+  );
+  const known = nameIn("README.md");
+  assert.equal(
+    name,
+    known,
+    `Package.swift's \`name: "${name}"\` is not the name SwiftPM takes from the address in README.md, and a site that copies it into a \`package:\` is refused: write name: "${known}"`,
+  );
 });
 
 test("README's package line names the newest tag, so a site copying it gets the kit as it is", () => {
@@ -96,7 +113,6 @@ test("README's package line names the newest tag, so a site copying it gets the 
 });
 
 test("each version README names is the one the repository takes", () => {
-  const read = (path: string): string => readFileSync(join(root, path), "utf8");
   const readme = read("README.md");
   const versions = [
     {
