@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  aheadOfHead,
   type Commit,
   commitsIn,
   keptHolds,
@@ -11,6 +12,7 @@ import {
   said,
   tally,
   uncommitted,
+  type Verdict,
   verdict,
 } from "./verdict.ts";
 
@@ -19,14 +21,21 @@ const message = (pictures: string): string =>
 
 const commit = (id: string, pictures: string): Commit => ({ id, message: message(pictures) });
 
-const wrongOf = (changed: ReadonlySet<string>, ...lines: readonly string[]): string =>
+const btn390 = pictureName("btn", "default", 390);
+const btn900 = pictureName("btn", "default", 900);
+const pill390 = pictureName("pill", "default", 390);
+
+const judged = (changed: ReadonlySet<string>, ...lines: readonly string[]): Verdict =>
   verdict(
     changed,
     lines.map((pictures, i) => commit(`c${String(i + 1)}`, pictures)),
-  ).wrong;
+    new Set([btn390, btn900, pill390]),
+  );
 
-const btn390 = pictureName("btn", "default", 390);
-const btn900 = pictureName("btn", "default", 900);
+const wrongOf = (changed: ReadonlySet<string>, ...lines: readonly string[]): string => judged(changed, ...lines).wrong;
+
+const unchangedIs = (picture: string, id: string): string =>
+  `${picture} is named by ${id} and HEAD draws it as the base does: take it out of that commit's Pictures-changed: line, or, where a later commit draws it as it was, name it in that later commit's line too`;
 
 test("the pictures named are every Pictures-changed: line's, none naming none, and no line naming nothing", () => {
   assert.deepEqual(named(message(`Pictures-changed: ${btn390}, ${btn900}`)), new Set([btn390, btn900]));
@@ -39,14 +48,14 @@ test("the pictures named are every Pictures-changed: line's, none naming none, a
   assert.equal(named(message("")), undefined);
 });
 
-test("a commit passes naming exactly the pictures changed, and fails naming one too many, one too few or no line", () => {
+test("a branch of one commit is told in the words of any other, and one that names nothing the line to write", () => {
   const changed = new Set([btn390, btn900]);
   assert.equal(wrongOf(changed, line(changed)), "");
   assert.equal(wrongOf(new Set(), "Pictures-changed: none"), "");
-  assert.equal(wrongOf(new Set([btn390]), line(changed)), `1 named and not changed; write Pictures-changed: ${btn390}`);
+  assert.equal(wrongOf(new Set([btn390]), line(changed)), unchangedIs(btn900, "c1"));
   assert.equal(
     wrongOf(changed, `Pictures-changed: ${btn390}`),
-    `1 changed and not named; write Pictures-changed: ${btn390}, ${btn900}`,
+    `1 changed and named by no commit: write Pictures-changed: ${btn900} in the message of the commit that changes them, or of HEAD`,
   );
   assert.equal(wrongOf(new Set(), ""), "the commit names no Pictures-changed: line: write Pictures-changed: none");
 });
@@ -66,21 +75,47 @@ test("a branch passes where each changed picture is named by one of its commits,
 });
 
 test("a picture one commit names and the branch does not change fails with both mends, and one two name is said and passes", () => {
-  assert.equal(
-    wrongOf(new Set([btn900]), `Pictures-changed: ${btn390}, ${btn900}`, ""),
-    `${btn390} is named by c1 and HEAD draws it as the base does: take it out of that commit's Pictures-changed: line, or, where a later commit draws it as it was, name it in that later commit's line too`,
-  );
-  const back = verdict(new Set(), [
-    commit("c1", `Pictures-changed: ${btn390}`),
-    commit("c2", `Pictures-changed: ${btn390}`),
-  ]);
+  assert.equal(wrongOf(new Set([btn900]), `Pictures-changed: ${btn390}, ${btn900}`, ""), unchangedIs(btn390, "c1"));
+  const back = judged(new Set(), `Pictures-changed: ${btn390}`, `Pictures-changed: ${btn390}`);
   assert.equal(back.wrong, "");
   assert.match(back.drawnBack, /^btn\/default at 390 is named by c1, c2 and HEAD draws it as the base does: /);
 });
 
-test("no commit from the base to HEAD passes where nothing changed, and fails where the base alone moved", () => {
-  assert.equal(wrongOf(new Set()), "");
-  assert.match(wrongOf(new Set([btn390])), /^HEAD holds no commit the base does not, .* changes btn\/default at 390, /);
+test("a name that is no picture at the base or at HEAD is refused, however many commits name it", () => {
+  const refused = (ids: string, last: string): string =>
+    `a/b at 39 is named by ${ids} and is a picture neither at the base nor at HEAD: write the name of the picture meant in its place in each one's Pictures-changed: line, or take it out, as where the branch added the picture and took it away again; where a commit is pushed and its message stays, mend all else this run says, then run npm run pictures -- ${last}, which reads the commits after ${last} alone`;
+  assert.equal(wrongOf(new Set(), "Pictures-changed: a/b at 39"), refused("c1", "c1"));
+  assert.deepEqual(judged(new Set(), "Pictures-changed: a/b at 39", "Pictures-changed: a/b at 39", ""), {
+    wrong: refused("c1, c2", "c2"),
+    drawnBack: "",
+  });
+  const joined = wrongOf(
+    new Set(),
+    "Pictures-changed: a/b at 39",
+    "Pictures-changed: old/b at 39",
+    "Pictures-changed: a/b at 39",
+    "Pictures-renamed: old -> a",
+  );
+  assert.ok(joined.startsWith(refused("c1, c2, c3", "c3")), joined);
+});
+
+test("one commit that names a picture by its part's former and its new name is one commit, and its picture is refused", () => {
+  assert.deepEqual(judged(new Set(), `Pictures-changed: ${btn390}, ${pill390}`, "Pictures-renamed: btn -> pill"), {
+    wrong: `${unchangedIs(pill390, "c1")}; these are HEAD's names: a commit before a part's Pictures-renamed: line writes its former one`,
+    drawnBack: "",
+  });
+});
+
+test("HEAD against itself names nothing and passes", () => {
+  assert.deepEqual(judged(new Set()), { wrong: "", drawnBack: "" });
+});
+
+test("a base with commits HEAD does not hold is refused with the merge to make, and one HEAD holds is not", () => {
+  assert.equal(aheadOfHead("origin/main", 0), "");
+  assert.equal(
+    aheadOfHead("origin/main", 2),
+    "origin/main holds commits HEAD does not (2), and the pictures they change would be told as this branch's: run git merge origin/main, then run again",
+  );
 });
 
 test("a part renamed is followed through the commits after, in the pairs and in the pictures named before it", () => {
@@ -99,8 +134,8 @@ test("a part renamed is followed through the commits after, in the pairs and in 
   assert.deepEqual(
     read.pictures,
     new Map([
-      ["pill-button/default at 390", ["c1"]],
-      ["pill-button/default at 900", ["c2"]],
+      ["pill-button/default at 390", new Set(["c1"])],
+      ["pill-button/default at 900", new Set(["c2"])],
     ]),
   );
 });
@@ -116,7 +151,10 @@ test("git log's commits are read each with its id and its whole message", () => 
 test("a run's tally sums each example's pictures, and judges nothing where a side took other than every picture", () => {
   const one = { compared: [btn390, btn900], changed: [btn900], base: 2, head: 2 };
   const two = { compared: ["a/b at 390", "a/b at 900"], changed: [btn900, "a/b at 390"], base: 2, head: 2 };
-  assert.deepEqual(tally([one, two], { base: 2, head: 2 }, 2), { compared: 4, changed: ["a/b at 390", btn900] });
+  assert.deepEqual(tally([one, two], { base: 2, head: 2 }, 2), {
+    compared: ["a/b at 390", "a/b at 900", btn390, btn900],
+    changed: ["a/b at 390", btn900],
+  });
   assert.deepEqual(tally([one, { ...two, head: 1 }], { base: 2, head: 2 }, 2), {
     wrong: "head took 3 pictures, want 4",
   });

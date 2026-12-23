@@ -31,9 +31,11 @@ is written for agents.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
-  refuses one that is not, naming the paths); it fails unless the messages of the commits from the base to HEAD
+  refuses one that is not, naming the paths) and whose HEAD holds the base's every commit (it refuses one that does not:
+  merge the base first); it fails unless the messages of the commits from the base to HEAD
   name between them, in `Pictures-changed:` lines, exactly the pictures changed (it prints the line to write): each
-  commit names its own, and one that draws a picture as it was at the base names it too. A part a commit renames is
+  commit names its own, and one that draws a picture as it was at the base names it too. A name that is a picture on
+  neither side is refused, as that of one the branch added and took away again is. A part a commit renames is
   its `Pictures-renamed: <base part> -> <head part>` line's, and a later commit may rename it again. It names the
   directory of each changed picture's before, after and diff: look at them.
 - `npm run generate` — every generated file, after changing a part: `dist/`, the Zola theme's sheet and CiderLint's

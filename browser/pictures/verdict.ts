@@ -70,14 +70,14 @@ export function line(changed: ReadonlySet<string>): string {
 
 interface Said {
   // each picture named, as HEAD names it, with the commits that name it; undefined where no commit has a line
-  readonly pictures: ReadonlyMap<string, readonly string[]> | undefined;
+  readonly pictures: ReadonlyMap<string, ReadonlySet<string>> | undefined;
   // each part renamed, as the base names it, with HEAD's name of it
   readonly parts: ReadonlyMap<string, string>;
 }
 
 // the commits oldest first: what one names is renamed by each after it
 export function said(commits: readonly Commit[]): Said {
-  let pictures: Map<string, string[]> | undefined;
+  let pictures: Map<string, Set<string>> | undefined;
   let parts = new Map<string, string>();
   for (const commit of commits) {
     const pairs = renamed(commit);
@@ -86,13 +86,13 @@ export function said(commits: readonly Commit[]): Said {
     if (pictures === undefined && names === undefined) {
       continue;
     }
-    const next = new Map<string, string[]>();
+    const next = new Map<string, Set<string>>();
     for (const [picture, ids] of pictures ?? []) {
       const now = underItsNewPart(picture, pairs);
-      next.set(now, [...(next.get(now) ?? []), ...ids]);
+      next.set(now, new Set([...(next.get(now) ?? []), ...ids]));
     }
     for (const picture of names ?? []) {
-      next.set(picture, [...(next.get(picture) ?? []), commit.id]);
+      next.set(picture, new Set([...(next.get(picture) ?? []), commit.id]));
     }
     pictures = next;
   }
@@ -112,49 +112,54 @@ export interface Verdict {
   readonly drawnBack: string;
 }
 
-export function verdict(changed: ReadonlySet<string>, commits: readonly Commit[]): Verdict {
-  const { pictures } = said(commits);
-  const want = line(changed);
+// drawnOnASide holds every picture of the base's and of HEAD's, as HEAD names them
+export function verdict(
+  changed: ReadonlySet<string>,
+  commits: readonly Commit[],
+  drawnOnASide: ReadonlySet<string>,
+): Verdict {
+  // HEAD against itself
   if (commits.length === 0) {
-    const wrong =
-      changed.size === 0
-        ? ""
-        : `HEAD holds no commit the base does not, so none names what changed: check out the branch that changes ${[...changed].toSorted().join(", ")}, or give the commit it began from: npm run pictures -- <base>`;
-    return { wrong, drawnBack: "" };
+    return { wrong: "", drawnBack: "" };
   }
+  const { pictures, parts } = said(commits);
   if (pictures === undefined) {
-    return { wrong: `the commit names no ${trailer}: line: write ${want}`, drawnBack: "" };
+    return { wrong: `the commit names no ${trailer}: line: write ${line(changed)}`, drawnBack: "" };
   }
   const unnamed = [...changed].filter((one) => !pictures.has(one));
-  const unchanged = [...pictures].filter(([one]) => !changed.has(one));
-  if (commits.length === 1) {
-    const wrong = [
-      ...(unnamed.length > 0 ? [`${String(unnamed.length)} changed and not named`] : []),
-      ...(unchanged.length > 0 ? [`${String(unchanged.length)} named and not changed`] : []),
-    ];
-    return { wrong: wrong.length === 0 ? "" : [...wrong, `write ${want}`].join("; "), drawnBack: "" };
+  const wrong =
+    unnamed.length === 0
+      ? []
+      : [
+          `${String(unnamed.length)} changed and named by no commit: write ${line(new Set(unnamed))} in the message of the commit that changes them, or of HEAD`,
+        ];
+  const drawnBack: string[] = [];
+  for (const [picture, ids] of pictures) {
+    if (changed.has(picture)) {
+      continue;
+    }
+    // in the commits' order, which a rename that joins two names does not keep
+    const namedBy = commits.map(({ id }) => id).filter((id) => ids.has(id));
+    const start = `${picture} is named by ${namedBy.join(", ")} and`;
+    if (!drawnOnASide.has(picture)) {
+      const last = namedBy.at(-1) ?? "";
+      wrong.push(
+        `${start} is a picture neither at the base nor at HEAD: write the name of the picture meant in its place in each one's ${trailer}: line, or take it out, as where the branch added the picture and took it away again; where a commit is pushed and its message stays, mend all else this run says, then run npm run pictures -- ${last}, which reads the commits after ${last} alone`,
+      );
+    } else if (ids.size === 1) {
+      wrong.push(
+        `${start} HEAD draws it as the base does: take it out of that commit's ${trailer}: line, or, where a later commit draws it as it was, name it in that later commit's line too`,
+      );
+    } else {
+      drawnBack.push(
+        `${start} HEAD draws it as the base does: the last of them is taken to draw it as it was, so nothing is to be written; where it does not, take the picture out of each one's ${trailer}: line`,
+      );
+    }
   }
-  const alone = unchanged.filter(([, ids]) => ids.length === 1);
-  const again = unchanged.filter(([, ids]) => ids.length > 1);
-  return {
-    wrong: [
-      ...(unnamed.length > 0
-        ? [
-            `${String(unnamed.length)} changed and named by no commit: write ${line(new Set(unnamed))} in the message of the commit that changes them, or of HEAD`,
-          ]
-        : []),
-      ...alone.map(
-        ([one, ids]) =>
-          `${one} is named by ${ids.join(", ")} and HEAD draws it as the base does: take it out of that commit's ${trailer}: line, or, where a later commit draws it as it was, name it in that later commit's line too`,
-      ),
-    ].join("; "),
-    drawnBack: again
-      .map(
-        ([one, ids]) =>
-          `${one} is named by ${ids.join(", ")} and HEAD draws it as the base does: the last of them is taken to draw it as it was, so nothing is to be written; where it does not, take the picture out of each one's ${trailer}: line`,
-      )
-      .join("; "),
-  };
+  if (wrong.length > 0 && parts.size > 0) {
+    wrong.push(`these are HEAD's names: a commit before a part's ${renamedTrailer}: line writes its former one`);
+  }
+  return { wrong: wrong.join("; "), drawnBack: drawnBack.join("; ") };
 }
 
 export const drawn = ["dist", "fonts", "components"] as const;
@@ -165,6 +170,14 @@ export function uncommitted(changed: readonly string[]): string {
   return under.length === 0
     ? ""
     : `${under.join(", ")} hold changes HEAD does not: commit them (the pictures are HEAD's), then run again`;
+}
+
+// what main changed since the branch began would be read as the branch's: the count is of the commits of the base's that
+// HEAD does not hold
+export function aheadOfHead(base: string, count: number): string {
+  return count === 0
+    ? ""
+    : `${base} holds commits HEAD does not (${String(count)}), and the pictures they change would be told as this branch's: run git merge ${base}, then run again`;
 }
 
 // the system empties its temporary directory, where a kept result's changed pictures are
@@ -183,7 +196,7 @@ export function tally(
   manifests: readonly Manifest[],
   examples: Readonly<Record<Side, number>>,
   widths: number,
-): { readonly compared: number; readonly changed: readonly string[] } | { readonly wrong: string } {
+): { readonly compared: readonly string[]; readonly changed: readonly string[] } | { readonly wrong: string } {
   for (const side of sides) {
     const want = examples[side] * widths;
     const taken = manifests.reduce((sum, one) => sum + one[side], 0);
@@ -192,7 +205,7 @@ export function tally(
     }
   }
   return {
-    compared: manifests.reduce((sum, one) => sum + one.compared.length, 0),
+    compared: manifests.flatMap((one) => one.compared).toSorted(),
     changed: [...new Set(manifests.flatMap((one) => one.changed))].toSorted(),
   };
 }

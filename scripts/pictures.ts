@@ -10,6 +10,7 @@ import { readExamples, root } from "../browser/harness/parts.ts";
 import { removeLeftBehind } from "../browser/harness/scratch.ts";
 import { widths } from "../browser/harness/want.ts";
 import {
+  aheadOfHead,
   commitsIn,
   drawn,
   keptHolds,
@@ -48,7 +49,7 @@ function isManifest(value: unknown): value is Manifest {
 
 // kept under both trees' ids and readDrawnByHash, so a run after only messages were amended compares nothing again
 interface Kept {
-  readonly compared: number;
+  readonly compared: readonly string[];
   readonly changed: readonly string[];
   readonly out: string;
 }
@@ -58,7 +59,8 @@ function isKept(value: unknown): value is Kept {
     typeof value === "object" &&
     value !== null &&
     "compared" in value &&
-    typeof value.compared === "number" &&
+    Array.isArray(value.compared) &&
+    value.compared.every((one) => typeof one === "string") &&
     "changed" in value &&
     Array.isArray(value.changed) &&
     value.changed.every((one) => typeof one === "string") &&
@@ -152,7 +154,8 @@ function changedFromHead(): string[] {
 }
 
 async function main(base: string): Promise<number> {
-  const refused = uncommitted(changedFromHead());
+  const ahead = Number(git(["rev-list", "--count", `HEAD..${base}`], "pictures"));
+  const refused = [uncommitted(changedFromHead()), aheadOfHead(base, ahead)].filter((one) => one !== "").join("; ");
   if (refused !== "") {
     console.error(`pictures: ${refused}`);
     return 1;
@@ -184,13 +187,10 @@ async function main(base: string): Promise<number> {
   }
   const changed = new Set(result.changed);
   console.log(
-    `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${kept !== undefined ? " (kept from a run of the same trees)" : ""}`,
+    `pictures: ${String(result.compared.length)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${kept !== undefined ? " (kept from a run of the same trees)" : ""}`,
   );
-  const { wrong, drawnBack } = verdict(changed, commits);
-  const read =
-    commits.length === 1
-      ? "HEAD's message"
-      : `the messages of the ${String(commits.length)} commits from ${base} to HEAD`;
+  const { wrong, drawnBack } = verdict(changed, commits, new Set(result.compared));
+  const read = `the messages of the ${String(commits.length)} commits from ${base} to HEAD`;
   if (drawnBack !== "") {
     console.log(`pictures: ${read}: ${drawnBack}`);
   }
