@@ -24,7 +24,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-badge-words | same | yes → yes |
 | console-banner-actions-from-strings | compiled: actions: took any phrasing, and wrote the word | no → yes |
 | console-banner-actions-link | compiled: actions: took any phrasing, and wrote the link | no → yes |
-| console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs (`.neutral`, `.secondary`, `.filled`, `.medium`, `.password`, `.dark`, `.text`, `.h1` to `.h6`) |
+| console-banner-color-of-no-rule | same | no → no: a member no type has: the compiler names no candidate, and no declaration stands for every wrong name; the likely ones have theirs, in each set's `Refusals.swift` |
 | console-banner-neutral | 'nil' is not compatible with expected argument type 'ConsoleColor' | no → yes |
 | console-banner-title-from-string | compiled: title: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-banner-title-without-color | missing argument for parameter 'color' in call | no → yes |

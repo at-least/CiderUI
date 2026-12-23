@@ -57,7 +57,7 @@ private let repositoryNames = Result {
 }
 
 func documents() throws -> [String] {
-  try ["DESIGN.md", "README.md", "AGENTS.md"]
+  try ["DESIGN.md", "README.md", "AGENTS.md", "docs/compile-errors.md"]
     + files(under: ".claude/rules", suffix: ".md")
 }
 
