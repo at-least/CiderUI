@@ -9,7 +9,16 @@ import { environment } from "../browser/harness/environment.ts";
 import { readExamples, root } from "../browser/harness/parts.ts";
 import { removeLeftBehind } from "../browser/harness/scratch.ts";
 import { widths } from "../browser/harness/want.ts";
-import { drawn, keptHolds, type Manifest, renamed, tally, uncommitted, verdict } from "../browser/pictures/verdict.ts";
+import {
+  commitsIn,
+  drawn,
+  keptHolds,
+  type Manifest,
+  said,
+  tally,
+  uncommitted,
+  verdict,
+} from "../browser/pictures/verdict.ts";
 import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
 import { refuseWords } from "./words.ts";
 
@@ -37,7 +46,7 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
-// kept under both trees' ids and readDrawnByHash, so a run after only HEAD's message was amended compares nothing again
+// kept under both trees' ids and readDrawnByHash, so a run after only messages were amended compares nothing again
 interface Kept {
   readonly compared: number;
   readonly changed: readonly string[];
@@ -152,8 +161,10 @@ async function main(base: string): Promise<number> {
   const baseCommit = git(["rev-parse", "--short", base], "pictures");
   const headCommit = git(["rev-parse", "--short", "HEAD"], "pictures");
   const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
-  const message = git(["log", "-1", "--format=%B", "HEAD"], "pictures");
-  const renames = renamed(message);
+  const commits = commitsIn(
+    git(["log", "-z", "--reverse", "--topo-order", "--format=%h%n%B", `${base}..HEAD`], "pictures"),
+  );
+  const renames = said(commits).parts;
   // the renames pair the pictures, so a run under other renames compares again
   const pairing = createHash("sha256")
     .update(JSON.stringify([...renames]))
@@ -175,9 +186,16 @@ async function main(base: string): Promise<number> {
   console.log(
     `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${kept !== undefined ? " (kept from a run of the same trees)" : ""}`,
   );
-  const wrong = verdict(changed, message);
+  const { wrong, drawnBack } = verdict(changed, commits);
+  const read =
+    commits.length === 1
+      ? "HEAD's message"
+      : `the messages of the ${String(commits.length)} commits from ${base} to HEAD`;
+  if (drawnBack !== "") {
+    console.log(`pictures: ${read}: ${drawnBack}`);
+  }
   if (wrong !== "") {
-    console.error(`pictures: HEAD's message: ${wrong}`);
+    console.error(`pictures: ${read}: ${wrong}`);
   }
   if (changed.size > 0) {
     console.log(`pictures: before, after and diff of each changed picture are under ${result.out}`);

@@ -31,9 +31,11 @@ is written for agents.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
-  refuses one that is not, naming the paths); it fails unless HEAD's message has `Pictures-changed:` lines naming
-  exactly the pictures changed (it prints the line to write), and names the directory of each
-  changed picture's before, after and diff: look at them.
+  refuses one that is not, naming the paths); it fails unless the messages of the commits from the base to HEAD
+  name between them, in `Pictures-changed:` lines, exactly the pictures changed (it prints the line to write): each
+  commit names its own, and one that draws a picture as it was at the base names it too. A part a commit renames is
+  its `Pictures-renamed: <base part> -> <head part>` line's, and a later commit may rename it again. It names the
+  directory of each changed picture's before, after and diff: look at them.
 - `npm run generate` — every generated file, after changing a part: `dist/`, the Zola theme's sheet and CiderLint's
   tables of slots and kit names (`npm run dist`, decision 104), as the Swift build refuses a class `dist/` does not have
   (decision 99); then `swift run examples`, `dist/` again from the examples it wrote, and `swift run generate`; read

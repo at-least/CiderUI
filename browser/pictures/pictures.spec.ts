@@ -110,7 +110,7 @@ async function compared(page: Page, before: Buffer, after: Buffer): Promise<{ di
 }
 
 if (sidesDir !== "" && out !== "") {
-  // a base part HEAD's message names renamed is paired with the part HEAD draws it as
+  // a base part a commit's message names renamed is paired with the part HEAD draws it as
   const headPart = (side: Side, part: string): string => {
     const renamedTo: unknown =
       side === "base" && typeof renames === "object" && renames !== null

@@ -26,9 +26,25 @@ export function named(message: string): Set<string> | undefined {
 
 const renamedTrailer = "Pictures-renamed";
 
+export interface Commit {
+  readonly id: string;
+  readonly message: string;
+}
+
+// what `git log -z --format=%h%n%B` prints
+export function commitsIn(log: string): Commit[] {
+  return log
+    .split("\0")
+    .filter((one) => one.trim() !== "")
+    .map((one) => {
+      const [id = "", ...lines] = one.split("\n");
+      return { id, message: lines.join("\n") };
+    });
+}
+
 // each Pictures-renamed: line's `<base part> -> <head part>` pairs, comma-separated: a part renamed, or folded into
 // another, is compared with what it was, its examples paired by id
-export function renamed(message: string): Map<string, string> {
+export function renamed({ id, message }: Commit): Map<string, string> {
   const pairs = message
     .split("\n")
     .filter((each) => each.startsWith(`${renamedTrailer}:`))
@@ -39,7 +55,9 @@ export function renamed(message: string): Map<string, string> {
     pairs.map((pair) => {
       const [from = "", to = "", ...rest] = pair.split("->").map((side) => side.trim());
       if (from === "" || to === "" || rest.length > 0) {
-        throw new Error(`${renamedTrailer}: ${pair} is not <base part> -> <head part>: write it as btn -> pill-button`);
+        throw new Error(
+          `${id}'s ${renamedTrailer}: ${pair} is not <base part> -> <head part>: write it as btn -> pill-button`,
+        );
       }
       return [from, to];
     }),
@@ -50,22 +68,93 @@ export function line(changed: ReadonlySet<string>): string {
   return `${trailer}: ${changed.size === 0 ? "none" : [...changed].toSorted().join(", ")}`;
 }
 
-export function verdict(changed: ReadonlySet<string>, message: string): string {
-  const said = named(message);
+interface Said {
+  // each picture named, as HEAD names it, with the commits that name it; undefined where no commit has a line
+  readonly pictures: ReadonlyMap<string, readonly string[]> | undefined;
+  // each part renamed, as the base names it, with HEAD's name of it
+  readonly parts: ReadonlyMap<string, string>;
+}
+
+// the commits oldest first: what one names is renamed by each after it
+export function said(commits: readonly Commit[]): Said {
+  let pictures: Map<string, string[]> | undefined;
+  let parts = new Map<string, string>();
+  for (const commit of commits) {
+    const pairs = renamed(commit);
+    parts = new Map([...pairs, ...[...parts].map(([from, to]) => [from, pairs.get(to) ?? to] as const)]);
+    const names = named(commit.message);
+    if (pictures === undefined && names === undefined) {
+      continue;
+    }
+    const next = new Map<string, string[]>();
+    for (const [picture, ids] of pictures ?? []) {
+      const now = underItsNewPart(picture, pairs);
+      next.set(now, [...(next.get(now) ?? []), ...ids]);
+    }
+    for (const picture of names ?? []) {
+      next.set(picture, [...(next.get(picture) ?? []), commit.id]);
+    }
+    pictures = next;
+  }
+  return { pictures, parts };
+}
+
+function underItsNewPart(picture: string, pairs: ReadonlyMap<string, string>): string {
+  const slash = picture.indexOf("/");
+  const part = picture.slice(0, slash);
+  return `${pairs.get(part) ?? part}${picture.slice(slash)}`;
+}
+
+export interface Verdict {
+  // what fails the run, or nothing
+  readonly wrong: string;
+  // a picture two commits name and HEAD draws as the base does, which one of them drew back: said, and no failure
+  readonly drawnBack: string;
+}
+
+export function verdict(changed: ReadonlySet<string>, commits: readonly Commit[]): Verdict {
+  const { pictures } = said(commits);
   const want = line(changed);
-  if (said === undefined) {
-    return `the commit names no ${trailer}: line: write ${want}`;
+  if (commits.length === 0) {
+    const wrong =
+      changed.size === 0
+        ? ""
+        : `HEAD holds no commit the base does not, so none names what changed: check out the branch that changes ${[...changed].toSorted().join(", ")}, or give the commit it began from: npm run pictures -- <base>`;
+    return { wrong, drawnBack: "" };
   }
-  const unnamed = [...changed].filter((one) => !said.has(one));
-  const unchanged = [...said].filter((one) => !changed.has(one));
-  if (unnamed.length === 0 && unchanged.length === 0) {
-    return "";
+  if (pictures === undefined) {
+    return { wrong: `the commit names no ${trailer}: line: write ${want}`, drawnBack: "" };
   }
-  return [
-    ...(unnamed.length > 0 ? [`${String(unnamed.length)} changed and not named`] : []),
-    ...(unchanged.length > 0 ? [`${String(unchanged.length)} named and not changed`] : []),
-    `write ${want}`,
-  ].join("; ");
+  const unnamed = [...changed].filter((one) => !pictures.has(one));
+  const unchanged = [...pictures].filter(([one]) => !changed.has(one));
+  if (commits.length === 1) {
+    const wrong = [
+      ...(unnamed.length > 0 ? [`${String(unnamed.length)} changed and not named`] : []),
+      ...(unchanged.length > 0 ? [`${String(unchanged.length)} named and not changed`] : []),
+    ];
+    return { wrong: wrong.length === 0 ? "" : [...wrong, `write ${want}`].join("; "), drawnBack: "" };
+  }
+  const alone = unchanged.filter(([, ids]) => ids.length === 1);
+  const again = unchanged.filter(([, ids]) => ids.length > 1);
+  return {
+    wrong: [
+      ...(unnamed.length > 0
+        ? [
+            `${String(unnamed.length)} changed and named by no commit: write ${line(new Set(unnamed))} in the message of the commit that changes them, or of HEAD`,
+          ]
+        : []),
+      ...alone.map(
+        ([one, ids]) =>
+          `${one} is named by ${ids.join(", ")} and HEAD draws it as the base does: take it out of that commit's ${trailer}: line, or, where a later commit draws it as it was, name it in that later commit's line too`,
+      ),
+    ].join("; "),
+    drawnBack: again
+      .map(
+        ([one, ids]) =>
+          `${one} is named by ${ids.join(", ")} and HEAD draws it as the base does: the last of them is taken to draw it as it was, so nothing is to be written; where it does not, take the picture out of each one's ${trailer}: line`,
+      )
+      .join("; "),
+  };
 }
 
 export const drawn = ["dist", "fonts", "components"] as const;
