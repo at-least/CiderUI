@@ -27,7 +27,7 @@
           "why": "every other file loads in node with no browser, so the tables, the planning and the judges run without one, and Safari's run loads no Playwright (decision 123)",
           "refuse-lines": {
             "pattern": "(from |import |import\\()[\"'](@playwright/|@axe-core/playwright[\"'/]|(playwright|playwright-core)[\"'/])",
-            "among": ["browser", "components", "scripts"],
+            "among": ["."],
             "endings": [".ts"],
             "except": [
               "browser/assets/assets.spec.ts",
@@ -49,7 +49,14 @@
               "browser/surfaces/surfaces.spec.ts",
               "browser/touch/touch.spec.ts",
               "browser/type/type.spec.ts",
-              "browser/zola/layout.spec.ts"
+              "browser/zola/layout.spec.ts",
+              "playwright.config.ts",
+              "reference/apple.com/probe.spec.ts",
+              "reference/apple.com/probe.ts",
+              "reference/asc/asc.spec.ts",
+              "reference/asc/probe.ts",
+              "reference/press/probe.ts",
+              "reference/tracking/probe.ts"
             ]
           },
           "fix": "take a Driver (browser/harness/driver.ts), or move the code to one of the files \"except\" names in one-gate.json, to which a new .spec.ts is added"
