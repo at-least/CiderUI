@@ -105,7 +105,7 @@ The sizes, the cut apple.com sets at each and its letter-spacing (`tracking.ts`'
 
 - **The order** is the one below: a record holds the widths of the font and of the letter-spacing it was read at, and `derive` and `tables` read the records there are.
 - **The system.** Safari's, the iPhone's and Chrome's runs are the Mac's; Chromium's and Firefox's are Linux's, in the image `scripts/pw.ts` names (`probe.ts`'s header has the command); `derive`, `tables` and `analyze` read files alone and run on either.
-- **From boss** a Mac's run is `on-mini node reference/tracking/probe.ts run …`. The record it writes stays on the mini, in the folder `on-mini`'s header names, and is copied from there into this checkout's `results/` before the next command: `derive` here reads this checkout's records, and the next `on-mini` sets the mini's files back to this checkout's.
+- **From boss** a Mac's run is `on-mini node reference/tracking/probe.ts run …`. The record it writes stays on the mini, in the folder `on-mini` prints as `began in <folder>`, and is copied back before the next command, both called at the checkout's root: `scp mini:<folder>/reference/tracking/results/<browser>-<mode>.json reference/tracking/results/`. `derive` here reads this checkout's records, and the next `on-mini` sets the mini's files back to this checkout's.
 - **A `measure` run ends with FAIL and exit 1**, its record written: `system-ui` off apple.com's cut is the finding (The method), and no reason to stop. A FAIL of `verify` is one.
 
 ```sh
