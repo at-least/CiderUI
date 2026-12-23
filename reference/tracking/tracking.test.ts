@@ -11,12 +11,14 @@ import {
   analyze,
   analyzeInter,
   analyzeVerify,
+  type BrowserName,
   browserOf,
   deriveReads,
   deriveTable,
   fontStack,
   formatTables,
   load,
+  type Mode,
   modeOf,
   parseResult,
   type Result,
@@ -136,12 +138,67 @@ test("MEASURED.md's set of dates is its records', in UTC", () => {
   );
 });
 
-test("MEASURED.md's commands stand in order: derive after the measurements it reads and before every verify and inter, tables after derive and each run whose record it reads, and each run names the system it is read on", () => {
+interface Command {
+  // as probe.ts takes it: "run safari measure", "derive"
+  readonly step: string;
+  readonly comment: string;
+}
+
+// the commands of "Running it", every line of its block read as one: a line of another form is refused, never left out
+function runningCommands(): Command[] {
   const [, running] = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8").split("\n## Running it\n");
   assert.ok(running !== undefined, 'reference/tracking/MEASURED.md has no heading "## Running it", over the commands');
-  const steps = [...running.matchAll(/^node reference\/tracking\/probe\.ts ([a-z ]*[a-z])/gm)].map(
-    ([, step = ""]) => step,
+  const blocks = [...running.matchAll(/^```sh\n(.*?)^```$/gms)].map(([, block = ""]) => block);
+  const [block] = blocks;
+  assert.ok(
+    block !== undefined && blocks.length === 1,
+    `reference/tracking/MEASURED.md's "Running it" has ${String(blocks.length)} blocks of commands, from \`\`\`sh to \`\`\`: write all of them in one`,
   );
+  const commands: Command[] = [];
+  const unread: string[] = [];
+  for (const line of block.trimEnd().split("\n")) {
+    const [, step, comment] =
+      /^node reference\/tracking\/probe\.ts ((?:run|analyze) [a-z]+ [a-z]+|derive|tables)( +# \S.*)$/.exec(line) ?? [];
+    if (step === undefined || comment === undefined) {
+      unread.push(`"${line}"`);
+    } else {
+      commands.push({ step, comment });
+    }
+  }
+  assert.deepEqual(
+    unread,
+    [],
+    `reference/tracking/MEASURED.md's "Running it": no command is read of ${unread.join(", ")}: write each as "node reference/tracking/probe.ts <step>  # <what it is>" from the line's start, one space between its words, <step> being run <browser> <mode>, analyze <browser> <mode>, derive or tables, or take the line out`,
+  );
+  return commands;
+}
+
+const systemOfRun = (browser: BrowserName, mode: Mode): string =>
+  systemRefusal(browser, mode, "darwin") === undefined ? "the Mac" : "Linux";
+
+test("MEASURED.md's commands run each record of results/ once, and no other", () => {
+  const runs = runningCommands().flatMap(({ step }) => (step.startsWith("run ") ? [step] : []));
+  const records = recordNames(resultsDir).map(({ browser, mode }) => ({
+    run: `run ${browser} ${mode}`,
+    system: systemOfRun(browser, mode),
+  }));
+  const wrong = [
+    ...records
+      .filter(({ run }) => !runs.includes(run))
+      .map(({ run, system }) => `write the line "node reference/tracking/probe.ts ${run}  # ${system}"`),
+    ...[...new Set(runs)]
+      .filter((run) => !records.some((record) => record.run === run))
+      .map((run) => `take out the line of ${run}, which has no record in reference/tracking/results/`),
+    ...[...new Set(runs.filter((run, at) => runs.indexOf(run) !== at))].map(
+      (run) => `take out all but one of the lines of ${run}`,
+    ),
+  ];
+  assert.deepEqual(wrong, [], `reference/tracking/MEASURED.md's "Running it": ${wrong.join("; ")}`);
+});
+
+test("MEASURED.md's commands stand in order: derive after the measurements it reads and before every verify and inter, tables after derive and each run whose record it reads, and each run names the system it is read on", () => {
+  const commands = runningCommands();
+  const steps = commands.map(({ step }) => step);
   const runOf = (name: string): string => `run ${name.replace("-", " ")}`;
   const runsOf = (mode: string): string[] =>
     steps.filter((step) => step.startsWith("run ") && step.endsWith(` ${mode}`));
@@ -179,17 +236,19 @@ test("MEASURED.md's commands stand in order: derive after the measurements it re
     [],
     `reference/tracking/MEASURED.md's "Running it": ${late.map(({ before, after, why }) => `put each ${before} before the first ${after}, as ${why}`).join("; ")}`,
   );
-  const misnamed = [...running.matchAll(/^node reference\/tracking\/probe\.ts run (\S+) (\S+)(.*)$/gm)].flatMap(
-    ([, browser, mode = "", comment = ""]) => {
-      const named = /^ +# (the Mac|Linux)(?=:|$)/.exec(comment)?.[1];
-      const wanted = systemRefusal(browserOf(browser), modeOf(mode), "darwin") === undefined ? "the Mac" : "Linux";
-      return named === wanted
-        ? []
-        : [
-            `run ${String(browser)} ${mode} ${named === undefined ? "names no system" : `says ${named}`}, where systemRefusal has it read on ${wanted}: write "# ${wanted}" after the command, and ": " before any more`,
-          ];
-    },
-  );
+  const misnamed = commands.flatMap(({ step, comment }) => {
+    const [verb, browser, mode = ""] = step.split(" ");
+    if (verb !== "run") {
+      return [];
+    }
+    const named = /^ +# (the Mac|Linux)(?=:|$)/.exec(comment)?.[1];
+    const wanted = systemOfRun(browserOf(browser), modeOf(mode));
+    return named === wanted
+      ? []
+      : [
+          `${step} ${named === undefined ? "names no system" : `says ${named}`}, where systemRefusal has it read on ${wanted}: write "# ${wanted}" after the command, and ": " before any more`,
+        ];
+  });
   assert.deepEqual(misnamed, [], `reference/tracking/MEASURED.md's "Running it": ${misnamed.join("; ")}`);
 });
 
