@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chmodSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
+import { connect } from "node:net";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { type Driver, WindowRefused } from "../harness/driver.ts";
@@ -225,7 +226,7 @@ createServer((from) => {
   from.on("error", () => to.destroy());
   to.on("error", () => from.destroy());
   from.pipe(to).pipe(from);
-}).listen(Number(process.argv[2].replace("--port=", "")));
+}).listen(Number(process.argv[2].replace("--port=", "")), "127.0.0.1");
 `,
   );
   // by a shell that becomes node, as a first line of #! takes no path with a space, which a Mac's node can have
@@ -284,6 +285,38 @@ function oneCase(planned: Pick<Case, "touch" | "inputs" | "checks">): PlannedLoo
 
 const pill = ".cui-pill-button";
 const black = kit("the stand-in's page draws it", { color: "rgb(0, 0, 0)" });
+
+// whether a connection to the port at the address is taken
+async function taken(port: number, address: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = connect(port, address);
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => {
+      resolve(false);
+    });
+  });
+}
+
+test("the stand-in for safaridriver listens at 127.0.0.1 alone, so macOS's firewall asks nothing on the Mac's screen", async (t) => {
+  const driver = await standInDriver(t);
+  const browser = await driver.open({ target: "mac" }, ample)();
+  const { port } = browser.options;
+  assert.ok(port !== undefined, "webdriver names no port of the safaridriver it started");
+  // the machine's own other addresses, which a program listening at every address takes too: 127.0.0.2 is Linux's alone,
+  // and a Mac may leave a connection to it waiting
+  const others = process.platform === "linux" ? ["::1", "127.0.0.2"] : ["::1"];
+  const found: string[] = [];
+  for (const address of ["127.0.0.1", ...others]) {
+    if (await taken(port, address)) {
+      found.push(address);
+    }
+  }
+  await endSession(browser);
+  assert.deepEqual(found, ["127.0.0.1"], "the addresses the stand-in takes a connection at");
+});
 
 test("a case on the Mac asks safaridriver for its session, its page, its window, its scripts and its input alone, in this order", async (t) => {
   const driver = await standInDriver(t);
