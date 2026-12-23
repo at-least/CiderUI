@@ -120,22 +120,25 @@ export function parseResult(json: unknown, record: RecordName): Result {
         `${at}: rows[${String(i)}]'s size is ${valueText(size)} and its weight ${valueText(weight)}, where each is a number: ${againText(record)}`,
       );
     }
+    const refuse = (field: string, value: unknown, wanted: string): void => {
+      unread.push(`${field} at ${placeText({ size, weight })} is ${valueText(value)}, not ${wanted}`);
+    };
     const checked = (field: string, value: unknown): number => {
       if (typeof value === "number" && value > 0) {
         return value;
       }
-      unread.push(`${field} at ${placeText({ size, weight })} is ${valueText(value)}`);
+      refuse(field, value, "a number above 0");
       return 0;
     };
     const width = (key: keyof Row): number => (widthsOf[record.mode].includes(key) ? checked(key, row[key]) : 0);
     const fams: Record<string, number> = {};
     if (widthsOf[record.mode].includes("fams")) {
-      if (isObject(given)) {
+      if (isObject(given) && Object.keys(given).length > 0) {
         for (const [name, value] of Object.entries(given)) {
           fams[name] = checked(`fams[${JSON.stringify(name)}]`, value);
         }
       } else {
-        checked("fams", given);
+        refuse("fams", given, "an object of each font's width");
       }
     }
     return {
@@ -152,9 +155,7 @@ export function parseResult(json: unknown, record: RecordName): Result {
     };
   });
   if (unread.length > 0) {
-    throw new Error(
-      `${at}: ${unread.join("; ")}, where a width the page read is a number above 0: ${againText(record)}`,
-    );
+    throw new Error(`${at}: ${unread.join("; ")}: ${againText(record)}`);
   }
   const text = (key: string): string => {
     const value = json[key];

@@ -652,14 +652,21 @@ test("a record's widths are its mode's own, and one the page did not read is ref
       rows: [row(records[mode])],
     });
     for (const field of Object.keys(records[mode]).filter((key) => key !== "size" && key !== "weight")) {
+      const wanted = field === "fams" ? "an object of each font's width" : "a number above 0";
       for (const [value, found] of [
         [undefined, "not there"],
         [null, "null"],
-        [0, "0"],
         ["500", '"500"'],
+        ...(field === "fams"
+          ? ([
+              [500, "500"],
+              [{}, "{}"],
+              [[500], "[500]"],
+            ] as const)
+          : ([[0, "0"]] as const)),
       ] as const) {
         assert.throws(() => parsed(mode, { ...records[mode], [field]: value }), {
-          message: `reference/tracking/results/safari-${mode}.json: ${field} at 17px and 400 is ${found}, where a width the page read is a number above 0: ${again(mode)}`,
+          message: `reference/tracking/results/safari-${mode}.json: ${field} at 17px and 400 is ${found}, not ${wanted}: ${again(mode)}`,
         });
       }
     }
@@ -672,7 +679,7 @@ test("a record's widths are its mode's own, and one the page did not read is ref
         { ...records.verify, weight: 600, web: null },
       ),
     {
-      message: `reference/tracking/results/safari-verify.json: fams["system-ui"] at 17px and 400 is null; web at 17px and 600 is null, where a width the page read is a number above 0: ${again("verify")}`,
+      message: `reference/tracking/results/safari-verify.json: fams["system-ui"] at 17px and 400 is null, not a number above 0; web at 17px and 600 is null, not a number above 0: ${again("verify")}`,
     },
   );
   assert.throws(() => parsed("measure", { size: "17" }), {
