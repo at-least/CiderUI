@@ -149,23 +149,37 @@ private func body(ofFunction name: String, in tokens: [Token]) -> [Token] {
   return Array(tokens[start...])
 }
 
-@Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
-func eachValueAPageGivesAPartIsNamedForItsParameter(module: String) throws {
-  var misses: [String] = []
-  for file in try readPartFiles(of: module) {
-    var types: Set<String> = []
-    for partInit in try partInits(in: file, types: &types) {
-      for miss in try uncheckedParameters(of: partInit, in: file) {
-        let fix =
-          miss.type == "[Class]"
-          ? "let \(miss.name) = site.pageClasses(\(miss.name), named: \"\(partInit.type) \(miss.label)\", refusing: &refused)"
-          : "\(miss.name).named(\"\(partInit.type) \(miss.label)\", at: site)"
-        misses.append(
-          "\(file.path):\(partInit.line): \(partInit.type)'s init does not give the value of \(miss.label): (\(miss.type)) the name \"\(partInit.type) \(miss.label)\": pass the element `\(fix)`"
-        )
-      }
+/// The forms a value of the type is named in, as `names(givenTo:in:constants:)` reads them, each as the text to write.
+private func namedForms(of value: String, type: String, as name: String) -> [String] {
+  let call = "named(\"\(name)\", at: site)"
+  switch type {
+  case "[Class]":
+    return [
+      "let \(value) = site.pageClasses(\(value), named: \"\(name)\", refusing: &refused)",
+      "\(value).map { $0.\(call) }",
+    ]
+  case "ID": return ["\(value).\(call)", "FormName(\(value)).\(call)"]
+  case _ where type.hasSuffix("?"): return ["\(value)?.\(call)", "\(value).map { $0.\(call) }"]
+  default: return ["\(value).\(call)"]
+  }
+}
+
+/// A line for each value the check does not find named, which may be named in a form it does not read.
+private func unnamedValues(in file: SourceFile) throws -> [String] {
+  var types: Set<String> = []
+  return try partInits(in: file, types: &types).flatMap { partInit in
+    try uncheckedParameters(of: partInit, in: file).map { miss in
+      let name = "\(partInit.type) \(miss.label)"
+      let forms = namedForms(of: miss.name, type: miss.type, as: name).map { "`\($0)`" }
+      return
+        "\(file.path):\(partInit.line): \(partInit.type)'s \(miss.label): (\(miss.type)) is given the name \"\(name)\" in none of the forms this check reads: write \(forms.joined(separator: " or ")) in the init, or give the value alone to a static func of this file, `Self.<func>(\(miss.name))`, that writes it of its parameter"
     }
   }
+}
+
+@Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
+func eachValueAPageGivesAPartIsNamedForItsParameter(module: String) throws {
+  let misses = try readPartFiles(of: module).flatMap(unnamedValues(in:))
   #expect(misses == [], "\(misses.joined(separator: "\n"))")
 }
 
@@ -291,6 +305,35 @@ private func unchecked(_ text: String) throws -> [String] {
     }
     """#)
   #expect(got == [])
+}
+
+@Test func aValueNamedInAFormTheCheckDoesNotReadIsToldTheFormsItReads() throws {
+  let got = try unnamedValues(
+    in: SourceFile(
+      path: "Part.swift",
+      text: """
+        public struct Part: FlowPart {
+          public init(label: Words, help: Words? = nil) {
+            self.label = label
+            title = self.label.named("Part label", at: site)
+            if let words = help { line = words.named("Part help", at: site) }
+          }
+        }
+        """))
+  #expect(
+    got == [
+      #"Part.swift:2: Part's label: (Words) is given the name "Part label" in none of the forms this check reads: write `label.named("Part label", at: site)` in the init, or give the value alone to a static func of this file, `Self.<func>(label)`, that writes it of its parameter"#,
+      #"Part.swift:2: Part's help: (Words?) is given the name "Part help" in none of the forms this check reads: write `help?.named("Part help", at: site)` or `help.map { $0.named("Part help", at: site) }` in the init, or give the value alone to a static func of this file, `Self.<func>(help)`, that writes it of its parameter"#,
+    ])
+}
+
+@Test(arguments: checkedTypes.sorted())
+func eachFormTheRefusalWritesIsOneTheCheckReads(type: String) throws {
+  for form in namedForms(of: "`class`", type: type, as: "Part class") {
+    let got = try unchecked(
+      "public struct Part: FlowPart {\n  public init(class: \(type)) {\n    \(form)\n  }\n}")
+    #expect(got == [], "\(form)")
+  }
 }
 
 /// The labels whose `""` is a value of HTML's own, apart from nil: an input's empty value, a pattern of nothing, a
