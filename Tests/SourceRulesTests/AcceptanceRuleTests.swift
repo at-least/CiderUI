@@ -45,14 +45,43 @@ func acceptanceDependencies(manifest: String) -> [String]? {
   return nil
 }
 
+/// An import is judged by its line and by the attributes and access words before it, on whatever lines they stand.
 func refusedImports(in source: String) -> [String] {
   let tokens = lex(source)
-  let importLines = Set(tokens.filter { $0.kind == .word && $0.text == "import" }.map(\.line))
-  return importLines.sorted().compactMap { line in
-    let words = tokens.filter { $0.line == line }.map(\.text)
+  var judged: Set<Int> = []
+  return tokens.indices.compactMap { place in
+    let line = tokens[place].line
+    guard tokens[place].kind == .word, tokens[place].text == "import", judged.insert(line).inserted,
+      let first = tokens.firstIndex(where: { $0.line == line }),
+      let last = tokens.lastIndex(where: { $0.line == line })
+    else { return nil }
+    let start = min(first, modifiersStart(before: place, in: tokens))
+    let words = tokens[start...last].map(\.text)
     return words.count == 2 && words[0] == "import" && siteImports.contains(words[1])
-      ? nil : "\(line): \(words.joined(separator: " "))"
+      ? nil : "\(tokens[start].line): \(words.joined(separator: " "))"
   }
+}
+
+/// The place of the first of the attributes and access words that stand before the token at `place`, or `place`.
+private func modifiersStart(before place: Int, in tokens: [Token]) -> Int {
+  let access: Set<String> = ["public", "package", "internal", "fileprivate", "private", "open"]
+  var start = place
+  while start > 0 {
+    var previous = start - 1
+    if tokens[previous].text == ")" {
+      var depth = 0
+      while previous > 0 {
+        if tokens[previous].text == ")" { depth += 1 }
+        if tokens[previous].text == "(" { depth -= 1 }
+        previous -= 1
+        if depth == 0 { break }
+      }
+    }
+    let isAccess = previous == start - 1 && access.contains(tokens[previous].text)
+    guard isAccess || tokens[previous].text.hasPrefix("@") else { return start }
+    start = previous
+  }
+  return start
 }
 
 /// A `package` name is visible to this package's test targets, so the import rule alone lets it through.
@@ -138,6 +167,32 @@ private func readPackageNames() throws -> Set<String> {
     got == [
       "2: @testable import CiderConsole", "3: @_spi ( Raw ) import TypedHTML", "4: import CiderKit",
       "5: import struct CiderSite . Page", "6: import CiderSite . Page",
+    ])
+}
+
+@Test func anAttributeOrAnAccessWordOnALineBeforeItsImportIsRefused() {
+  let got = refusedImports(
+    in: """
+      import CiderSite
+      @testable
+      import CiderConsole
+      @_spi(Raw)
+      // a comment between them
+
+      public
+      import TypedHTML
+      @_spi(
+        Raw
+      ) import CiderIcons
+      #if DEBUG
+      import CiderFonts
+      #endif
+      import Testing
+      """)
+  #expect(
+    got == [
+      "2: @testable import CiderConsole", "4: @_spi ( Raw ) public import TypedHTML",
+      "9: @_spi ( Raw ) import CiderIcons",
     ])
 }
 
