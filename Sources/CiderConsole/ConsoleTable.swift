@@ -4,7 +4,8 @@ public import TypedHTML
 public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
   /// For a reply that swaps the rows, beside whatever else it holds: the body by its id, out of band, in a
-  /// `<template>`.
+  /// `<template>`. It keeps every trigger of the body's `hx:`, and htmx fires `load` on each body it swaps in, so one with
+  /// `.load` asks again after each swap: give the table made for the reply a `ConsoleTableBody` whose `hx:` has no `.load`.
   public let bodySwap: ConsoleTableBodySwap
   let columns: [ConsoleTableColumn<Row>]
 
