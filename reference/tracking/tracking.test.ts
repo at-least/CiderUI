@@ -281,6 +281,27 @@ test("a record whose date is not as a run writes it is refused", (context) => {
   }
 });
 
+test("a record cut short is refused by its name, with what mends it", (context) => {
+  const dir = scratchDirectory(context, "ciderui-tracking-");
+  writeFileSync(join(dir, "ios-measure.json"), '{\n "browser": "Safari",\n "da');
+  assert.throws(
+    () => load(dir, "ios-measure"),
+    (error: Error) => {
+      assert.match(
+        error.message,
+        /^reference\/tracking\/results\/ios-measure\.json is not whole JSON \(.+ in JSON at .+\): /,
+      );
+      assert.ok(
+        error.message.endsWith(
+          "): git checkout reference/tracking/results/ios-measure.json, or read it again (node reference/tracking/probe.ts run ios measure)",
+        ),
+        error.message,
+      );
+      return true;
+    },
+  );
+});
+
 test("a verify record without one row at each size and weight is refused where it is read", (context) => {
   const dir = scratchDirectory(context, "ciderui-tracking-");
   const at = "reference/tracking/results/ios-verify.json";

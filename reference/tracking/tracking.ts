@@ -202,9 +202,20 @@ function refusePlaces(measured: Result, record: RecordName): void {
   }
 }
 
+function parseJSON(text: string, record: RecordName): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(
+      `reference/tracking/results/${record.name}.json is not whole JSON (${error instanceof Error ? error.message : String(error)}): ${againText(record)}`,
+      { cause: error },
+    );
+  }
+}
+
 export function load(dir: string, name: string): Recorded {
   const record = recordNameOfFile(`${name}.json`);
-  const json: unknown = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
+  const json = parseJSON(readFileSync(join(dir, `${name}.json`), "utf8"), record);
   const date = isObject(json) ? json["date"] : undefined;
   if (typeof date !== "string" || !writtenDate.test(date)) {
     throw new Error(
