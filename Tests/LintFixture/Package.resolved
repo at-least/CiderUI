@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/at-least/typed-html.git",
       "state" : {
-        "revision" : "db1fc4e63edbf8ce1934551422d343e6e37bb8c2",
-        "version" : "0.15.0"
+        "revision" : "81ecc0cb5cf9b3e042a6750c7d4a47b17ef4d46e",
+        "version" : "0.15.1"
       }
     }
   ],

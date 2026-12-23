@@ -13,13 +13,14 @@ fi
 cd -P "$(dirname "$0")/.."
 fixture=Tests/LintFixture
 page=$(grep -n 'name: "Page"' "$fixture/Package.swift" | cut -d: -f1)
-# SwiftPM names a package reached by its path after its folder, lowercased: a worktree's own folder name, not cider-ui
+# The refusal gives the kit by SwiftPM's id, which of a package reached by its path is its folder, lowercased: a worktree's
+# own folder name, not cider-ui, which is the kit's name in its manifest and the name: the fixture gives the dependency.
 kit=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
 want=(
   "$fixture/Sources/Site/Planted.swift:2: error: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
   "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"
   "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer (0.10.0) and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
-  "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins:"
+  "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins: (or, where the manifest gives that dependency a name: of its own, that name as the package:)"
 )
 if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target SiteTests 2>&1); then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
