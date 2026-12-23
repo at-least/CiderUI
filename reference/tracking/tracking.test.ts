@@ -300,15 +300,21 @@ test("a verify record without one row at each size and weight is refused where i
   const atEach = (rows: typeof whole): string =>
     rows.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`).join(", ");
   assert.equal(refusalOf(whole), "");
-  assert.equal(refusalOf([]), `${at}: no row at ${atEach(whole)}: ${again}`);
+  const refusal = (faults: string): string =>
+    `${at} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults}: where scale or weights changed since it was read, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first; where they did not, the record is damaged: ${again}`;
+  assert.equal(refusalOf([]), refusal(`no row at ${atEach(whole)}`));
   assert.equal(
     refusalOf(whole.filter(({ size, weight }) => size !== 17 || weight !== 600)),
-    `${at}: no row at 17px and 600: ${again}`,
+    refusal("no row at 17px and 600"),
   );
   const [first] = whole;
+  assert.equal(refusalOf([...whole, { ...first }]), refusal("more than one row at 12px and 400"));
+  assert.equal(refusalOf([...whole, { ...first, size: 18 }]), refusal("a row that is none of theirs at 18px and 400"));
   assert.equal(
-    refusalOf([...whole, { ...first, size: 18 }, { ...first }]),
-    `${at}: a row at 18px and 400, 12px and 400, a second one there or at no size and weight of tracking.ts's: ${again}`,
+    refusalOf([...whole.filter(({ size }) => size !== 17), { ...first }, { ...first, size: 18 }]),
+    refusal(
+      "no row at 17px and 400, 17px and 600; more than one row at 12px and 400; a row that is none of theirs at 18px and 400",
+    ),
   );
 });
 

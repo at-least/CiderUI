@@ -179,19 +179,24 @@ function againText({ name, browser, mode }: RecordName): string {
   return `git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} ${mode})`;
 }
 
+// the order is said there alone, and tracking.test.ts holds it
+const runningIt =
+  'the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first';
+
 // a verify's worst is every size's only with one row at each
-function refuseUnread(measured: Result, record: RecordName): void {
-  const at = `reference/tracking/results/${record.name}.json`;
+function refusePlaces(measured: Result, record: RecordName): void {
   const wanted = scale.flatMap(({ size }) => weights.map((weight) => placeText({ size, weight })));
   const found = measured.rows.map(placeText);
-  const missing = wanted.filter((place) => !found.includes(place));
-  if (missing.length > 0) {
-    throw new Error(`${at}: no row at ${missing.join(", ")}: ${againText(record)}`);
-  }
-  const extra = found.filter((place, i) => !wanted.includes(place) || found.indexOf(place) !== i);
-  if (extra.length > 0) {
+  const twice = [...new Set(found)].filter((place) => found.indexOf(place) !== found.lastIndexOf(place));
+  const faults = [
+    { fault: "no row at", places: wanted.filter((place) => !found.includes(place)) },
+    { fault: "more than one row at", places: twice },
+    { fault: "a row that is none of theirs at", places: found.filter((place) => !wanted.includes(place)) },
+  ].filter(({ places }) => places.length > 0);
+  if (faults.length > 0) {
+    const file = `reference/tracking/results/${record.name}.json`;
     throw new Error(
-      `${at}: a row at ${extra.join(", ")}, a second one there or at no size and weight of tracking.ts's: ${againText(record)}`,
+      `${file} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults.map(({ fault, places }) => `${fault} ${places.join(", ")}`).join("; ")}: where scale or weights changed since it was read, run ${runningIt}; where they did not, the record is damaged: ${againText(record)}`,
     );
   }
 }
@@ -207,7 +212,7 @@ export function load(dir: string, name: string): Recorded {
   }
   const measured = parseResult(json, record);
   if (record.mode === "verify") {
-    refuseUnread(measured, record);
+    refusePlaces(measured, record);
   }
   return { ...measured, name, date };
 }
@@ -287,10 +292,6 @@ function verifyDelta(label: string, row: Row, family: string): number {
 export function worstVerifyDelta(label: string, measured: Result, family: string): number {
   return Math.max(...measured.rows.map((row) => Math.abs(verifyDelta(label, row, family))));
 }
-
-// the order is said there alone, and tracking.test.ts holds it
-const runningIt =
-  'the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first';
 
 const verifyFix = `to mend it, run ${runningIt}: a record holds the widths of the font and of the letter-spacing it was read at
 where it fails after that too, no command mends it: derive fits one table to system-ui in Safari and Chrome, the mean of both at ${weights.join(" and ")}; node reference/tracking/probe.ts analyze <browser> verify, of ${verifyBrowsers.join(", ")} each, shows which of them is off, and whether system-ui is off with the stack
