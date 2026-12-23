@@ -1,6 +1,6 @@
 /// Decision 114: an input's `autocomplete` is one of HTML's autofill field names, or `on` or `off` (the HTML standard,
 /// form-control-infrastructure.html, "Autofill": the field names' table in its order, then the expectation mantle's
-/// two keywords; read 2026-12-12). Each set's text field takes its own enum of them (decision 77: a set names no other
+/// two keywords; read 2026-12-11). Each set's text field takes its own enum of them (decision 77: a set names no other
 /// set's type), each generated from this one list.
 let autofillTokens = [
   "on", "off",

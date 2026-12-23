@@ -27,7 +27,7 @@ the Go probe's `form` step reads the store's two form icons. The error's mark be
 | `ALERT`, 1.171em by 0.995em (from the ink's top) | a ring at (585, 497.5) thousandths, radius 456.25, 82.5 thick; a stem from (584, 280) to (584, 550), 70 thick, round; a dot at (585, 692.5), radius 50 | 0.9695 |
 | `DROPDOWN`, 21 by 21 drawn at 25 | a line through (6.075, 9.275), (10.5, 13.7) and (14.925, 9.275), 1.45 thick, round | 0.9689 |
 
-Intersection over union; the Go probe's `form` step fails if `ALERT` shares below 0.85, a mark set before the run, or if the field's error example (error.html) draws another; `DROPDOWN` it records alone, the dropdown gone (decision 36). Measured 2026-10-20 in Chromium 151 on Linux (results/form.json).
+Intersection over union; the Go probe's `form` step fails if `ALERT` shares below 0.85, a mark set before the run, or if the field's error example (error.html) draws another; `DROPDOWN` it records alone, the dropdown gone (decision 36). Measured 2026-10-20 and again 2026-10-22 in Chromium 151 on Linux (results/form.json, the second's).
 
 ## The accordion's chevron
 
@@ -42,7 +42,7 @@ The Go probe's `search` step reads the two icons of apple.com's search page's fi
 | `MAGNIFIER` | a ring 3.85 to 17.5 across, 1.1 thick at its middle row; a handle to 21 by 21, round | a ring about (10.69, 10.87), radius 6.28, 1.1 thick; a line from (15.25, 15.35) to (20.15, 20.05), 1.7 thick, round | 0.9783 |
 | `RESET` | a disc 3 to 22 each way; an X cut from it | a disc of radius 9.5 about the middle; an X cut to 3.5 each way of it, 1.1 thick, round | 0.9995 |
 
-Intersection over union; the probe fails below 0.85, a mark set before the run, and failed at 0.1843 with the magnifier's pair given the reset as ciderui's. Measured 2026-11-12 in Chromium 151 on macOS (results/search.json). The search field and its glyphs are gone (DESIGN.md decision 49).
+Intersection over union; the probe fails below 0.85, a mark set before the run, and failed at 0.1843 with the magnifier's pair given the reset as ciderui's. Measured 2026-11-11 in Chromium 151 on macOS (results/search.json). The search field and its glyphs are gone (DESIGN.md decision 49).
 
 ## The pager's chevrons
 
@@ -53,6 +53,6 @@ The Go probe's `pager` step reads Apple Developer Forums' pager's two chevrons (
 | `LEFT` | 6 to 55.5 across, −8 to 78.5 down | two strokes 11.5 thick, round, from (49.9, −2.3) to (11.78, 35.2) to (49.9, 72.7) | 0.9852 |
 | `RIGHT` | 19 to 68.5 across, the same down | the left mirrored in the 74.561 advance | 0.9839 |
 
-Intersection over union; the probe fails below 0.85, a mark set before the run, and failed at 0.1097 with the left's pair given the right as ciderui's. The forums' Content-Security-Policy refuses the `blob:` images svg.js draws, so the rasterizing runs on `about:blank`. Measured 2026-11-12 in Chromium 151 on macOS (results/pager.json). The pager and its glyphs are gone (DESIGN.md decision 49).
+Intersection over union; the probe fails below 0.85, a mark set before the run, and failed at 0.1097 with the left's pair given the right as ciderui's. The forums' Content-Security-Policy refuses the `blob:` images svg.js draws, so the rasterizing runs on `about:blank`. Measured 2026-11-11 in Chromium 151 on macOS (results/pager.json). The pager and its glyphs are gone (DESIGN.md decision 49).
 
 The probe that read this and its files named above are in git history at 4cb72e89, under `reference/icons/`.
