@@ -85,7 +85,7 @@ is written for agents.
 
 ## On macOS
 
-CiderUI is developed on boss, in `~/projects/CiderUI`. What only the mini can do is run from a checkout there by
+CiderUI is developed on boss, in `~/projects/cider-ui`. What only the mini can do is run from a checkout there by
 `on-mini <program> …`, which runs the program on the mini on what the checkout holds, committed or not, and gives back
 its output and status; a file it writes there stays there:
 
