@@ -43,4 +43,4 @@ What the probe found:
 
 Not measured: Firefox on macOS, a real iPhone or iPad; a selection dragged from the page's text across the nav.
 
-The probe that read this and its files named above are in git history at 4cb72e89, under `reference/select/`.
+The probe that read this and its files named above are in git history at 4cb72e89, under `reference/select/`, but for the record of the iOS 26.5 run, results/ios.json, which is at 67de9b0: 4cb72e89 has the iOS 27.2 run's of 2026-12-03 under that name.
