@@ -12,6 +12,7 @@ import {
   analyzeInter,
   analyzeVerify,
   browserOf,
+  deriveReads,
   deriveTable,
   fontStack,
   formatTables,
@@ -31,6 +32,7 @@ import {
   systemRefusal,
   tableArgument,
   tablePath,
+  tablesReads,
   tableText,
   verifyRecords,
   verifyTable,
@@ -92,7 +94,7 @@ test("derive takes the browsers' mean delta from apple.com's letter-spacing", ()
 });
 
 test("table.ts is what derive writes from the recorded Safari and Chrome measurements", () => {
-  const derived = deriveTable(load(resultsDir, "safari-measure"), load(resultsDir, "chrome-measure"));
+  const derived = deriveTable(load(resultsDir, deriveReads.safari), load(resultsDir, deriveReads.chrome));
   assert.equal(tableText(derived.rows), readFileSync(tablePath, "utf8"), "node reference/tracking/probe.ts derive");
   assert.deepEqual(derived.rows, tracking);
 });
@@ -134,25 +136,48 @@ test("MEASURED.md's set of dates is its records', in UTC", () => {
   );
 });
 
-test("MEASURED.md's commands stand in an order that leaves nothing stale: derive after the measurements it reads, tables after every run", () => {
-  const document = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8");
-  const steps = [...document.matchAll(/^node reference\/tracking\/probe\.ts ([a-z ]*[a-z])/gm)].map(
+test("MEASURED.md's commands stand in order: derive after the measurements it reads and before every verify and inter, tables after derive and each run whose record it reads", () => {
+  const [, running] = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8").split("\n## Running it\n");
+  assert.ok(running !== undefined, 'reference/tracking/MEASURED.md has no heading "## Running it", over the commands');
+  const steps = [...running.matchAll(/^node reference\/tracking\/probe\.ts ([a-z ]*[a-z])/gm)].map(
     ([, step = ""]) => step,
   );
-  const place = (step: string): number => {
-    const at = steps.indexOf(step);
-    assert.notEqual(at, -1, `reference/tracking/MEASURED.md's "Running it" has no ${step}, only ${steps.join(", ")}`);
-    return at;
-  };
-  const late = [
-    ...["run safari measure", "run chrome measure"].map((step) => [step, "derive"] as const),
-    ...["run safari verify", "run safari inter"].map((step) => ["derive", step] as const),
-    ...steps.filter((step) => step.startsWith("run ")).map((step) => [step, "tables"] as const),
-  ].filter(([before, after]) => place(before) > place(after));
+  const runOf = (name: string): string => `run ${name.replace("-", " ")}`;
+  const runsOf = (mode: string): string[] =>
+    steps.filter((step) => step.startsWith("run ") && step.endsWith(` ${mode}`));
+  // tables reads each verify record, so the commands have one at least
+  const verifies = [...new Set(["run safari verify", ...runsOf("verify")])];
+  const order: readonly { readonly before: string; readonly after: string; readonly why: string }[] = [
+    ...Object.values(deriveReads).map((name) => ({
+      before: runOf(name),
+      after: "derive",
+      why: "derive reads its record",
+    })),
+    ...[...verifies, ...runsOf("inter")].map((run) => ({
+      before: "derive",
+      after: run,
+      why: "that run reads widths at the letter-spacing derive writes in table.ts",
+    })),
+    { before: "derive", after: "tables", why: "tables gives the letter-spacing derive writes in table.ts" },
+    ...[...Object.values(tablesReads).map(runOf), ...verifies].map((run) => ({
+      before: run,
+      after: "tables",
+      why: "tables reads its record",
+    })),
+  ];
+  const missing = [...new Set(order.flatMap(({ before, after }) => [before, after]))].filter(
+    (step) => !steps.includes(step),
+  );
+  assert.deepEqual(
+    missing,
+    [],
+    `reference/tracking/MEASURED.md's "Running it" has no ${missing.join(", no ")}, only ${steps.join(", ")}`,
+  );
+  const late = order.filter(({ before, after }) => steps.lastIndexOf(before) > steps.indexOf(after));
   assert.deepEqual(
     late,
     [],
-    `reference/tracking/MEASURED.md's "Running it": ${late.map(([before, after]) => `put ${before} before ${after}, which reads what it writes`).join("; ")}`,
+    `reference/tracking/MEASURED.md's "Running it": ${late.map(({ before, after, why }) => `put each ${before} before the first ${after}, as ${why}`).join("; ")}`,
   );
 });
 

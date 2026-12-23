@@ -463,6 +463,10 @@ export function tableText(rows: readonly Tracking[]): string {
   ].join("\n");
 }
 
+// the records derive and tables read, by name; tables reads every verify record too
+export const deriveReads = { safari: "safari-measure", chrome: "chrome-measure" } as const;
+export const tablesReads = { ...deriveReads, ios: "ios-measure", inter: "safari-inter" } as const;
+
 interface TableRuns {
   readonly safari: Result;
   readonly chrome: Result;
@@ -532,10 +536,10 @@ export function recordedTables(
   font: { stack: string; families: readonly string[] },
 ): string {
   const runs = {
-    safari: load(dir, "safari-measure"),
-    chrome: load(dir, "chrome-measure"),
-    ios: load(dir, "ios-measure"),
-    inter: load(dir, "safari-inter"),
+    safari: load(dir, tablesReads.safari),
+    chrome: load(dir, tablesReads.chrome),
+    ios: load(dir, tablesReads.ios),
+    inter: load(dir, tablesReads.inter),
   };
   return `${formatTables(runs, tracking)}\n${verifyTable(verifyRecords(dir), font)}`;
 }

@@ -32,6 +32,7 @@ import {
   analysis,
   type BrowserName,
   browserOf,
+  deriveReads,
   deriveTable,
   fontStack,
   here,
@@ -178,8 +179,8 @@ function reanalyze(name: BrowserName, mode: Mode): boolean {
 }
 
 function derive(): boolean {
-  const safari = load(resultsDir, "safari-measure");
-  const chrome = load(resultsDir, "chrome-measure");
+  const safari = load(resultsDir, deriveReads.safari);
+  const chrome = load(resultsDir, deriveReads.chrome);
   const derived = deriveTable(safari, chrome);
   console.log(`${safari.browser} | ${chrome.browser}`);
   console.log(`max |Δ safari − Δ chrome| over all sizes and weights: ${derived.maxGap.toFixed(5)} em`);
