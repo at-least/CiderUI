@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { root } from "../../browser/harness/parts.ts";
-import { type Browser, commandBound, openSafari } from "../../browser/safari/safari.ts";
+import { type Browser, commandBound, endSession, openSafari } from "../../browser/safari/safari.ts";
 import { macRefusal } from "../../scripts/mac.ts";
 import {
   deviceRuntime,
@@ -305,10 +305,7 @@ async function main(write: boolean, udid: string): Promise<void> {
         pages,
       };
     } finally {
-      // a session the simulator ended already is no failure of its own: the error that ended it is the run's
-      await browser.deleteSession().catch((error: unknown) => {
-        console.error("ios: ending the session:", error instanceof Error ? error.message : String(error));
-      });
+      await endSession(browser);
     }
   });
   server.close();

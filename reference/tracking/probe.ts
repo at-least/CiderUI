@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
-import { openSafari } from "../../browser/safari/safari.ts";
+import { endSession, openSafari } from "../../browser/safari/safari.ts";
 import {
   givenDevice,
   lockedScreen,
@@ -138,7 +138,7 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
         }
         return { label, json: reply.json };
       } finally {
-        await browser.deleteSession();
+        await endSession(browser);
       }
     };
     if (reader.name === "safari") {
