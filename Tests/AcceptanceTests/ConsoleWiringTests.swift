@@ -219,12 +219,13 @@ private func content(
 }
 
 @Test func aChartOfABarAboveZeroHidesItsScaleAndAxisWritesHalfAnOddPeakAndNoEmptyWords() {
-  let got = ConsoleChart(
+  let rendered = ConsoleChart(
     ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
     axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
     bars: [ConsoleChart.Bar(title: "Mon: 3", value: 3)]
   )
-  .render().html
+  .render()
+  let got = rendered.html
   #expect(
     got.hasPrefix(#"<figure class="cui-console-chart" aria-label="Events: 3">"#), "got: \(got)")
   #expect(
@@ -233,6 +234,7 @@ private func content(
     "got: \(got)")
   #expect(!got.contains("cui-console-chart-empty"), "got: \(got)")
   #expect(!got.contains("None yet."), "got: \(got)")
+  #expect(rendered.refusals == [])
   #expect(
     got.contains(
       #"<div class="cui-console-chart-axis" aria-hidden="true"><span>Mon</span><span>Sun</span></div>"#
