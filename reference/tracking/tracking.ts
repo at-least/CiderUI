@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { macRefusal } from "../../scripts/mac.ts";
 import { isObject } from "../records.ts";
 
 export const here = import.meta.dirname;
@@ -396,9 +397,7 @@ export function systemRefusal(browser: BrowserName, mode: Mode, platform: NodeJS
       ? undefined
       : `tracking: ${browser} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> ${command}`;
   }
-  return platform === "darwin"
-    ? undefined
-    : `tracking: ${browser} is read on macOS, whose system font is Apple's, and this is ${platform}: on the Mac, ${command}`;
+  return macRefusal(`tracking: ${browser} is read on macOS, whose system font is Apple's`, command, platform);
 }
 
 export function recordNameOfFile(file: string): RecordName {

@@ -1,5 +1,7 @@
 // What reference/press/MEASURED.md and browser/safari/safari.ts say of the finger's press, held to ios-records.ts.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { PageReading, Reading } from "./ios.ts";
 import { iosPress } from "./ios-records.ts";
@@ -20,6 +22,20 @@ function readings(from: PageReading, probe: string): Reading[] {
     return one;
   });
 }
+
+// on a Mac the program would make an iPhone and read apple.com
+const onMac = process.platform === "darwin" && "the program is refused on another system than macOS alone";
+
+test("the iPhone's probe is refused off the Mac, before an iPhone is made for it", { skip: onMac }, () => {
+  const run = (...args: string[]): unknown[] => {
+    const ran = spawnSync(process.execPath, [join(import.meta.dirname, "ios.ts"), ...args], { encoding: "utf8" });
+    return [ran.status, ran.stdout, ran.stderr];
+  };
+  const refusal = (command: string): string =>
+    `ios: Safari on an iPhone's simulator is read on macOS alone, where Xcode is, and this is ${process.platform}: on the Mac, ${command}\n`;
+  assert.deepEqual(run(), [1, "", refusal("node reference/press/ios.ts")]);
+  assert.deepEqual(run("--write"), [1, "", refusal("node reference/press/ios.ts --write")]);
+});
 
 test("the control draws :active under a held finger on its page with ontouchstart every time, on its page with none never", () => {
   assert.deepEqual(page("control-listening").handlers, ["body.ontouchstart", "body[ontouchstart]"]);

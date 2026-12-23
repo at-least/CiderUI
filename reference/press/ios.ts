@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { root } from "../../browser/harness/parts.ts";
 import { type Browser, commandBound, openSafari } from "../../browser/safari/safari.ts";
+import { macRefusal } from "../../scripts/mac.ts";
 import {
   deviceRuntime,
   givenDevice,
@@ -328,6 +329,14 @@ if (import.meta.main) {
   try {
     const args = process.argv.slice(2);
     const udid = givenDevice(args);
+    const refusal = macRefusal(
+      "ios: Safari on an iPhone's simulator is read on macOS alone, where Xcode is",
+      ["node reference/press/ios.ts", ...args].join(" "),
+      process.platform,
+    );
+    if (refusal !== undefined) {
+      throw new Error(refusal);
+    }
     if (udid === undefined) {
       process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
     }
