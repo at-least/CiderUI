@@ -55,4 +55,4 @@ In Firefox (2026-10-21) the pictures are the virtual display's pixels (the Go pr
 
 Not measured: Firefox on macOS, a real iPhone or iPad; a tap outside the flyout on a phone (no tap clicks on the simulator); the flyout's motion (the component's tests read it in Chromium).
 
-The probe that read this and its files named above are in git history at 4cb72e89, under `reference/search/`.
+The runs' records, results/, are in git history at 4cb72e89, under `reference/search/`; the probe that read them, its page.html and its search.js are in no commit.

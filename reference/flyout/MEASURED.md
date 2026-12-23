@@ -64,4 +64,4 @@ What the probe found:
 
 Not measured: Firefox on macOS, a real iPhone or iPad; an iPad with a trackpad or mouse (its pointer hovers: the page's hover rules would apply); the flyouts' motion (the component's tests read it in Chromium).
 
-The probe that read this and its files named above are in git history at 4cb72e89, under `reference/flyout/`.
+The runs' records, results/, are in git history at 4cb72e89, under `reference/flyout/`; the probe that read them and its page.html are in no commit.
