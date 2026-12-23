@@ -3,7 +3,8 @@ export const environment = {
   runDir: "CIDERUI_RUN_DIR",
   pictures: "CIDERUI_PICTURES",
   picturesOut: "CIDERUI_PICTURES_OUT",
-  // the parts HEAD's message names renamed, as JSON: the base's part, the part HEAD draws it as
+  // the parts that the messages of the commits from the base to HEAD name renamed, as JSON: the base's part, the part
+  // HEAD draws it as
   picturesRenamed: "CIDERUI_PICTURES_RENAMED",
   testSite: "CIDERUI_TEST_SITE",
   // "gate" where one-gate.json's browsers step runs npm run pw's script, which run.json then names
