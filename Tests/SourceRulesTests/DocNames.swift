@@ -487,10 +487,10 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
       stale.append(StaleName(line: line, span: span))
       continue
     }
-    // a type the TypeScript declares may be the one meant, whose members nothing here knows (decision 100)
-    if !leadingDot, !other.typeScriptDeclared.contains(head),
-      let (type, member) = cited.absentMember(of: names)
-    {
+    // a type the TypeScript declares may be the one meant, whose members and their labels nothing here knows
+    // (decision 100)
+    if !leadingDot, !members.isEmpty, other.typeScriptDeclared.contains(head) { continue }
+    if !leadingDot, let (type, member) = cited.absentMember(of: names) {
       stale.append(StaleName(line: line, span: span, absent: ": \(type) has no \(member)"))
       continue
     }

@@ -229,7 +229,11 @@ func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
 @Test(
   arguments: [
     ("Input.click", nil), ("Example.part", nil), ("Page.url", nil), ("Rect.top", nil),
-    ("Input.clicked", ""), ("ConsoleChart.servedFiles", ": ConsoleChart has no servedFiles"),
+    ("Page.click()", nil), ("Page.click(url:)", nil), ("Input.clicked", ""), ("Page(url:)", ""),
+    ("ConsoleChart.draw(part:)", nil), ("ConsoleChart.draw(url:)", ""),
+    ("ConsoleChart.draw()", nil),
+    ("ConsoleChart.click()", ": ConsoleChart has no click"),
+    ("ConsoleChart.servedFiles", ": ConsoleChart has no servedFiles"),
   ] as [(String, String?)])
 func aMemberOfATypeTheTypeScriptDeclaresTooIsLookedUpByItsWordAlone(span: String, refusal: String?)
 {
@@ -239,7 +243,7 @@ func aMemberOfATypeTheTypeScriptDeclaresTooIsLookedUpByItsWordAlone(span: String
     struct Example {}
     struct Page {}
     struct Rect {}
-    struct ConsoleChart {}
+    struct ConsoleChart { func draw(part: Int) {} }
     func click(part: Int, url: Int, top: Int, servedFiles: Int) {}
     """
   ])
