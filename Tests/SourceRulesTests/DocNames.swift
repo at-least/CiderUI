@@ -39,17 +39,17 @@ struct SwiftNames {
       for (index, token) in tokens.enumerated() {
         if token.kind == .word { words.insert(token.text) }
         let owner = scopes.last ?? ""
-        switch token.text {
+        switch token.code {
         case "struct", "enum", "class", "protocol", "actor", "extension":
           var next = index + 1
           var path: [String] = []
           while next < tokens.count, tokens[next].kind == .word {
             path.append(tokens[next].text)
-            guard next + 2 < tokens.count, tokens[next + 1].text == "." else { break }
+            guard next + 2 < tokens.count, tokens[next + 1].code == "." else { break }
             next += 2
           }
           if token.kind == .word, let name = path.last {
-            let isExtension = token.text == "extension"
+            let isExtension = token.code == "extension"
             pendingType = ((isExtension || owner.isEmpty ? [] : [owner]) + path).joined(
               separator: ".")
             types.insert(name)
@@ -61,13 +61,13 @@ struct SwiftNames {
           _ = scopes.popLast()
         case "func", "case":
           guard token.kind == .word, index + 2 < tokens.count, tokens[index + 1].kind == .word,
-            !["let", "var"].contains(tokens[index + 1].text)
+            !["let", "var"].contains(tokens[index + 1].code)
           else { continue }
-          let labels = parameterLabels(in: tokens, from: index + 2, isCase: token.text == "case")
+          let labels = parameterLabels(in: tokens, from: index + 2, isCase: token.code == "case")
           signatures[path(of: tokens[index + 1].text, in: owner), default: []].append(labels ?? [])
         case "init":
           // `self.init(…)` and `.init(…)` call an init; they declare none
-          guard index == 0 || tokens[index - 1].text != "." else { continue }
+          guard index == 0 || tokens[index - 1].code != "." else { continue }
           if let labels = parameterLabels(in: tokens, from: index + 1, isCase: false) {
             signatures[path(of: "init", in: owner), default: []].append(labels)
           }
@@ -85,21 +85,21 @@ struct SwiftNames {
   /// A case's unlabeled value is `_`, as a document writes it (`.link(_:)`).
   private func parameterLabels(in tokens: [Token], from start: Int, isCase: Bool) -> [String]? {
     var index = start
-    if index < tokens.count, tokens[index].text == "?" || tokens[index].text == "<" {
-      while index < tokens.count, tokens[index].text != "(", tokens[index].text != "{" {
+    if index < tokens.count, tokens[index].code == "?" || tokens[index].code == "<" {
+      while index < tokens.count, tokens[index].code != "(", tokens[index].code != "{" {
         index += 1
       }
     }
-    guard index < tokens.count, tokens[index].text == "(" else { return nil }
+    guard index < tokens.count, tokens[index].code == "(" else { return nil }
     var segments: [[Token]] = [[]]
     var depth = 0
     index += 1
     while index < tokens.count {
-      let text = tokens[index].text
-      if text == ")" && depth == 0 { break }
-      if text == "(" || text == "[" { depth += 1 }
-      if text == ")" || text == "]" { depth -= 1 }
-      if text == "," && depth == 0 {
+      let code = tokens[index].code
+      if code == ")" && depth == 0 { break }
+      if code == "(" || code == "[" { depth += 1 }
+      if code == ")" || code == "]" { depth -= 1 }
+      if code == "," && depth == 0 {
         segments.append([])
       } else {
         segments[segments.count - 1].append(tokens[index])
@@ -107,10 +107,10 @@ struct SwiftNames {
       index += 1
     }
     let labels: [String] = segments.filter { !$0.isEmpty }.map { segment in
-      if segment.count > 1, segment[0].kind == .word, segment[1].text == ":" {
+      if segment.count > 1, segment[0].kind == .word, segment[1].code == ":" {
         return segment[0].text
       }
-      if !isCase, segment.count > 2, segment[0].kind == .word, segment[2].text == ":" {
+      if !isCase, segment.count > 2, segment[0].kind == .word, segment[2].code == ":" {
         return segment[0].text
       }
       return "_"

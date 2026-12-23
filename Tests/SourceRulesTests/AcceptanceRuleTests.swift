@@ -17,14 +17,14 @@ private func acceptanceTarget(in manifest: String) -> ArraySlice<Token>? {
   guard
     let name = tokens.indices.first(where: {
       $0 >= 4 && tokens[$0].kind == .string && tokens[$0].text == "AcceptanceTests"
-        && tokens[$0 - 1].text == ":" && tokens[$0 - 2].text == "name"
-        && tokens[$0 - 4].text == "testTarget"
+        && tokens[$0 - 1].code == ":" && tokens[$0 - 2].code == "name"
+        && tokens[$0 - 4].code == "testTarget"
     })
   else { return nil }
   var depth = 1
   for place in name..<tokens.endIndex where tokens[place].kind == .symbol {
-    if tokens[place].text == "(" { depth += 1 }
-    if tokens[place].text == ")" { depth -= 1 }
+    if tokens[place].code == "(" { depth += 1 }
+    if tokens[place].code == ")" { depth -= 1 }
     if depth == 0 { return tokens[name...place] }
   }
   return nil
@@ -33,14 +33,14 @@ private func acceptanceTarget(in manifest: String) -> ArraySlice<Token>? {
 func acceptanceDependencies(manifest: String) -> [String]? {
   guard let tokens = acceptanceTarget(in: manifest),
     let list = tokens.indices.dropLast(2).first(where: {
-      tokens[$0].text == "dependencies" && tokens[$0 + 1].text == ":" && tokens[$0 + 2].text == "["
+      tokens[$0].code == "dependencies" && tokens[$0 + 1].code == ":" && tokens[$0 + 2].code == "["
     })
   else { return nil }
   var items: [String] = []
   var item = ""
   var depth = 0
   for token in tokens[(list + 3)...] {
-    switch token.text {
+    switch token.code {
     case "[", "(": depth += 1
     case ")": depth -= 1
     case "]" where depth == 0:
@@ -65,10 +65,10 @@ func packageAccessRefusal(manifest: String) -> String? {
     return "Package.swift has no .testTarget(name: \"AcceptanceTests\", …) (decision 121)"
   }
   let label = tokens.indices.dropLast(2).first {
-    tokens[$0].text == "packageAccess" && tokens[$0 + 1].text == ":"
+    tokens[$0].code == "packageAccess" && tokens[$0 + 1].code == ":"
   }
   let given = label.map { tokens[$0 + 2] }
-  guard given?.text != "false" else { return nil }
+  guard given?.code != "false" else { return nil }
   return
     "Package.swift:\(given?.line ?? name.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.text)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
 }
@@ -79,37 +79,80 @@ func refusedImports(in source: String) -> [String] {
   var judged: Set<Int> = []
   return tokens.indices.compactMap { place in
     let line = tokens[place].line
-    guard tokens[place].kind == .word, tokens[place].text == "import", judged.insert(line).inserted,
+    guard tokens[place].code == "import", judged.insert(line).inserted,
       let first = tokens.firstIndex(where: { $0.line == line }),
       let last = tokens.lastIndex(where: { $0.line == line })
     else { return nil }
     let start = min(first, modifiersStart(before: place, in: tokens))
-    let words = tokens[start...last].map(\.text)
-    return words.count == 2 && words[0] == "import" && siteImports.contains(words[1])
-      ? nil : "\(tokens[start].line): \(words.joined(separator: " "))"
+    let isPlain =
+      last == start + 1 && tokens[start].code == "import" && siteImports.contains(tokens[last].code)
+    return isPlain
+      ? nil
+      : "\(tokens[start].line): \(tokens[start...last].map(\.text).joined(separator: " "))"
   }
 }
 
-/// The place of the first of the attributes and access words that stand before the token at `place`, or `place`.
+private let accessWords: Set<String> = [
+  "public", "package", "internal", "fileprivate", "private", "open",
+]
+
+/// The place of the first of the attributes and access words that stand before the token at `place`, or `place`. An
+/// `#if` that holds attributes alone stands for them, and one that holds nothing is passed over, as Swift takes both.
 private func modifiersStart(before place: Int, in tokens: [Token]) -> Int {
-  let access: Set<String> = ["public", "package", "internal", "fileprivate", "private", "open"]
   var start = place
-  while start > 0 {
-    var previous = start - 1
-    if tokens[previous].text == ")" {
+  var next = place
+  while next > 0 {
+    var previous = next - 1
+    if tokens[previous].code == "#endif",
+      let block = attributesBlock(endingAt: previous, in: tokens)
+    {
+      next = block.start
+      if !block.isEmpty { start = next }
+      continue
+    }
+    if tokens[previous].code == ")" {
       var depth = 0
       while previous > 0 {
-        if tokens[previous].text == ")" { depth += 1 }
-        if tokens[previous].text == "(" { depth -= 1 }
+        if tokens[previous].code == ")" { depth += 1 }
+        if tokens[previous].code == "(" { depth -= 1 }
         previous -= 1
         if depth == 0 { break }
       }
     }
-    let isAccess = previous == start - 1 && access.contains(tokens[previous].text)
-    guard isAccess || tokens[previous].text.hasPrefix("@") else { return start }
+    let isAccess = previous == next - 1 && accessWords.contains(tokens[previous].code)
+    guard isAccess || tokens[previous].code.hasPrefix("@") else { return start }
+    next = previous
     start = previous
   }
   return start
+}
+
+/// The `#if` that the `#endif` at `end` closes and whether it holds no attribute, or nil where it holds anything else.
+private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: Int, isEmpty: Bool)?
+{
+  var isEmpty = true
+  var openBlocks = 0
+  var place = end
+  while place >= 0 {
+    let line = tokens[place].line
+    // a directive's condition is the rest of its line
+    let first = tokens[...place].lastIndex { $0.line != line }.map { $0 + 1 } ?? 0
+    switch tokens[first].code {
+    case "#endif": openBlocks += 1
+    case "#if": openBlocks -= 1
+    case "#else", "#elseif": break
+    default:
+      // what stands before the attributes that end at this line's end is no attribute, so none may stand there
+      let start = modifiersStart(before: place + 1, in: tokens)
+      guard start <= first else { return nil }
+      isEmpty = false
+      place = start - 1
+      continue
+    }
+    if openBlocks == 0 { return (first, isEmpty) }
+    place = first - 1
+  }
+  return nil
 }
 
 /// Decision 121.
@@ -180,6 +223,69 @@ private func modifiersStart(before place: Int, in tokens: [Token]) -> Int {
       "2: @testable import CiderConsole", "4: @_spi ( Raw ) public import TypedHTML",
       "9: @_spi ( Raw ) import CiderIcons",
     ])
+}
+
+@Test func anImportAfterALineThatEndsInAStringIsJudgedByItsOwnLine() {
+  let got = refusedImports(
+    in: #"""
+      let access = "public"
+      import CiderSite
+      let attribute = "@testable"
+      import CiderConsole
+      let call = read(")")
+      import CiderIcons
+      let word = "import"
+      @testable import CiderFonts
+      """#)
+  #expect(got == ["8: @testable import CiderFonts"])
+}
+
+/// Swift takes the attributes in an `#if` of their own (SE-0367) as the declaration's after it.
+@Test func anAttributeInAnIfOfItsOwnBeforeItsImportIsRefused() {
+  let got = refusedImports(
+    in: """
+      #if DEBUG
+      @testable
+      #endif
+      import CiderConsole
+      #if DEBUG
+      #if os(Linux)
+      @_spi(Raw)
+      #endif
+      #else
+      @testable
+      #endif
+      public
+      import TypedHTML
+      @testable
+      #if DEBUG
+      #endif
+      import CiderIcons
+      #if DEBUG
+      #endif
+      import CiderSite
+      #if DEBUG
+      @testable import CiderFonts
+      let a = 1
+      #endif
+      import Testing
+      """)
+  #expect(
+    got == [
+      "1: #if DEBUG @testable #endif import CiderConsole",
+      "5: #if DEBUG #if os ( Linux ) @_spi ( Raw ) #endif #else @testable #endif public import TypedHTML",
+      "14: @testable #if DEBUG #endif import CiderIcons", "22: @testable import CiderFonts",
+    ])
+}
+
+@Test func theAcceptanceTargetsDependenciesAreReadPastAStringThatIsAMark() {
+  let got = acceptanceDependencies(
+    manifest: """
+      .testTarget(
+        name: "AcceptanceTests", exclude: ["dependencies", ":", "["],
+        dependencies: ["CiderSite", "]", "Smuggled"]),
+      """)
+  #expect(got == [#""CiderSite""#, #""]""#, #""Smuggled""#])
 }
 
 @Test func theAcceptanceTargetsDependenciesAreReadItemByItem() {

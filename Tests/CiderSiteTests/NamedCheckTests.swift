@@ -15,15 +15,6 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
 )] {
   let fileTokens = lex(file.text)
   let initTokens = lex(partInit.declaration)
-  // the strings of the init and of each `Self.helper(` it calls
-  var strings = initTokens
-  for index in initTokens.indices.dropLast(3)
-  where initTokens[index].text == "Self" && initTokens[index + 1].text == "."
-    && initTokens[index + 3].text == "("
-  {
-    strings += body(ofFunction: initTokens[index + 2].text, in: fileTokens)
-  }
-  let named = Set(strings.filter { $0.kind == .string }.map(\.text))
   return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
     let signature = partInit.declaration.firstMatch(
       of: try Regex(
@@ -31,27 +22,131 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
     let name = signature.flatMap { $0.output[1].substring.map(String.init) } ?? parameter.label
     let written = name == "class" ? "`class`" : name
     // the parameter's name, as `.named(_:at:)` and `pageClasses(_:named:refusing:)` take it
-    return named.contains("\(partInit.type) \(parameter.label)")
-      ? nil : (parameter.label, written, parameter.type)
+    let isNamed =
+      names(givenTo: written, in: initTokens).contains("\(partInit.type) \(parameter.label)")
+      || helperCalls(taking: written, in: initTokens, of: fileTokens).contains {
+        names(givenTo: $0.value, in: $0.body, constants: $0.constants)
+          .contains("\(partInit.type) \(parameter.label)")
+      }
+    return isNamed ? nil : (parameter.label, written, parameter.type)
   }
 }
 
-/// The tokens of `func <name>(` through its body's closing brace, matched by SourceRules' lexer: a default in its
-/// signature counts.
-private func body(ofFunction name: String, in tokens: [Token]) -> ArraySlice<Token> {
+/// Each string the tokens name the value `name` by: `name.named("…"`, `name?.named("…"`, `FormName(name).named("…"`,
+/// `name.map { …$0.named("…"` and `(name, named: "…"`. A name given by a word is what `constants` holds for it.
+private func names(
+  givenTo name: String, in tokens: [Token], constants: [String: String] = [:]
+) -> Set<String> {
+  var names: Set<String> = []
+  for index in tokens.indices.dropFirst().dropLast(2) where tokens[index].code == "named" {
+    let isMethod = [".", "?."].contains(tokens[index - 1].code) && tokens[index + 1].code == "("
+    let isArgument = tokens[index - 1].code == "," && tokens[index + 1].code == ":"
+    guard isMethod || isArgument, isValue(name, before: index - 1, in: tokens) else { continue }
+    let given = tokens[index + 2]
+    if let text = given.kind == .string ? given.text : constants[given.code] { names.insert(text) }
+  }
+  return names
+}
+
+/// Whether the expression that ends before `end` is the value `name`, a conversion of it alone, or a closure's `$0`
+/// that stands for it.
+private func isValue(_ name: String, before end: Int, in tokens: [Token]) -> Bool {
+  let last = end - 1
+  guard last >= 0 else { return false }
+  let isMember = last > 0 && [".", "?."].contains(tokens[last - 1].code)
+  switch tokens[last].code {
+  case name: return !isMember
+  case ")":
+    return last >= 3 && tokens[last - 1].code == name && tokens[last - 2].code == "("
+      && tokens[last - 3].kind == .word
+  case "$0":
+    var depth = 0
+    var open = last
+    while open > 0 {
+      open -= 1
+      if tokens[open].code == "}" { depth += 1 }
+      if tokens[open].code == "{" { depth -= 1 }
+      if depth < 0 { break }
+    }
+    // the value, the dot, `map` or `flatMap`, the brace
+    guard open >= 3, ["map", "flatMap"].contains(tokens[open - 1].code) else { return false }
+    return isValue(name, before: open - 2, in: tokens)
+  default: return false
+  }
+}
+
+/// A helper's body where a call of it takes the value: the name the helper has for it, and the strings that its other
+/// parameters hold there.
+private struct HelperCall {
+  let value: String
+  let body: [Token]
+  let constants: [String: String]
+}
+
+/// Each `Self.helper(` of the init that is given the value `name` as an argument, by itself.
+private func helperCalls(
+  taking name: String, in tokens: [Token], of file: [Token]
+) -> [HelperCall] {
+  tokens.indices.dropLast(3).filter {
+    tokens[$0].code == "Self" && tokens[$0 + 1].code == "." && tokens[$0 + 3].code == "("
+  }.compactMap { place in
+    let body = body(ofFunction: tokens[place + 2].text, in: file)
+    guard let open = body.firstIndex(where: { $0.code == "(" }) else { return nil }
+    let arguments = list(after: place + 3, in: tokens).map { argument in
+      argument.count > 1 && argument[1].code == ":"
+        ? (label: argument[0].code, value: Array(argument.dropFirst(2)))
+        : (label: "_", value: argument)
+    }
+    var unlabeled = arguments.filter { $0.label == "_" }[...]
+    var value: String?
+    var constants: [String: String] = [:]
+    for parameter in list(after: open, in: body) {
+      guard let colon = parameter.firstIndex(where: { $0.code == ":" }), colon > 0 else { continue }
+      let label = parameter[0].code
+      let inner = parameter[colon - 1].code == "class" ? "`class`" : parameter[colon - 1].code
+      let given =
+        label == "_" ? unlabeled.popFirst()?.value : arguments.first { $0.label == label }?.value
+      if let given, given.count == 1, given[0].code == name { value = inner }
+      let held =
+        given ?? parameter.firstIndex { $0.code == "=" }.map { Array(parameter[($0 + 1)...]) }
+      if let held, held.count == 1, held[0].kind == .string { constants[inner] = held[0].text }
+    }
+    return value.map { HelperCall(value: $0, body: body, constants: constants) }
+  }
+}
+
+/// The tokens between the commas of the parentheses, or of the parameters, that open at `open`.
+private func list(after open: Int, in tokens: [Token]) -> [[Token]] {
+  var items: [[Token]] = [[]]
+  var depth = 0
+  for token in tokens[(open + 1)...] {
+    if [")", "]", "}"].contains(token.code) { depth -= 1 }
+    if depth < 0 { break }
+    if ["(", "[", "{"].contains(token.code) { depth += 1 }
+    if token.code == ",", depth == 0 {
+      items.append([])
+    } else {
+      items[items.count - 1].append(token)
+    }
+  }
+  return items.filter { !$0.isEmpty }
+}
+
+/// The tokens of `func <name>(` through its body's closing brace, matched by SourceRules' lexer.
+private func body(ofFunction name: String, in tokens: [Token]) -> [Token] {
   guard
     let start = tokens.indices.dropLast().first(where: {
-      tokens[$0].text == "func" && tokens[$0 + 1].text == name
+      tokens[$0].code == "func" && tokens[$0 + 1].code == name
     }),
-    let open = tokens[start...].firstIndex(where: { $0.text == "{" })
+    let open = tokens[start...].firstIndex(where: { $0.code == "{" })
   else { return [] }
   var depth = 0
   for index in open..<tokens.count {
-    if tokens[index].text == "{" { depth += 1 }
-    if tokens[index].text == "}" { depth -= 1 }
-    if depth == 0 { return tokens[start...index] }
+    if tokens[index].code == "{" { depth += 1 }
+    if tokens[index].code == "}" { depth -= 1 }
+    if depth == 0 { return Array(tokens[start...index]) }
   }
-  return tokens[start...]
+  return Array(tokens[start...])
 }
 
 @Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
@@ -66,7 +161,7 @@ func eachValueAPageGivesAPartIsNamedForItsParameter(module: String) throws {
           ? "let \(miss.name) = site.pageClasses(\(miss.name), named: \"\(partInit.type) \(miss.label)\", refusing: &refused)"
           : "\(miss.name).named(\"\(partInit.type) \(miss.label)\", at: site)"
         misses.append(
-          "\(file.path):\(partInit.line): \(partInit.type)'s init names no \(miss.label) (\(miss.type)): pass the element `\(fix)`"
+          "\(file.path):\(partInit.line): \(partInit.type)'s init does not give the value of \(miss.label): (\(miss.type)) the name \"\(partInit.type) \(miss.label)\": pass the element `\(fix)`"
         )
       }
     }
@@ -109,6 +204,92 @@ private func unchecked(_ text: String) throws -> [String] {
       }
     }
     """)
+  #expect(got == [])
+}
+
+@Test func twoValuesNamedForEachOthersParameterAreFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(title: Words, detail: Words?, class: [Class] = [], mainClass: [Class] = []) {
+        let title = title.named("Part detail", at: site)
+        let detail = detail?.named("Part title", at: site)
+        let `class` = site.pageClasses(`class`, named: "Part mainClass", refusing: &refused)
+        let mainClass = site.pageClasses(mainClass, named: "Part class", refusing: &refused)
+      }
+    }
+    """)
+  #expect(got == ["title", "detail", "class", "mainClass"])
+}
+
+@Test func twoValuesAHelperTakesInEachOthersPlaceAreFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(title: Words, detail: Words, end: Words) {
+        content = Self.content(title: detail, detail: title, end: end)
+      }
+
+      static func content(title: Words, detail: Words, end last: Words) -> [any Flow] {
+        [title.named("Part title", at: site), detail.named("Part detail", at: site),
+         last.named("Part end", at: site)]
+      }
+    }
+    """)
+  #expect(got == ["title", "detail"])
+}
+
+@Test func aNameOnAnotherPartsMemberIsNotTheParametersOwn() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(label: Words, id: ID) {
+        [item.label.named("Part label", at: site), items.map { $0.named("Part id", at: site) }]
+      }
+    }
+    """)
+  #expect(got == ["label", "id"])
+}
+
+/// Each way the kit's parts name a value: through an optional, by a conversion, in a closure over it, by a helper's
+/// parameter of another name and by one's default.
+@Test func aValueNamedInEachOfTheFormsThePartsWriteIsNotFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(title: Words?, id: ID, help: Words? = nil, label: Words, class: [Class] = []) {
+        self.title = title?.named("Part title", at: site)
+        let name = FormName(id).named("Part id", at: site)
+        let help = help.map { (words: $0.named("Part help", at: site), id: 1) }
+        content = Self.content(label, class: `class`, site: site)
+      }
+
+      static func content(
+        _ words: Words?, class: [Class], site: CallSite, parameter: StaticString = "Part label"
+      ) -> [any Flow] {
+        words?.named(parameter, at: site)
+        site.pageClasses(`class`, named: "Part class", refusing: &refused)
+      }
+    }
+    """)
+  #expect(got == [])
+}
+
+@Test func aStringThatIsABraceOrAKeywordHidesNoHelper() throws {
+  let got = try unchecked(
+    #"""
+    public struct Part: FlowPart {
+      let words = ["func", "content"]
+      public init(label: Words) {
+        content = Self.content(label: label)
+      }
+
+      static func content(label: Words, open: String = "{", close: String = "}") -> [any Flow] {
+        let marks = "}"
+        return [label.named("Part label", at: site)]
+      }
+    }
+    """#)
   #expect(got == [])
 }
 

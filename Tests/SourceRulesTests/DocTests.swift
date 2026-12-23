@@ -172,20 +172,40 @@ func publicTypes(in source: String) -> [String] {
   var names: [String] = []
   var depth = 0
   for (index, token) in tokens.enumerated() {
-    switch token.text {
+    switch token.code {
     case "{": depth += 1
     case "}": depth -= 1
     case "public":
       let declaration = ["struct", "enum", "class", "protocol", "typealias", "actor"]
       var next = index + 1
-      while next < tokens.count, ["final", "indirect"].contains(tokens[next].text) { next += 1 }
-      if depth == 0, next + 1 < tokens.count, declaration.contains(tokens[next].text) {
+      while next < tokens.count, ["final", "indirect"].contains(tokens[next].code) { next += 1 }
+      if depth == 0, next + 1 < tokens.count, declaration.contains(tokens[next].code) {
         names.append(tokens[next + 1].text)
       }
     default: break
     }
   }
   return names
+}
+
+@Test func aStringThatIsABraceOrAKeywordOpensAndDeclaresNothingADocumentCites() {
+  let swift = SwiftNames(sources: [
+    #"""
+    public struct Reader {
+      let close = "}"
+      let extra = "}"
+      public func read(by step: Int) {}
+      let first = word == "init" ? made(by: 1) : nil
+    }
+    let open = "{"
+    public struct Part {
+      let list = ["func", "(", "case"]
+      public init(marks: [String] = ["(", ")", ","], label: Words) {}
+    }
+    """#
+  ])
+  #expect(swift.signatures == ["Reader.read": [["by"]], "Part.init": [["marks", "label"]]])
+  #expect(swift.types == ["Reader", "Part"])
 }
 
 @Test(arguments: [
@@ -219,6 +239,20 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
     struct Hidden {}
     """
   #expect(publicTypes(in: source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
+}
+
+@Test func aStringThatIsABraceOrAKeywordHidesAndMakesNoPublicType() {
+  let source = #"""
+    let open = "{"
+    public struct Badge {}
+    let word = "public"
+    struct Hidden {}
+    let close = "}"
+    public struct ConsoleRow {
+      public struct Item {}
+    }
+    """#
+  #expect(publicTypes(in: source) == ["Badge", "ConsoleRow"])
 }
 
 /// Decision 77: a minor version of TypedHTML's may refuse what the last one took, and its lint judges this kit's sources

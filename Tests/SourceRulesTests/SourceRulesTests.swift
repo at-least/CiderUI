@@ -62,3 +62,63 @@ func aCleanShapeIsNotRefused(source: String) {
       == []
   )
 }
+
+@Test func noTokensTextIsComparedWithAMarkOrAKeyword() throws {
+  var findings: [String] = []
+  for folder in ["Sources", "Tests"] {
+    for file in try files(under: repositoryRoot.appending(path: folder), suffix: ".swift") {
+      let path = file.path.dropFirst(repositoryRoot.path.count + 1)
+      findings += textComparisons(in: try String(contentsOf: file, encoding: .utf8)).map {
+        "\(path):\($0)"
+      }
+    }
+  }
+  #expect(findings == [], "\(findings.joined(separator: "\n"))")
+}
+
+@Test(arguments: [
+  (#"if token.text == "{" { depth += 1 }"#, [#"token.text compared with "{""#]),
+  (#"if "func" != tokens[at + 1].text {}"#, [#"tokens[at+1].text compared with "func""#]),
+  (#"while given?.text != "->" {}"#, [#"given.text compared with "->""#]),
+  (#"if tokens[f(at)].text.hasPrefix("@") {}"#, [#"tokens[f(at)].text compared with "@""#]),
+  (
+    #"if ["let", "a", "var"].contains(tokens[at].text) {}"#,
+    [#"tokens[at].text compared with "let""#, #"tokens[at].text compared with "var""#]
+  ),
+  (
+    "let access: Set<String> = [\"public\"]\nif access.contains(token.text) {}",
+    [#"token.text compared with "public""#]
+  ),
+  (
+    "switch token.text {\ncase \"}\", \"word\": f(\"{\")\ncase \"if\" where a: b\ndefault: c\n}",
+    [#"token.text compared with "}""#, #"token.text compared with "if""#]
+  ),
+  (
+    "let text = tokens[at].text\nif text == \")\" {}",
+    [#"tokens[at].text compared with ")""#]
+  ),
+  (
+    #"if other.kind == .word && token.text == "actor" {}"#, [#"token.text compared with "actor""#]
+  ),
+])
+func aPlantedComparisonOfATokensTextIsRefused(line: String, want: [String]) {
+  #expect(textComparisons(in: "import SourceRules\n" + line).map(\.problem) == want)
+}
+
+@Test(arguments: [
+  #"if token.kind == .string && token.text == "AcceptanceTests" {}"#,
+  #"if token.kind == .string && token.text == "{" {}"#,
+  "guard tokens[at].kind == .word,\n  tokens[at].text == \"import\" else { return }",
+  #"if token.text == "{", token.kind == .string {}"#,
+  #"if token.code == "{" {}"#,
+  #"if token.text == "AcceptanceTests" || token.text.hasPrefix("cui-") {}"#,
+  "{\n  let text = token.text\n}\nif text == \"{\" {}",
+  #"let line = "token.text == \"{\"""#,
+])
+func aComparisonThatNoLiteralPassesForIsNotRefused(line: String) {
+  #expect(textComparisons(in: "import SourceRules\n" + line).map(\.description) == [])
+}
+
+@Test func theTextOfAFileThatReadsNoTokenIsNotJudged() {
+  #expect(textComparisons(in: #"if field.text == "in" {}"#).map(\.description) == [])
+}

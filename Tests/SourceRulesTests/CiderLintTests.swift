@@ -188,28 +188,30 @@ func ciderLintPassesInATestTheKitsNames(source: String) {
   #expect(testFindings(source).map(\.description) == [])
 }
 
-private func kitStrings(ofModule module: String) throws -> [(
+private typealias KitString = (
   text: String, owner: String, caseName: String?, constant: String?
-)] {
-  let tokens = lex(
-    try String(
-      contentsOf: repositoryRoot.appendingPathComponent("Sources/\(module)/Kit.swift"),
-      encoding: .utf8)
-  )
+)
+
+private func kitStrings(ofModule module: String) throws -> [KitString] {
+  kitStrings(in: try repositoryFile("Sources/\(module)/Kit.swift"))
+}
+
+private func kitStrings(in source: String) -> [KitString] {
+  let tokens = lex(source)
   var owner = ""
-  var found: [(text: String, owner: String, caseName: String?, constant: String?)] = []
+  var found: [KitString] = []
   for (index, token) in tokens.enumerated() {
-    if token.text == "enum", index + 1 < tokens.count {
+    if token.code == "enum", index + 1 < tokens.count {
       owner = tokens[index + 1].text
     }
     guard token.kind == .string, token.text.hasPrefix("cui-") else { continue }
     let isCase =
-      index >= 4 && tokens[index - 4].text == "case" && tokens[index - 3].text == "."
-      && tokens[index - 1].text == ":"
+      index >= 4 && tokens[index - 4].code == "case" && tokens[index - 3].code == "."
+      && tokens[index - 1].code == ":"
     let typedConstant =
-      index >= 5 && tokens[index - 5].text == "let" && tokens[index - 1].text == "="
+      index >= 5 && tokens[index - 5].code == "let" && tokens[index - 1].code == "="
     let untypedConstant =
-      index >= 3 && tokens[index - 3].text == "let" && tokens[index - 1].text == "="
+      index >= 3 && tokens[index - 3].code == "let" && tokens[index - 1].code == "="
     let constant: String? =
       if typedConstant {
         tokens[index - 4].text
@@ -245,13 +247,39 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
     let part = String(file.dropLast(".swift".count))
     guard file.hasSuffix(".swift"), publicTypes.contains(part) else { continue }
-    let tokens = lex(try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8))
-    for index in tokens.indices.dropLast(2)
-    where tokens[index].text == "Kit" && tokens[index + 1].text == "." {
-      writers[tokens[index + 2].text, default: []].insert(part)
+    let source = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
+    for constant in kitConstants(in: source) {
+      writers[constant, default: []].insert(part)
     }
   }
   return writers
+}
+
+/// Each name a source reads as `Kit.<name>`.
+private func kitConstants(in source: String) -> [String] {
+  let tokens = lex(source)
+  return tokens.indices.dropLast(2).filter {
+    tokens[$0].code == "Kit" && tokens[$0 + 1].code == "."
+  }.map { tokens[$0 + 2].text }
+}
+
+@Test func aStringThatIsAKeywordOrAMarkIsReadAsNoneInKitSwift() {
+  let source = #"""
+    enum Kit {
+      static let word = "enum"
+      static let button: Class = "cui-button"
+      static let marks = ["let", "a", "=", "cui-plain", "case", ".", "b", ":", "cui-marked"]
+    }
+    """#
+  let got = kitStrings(in: source).map {
+    "\($0.text) of \($0.owner), case \($0.caseName ?? "none"), constant \($0.constant ?? "none")"
+  }
+  #expect(
+    got == [
+      "cui-button of Kit, case none, constant button",
+      "cui-plain of Kit, case none, constant none", "cui-marked of Kit, case none, constant none",
+    ])
+  #expect(kitConstants(in: #"let a = [Kit.button.name, "Kit".description]"#) == ["button"])
 }
 
 @Test func ciderLintNamesAPartForEveryKitName() throws {
