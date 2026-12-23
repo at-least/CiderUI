@@ -540,7 +540,11 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
         .filter { $0 != "fileID" && $0 != "line" }
       if !prefixesThatAreNoLabel.contains(span), !cited.isTakenBySomething(labels: labels) {
         stale.append(
-          StaleName(line: line, span: span, absent: ": no function, init or case takes it"))
+          StaleName(
+            line: line, span: span,
+            absent:
+              ": no function, init or case takes it: write a label as the code has it; a text that is no label (`mailto:`) is added to prefixesThatAreNoLabel in Tests/SourceRulesTests/DocNames.swift"
+          ))
       }
       continue
     }

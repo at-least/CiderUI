@@ -283,7 +283,9 @@ func aMemberOfItsTypeOrOneTheCheckCannotKnowIsNotRefused(span: String) {
       == [
         "2: `figure:`", "2: `rows:`", "2: `servedFiles:`", "2: `on:`", "2: `step:`",
         "2: `isFigure:label:`", "2: `label:figure:`", "3: `rows:`",
-      ].map { "\($0): no function, init or case takes it" })
+      ].map {
+        "\($0): no function, init or case takes it: write a label as the code has it; a text that is no label (`mailto:`) is added to prefixesThatAreNoLabel in Tests/SourceRulesTests/DocNames.swift"
+      })
 }
 
 /// The first four are the repository's: an `Input` with `click` in browser/harness/plan.ts, and TypedHTML's `Input`.
