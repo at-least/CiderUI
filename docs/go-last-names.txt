@@ -1843,6 +1843,7 @@ says
 scale
 scheme
 schemes
+scratch
 screen
 script
 scripts
