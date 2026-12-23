@@ -2,7 +2,7 @@
 
 ciderui is apple.com's look for websites: a Tailwind CSS v4 theme on a small token contract, apple.com's parts as CSS classes (`cui-pill-button`, `cui-text-field`, `cui-global-nav`, …), a Swift package that writes their markup on TypedHTML and carries the stylesheets and fonts (`Sources/`, "The Swift kit"), and a Zola theme (`zola/`). The last Go kit is the tag go-last (decision 106). This file holds what is decided and why; a value lives in the file that holds it, its source in the check that holds it, and this file copies neither.
 
-*Measured* means read off a live page or a browser, recorded in `reference/` with its probe, page, browser and date; a run's date is its record's, in UTC, and one that kept no record is dated by the day in UTC too, as far as the commit that first wrote it shows; *guessed* is nobody's measurement.
+*Measured* means read off a live page or a browser, recorded in `reference/` with its probe, page, browser and date; a run's date is its record's, in UTC; one that kept no record is dated by the day in UTC where the commit that first wrote it shows the day, and otherwise stands as it was first written, which may be the day in Taipei; *guessed* is nobody's measurement.
 
 ## Who it is for
 
