@@ -57,6 +57,20 @@ func manifestCalls(in manifest: String) -> [ManifestCall] {
   return calls
 }
 
+/// What the manifest asks of each package it takes from a URL of that ending (`.package(url: "…", from: "1.0.0")`): the
+/// tokens after the URL's comma.
+func requirements(ofPackageAt ending: String, in manifest: String) -> [ArraySlice<Token>] {
+  let tokens = lex(manifest)[...]
+  return tokens.indices.compactMap { place in
+    guard tokens[place...].prefix(5).map(\.code) == [".", "package", "(", "url", ":"],
+      place + 6 < tokens.endIndex, tokens[place + 5].kind == .string,
+      tokens[place + 5].text.hasSuffix(ending), tokens[place + 6].code == ",",
+      let end = closing(of: place + 2, in: tokens)
+    else { return nil }
+    return tokens[(place + 7)..<end]
+  }
+}
+
 private let openings: Set<String> = ["(", "[", "{"]
 private let closings: Set<String> = [")", "]", "}"]
 

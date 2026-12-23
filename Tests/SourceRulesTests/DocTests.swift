@@ -497,11 +497,41 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
 /// Decision 77: a minor version of TypedHTML's may refuse what the last one took, and its lint judges this kit's sources
 /// in a site's checkout, so an open range breaks the builds of sites on a kit already tagged.
 @Test func theKitTakesNoMinorVersionOfTypedHTMLItWasNotMadeFor() throws {
-  let manifest = try repositoryFile("Package.swift")
   #expect(
-    manifest.contains(#/typed-html\.git", \.upToNextMinor\(from: "[0-9.]+"\)\)/#),
+    takesTypedHTMLToItsNextMinor(manifest: try repositoryFile("Package.swift")),
     "Package.swift's range for TypedHTML goes past its next minor version: write .upToNextMinor(from: \"<version>\")"
   )
+}
+
+func takesTypedHTMLToItsNextMinor(manifest: String) -> Bool {
+  let asked = requirements(ofPackageAt: "/typed-html.git", in: manifest)
+  return !asked.isEmpty
+    && asked.allSatisfy { requirement in
+      let version = requirement.first { $0.kind == .string }
+      return requirement.map(\.code) == [".", "upToNextMinor", "(", "from", ":", "", ")"]
+        && version?.text.wholeMatch(of: #/[0-9]+\.[0-9]+\.[0-9]+/#) != nil
+    }
+}
+
+@Test(arguments: [
+  (#".package(url: "https://a.example/typed-html.git", .upToNextMinor(from: "0.16.0"))"#, true),
+  (
+    #"""
+    // .package(url: "https://a.example/typed-html.git", .upToNextMinor(from: "0.16.0"))
+    .package(url: "https://a.example/typed-html.git", from: "0.16.0")
+    """#, false
+  ),
+  (
+    #"""
+    .package(url: "https://a.example/other.git", .upToNextMinor(from: "0.16.0")),
+    .package(url: "https://a.example/typed-html.git", .upToNextMajor(from: "0.16.0"))
+    """#, false
+  ),
+  (#"// .package(url: "https://a.example/typed-html.git", .upToNextMinor(from: "0.16.0"))"#, false),
+])
+func theRangeForTypedHTMLIsReadFromTheManifestsTokens(dependencies: String, holds: Bool) {
+  let manifest = "let package = Package(name: \"Kit\", dependencies: [\n\(dependencies)\n])"
+  #expect(takesTypedHTMLToItsNextMinor(manifest: manifest) == holds)
 }
 
 /// The targets of a manifest that no product takes, by itself or through another target, and whose settings are not
