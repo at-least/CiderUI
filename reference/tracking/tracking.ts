@@ -91,50 +91,71 @@ export interface Result {
   readonly rows: readonly Row[];
 }
 
-// the page's JSON.stringify writes an unreadable NaN as null
-function numberAt(row: Record<string, unknown>, key: string, at: string): number {
-  const value = row[key];
-  if (value === undefined || value === null) {
-    return 0;
-  }
-  if (typeof value !== "number") {
-    throw new Error(`${at}: ${key} is not a number`);
-  }
-  return value;
+// the widths each mode's script reads in a row; a row's others are 0, which no analysis of the mode looks at
+const widthsOf: Readonly<Record<Mode, readonly (keyof Row)[]>> = {
+  measure: ["text", "display", "sys"],
+  verify: ["web", "fams"],
+  inter: ["web", "web0", "inter", "inter0"],
+};
+
+function valueText(value: unknown): string {
+  return value === undefined ? "not there" : JSON.stringify(value);
 }
 
-export function parseResult(json: unknown, at: string): Result {
+function placeText({ size, weight }: Pick<Row, "size" | "weight">): string {
+  return `${String(size)}px and ${String(weight)}`;
+}
+
+export function parseResult(json: unknown, record: RecordName): Result {
+  const at = `reference/tracking/results/${record.name}.json`;
   if (!isObject(json) || !Array.isArray(json["rows"])) {
-    throw new Error(`${at}: no object with rows`);
+    throw new Error(`${at}: no object with rows: ${againText(record)}`);
   }
+  // a width not read, taken as 0, would be a letter-spacing to derive and no distance at all to an analysis
+  const unread: string[] = [];
   const rows = json["rows"].map((row: unknown, i): Row => {
-    const where = `${at}: rows[${String(i)}]`;
-    if (!isObject(row)) {
-      throw new Error(`${where} is not an object`);
+    const { size, weight, fams: given } = isObject(row) ? row : {};
+    if (!isObject(row) || typeof size !== "number" || typeof weight !== "number") {
+      throw new Error(
+        `${at}: rows[${String(i)}]'s size is ${valueText(size)} and its weight ${valueText(weight)}, where each is a number: ${againText(record)}`,
+      );
     }
-    const fams: Record<string, number> = {};
-    const given = row["fams"];
-    if (given !== undefined) {
-      if (!isObject(given)) {
-        throw new Error(`${where}: fams is not an object`);
+    const checked = (field: string, value: unknown): number => {
+      if (typeof value === "number" && value > 0) {
+        return value;
       }
-      for (const name of Object.keys(given)) {
-        fams[name] = numberAt(given, name, `${where}: fams`);
+      unread.push(`${field} at ${placeText({ size, weight })} is ${valueText(value)}`);
+      return 0;
+    };
+    const width = (key: keyof Row): number => (widthsOf[record.mode].includes(key) ? checked(key, row[key]) : 0);
+    const fams: Record<string, number> = {};
+    if (widthsOf[record.mode].includes("fams")) {
+      if (isObject(given)) {
+        for (const [name, value] of Object.entries(given)) {
+          fams[name] = checked(`fams[${JSON.stringify(name)}]`, value);
+        }
+      } else {
+        checked("fams", given);
       }
     }
     return {
-      size: numberAt(row, "size", where),
-      weight: numberAt(row, "weight", where),
-      text: numberAt(row, "text", where),
-      display: numberAt(row, "display", where),
-      sys: numberAt(row, "sys", where),
+      size,
+      weight,
+      text: width("text"),
+      display: width("display"),
+      sys: width("sys"),
       fams,
-      web: numberAt(row, "web", where),
-      inter: numberAt(row, "inter", where),
-      inter0: numberAt(row, "inter0", where),
-      web0: numberAt(row, "web0", where),
+      web: width("web"),
+      inter: width("inter"),
+      inter0: width("inter0"),
+      web0: width("web0"),
     };
   });
+  if (unread.length > 0) {
+    throw new Error(
+      `${at}: ${unread.join("; ")}, where a width the page read is a number above 0: ${againText(record)}`,
+    );
+  }
   const text = (key: string): string => {
     const value = json[key];
     return typeof value === "string" ? value : "";
@@ -158,11 +179,11 @@ function againText({ name, browser, mode }: RecordName): string {
   return `git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} ${mode})`;
 }
 
-// a verify's worst is every size's only with one row at each, and a width not read on both sides differs by nothing
+// a verify's worst is every size's only with one row at each
 function refuseUnread(measured: Result, record: RecordName): void {
   const at = `reference/tracking/results/${record.name}.json`;
-  const wanted = scale.flatMap(({ size }) => weights.map((weight) => `${String(size)}px and ${String(weight)}`));
-  const found = measured.rows.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`);
+  const wanted = scale.flatMap(({ size }) => weights.map((weight) => placeText({ size, weight })));
+  const found = measured.rows.map(placeText);
   const missing = wanted.filter((place) => !found.includes(place));
   if (missing.length > 0) {
     throw new Error(`${at}: no row at ${missing.join(", ")}: ${againText(record)}`);
@@ -173,30 +194,18 @@ function refuseUnread(measured: Result, record: RecordName): void {
       `${at}: a row at ${extra.join(", ")}, a second one there or at no size and weight of tracking.ts's: ${againText(record)}`,
     );
   }
-  const unread = measured.rows.flatMap(({ size, weight, web, fams }) =>
-    Object.entries({ [`SF Pro ${scaleAt(size).cut}`]: web, ...fams })
-      .filter(([, width]) => width <= 0)
-      .map(([font]) => `at ${String(size)}px and ${String(weight)} in ${font}`),
-  );
-  if (unread.length > 0) {
-    throw new Error(
-      `${at}: a width absent, null or 0, which the page did not read, ${unread.join("; ")}: ${againText(record)}`,
-    );
-  }
 }
 
 export function load(dir: string, name: string): Recorded {
-  const at = `results/${name}.json`;
   const record = recordNameOfFile(`${name}.json`);
   const json: unknown = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
   const date = isObject(json) ? json["date"] : undefined;
   if (typeof date !== "string" || !writtenDate.test(date)) {
-    const found = date === undefined ? "not there" : JSON.stringify(date);
     throw new Error(
-      `reference/tracking/${at}: its "date" is ${found}, where a run writes one as 2026-12-22T16:12:50.703Z: ${againText(record)}`,
+      `reference/tracking/results/${name}.json: its "date" is ${valueText(date)}, where a run writes one as 2026-12-22T16:12:50.703Z: ${againText(record)}`,
     );
   }
-  const measured = parseResult(json, at);
+  const measured = parseResult(json, record);
   if (record.mode === "verify") {
     refuseUnread(measured, record);
   }
@@ -314,17 +323,15 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
 export function analyzeInter(label: string, measured: Result): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "size weight  Δ(Inter at ciderui ls − apple.com)  Inter alone: ls to land on apple.com\n";
-  let drew = true;
   let worst = -Infinity;
   for (const row of measured.rows) {
-    drew &&= row.inter0 > 0;
     const delta = emDelta(row.inter - row.web, row.size);
     const own = scaleAt(row.size).letterSpacing - emDelta(row.inter0 - row.web0, row.size);
     worst = Math.max(worst, Math.abs(delta));
     out += `${padStart(String(row.size), 4)} ${padStart(String(row.weight), 6)}  ${padStart(signed(delta), 33)}  ${padStart(signed(own), 36)}\n`;
   }
   out += `worst |Δ| Inter at ciderui's letter-spacing: ${worst.toFixed(4)}em a character\n`;
-  return { pass: drew, report: out };
+  return { pass: true, report: out };
 }
 
 export function browserOf(named: string | undefined): BrowserName {

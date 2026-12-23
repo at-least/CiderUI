@@ -256,7 +256,7 @@ test("a record whose date is not as a run writes it is refused", (context) => {
   }
 });
 
-test("a verify record without one row at each size and weight, or without a width of one, is refused where it is read", (context) => {
+test("a verify record without one row at each size and weight is refused where it is read", (context) => {
   const dir = scratchDirectory(context, "ciderui-tracking-");
   const at = "reference/tracking/results/ios-verify.json";
   const again = `git checkout ${at}, or read it again (node reference/tracking/probe.ts run ios verify)`;
@@ -280,14 +280,10 @@ test("a verify record without one row at each size and weight, or without a widt
     refusalOf(whole.filter(({ size, weight }) => size !== 17 || weight !== 600)),
     `${at}: no row at 17px and 600: ${again}`,
   );
-  const [first, ...rest] = whole;
+  const [first] = whole;
   assert.equal(
     refusalOf([...whole, { ...first, size: 18 }, { ...first }]),
     `${at}: a row at 18px and 400, 12px and 400, a second one there or at no size and weight of tracking.ts's: ${again}`,
-  );
-  assert.equal(
-    refusalOf([{ ...first, web: null, fams: { "system-ui": null, [stack]: 0 } }, ...rest]),
-    `${at}: a width absent, null or 0, which the page did not read, at 12px and 400 in SF Pro Text; at 12px and 400 in system-ui; at 12px and 400 in ${stack}: ${again}`,
   );
 });
 
@@ -448,7 +444,6 @@ test("each mode gives its verdict and report", () => {
     ua: "Safari/1.0",
     rows: [row({ size: 17, weight: 400, web: 500, fams: { "system-ui": 500.5, [stack]: 500.5 } })],
   };
-  const undrawn = interResult(0, 0);
   const cases = [
     {
       got: analysis("measure", "Safari", measured("Safari", 0.01), font),
@@ -469,16 +464,6 @@ test("each mode gives its verdict and report", () => {
       got: analysis("inter", "Safari", interResult(-0.005, 0.001), font),
       pass: true,
       line: "worst |Δ| Inter at ciderui's letter-spacing: 0.0050em a character",
-    },
-    {
-      got: analysis(
-        "inter",
-        "Safari",
-        { ...undrawn, rows: undrawn.rows.slice(0, 1).map((one) => ({ ...one, inter0: 0 })) },
-        font,
-      ),
-      pass: false,
-      line: "worst |Δ| Inter at ciderui's letter-spacing: 0.0000em a character",
     },
   ];
   for (const { got, pass, line } of cases) {
@@ -587,7 +572,7 @@ test("verify reports each name's worst and passes on the stack's alone", () => {
   assert.ok(edge.report.includes("worst |Δ| the stack (-apple-system, Inter): 0.0015em OUTSIDE 0.0015\n"), edge.report);
 });
 
-test("inter reports Inter's distance and the letter-spacing it would need, and fails where it drew nothing", () => {
+test("inter reports Inter's distance and the letter-spacing it would need", () => {
   const got = analyzeInter("Safari", {
     browser: "Safari",
     ua: "Safari/1.0",
@@ -605,15 +590,6 @@ test("inter reports Inter's distance and the letter-spacing it would need, and f
       "  40    600                            +0.0010                               +0.0020\n" +
       "worst |Δ| Inter at ciderui's letter-spacing: 0.0050em a character\n",
   );
-  const undrawn = analyzeInter("Safari", {
-    browser: "Safari",
-    ua: "",
-    rows: [
-      row({ size: 17, weight: 400, web: 500, inter: 500, web0: 500 }),
-      row({ size: 40, weight: 600, web: 500, inter: 500, inter0: 495.36, web0: 500 }),
-    ],
-  });
-  assert.equal(undrawn.pass, false);
 });
 
 test("the page's arguments are written as its scripts read them", () => {
@@ -631,20 +607,52 @@ test("the page's arguments are written as its scripts read them", () => {
   assert.ok(got.endsWith(`,"96":["Display",-0.015]}`), got);
 });
 
-test("a result's widths are numbers, one not read (absent, or null as the page writes NaN) 0", () => {
-  const got = parseResult(
-    { browser: "Safari", ua: "Safari/1.0", rows: [{ size: 17, weight: 400, sys: 500, fams: { "system-ui": null } }] },
-    "a result",
+test("a record's widths are its mode's own, and one the page did not read is refused by its place and field", () => {
+  const records = {
+    measure: { size: 17, weight: 400, text: 500, display: 520, sys: 500 },
+    verify: { size: 17, weight: 400, web: 500, fams: { "system-ui": 500, [stack]: 501 } },
+    inter: { size: 17, weight: 400, web: 500, web0: 510, inter: 501, inter0: 511 },
+  };
+  const parsed = (mode: keyof typeof records, ...rows: readonly unknown[]): Result =>
+    parseResult({ browser: "Safari", ua: "Safari/1.0", rows }, recordNameOfRun("safari", mode));
+  const again = (mode: string): string =>
+    `git checkout reference/tracking/results/safari-${mode}.json, or read it again (node reference/tracking/probe.ts run safari ${mode})`;
+  for (const mode of ["measure", "verify", "inter"] as const) {
+    assert.deepEqual(parsed(mode, records[mode]), {
+      browser: "Safari",
+      ua: "Safari/1.0",
+      rows: [row(records[mode])],
+    });
+    for (const field of Object.keys(records[mode]).filter((key) => key !== "size" && key !== "weight")) {
+      for (const [value, found] of [
+        [undefined, "not there"],
+        [null, "null"],
+        [0, "0"],
+        ["500", '"500"'],
+      ] as const) {
+        assert.throws(() => parsed(mode, { ...records[mode], [field]: value }), {
+          message: `reference/tracking/results/safari-${mode}.json: ${field} at 17px and 400 is ${found}, where a width the page read is a number above 0: ${again(mode)}`,
+        });
+      }
+    }
+  }
+  assert.throws(
+    () =>
+      parsed(
+        "verify",
+        { ...records.verify, fams: { "system-ui": null, [stack]: 501 } },
+        { ...records.verify, weight: 600, web: null },
+      ),
+    {
+      message: `reference/tracking/results/safari-verify.json: fams["system-ui"] at 17px and 400 is null; web at 17px and 600 is null, where a width the page read is a number above 0: ${again("verify")}`,
+    },
   );
-  assert.deepEqual(got, {
-    browser: "Safari",
-    ua: "Safari/1.0",
-    rows: [row({ size: 17, weight: 400, sys: 500, fams: { "system-ui": 0 } })],
+  assert.throws(() => parsed("measure", { size: "17" }), {
+    message: `reference/tracking/results/safari-measure.json: rows[0]'s size is "17" and its weight not there, where each is a number: ${again("measure")}`,
   });
-  assert.throws(() => parseResult({ rows: [{ size: "17" }] }, "a result"), {
-    message: "a result: rows[0]: size is not a number",
+  assert.throws(() => parseResult({ browser: "Safari" }, recordNameOfRun("safari", "measure")), {
+    message: `reference/tracking/results/safari-measure.json: no object with rows: ${again("measure")}`,
   });
-  assert.throws(() => parseResult({ browser: "Safari" }, "a result"), { message: "a result: no object with rows" });
 });
 
 test("a run's record is the browser, the date, then what the page handed back, indented one space", () => {
