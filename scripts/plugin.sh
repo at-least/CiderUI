@@ -29,10 +29,11 @@ fi
 # The fixture's Package.resolved is git's, so the container builds the fixture on the pins macOS did; the lint read
 # here is the kit's only where its TypedHTML pin is the kit's.
 typedhtml() {
-  local version
+  local version pinned
   version=$(sed -n '/"identity" : "typed-html"/,/"version"/s/.*"version" : "\(.*\)".*/\1/p' "$1")
   if [[ -z "$version" ]]; then
-    echo "plugin: $1 pins no version of a package whose identity is typed-html: run swift package resolve on the Package.swift beside it, or, where that takes TypedHTML by another address, write the last part of that address here" >&2
+    pinned=$(sed -n 's/.*"identity" : "\(.*\)".*/\1/p' "$1" | paste -sd ' ')
+    echo "plugin: $1 pins no version of a package whose \"identity\" is typed-html (it pins: ${pinned:-none}): where one of those is TypedHTML, write that identity, as it stands there, in place of typed-html in the sed pattern of typedhtml() in scripts/plugin.sh; where none is, run swift package resolve --package-path $(dirname "$1")" >&2
     return 1
   fi
   echo "$version"
