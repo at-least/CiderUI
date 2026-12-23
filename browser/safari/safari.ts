@@ -299,7 +299,10 @@ export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, conn
 // 2026-12-23 set it. Where it is so short that no script may wait, each iPhone case fails at its first script that
 // waits for a promise, failedFaces, on "script timeout" or safaridriver's own words for it: then set it here, once the
 // session is made, by browser.setTimeouts(undefined, undefined, 30_000).
-// logLevel is that of webdriver's own lines: each safaridriver started is still said, with the time it took.
+// logLevel is that of webdriver's own lines. @wdio/utils and safaridriver's output have loggers of their own, which print
+// too: on stdout "Started SafariDriver in <n>ms" for each start and what safaridriver writes to its stdout, on stderr, as
+// "WARN safaridriver: …", what it writes to its stderr. The start is said where none listened as well: about 10000 ms is
+// the wait for its port given up, as of a safaridriver that ended at once.
 export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
   // webdriver names a session's safaridriver once the session is made: where it is not, the one it started would run on,
   // each later session be refused for it and Safari be left to it, so node says which it was, and it is ended here
