@@ -45,10 +45,12 @@ let package = Package(
       ]),
     .target(
       name: "Shared",
-      dependencies: ["Names", .product(name: "TypedHTML", package: "typed-html")],
+      dependencies: [
+        .product(name: "Names", package: "cards"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
-    .target(name: "Names", swiftSettings: strict),
     .target(
       name: "Reread", dependencies: ["Later"],
       swiftSettings: strict,

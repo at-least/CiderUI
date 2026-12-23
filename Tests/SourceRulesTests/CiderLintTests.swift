@@ -77,7 +77,7 @@ import Testing
     ),
     (
       "let s = \"color: var(--cui-c-text)\"",
-      "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
+      "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt), or write the part that draws it"
     ),
     (
       "let c = #\"a \\#(\"cui-pill-button\") b\"#",
@@ -146,62 +146,8 @@ func ciderLintPassesACleanSource(source: String) {
     ),
   ])
 func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: String) {
-  let shared = Dependency(target: "Shared", fetchedPackage: nil, dependent: "Site")
-  #expect(dependencyFindings(source, in: shared).map(\.description) == [want])
-}
-
-@Test func ciderLintTellsOfAFetchedFileWhereItIsChanged() {
-  let shared = Dependency(target: "Shared", fetchedPackage: "shared-html", dependent: "Site")
   #expect(
-    dependencyFindings("let c = \"text-(--cui-c-text)\"", in: shared).map(\.description) == [
-      "1: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body; this file is SwiftPM's checkout of the package shared-html: change it in that package's own repository and take the version that has the change, or take away the dependency that brings Shared to Site"
-    ])
-}
-
-@Test func ciderLintReadsTheLineThePluginListsAFileBy() throws {
-  let held = try DependencyFile(
-    line: "Shared\t\t/site/Sources/Shared/a b.swift", at: "l.txt:1", dependent: "Site")
-  #expect(held.path == "/site/Sources/Shared/a b.swift")
-  #expect(
-    held.dependency == Dependency(target: "Shared", fetchedPackage: nil, dependent: "Site"))
-  let fetched = try DependencyFile(
-    line: "Shared\tshared-html\t/c/a.swift", at: "l.txt:1", dependent: "Site")
-  #expect(fetched.dependency.fetchedPackage == "shared-html")
-}
-
-@Test(arguments: ["/site/a.swift", "Shared\t/site/a.swift", "\t\t/site/a.swift", "Shared\t\t"])
-func ciderLintRefusesAListLineThePluginDoesNotWrite(line: String) {
-  #expect(
-    throws: LintUsageError(
-      message:
-        "l.txt:3: error: \"\(line)\": want <target>, a tab, the id of the package SwiftPM fetched it with or nothing, a tab, <path>, as Plugins/CiderLint/plugin.swift writes it"
-    )
-  ) {
-    try DependencyFile(line: line[...], at: "l.txt:3", dependent: "Site")
-  }
-}
-
-@Test func ciderLintReadsTheTwoCommandLinesThePluginWrites() throws {
-  let tests = try LintArguments(["--tests", "a.swift"])
-  #expect(tests.mode == .tests)
-  #expect(tests.paths == ["a.swift"])
-  let site = try LintArguments(["--target", "Site", "--dependencies", "l.txt", "a.swift"])
-  #expect(site.mode == .site(target: "Site", dependencies: "l.txt"))
-  #expect(site.paths == ["a.swift"])
-}
-
-@Test(
-  arguments: [
-    [], ["a.swift"], ["--tests"], ["--target", "Site", "a.swift"],
-    ["--target", "Site", "--dependencies", "l.txt"], ["--tests", "--target", "Site"],
-  ])
-func ciderLintRefusesAnotherCommandLine(arguments: [String]) {
-  #expect(
-    throws: LintUsageError(
-      message:
-        "ciderui-lint: given \"\(arguments.joined(separator: " "))\": call ciderui-lint (--tests | --target <target> --dependencies <list>) <path>..., where each line of <list> is <target>, a tab, the id of the package SwiftPM fetched it with or nothing, a tab, <path>"
-    )
-  ) { try LintArguments(arguments) }
+    dependencyFindings(source, target: "Shared", dependent: "Site").map(\.description) == [want])
 }
 
 @Test(

@@ -13,7 +13,9 @@ let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 let package = Package(
   name: "cards",
   platforms: [.macOS(.v15)],
-  products: [.library(name: "Cards", targets: ["Cards"])],
+  products: [
+    .library(name: "Cards", targets: ["Cards"]), .library(name: "Names", targets: ["Names"]),
+  ],
   dependencies: [
     .package(name: "cider-ui", path: "../../.."),
     .package(url: "https://github.com/at-least/typed-html.git", from: "0.16.0"),
@@ -25,6 +27,7 @@ let package = Package(
         .product(name: "CiderSite", package: "cider-ui"),
         .product(name: "TypedHTML", package: "typed-html"),
       ],
-      swiftSettings: library)
+      swiftSettings: library),
+    .target(name: "Names", swiftSettings: library),
   ]
 )
