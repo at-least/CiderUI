@@ -4,7 +4,7 @@ Agents write ciderui entirely, and it is fully optimized for agent vibe coding a
 
 ## What it is
 
-apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-pill-button`, `cui-global-nav`, `cui-text-field`, …), Inter where the system font is not SF, and a Swift package that writes the parts' markup, each part a typed value on [TypedHTML](https://github.com/at-least/TypedHTML), carries the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon; and a [Zola](https://www.getzola.org) theme in the same look. No part needs JavaScript: behavior comes from HTML's own elements. The one script it ships fills the console's confirm dialog, and a console page loads it only when it has that dialog. Its values are measured on Apple's own pages; where one departs, its test says why.
+apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-pill-button`, `cui-global-nav`, `cui-text-field`, …), Inter where the system font is not SF, and a Swift package that writes the parts' markup, each part a typed value on [TypedHTML](https://github.com/at-least/typed-html), carries the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon; and a [Zola](https://www.getzola.org) theme in the same look. No part needs JavaScript: behavior comes from HTML's own elements. The one script it ships fills the console's confirm dialog, and a console page loads it only when it has that dialog. Its values are measured on Apple's own pages; where one departs, its test says why.
 
 ## How it fits together
 
@@ -30,7 +30,7 @@ onegate test: every part, in headless Chromium, WebKit and Firefox, against refe
 
 ## Use it
 
-The package is this repository (`Package.swift` at its root, its sources in `Sources/`, its plugin in `Plugins/`, its tests in `Tests/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/at-least/CiderUI.git", from: "0.15.0")` in its manifest (a site that named the URL in lower case and changes only its spelling removes its `Package.resolved` pin and `.build/checkouts/ciderui` too: SwiftPM keeps the old pin and checkout, while the stylesheets' `@import` paths follow the new spelling), a target's product `.product(name: "CiderSite", package: "ciderui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/pill-button/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `Sources/examples`. Every target that depends on the package, tests included, takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` beside TypedHTML's lint plugin, and TypedHTML's lint refuses one that leaves it out (TypedHTML 0.8.0 reads the package's `typedhtml-kit.txt`). A target's build then fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead; a test target's sources are read for a `cui-` name the kit does not write alone, so a test compares the kit's markup with `"cui-pill-button"` and fails at its build once a class it names is renamed, the error naming the new one, and a name planted on purpose ends its line with `// ciderui-lint: planted`.
+The package is this repository (`Package.swift` at its root, its sources in `Sources/`, its plugin in `Plugins/`, its tests in `Tests/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on TypedHTML, with Swift 6.2 and the standard library alone, on macOS and Linux. A site takes it by its URL and version, `.package(url: "https://github.com/at-least/cider-ui.git", from: "0.16.0")` in its manifest (one that took it by its old address changes what "From the old addresses" lists), a target's product `.product(name: "CiderSite", package: "cider-ui")`; TypedHTML comes with it, by its own URL. Each part's markup is its examples, in the directory named as its class without `cui-`: `components/site/pill-button/examples/*.html`, `components/console/console-banner/examples/*.html`, each written by its fixture in `Sources/examples`. Every target that depends on the package, tests included, takes `plugins: [.plugin(name: "CiderLint", package: "cider-ui")]` beside TypedHTML's lint plugin, and TypedHTML's lint refuses one that leaves it out (TypedHTML 0.8.0 reads the package's `typedhtml-kit.txt`). A target's build then fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead; a test target's sources are read for a `cui-` name the kit does not write alone, so a test compares the kit's markup with `"cui-pill-button"` and fails at its build once a class it names is renamed, the error naming the new one, and a name planted on purpose ends its line with `// ciderui-lint: planted`.
 
 ```swift
 import CiderIcons
@@ -116,7 +116,7 @@ A button or a form that asks before it sends its request takes a `ConsoleConfirm
 A set's stylesheet ships the utilities its examples write and no other: any other utility a page writes needs a second stylesheet, linked in the page's `head:` after the kit's. Build it with Tailwind 4.3.3's CLI (npm's `@tailwindcss/cli` and `tailwindcss`, installed at your package's root, above SwiftPM's checkout of the kit) from an entry at that root of one import, the kit's `styles/utilities.css`, and the sources your classes are written in:
 
 ```css
-@import "./.build/checkouts/CiderUI/styles/utilities.css";
+@import "./.build/checkouts/cider-ui/styles/utilities.css";
 @source "./Sources";
 ```
 
@@ -126,14 +126,25 @@ TypedHTML's lint refuses a class that no stylesheet of its target defines, so a 
 --stylesheet Site: public/utilities.css, built by npx @tailwindcss/cli -i utilities.css -o public/utilities.css --minify
 ```
 
-A target whose pages write only utilities the kit's stylesheet ships names that one: `--stylesheet Site: .build/checkouts/CiderUI/dist/site.css` (`dist/console.css` for the console). A target whose classes no stylesheet defines, as a test's own, is named `--unstyled SiteTests: <why>`; one that writes no class needs no line.
+A target whose pages write only utilities the kit's stylesheet ships names the one those pages load, by its path alone: `--stylesheet Site: .build/checkouts/cider-ui/dist/site.css` for `CiderSite`'s `Page`, `--stylesheet Site: .build/checkouts/cider-ui/dist/console.css` for `CiderConsole`'s `ConsolePage`. `.build/checkouts` is where a plain `swift build` has the kit; Xcode and `--scratch-path` have it elsewhere, and the lint's refusal of a target with no line gives the folder of the build it ran in. A target whose classes no stylesheet defines, as a test's own, is named `--unstyled SiteTests: <why>`. One that writes no class has no line: the lint refuses either line for it.
+
+### From the old addresses
+
+This repository was `github.com/at-least/CiderUI` up to 0.15.0, and TypedHTML's was `github.com/at-least/TypedHTML`. GitHub sends the old addresses on, but SwiftPM knows a package by the last part of its address, and from 0.16.0 on the kit takes TypedHTML by its new one. A site that still names TypedHTML's old address then has TypedHTML twice, which SwiftPM refuses (`multiple packages (…) declare products with a conflicting name`), and one that still names the kit's has it under its old name, in a folder other than the one this README writes. So a site changes both in the same change by which it takes 0.16.0, in this order:
+
+1. In `Package.swift`, the kit's address to `https://github.com/at-least/cider-ui.git` from 0.16.0 and TypedHTML's, where your `Package.swift` names it, to `https://github.com/at-least/typed-html.git`, at 0.15.0 or a later patch of it (the kit takes no other minor version); and in every `.product` and `.plugin`, `package: "cider-ui"` for the kit and `package: "typed-html"` for TypedHTML. The modules, products and plugins keep their names. A package of your own that the site depends on and that names either address changes with it.
+2. Run `swift package resolve`. It writes the new pins into `Package.resolved` and puts the checkouts in `.build/checkouts/cider-ui` and `.build/checkouts/typed-html` in place of the old ones; nothing is deleted by hand.
+3. The kit's folder is `.build/checkouts/cider-ui` now, where its last part was CiderUI, or ciderui, as your `Package.swift` wrote the old address: change it in the `--stylesheet` lines of `typedhtml-lint.txt`, in the `@import` of your own stylesheet's entry, and in any script that names it. Then search the rest of your package, in any letter case, for CiderUI and TypedHTML as the name of a package (`git grep -niE 'ciderui|typedhtml'`): a check, a script or a test of yours that finds either in `Package.swift` or `Package.resolved` by its address, its `package:` or its `"identity"` matches nothing from now on and says so nowhere, so change what it looks for to `cider-ui` or `typed-html`. A hit that names a module, a product, a plugin or a file stays as it is: `import TypedHTML`, `name: "TypedHTML"`, `typedhtml-lint.txt`, `// ciderui-lint: planted`.
+4. Build your own stylesheet again, if you have one, then run `swift build`.
+
+A Zola site's submodule keeps working by the old address; `git submodule set-url themes/ciderui https://github.com/at-least/cider-ui` moves it.
 
 ## A Zola site
 
 The theme in `zola/` draws a [Zola](https://www.getzola.org) site (0.23.6 or later) in the same look: the global nav, the footer, its pages as a list, the markdown in apple.com's article type. It needs nothing but Zola. Add ciderui as a submodule and name the theme:
 
 ```sh
-git submodule add https://github.com/at-least/CiderUI themes/ciderui
+git submodule add https://github.com/at-least/cider-ui themes/ciderui
 ```
 
 ```toml

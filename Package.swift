@@ -11,9 +11,9 @@ let strict: [SwiftSetting] = [
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 // TypedHTML decision 40, on the targets no product holds: a package used by URL refuses unsafe flags.
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
-let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "TypedHTML")
-let sourceRules: Target.Dependency = .product(name: "SourceRules", package: "TypedHTML")
-let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]
+let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "typed-html")
+let sourceRules: Target.Dependency = .product(name: "SourceRules", package: "typed-html")
+let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "typed-html")]
 
 let package = Package(
   name: "ciderui",
@@ -28,7 +28,7 @@ let package = Package(
   ],
   dependencies: [
     // Decision 77: its next minor version may refuse what this one takes, so a site gets it with the kit made for it.
-    .package(url: "https://github.com/at-least/TypedHTML.git", .upToNextMinor(from: "0.14.0"))
+    .package(url: "https://github.com/at-least/typed-html.git", .upToNextMinor(from: "0.15.0"))
   ],
   targets: [
     .target(

@@ -13,36 +13,36 @@ let package = Package(
   name: "lint-fixture",
   platforms: [.macOS(.v15)],
   dependencies: [
-    .package(name: "ciderui", path: "../.."),
-    .package(url: "https://github.com/at-least/TypedHTML.git", from: "0.14.0"),
+    .package(name: "cider-ui", path: "../.."),
+    .package(url: "https://github.com/at-least/typed-html.git", from: "0.15.0"),
   ],
   targets: [
     .target(
       name: "Site",
       swiftSettings: strict,
-      plugins: [.plugin(name: "CiderLint", package: "ciderui")]),
+      plugins: [.plugin(name: "CiderLint", package: "cider-ui")]),
     .target(
       name: "Page",
       dependencies: [
-        .product(name: "CiderSite", package: "ciderui"),
-        .product(name: "TypedHTML", package: "TypedHTML"),
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
       ],
       swiftSettings: strict,
-      plugins: [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]),
+      plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
     .testTarget(
       name: "SiteTests",
       dependencies: [
-        .product(name: "CiderSite", package: "ciderui"),
-        .product(name: "TypedHTML", package: "TypedHTML"),
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
       ],
       swiftSettings: strict,
       plugins: [
-        .plugin(name: "TypedHTMLLint", package: "TypedHTML"),
-        .plugin(name: "CiderLint", package: "ciderui"),
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
       ]),
     .testTarget(
       name: "StaleTests",
       swiftSettings: strict,
-      plugins: [.plugin(name: "CiderLint", package: "ciderui")]),
+      plugins: [.plugin(name: "CiderLint", package: "cider-ui")]),
   ]
 )

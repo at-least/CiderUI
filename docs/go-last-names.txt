@@ -479,6 +479,7 @@ No
 Node
 None
 Not
+Nothing
 OKLab
 Oct
 On
@@ -979,6 +980,7 @@ defaults
 defer
 defines
 delete
+deleted
 deletes
 departure
 depend
@@ -1385,6 +1387,7 @@ layer
 layers
 layout
 lays
+lead
 least
 leave
 leaves
@@ -1521,6 +1524,7 @@ moz
 ms
 mt
 multi
+multiple
 must
 name
 named
@@ -1774,7 +1778,6 @@ region
 release
 releases
 removed
-removes
 renamed
 render
 rendered
@@ -1794,6 +1797,7 @@ require
 required
 requires
 rerun
+resolve
 resolved
 resolves
 response
@@ -1846,6 +1850,7 @@ says
 scale
 scheme
 schemes
+scratch
 screen
 script
 scripts
@@ -2278,6 +2283,7 @@ y
 yellow
 yet
 yml
+you
 your
 z
 zero

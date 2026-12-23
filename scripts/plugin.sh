@@ -13,7 +13,7 @@ fi
 cd -P "$(dirname "$0")/.."
 fixture=Tests/LintFixture
 page=$(grep -n 'name: "Page"' "$fixture/Package.swift" | cut -d: -f1)
-# SwiftPM names a package reached by its path after its folder, lowercased: a worktree's own folder name, not ciderui
+# SwiftPM names a package reached by its path after its folder, lowercased: a worktree's own folder name, not cider-ui
 kit=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
 want=(
   "$fixture/Sources/Site/Planted.swift:2: error: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
@@ -28,7 +28,16 @@ if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fi
 fi
 # The fixture's Package.resolved is git's, so the container builds the fixture on the pins macOS did; the lint read
 # here is the kit's only where its TypedHTML pin is the kit's.
-typedhtml() { sed -n '/TypedHTML.git/,/version/s/.*"version" : "\(.*\)".*/\1/p' "$1"; }
+typedhtml() {
+  local version pinned
+  version=$(sed -n '/"identity" : "typed-html"/,/"version"/s/.*"version" : "\(.*\)".*/\1/p' "$1")
+  if [[ -z "$version" ]]; then
+    pinned=$(sed -n 's/.*"identity" : "\(.*\)".*/\1/p' "$1" | paste -sd ' ' -)
+    echo "plugin: $1 pins no version of a package whose \"identity\" is typed-html (it pins: ${pinned:-none}): where one of those is TypedHTML, write that identity, as it stands there, in place of typed-html in the sed pattern of typedhtml() in scripts/plugin.sh; where none is, run swift package resolve --package-path $(dirname "$1")" >&2
+    return 1
+  fi
+  echo "$version"
+}
 kit=$(typedhtml Package.resolved)
 fixtures=$(typedhtml "$fixture/Package.resolved")
 if [[ "$kit" != "$fixtures" ]]; then

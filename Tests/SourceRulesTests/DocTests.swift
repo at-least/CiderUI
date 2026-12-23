@@ -15,7 +15,7 @@ private func readSwiftNames() throws -> SwiftNames {
   let folders = [
     repositoryRoot.appendingPathComponent("Sources"),
     repositoryRoot.appendingPathComponent("Tests"),
-    repositoryRoot.appendingPathComponent(".build/checkouts/TypedHTML/Sources"),
+    repositoryRoot.appendingPathComponent(".build/checkouts/typed-html/Sources"),
   ]
   // the compile-fail snippets and the sets' refusals hold names that do not compile, so a removed one would stay found
   let sources = try folders.flatMap {
@@ -389,7 +389,7 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
 @Test func theKitTakesNoMinorVersionOfTypedHTMLItWasNotMadeFor() throws {
   let manifest = try read(repositoryRoot.appendingPathComponent("Package.swift"))
   #expect(
-    manifest.contains(#/TypedHTML\.git", \.upToNextMinor\(from: "[0-9.]+"\)\)/#),
+    manifest.contains(#/typed-html\.git", \.upToNextMinor\(from: "[0-9.]+"\)\)/#),
     "Package.swift's range for TypedHTML goes past its next minor version: write .upToNextMinor(from: \"<version>\")"
   )
 }
