@@ -219,27 +219,33 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-/// Decision 124: htmx asks for the selector `#`, which throws, and the reply's other words are lost with the body.
-@Test func aTablesSwapOfAnEmptyIDWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnce() {
-  let slug = ""
-  let line = #line + 1
+/// Decision 124: of no id htmx finds no body to swap; of an empty one it asks for the selector `#`, which throws, and the
+/// reply's other words are lost with the body.
+@Test(arguments: [nil, ""] as [String?])
+func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnce(slug: String?) {
+  let bodyLine = #line + 1
   let body = ConsoleTableBody(
-    id: "\(slug)", class: ["cui-console-table", "\u{20}"], hx: Hx(swapOOB: .replace))
-  let got = written(owner(of: body).bodySwap)
-  let rules = [
-    "ConsoleTableBody id: ID: an id is one token",
-    "ConsoleTableBody class: the class is the kit's, written by its parts",
-    "ConsoleTableBody class: Class",
-    "Hx swappingOOB: this Hx already gives a swap out of band",
+    id: slug.map { "\($0)" }, class: ["cui-console-table", "\u{20}"], hx: Hx(swapOOB: .replace))
+  let tableLine = #line + 1
+  let table = ConsoleTable(
+    column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["backup"], body: body)
+  let got = written(table.bodySwap)
+  let told = [
+    slug == nil
+      ? (tableLine, "ConsoleTable bodySwap: the table's body has no id")
+      : (bodyLine, "ConsoleTableBody id: ID: an id is one token"),
+    (bodyLine, "ConsoleTableBody class: the class is the kit's, written by its parts"),
+    (bodyLine, "ConsoleTableBody class: Class"),
+    (bodyLine, "Hx swappingOOB: this Hx already gives a swap out of band"),
   ]
   for refusals in [got.checked, got.rendered] {
-    for rule in rules {
+    for (line, rule) in told {
       #expect(
         refusals.filter {
           $0.fileID == #fileID && Int($0.line) == line && $0.description.contains(rule)
         }.count == 1, "\(rule): \(refusals)")
     }
-    #expect(refusals.count == rules.count, "\(refusals)")
+    #expect(refusals.count == told.count, "\(refusals)")
   }
   #expect(got.html == "")
 }
