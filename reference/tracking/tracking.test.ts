@@ -302,41 +302,50 @@ test("a record cut short is refused by its name, with what mends it", (context) 
   );
 });
 
-test("a verify record without one row at each size and weight is refused where it is read", (context) => {
+test("a record of any mode without one row at each size and weight is refused where it is read", (context) => {
   const dir = scratchDirectory(context, "ciderui-tracking-");
-  const at = "reference/tracking/results/ios-verify.json";
-  const again = `git checkout ${at}, or read it again (node reference/tracking/probe.ts run ios verify)`;
-  const whole = scale.flatMap(({ size }) =>
-    weights.map((weight) => ({ size, weight, web: 500, fams: { "system-ui": 500, [stack]: 500 } })),
-  );
-  const refusalOf = (rows: readonly object[]): string => {
-    writeFileSync(join(dir, "ios-verify.json"), recordText("Safari", "2026-12-22T16:12:50.703Z", { ua: "", rows }));
-    try {
-      verifyRecords(dir);
-      return "";
-    } catch (error) {
-      return error instanceof Error ? error.message : String(error);
-    }
+  // every mode's widths, so that a row is whole in each
+  const widths = {
+    text: 500,
+    display: 500,
+    sys: 500,
+    fams: { [stack]: 500 },
+    web: 500,
+    web0: 500,
+    inter: 500,
+    inter0: 500,
   };
-  const atEach = (rows: typeof whole): string =>
-    rows.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`).join(", ");
-  assert.equal(refusalOf(whole), "");
-  const refusal = (faults: string): string =>
-    `${at} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults}: where scale or weights changed since it was read, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first; where they did not, the record is damaged: ${again}`;
-  assert.equal(refusalOf([]), refusal(`no row at ${atEach(whole)}`));
-  assert.equal(
-    refusalOf(whole.filter(({ size, weight }) => size !== 17 || weight !== 600)),
-    refusal("no row at 17px and 600"),
-  );
+  const whole = scale.flatMap(({ size }) => weights.map((weight) => ({ ...widths, size, weight })));
   const [first] = whole;
-  assert.equal(refusalOf([...whole, { ...first }]), refusal("more than one row at 12px and 400"));
-  assert.equal(refusalOf([...whole, { ...first, size: 18 }]), refusal("a row that is none of theirs at 18px and 400"));
-  assert.equal(
-    refusalOf([...whole.filter(({ size }) => size !== 17), { ...first }, { ...first, size: 18 }]),
-    refusal(
-      "no row at 17px and 400, 17px and 600; more than one row at 12px and 400; a row that is none of theirs at 18px and 400",
-    ),
-  );
+  const without17 = whole.filter(({ size }) => size !== 17);
+  const cases = [
+    {
+      rows: [],
+      faults: `no row at ${whole.map(({ size, weight }) => `${String(size)}px and ${String(weight)}`).join(", ")}`,
+    },
+    { rows: without17, faults: "no row at 17px and 400, 17px and 600" },
+    { rows: [...whole, first], faults: "more than one row at 12px and 400" },
+    { rows: [...whole, { ...first, size: 18 }], faults: "a row that is none of theirs at 18px and 400" },
+    {
+      rows: [...without17, first, { ...first, size: 18 }, { ...first, size: 18 }],
+      faults:
+        "no row at 17px and 400, 17px and 600; more than one row at 12px and 400; a row that is none of theirs at 18px and 400",
+    },
+  ];
+  for (const mode of ["measure", "verify", "inter"] as const) {
+    const { name } = recordNameOfRun("safari", mode);
+    const written = (rows: readonly unknown[]): Result => {
+      writeFileSync(join(dir, `${name}.json`), recordText("Safari", "2026-12-22T16:12:50.703Z", { ua: "", rows }));
+      return load(dir, name);
+    };
+    assert.equal(written(whole).rows.length, whole.length);
+    const at = `reference/tracking/results/${name}.json`;
+    for (const { rows, faults } of cases) {
+      assert.throws(() => written(rows), {
+        message: `${at} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults}: where scale or weights changed since it was read, run the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first; where they did not, the record is damaged: git checkout ${at}, or read it again (node reference/tracking/probe.ts run safari ${mode})`,
+      });
+    }
+  }
 });
 
 test("the tables fail naming what a result or the table lacks", () => {
@@ -473,17 +482,6 @@ test("an iPhone's run is refused where its flag names no iPhone, and what is no 
   const noMode = run("widths");
   assert.equal(noMode.stderr, "mode widths: one of measure, verify, inter\n");
   assert.equal(noMode.status, 1);
-});
-
-test("an analysis refuses a result of no rows", () => {
-  for (const mode of ["measure", "verify", "inter"] as const) {
-    assert.throws(
-      () => analysis(mode, "Safari", { browser: "Safari", ua: "", rows: [] }, { stack: "", families: [] }),
-      {
-        message: "tracking: Safari measured no rows",
-      },
-    );
-  }
 });
 
 test("each mode gives its verdict and report", () => {

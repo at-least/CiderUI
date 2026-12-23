@@ -184,15 +184,17 @@ function againText({ name, browser, mode }: RecordName): string {
 const runningIt =
   'the commands of "Running it" in reference/tracking/MEASURED.md, on the Mac and in their order from the first';
 
-// a verify's worst is every size's only with one row at each
+// derive takes the first row at a place and an analysis' worst is of the rows there are: each is every size's only with
+// one row at each
 function refusePlaces(measured: Result, record: RecordName): void {
   const wanted = scale.flatMap(({ size }) => weights.map((weight) => placeText({ size, weight })));
   const found = measured.rows.map(placeText);
-  const twice = [...new Set(found)].filter((place) => found.indexOf(place) !== found.lastIndexOf(place));
+  const twice = wanted.filter((place) => found.indexOf(place) !== found.lastIndexOf(place));
+  const unknown = [...new Set(found)].filter((place) => !wanted.includes(place));
   const faults = [
     { fault: "no row at", places: wanted.filter((place) => !found.includes(place)) },
     { fault: "more than one row at", places: twice },
-    { fault: "a row that is none of theirs at", places: found.filter((place) => !wanted.includes(place)) },
+    { fault: "a row that is none of theirs at", places: unknown },
   ].filter(({ places }) => places.length > 0);
   if (faults.length > 0) {
     const file = `reference/tracking/results/${record.name}.json`;
@@ -223,9 +225,7 @@ export function load(dir: string, name: string): Recorded {
     );
   }
   const measured = parseResult(json, record);
-  if (record.mode === "verify") {
-    refusePlaces(measured, record);
-  }
+  refusePlaces(measured, record);
   return { ...measured, name, date };
 }
 
@@ -427,9 +427,6 @@ export function analysis(
   measured: Result,
   font: { stack: string; families: readonly string[] },
 ): Analysis {
-  if (measured.rows.length === 0) {
-    throw new Error(`tracking: ${label} measured no rows`);
-  }
   switch (mode) {
     case "measure":
       return analyze(label, measured);
