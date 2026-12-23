@@ -126,9 +126,10 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aGlobalNavLinkOfNoURLIsRefused() {
+@Test(arguments: [GlobalNav.Action.link(""), .post("")])
+func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   let line = #line + 1
-  let part = owner(of: GlobalNav.Link(label: "Sign Out", action: .post("")))
+  let part = owner(of: GlobalNav.Link(label: "Sign Out", action: action))
   let got = written(part)
   #expect(
     got.checked.contains {
