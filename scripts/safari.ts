@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { refuseStale } from "../browser/harness/built.ts";
 import { root } from "../browser/harness/parts.ts";
 import type { PlannedLook } from "../browser/harness/plan.ts";
-import { type Parts, tables } from "../browser/harness/tables.ts";
+import { type Parts, readLookFiles, tables } from "../browser/harness/tables.ts";
 import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
 import { macRefusal } from "./mac.ts";
@@ -247,6 +247,14 @@ export function parseArguments(args: readonly string[]): Arguments {
   return device === undefined ? { targets, parts } : { targets, parts, device };
 }
 
+function refuseUnknownParts(parts: Parts): void {
+  try {
+    readLookFiles(parts);
+  } catch (error) {
+    throw new Error(`safari: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+}
+
 type Ran = { readonly tally: Tally } | { readonly refused: string };
 
 type Outcome = Ran | { readonly error: string };
@@ -352,6 +360,8 @@ if (import.meta.main) {
   try {
     const args = process.argv.slice(2);
     const { targets, parts, device } = parseArguments(args);
+    // before the system: the command to run on the Mac is one the Mac takes, and no iPhone is made for a name of no part
+    refuseUnknownParts(parts);
     const refusal = macRefusal(
       "safari: Safari is read on macOS alone, on the Mac and on an iPhone's simulator",
       ["npm run safari", ...(args.length > 0 ? ["--", ...args] : [])].join(" "),
