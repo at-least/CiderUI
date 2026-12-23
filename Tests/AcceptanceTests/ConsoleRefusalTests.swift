@@ -631,6 +631,21 @@ import TypedHTML
   #expect(got.html.contains(#"aria-label="Select SIGABRT""#), "got: \(got.html)")
 }
 
+/// The refusal that names the fix is read first, and is the one a server logs.
+@Test func aCheckboxOfAnEmptyLabelAndNoNameIsRefusedNamingAriaLabelFirst() {
+  let line = #line + 1
+  let part = ConsoleCheckbox(label: "", name: "issue")
+  let got = written(part)
+  let rule = "ConsoleCheckbox label is empty: a box whose words stand elsewhere"
+  #expect(got.checked.first?.isAt(#fileID, line, rule: rule) == true, "\(got.checked)")
+  #expect(
+    got.checked.dropFirst().map(\.rule).allSatisfy {
+      $0.contains("<input> with no accessible name")
+    }, "\(got.checked)")
+  #expect(got.rendered.count == 1, "\(got.rendered)")
+  #expect(got.rendered.first?.isAt(#fileID, line, rule: rule) == true, "\(got.rendered)")
+}
+
 @Test func aCheckboxOfBlankWordsIsRefusedNamingTheirParameter() {
   let line = #line + 1
   let label = ConsoleCheckbox(label: " ", name: "issue")

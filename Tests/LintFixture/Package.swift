@@ -14,7 +14,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   dependencies: [
     .package(name: "cider-ui", path: "../.."),
-    .package(url: "https://github.com/at-least/typed-html.git", from: "0.15.0"),
+    .package(url: "https://github.com/at-least/typed-html.git", from: "0.16.0"),
   ],
   targets: [
     .target(
