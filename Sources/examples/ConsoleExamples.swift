@@ -31,48 +31,6 @@ private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
   ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), isError: isError)
 }
 
-private func header(of part: any Flow, prefix before: String, suffix after: String) throws -> Raw {
-  let got = part.render().html
-  guard got.hasPrefix(before), got.hasSuffix(after) else {
-    throw HeaderNotFound(got: got)
-  }
-  return Raw(
-    reason: "markup the part rendered, cut to the header the example shows",
-    html: String(got.dropFirst(before.count).dropLast(after.count)))
-}
-
-private struct HeaderNotFound: Error {
-  let got: String
-}
-
-private func piece(of part: any Flow, tag: String, holding marker: String, inside: Bool = false)
-  throws -> Raw
-{
-  let got = part.render().html
-  let notFound = PieceNotFound(tag: tag, marker: marker, got: got)
-  guard let at = got.range(of: marker),
-    let start = got.range(
-      of: "<\(tag) ", options: .backwards, range: got.startIndex..<at.lowerBound),
-    !got[start.upperBound..<at.lowerBound].contains(">"),
-    let startTagEnd = got.range(of: ">", range: at.upperBound..<got.endIndex),
-    let end = got.range(of: "</\(tag)>", range: startTagEnd.upperBound..<got.endIndex)
-  else {
-    throw notFound
-  }
-  // the first end tag closes this element only when none of its kind opens inside it
-  let content = got[startTagEnd.upperBound..<end.lowerBound]
-  guard !content.contains("<\(tag) "), !content.contains("<\(tag)>") else { throw notFound }
-  let html = inside ? content : got[start.lowerBound..<end.upperBound]
-  return Raw(
-    reason: "markup the part rendered, cut to the piece the example shows", html: String(html))
-}
-
-private struct PieceNotFound: Error {
-  let tag: String
-  let marker: String
-  let got: String
-}
-
 private func crashCartSidebar() -> ConsoleSidebar {
   sidebar(
     current: "#issues",
@@ -93,10 +51,6 @@ private func crashCartSidebar() -> ConsoleSidebar {
         item: ConsoleSidebar.Item(label: "Alerts", href: "#alerts", icon: Lucide.bell())),
     ])
 }
-
-private let contentBefore =
-  #"<div class="cui-console-content"><main id="\#(MainLandmark.name)" class="cui-console-content-main" tabindex="-1">"#
-private let contentAfter = "</main></div>"
 
 private func prose(_ markdown: String) -> [any Flow] {
   [
@@ -449,10 +403,8 @@ let consoleExamples: [Example] = [
       Div(
         class: [Kit.page, "max-w-4xl"],
         children: [
-          try header(
-            of: ConsoleContent(
-              title: "Issues", detail: "New and regressed issues in this project."),
-            prefix: contentBefore, suffix: contentAfter),
+          ConsoleContent(title: "Issues", detail: "New and regressed issues in this project.")
+            .header.element,
           P(children: ["The page’s content."]),
         ])
     ]
@@ -462,10 +414,9 @@ let consoleExamples: [Example] = [
       Div(
         class: [Kit.page, "max-w-4xl"],
         children: [
-          try header(
-            of: ConsoleSection(
-              title: "Alerts", detail: "Who hears about a new issue, and how.", children: []),
-            prefix: #"<section class="cui-console-section">"#, suffix: "</section>"),
+          ConsoleSection(
+            title: "Alerts", detail: "Who hears about a new issue, and how.", children: []
+          ).header.element,
           P(children: ["The section’s content."]),
         ])
     ]
@@ -475,10 +426,10 @@ let consoleExamples: [Example] = [
       Div(
         class: [Kit.page, "max-w-4xl"],
         children: [
-          try header(
-            of: ConsoleContent(
-              back: ConsoleContent.Back(label: "Needs You", href: "#needs-you"),
-              title: "Checkout times out"), prefix: contentBefore, suffix: contentAfter)
+          ConsoleContent(
+            back: ConsoleContent.Back(label: "Needs You", href: "#needs-you"),
+            title: "Checkout times out"
+          ).header.element
         ])
     ]
   },
@@ -548,15 +499,7 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "sidebar", id: "menu") {
-    [
-      Div(
-        class: [Kit.sidebarMenu],
-        children: [
-          try piece(
-            of: crashCartSidebar(), tag: "div", holding: "cui-console-sidebar-body", inside: true)
-        ]
-      )
-    ]
+    [Div(class: [Kit.sidebarMenu], children: crashCartSidebar().menu)]
   },
   Example(console: "sidebar", id: "long") {
     [
@@ -565,17 +508,14 @@ let consoleExamples: [Example] = [
         children: [
           Div(
             class: [Kit.sidebarMenu],
-            children: [
-              try piece(
-                of: ConsoleSidebar(
-                  wordmark: "CrashCart", home: "#home",
-                  section: ConsoleSidebar.Section(
-                    item: ConsoleSidebar.Item(
-                      label: "App Store Product Page Optimization", href: "#a")),
-                  ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
-                  closeAriaLabel: "Close"),
-                tag: "div", holding: "cui-console-sidebar-body", inside: true)
-            ])
+            children: ConsoleSidebar(
+              wordmark: "CrashCart", home: "#home",
+              section: ConsoleSidebar.Section(
+                item: ConsoleSidebar.Item(
+                  label: "App Store Product Page Optimization", href: "#a")),
+              ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+              closeAriaLabel: "Close"
+            ).menu)
         ])
     ]
   },
@@ -696,23 +636,15 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "sidebar", id: "open") {
-    [
-      Div(
-        class: [Kit.page],
-        children: [
-          try piece(
-            of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
-            holding: "cui-console-sidebar-open"),
-          crashCartSidebar(),
-        ])
-    ]
+    let sidebar = crashCartSidebar()
+    return [Div(class: [Kit.page], children: [sidebar.openButton] + sidebar.content)]
   },
   Example(console: "sidebar", id: "sidebar") {
-    [Div(class: [Kit.page], children: [crashCartSidebar()])]
+    [Div(class: [Kit.page], children: crashCartSidebar().content)]
   },
   Example(console: "sidebar", id: "skip") {
     [
-      try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-sidebar-skip"),
+      crashCartSidebar().skipLink,
       Div(
         class: [Kit.page],
         children: [Main(id: MainLandmark.id, tabindex: -1, children: ["The page"])]),

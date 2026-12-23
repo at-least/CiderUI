@@ -2,12 +2,14 @@ import CiderIcons
 import CiderKit
 public import TypedHTML
 
-public struct ConsoleSidebar: FlowPart {
-  public let content: [any Flow]
-  // ConsoleContent's open button takes openAriaLabel there and refuses it itself
-  let inPage: [any Flow]
+/// It is no flow a page places: `ConsoleContent(sidebar:)` writes it with the button that opens it below 1024px.
+public struct ConsoleSidebar: Sendable {
+  /// The skip link and the navigation; `package`, as the pieces below, for the examples that show them (decision 78).
+  package let content: [any Flow]
+  package let skipLink: A
+  package let menu: [any Flow]
+  package let openButton: Button
   let wordmark: Words
-  let openAriaLabel: Words
 
   public init(
     wordmark: Words, home: URLValue, section: Section, otherSections: [Section] = [],
@@ -50,11 +52,12 @@ public struct ConsoleSidebar: FlowPart {
             children: words))
       }
     }
-    inPage = [
-      A(
-        href: MainLandmark.href, class: [Kit.button, Kit.sidebarSkip],
-        dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
-        children: [skipLabel], fileID: fileID, line: line),
+    let skipLink = A(
+      href: MainLandmark.href, class: [Kit.button, Kit.sidebarSkip],
+      dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
+      children: [skipLabel], fileID: fileID, line: line)
+    content = [
+      skipLink,
       Nav(
         id: Kit.sidebarID, class: [Kit.sidebar], popover: .auto,
         aria: ARIA(label: ariaLabel, fileID: fileID, line: line),
@@ -75,9 +78,10 @@ public struct ConsoleSidebar: FlowPart {
         ], fileID: fileID, line: line),
       refused,
     ]
-    content = inPage + [KitRefusal(refusing: openAriaLabel)]
+    self.skipLink = skipLink
+    self.menu = menu
+    openButton = site.sidebarButton(Lucide.menu, ariaLabel: openAriaLabel, kit: Kit.sidebarOpen)
     self.wordmark = wordmark
-    self.openAriaLabel = openAriaLabel
   }
 
   public struct Section: Sendable {

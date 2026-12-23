@@ -115,6 +115,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-scheme-dark | type 'ConsoleScheme?' has no member 'dark' | no → yes |
 | console-section-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | console-sidebar-aria-label-first | compiled: the sidebar's order before decision 118 | no → yes |
+| console-sidebar-in-children | compiled: a sidebar was flow a page could place, and had no button that opens it on a phone | no → yes |
 | console-sidebar-item-href-first | compiled: the item's order before decision 129 | no → yes |
 | console-sidebar-item-icon-from-string | cannot convert value of type 'String' to expected argument type 'Lucide.Icon' (aka '@Sendable (Array<Class>, StaticString, UInt) -> SVG') | no → yes |
 | console-sidebar-item-icon-not-called | compiled: icon: took a Lucide function uncalled, which the menu called with its own class (decision 93) | no → yes |

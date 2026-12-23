@@ -4,13 +4,14 @@ import Foundation
 import Testing
 import TypedHTML
 
-private func sidebar(
+private func content(
   _ sections: [ConsoleSidebar.Section], current: URLValue? = nil
-) -> ConsoleSidebar {
-  ConsoleSidebar(
-    wordmark: "Acme", home: "/", section: sections[0], otherSections: Array(sections.dropFirst()),
-    ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
-    closeAriaLabel: "Close", current: current)
+) -> ConsoleContent {
+  ConsoleContent(
+    sidebar: ConsoleSidebar(
+      wordmark: "Acme", home: "/", section: sections[0], otherSections: Array(sections.dropFirst()),
+      ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+      closeAriaLabel: "Close", current: current), title: "Jobs")
 }
 
 @Test func aConsolePageOfTheLightSchemeHoldsItsRootLightAndWritesOverlaysAfterTheContent() {
@@ -40,10 +41,10 @@ private func sidebar(
 }
 
 @Test func aSidebarWiresItsPopoverSkipLinkAndButtons() {
-  let side = sidebar([
+  let got = content([
     ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs"))
   ])
-  let got = ConsoleContent(sidebar: side, title: "Jobs").render().html
+  .render().html
   #expect(
     got.contains(
       ##"<a href="#main" class="cui-console-button cui-console-sidebar-skip" data-variant="filled">Skip to Content</a>"##
@@ -63,7 +64,7 @@ private func sidebar(
 }
 
 @Test func aSidebarMarksTheCurrentItemAndTitlesOrRulesItsSections() {
-  let got = sidebar(
+  let got = content(
     [
       ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
       ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Logs", href: "/logs")),
@@ -81,7 +82,7 @@ private func sidebar(
 @Test func aSidebarSectionOfAnEmptyTitleIsWrittenAsOneOfNoTitle() {
   let jobs = ConsoleSidebar.Item(label: "Jobs", href: "/jobs")
   let logs = ConsoleSidebar.Item(label: "Logs", href: "/logs")
-  let got = sidebar([
+  let got = content([
     ConsoleSidebar.Section(title: "", item: jobs), ConsoleSidebar.Section(title: "", item: logs),
   ])
   .render().html

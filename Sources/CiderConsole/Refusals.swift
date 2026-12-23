@@ -156,6 +156,20 @@ extension ConsoleField.Control {
   }
 }
 
+/// Decision 107: a sidebar in a list of flow, where the compiler's own words name no fix. `@_implements`, as the
+/// sidebar's `content` is the package's, and a public one beside it would redeclare it.
+@available(
+  *, unavailable,
+  message:
+    "a sidebar is no flow a page places: give it to ConsoleContent(sidebar:), which writes it with the button that opens it below 1024px"
+)
+extension ConsoleSidebar: FlowPart {
+  @_implements(FlowPart,content)
+  public var flowContent: [any Flow] {
+    fatalError("unavailable")
+  }
+}
+
 extension Hx {
   @available(
     *, unavailable,

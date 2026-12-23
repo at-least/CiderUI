@@ -4,6 +4,8 @@ public import TypedHTML
 
 public struct ConsoleContent: FlowPart {
   public let content: [any Flow]
+  /// `package` for the examples that show it alone (decision 78).
+  package let header: ConsoleHeader
   let pageTitle: Words
 
   /// `title:` is the page's `<h1>` and its `<title>`, which with a `sidebar:` of another `wordmark:` is
@@ -18,21 +20,21 @@ public struct ConsoleContent: FlowPart {
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
-      outside = sidebar.inPage
-      main.append(
-        site.sidebarButton(Lucide.menu, ariaLabel: sidebar.openAriaLabel, kit: Kit.sidebarOpen))
+      outside = sidebar.content
+      main.append(sidebar.openButton)
     }
-    var header: [any Flow] = []
+    var heading: [any Flow] = []
     if let back {
-      header.append(
+      heading.append(
         A(
           href: back.href, class: [Kit.link, Kit.linkBack],
           children: [Lucide.chevronLeft(fileID: fileID, line: line), back.label],
           fileID: back.site.fileID, line: back.site.line))
     }
-    header.append(
+    heading.append(
       H1(class: [ConsoleTypeStyle.h2.class], children: [title], fileID: fileID, line: line))
-    main.append(ConsoleHeader(heading: header, detail: detail, at: site).element)
+    header = ConsoleHeader(heading: heading, detail: detail, at: site)
+    main.append(header.element)
     outside.append(
       Main(
         id: MainLandmark.id, class: [Kit.contentMain], tabindex: -1, children: main + children,

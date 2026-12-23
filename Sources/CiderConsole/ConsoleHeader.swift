@@ -1,10 +1,10 @@
 import CiderKit
-import TypedHTML
+package import TypedHTML
 
 /// The header that opens a `ConsoleContent` and a `ConsoleSection`: their heading, then its detail line where one is
 /// given. A part of its own (`components/console/console-header`), written by both.
-struct ConsoleHeader {
-  let element: Header
+package struct ConsoleHeader: Sendable {
+  package let element: Header
 
   init(heading: [any Flow], detail: String?, at site: CallSite) {
     element = Header(

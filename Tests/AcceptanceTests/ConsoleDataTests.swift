@@ -83,11 +83,12 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
     current: "/issues?page=2"
   )
   .render().html
-  let sidebar = ConsoleSidebar(
-    wordmark: "Acme", home: "/",
-    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
-    ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
-    closeAriaLabel: "Close", current: "/jobs/1"
+  let sidebar = ConsoleContent(
+    sidebar: ConsoleSidebar(
+      wordmark: "Acme", home: "/",
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+      ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+      closeAriaLabel: "Close", current: "/jobs/1"), title: "Job 1"
   )
   .render().html
   #expect(!tabs.contains("aria-current"), "got: \(tabs)")

@@ -35,10 +35,11 @@ import TypedHTML
 
 @Test func aSidebarOfNoWordmarkIsRefused() {
   let line = #line + 1
-  let part = ConsoleSidebar(
+  let sidebar = ConsoleSidebar(
     wordmark: "", home: "/",
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let part = owner(of: sidebar)
   let got = written(part)
   #expect(
     got.checked.contains {
@@ -322,12 +323,13 @@ import TypedHTML
 
 @Test func aSidebarOfTwoItemsOfOneHrefIsRefused() {
   let line = #line + 1
-  let part = ConsoleSidebar(
+  let sidebar = ConsoleSidebar(
     wordmark: "Acme", home: "/",
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     otherSections: [
       ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "All Jobs", href: "/jobs"))
     ], ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let part = owner(of: sidebar)
   let got = written(part)
   #expect(
     got.checked.contains {
@@ -704,10 +706,11 @@ import TypedHTML
 
 @Test func aSidebarOfNoHomeIsRefused() {
   let line = #line + 1
-  let part = ConsoleSidebar(
+  let sidebar = ConsoleSidebar(
     wordmark: "Acme", home: "",
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+  let part = owner(of: sidebar)
   let got = written(part)
   #expect(
     got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is empty") },
@@ -734,10 +737,15 @@ private func owner(of back: ConsoleContent.Back) -> ConsoleContent {
   ConsoleContent(back: back, title: "Job 12")
 }
 
-private func owner(of item: ConsoleSidebar.Item) -> ConsoleSidebar {
-  ConsoleSidebar(
-    wordmark: "Acme", home: "/", section: ConsoleSidebar.Section(item: item),
-    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
+private func owner(of sidebar: ConsoleSidebar) -> ConsoleContent {
+  ConsoleContent(sidebar: sidebar, title: "Jobs")
+}
+
+private func owner(of item: ConsoleSidebar.Item) -> ConsoleContent {
+  owner(
+    of: ConsoleSidebar(
+      wordmark: "Acme", home: "/", section: ConsoleSidebar.Section(item: item),
+      ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"))
 }
 
 private func owner(of tab: ConsoleTabs.Tab) -> ConsoleTabs {
@@ -752,22 +760,26 @@ private func owner(of page: ConsolePage) -> Document {
   page.document
 }
 
-@Test func aSidebarWrittenAloneRefusesABlankOpenLabelAndAPageListsItOnce() {
+@Test func eachRefusalOfASidebarReachesItsPageOnce() {
   let line = #line + 1
   let sidebar = ConsoleSidebar(
-    wordmark: "Console", home: "/",
-    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
-    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "", closeAriaLabel: "Close")
-  let refusal = "ConsoleSidebar openAriaLabel: Words are empty or whitespace"
-  let alone = written(sidebar)
-  #expect(
-    alone.checked.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(alone.checked)")
-  #expect(
-    alone.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") },
-    "\(alone.rendered)")
-  let page = written(ConsoleContent(sidebar: sidebar, title: "Jobs"))
-  #expect(
-    page.rendered.filter { $0.isAt(#fileID, line, rule: refusal, value: "") }.count == 1,
-    "\(page.rendered)"
-  )
+    wordmark: "", home: "",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "", href: "/jobs")),
+    otherSections: [
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs"))
+    ], ariaLabel: "", skipLabel: "", openAriaLabel: "", closeAriaLabel: "")
+  let got = written(owner(of: ConsolePage(lang: "en", content: owner(of: sidebar))))
+  let blank = "Words are empty or whitespace"
+  let rules = [
+    "ConsoleSidebar wordmark: \(blank)", "ConsoleSidebar home is empty",
+    "ConsoleSidebar ariaLabel: \(blank)", "ConsoleSidebar skipLabel: \(blank)",
+    "ConsoleSidebar openAriaLabel: \(blank)", "ConsoleSidebar closeAriaLabel: \(blank)",
+    "ConsoleSidebar items 1 and 2 have one href",
+  ]
+  for rule in rules {
+    for refusals in [got.checked, got.rendered] {
+      let found = refusals.filter { $0.description.contains(rule) }
+      #expect(found.map { Int($0.line) } == [line], "\(rule): \(refusals)")
+    }
+  }
 }
