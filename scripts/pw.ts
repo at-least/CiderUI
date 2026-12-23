@@ -346,7 +346,7 @@ export function playwrightArgs(args: readonly string[]): string[] {
   if (word !== undefined) {
     const parts = [first, ...others].map((name) => `${partFlag}=${name}`).join(" ");
     throw new Error(
-      `pw: ${word} beside ${parts}: ${partFlag} runs the look tables alone, and a word alone is read as a filter, of whose tests none would run: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter, write two runs, npm run pw -- ${parts} and npm run pw -- ${word}`,
+      `pw: ${word} beside ${parts}: ${partFlag} runs browser/look by itself and no other test, and a word alone is read as a filter: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter that names browser/look, leave it out; where it is one of other tests, write two runs, npm run pw -- ${parts} and npm run pw -- ${word}`,
     );
   }
   return ["browser/look", "-g", partsPattern([first, ...others]), ...rest];

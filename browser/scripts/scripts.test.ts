@@ -210,9 +210,11 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
     [["--part=pill-button", "--headed", "browser/axe"], "browser/axe"],
     [["--part=pill-button", "-x", "axe"], "axe"],
     [["--part=pill-button", "--grep-invert", "dark"], "dark"],
+    [["--part=pill-button", "browser/look/"], "browser/look/"],
+    [["--part=pill-button", "look.spec.ts"], "look.spec.ts"],
   ] as const) {
     assert.throws(() => playwrightArgs(args), {
-      message: `pw: ${word} beside --part=pill-button: --part runs the look tables alone, and a word alone is read as a filter, of whose tests none would run: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter, write two runs, npm run pw -- --part=pill-button and npm run pw -- ${word}`,
+      message: `pw: ${word} beside --part=pill-button: --part runs browser/look by itself and no other test, and a word alone is read as a filter: where ${word} is a flag's value, write it after the flag's long name and an equals sign, --grep-invert=dark; where it is a filter that names browser/look, leave it out; where it is one of other tests, write two runs, npm run pw -- --part=pill-button and npm run pw -- ${word}`,
     });
   }
 });
