@@ -28,6 +28,8 @@ let package = Package(
         .product(name: "TypedHTML", package: "typed-html"),
       ],
       swiftSettings: library),
-    .target(name: "Names", swiftSettings: library),
+    .target(
+      name: "Names", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
+      swiftSettings: library),
   ]
 )

@@ -2,12 +2,12 @@
 # Decision 104: a site's target taking CiderLint fails its build on a cui- name and on a theme slot's utility, each
 # line naming what to write, and on nothing else. TypedHTML decision 60: a target building with CiderSite that applies
 # TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. Run by the gate's
-# plugin step on each system. A target taking CiderLint fails on a cui- name in a target without the kit that it depends
-# on, directly or not, at that file and line, and its lint runs again when that file alone changed. A target that
-# reaches the kit is not read, and a test target reads its own files alone. A test target applying both builds with a
-# cui- class the kit writes and a planted one on a marked line; one naming a class the kit renamed fails at it. A
-# program that takes the kit's four products and imports no Foundation links, as nothing but the kit asks the linker for
-# what the kit calls.
+# plugin step on each system. A target taking CiderLint fails on a cui- name in a target that takes TypedHTML and not
+# the kit and that it depends on, directly or not, at that file and line, and its lint runs again when that file alone
+# changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
+# own files alone. A test target applying both builds with a cui- class the kit writes and a planted one on a marked
+# line; one naming a class the kit renamed fails at it. A program that takes the kit's four products and imports no
+# Foundation links, as nothing but the kit asks the linker for what the kit calls.
 set -euo pipefail
 if (($# > 0)); then
   echo "plugin: no word $1 is known: call scripts/plugin.sh with none, and it builds every target of Tests/LintFixture" >&2
@@ -25,7 +25,7 @@ want=(
   "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"
   "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer (0.10.0) and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
   "$fixture/Sources/Shared/Skip.swift:6: error: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of Shared and use GlobalNav in a target that depends on ciderui, as Shared, which Shop depends on, does not"
-  "$fixture/Cards/Sources/Names/Headline.swift:3: error: \"cui-headline\": ciderui's class: take it out of Names and write TypeStyle.headline.class in a target that depends on ciderui, as Names, which Shop depends on, does not"
+  "$fixture/Cards/Sources/Names/Headline.swift:5: error: \"cui-headline\": ciderui's class: take it out of Names and write TypeStyle.headline.class in a target that depends on ciderui, as Names, which Shop depends on, does not"
   "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins: (or, where the manifest gives that dependency a name: of its own, that name as the package:)"
 )
 if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target SiteTests 2>&1); then
@@ -79,7 +79,7 @@ if [[ -n "$others" ]]; then
   exit 1
 fi
 # A copy, as a file of the checkout is not the script's to change; two folders deep, where the manifest's ../.. is the kit
-# too. Its Reread takes no part of the kit, so the run builds the lint alone.
+# too. Its Reread takes no part of the kit, so the run builds the lint, TypedHTML and little else.
 copy=.build/lint-reread
 rm -rf "$copy"
 cp -R "$fixture" "$copy"
@@ -89,14 +89,14 @@ if ! built=$(reread); then
   echo "plugin: Reread of $copy, the fixture's copy, does not build, where neither it nor Later, which it depends on, holds a refusal" >&2
   exit 1
 fi
-echo 'public let later = "cui-skip"' >"$copy/Sources/Later/Later.swift"
+printf 'public import TypedHTML\npublic let later: Class = "cui-skip"\n' >"$copy/Sources/Later/Later.swift"
 if built=$(reread); then
   echo "plugin: Reread of $copy built again after Later, which it depends on, came to hold \"cui-skip\": the files Plugins/CiderLint/plugin.swift reads of the targets depended on are to be the command's inputFiles too" >&2
   exit 1
 fi
-if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:1: error: \"cui-skip\": " <<<"$built"; then
+if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<<"$built"; then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
-  echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 1" >&2
+  echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone"

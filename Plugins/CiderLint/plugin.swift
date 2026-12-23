@@ -28,8 +28,9 @@ struct CiderLint: BuildToolPlugin {
   }
 }
 
-/// The targets the module depends on, directly or not, whose files the site holds, in its own package or in one it names
-/// by path, but those of the kit and those that reach it, which are to take CiderLint themselves.
+/// The targets the module depends on, directly or not, that take TypedHTML, directly or not, as no other can make a
+/// `Class`, and whose files the site holds, in its own package or in one it names by path; but those of the kit and those
+/// that reach it, which are to take CiderLint themselves.
 private func dependenciesWithoutTheKit(
   of module: any SourceModuleTarget, in site: Package
 ) -> [any SourceModuleTarget] {
@@ -46,8 +47,9 @@ private func dependenciesWithoutTheKit(
     site.dependencies.map(\.package.targets).filter { $0.contains { $0.name == "CiderSite" } }
       .joined().map(\.id))
   return module.recursiveTargetDependencies.compactMap(\.sourceModule).filter {
-    held.contains($0.id) && !kit.contains($0.id)
-      && kit.isDisjoint(with: $0.recursiveTargetDependencies.map(\.id))
+    let reached = $0.recursiveTargetDependencies
+    return held.contains($0.id) && !kit.contains($0.id) && kit.isDisjoint(with: reached.map(\.id))
+      && reached.contains { $0.name == "TypedHTML" }
   }
 }
 
