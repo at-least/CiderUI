@@ -11,15 +11,28 @@ private let siteImports: Set<String> = [
   "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", "TypedHTML", "Testing", "Foundation",
 ]
 
-func acceptanceDependencies(manifest: String) -> [String]? {
+/// The tokens of the manifest's `.testTarget(name: "AcceptanceTests", …)` from its name to its closing parenthesis.
+private func acceptanceTarget(in manifest: String) -> ArraySlice<Token>? {
   let tokens = lex(manifest)
   guard
     let name = tokens.indices.first(where: {
       $0 >= 4 && tokens[$0].kind == .string && tokens[$0].text == "AcceptanceTests"
         && tokens[$0 - 1].text == ":" && tokens[$0 - 2].text == "name"
         && tokens[$0 - 4].text == "testTarget"
-    }),
-    let list = tokens[name...].indices.dropLast(2).first(where: {
+    })
+  else { return nil }
+  var depth = 1
+  for place in name..<tokens.endIndex where tokens[place].kind == .symbol {
+    if tokens[place].text == "(" { depth += 1 }
+    if tokens[place].text == ")" { depth -= 1 }
+    if depth == 0 { return tokens[name...place] }
+  }
+  return nil
+}
+
+func acceptanceDependencies(manifest: String) -> [String]? {
+  guard let tokens = acceptanceTarget(in: manifest),
+    let list = tokens.indices.dropLast(2).first(where: {
       tokens[$0].text == "dependencies" && tokens[$0 + 1].text == ":" && tokens[$0 + 2].text == "["
     })
   else { return nil }
@@ -43,6 +56,21 @@ func acceptanceDependencies(manifest: String) -> [String]? {
     item += token.kind == .string ? "\"\(token.text)\"" : token.text
   }
   return nil
+}
+
+/// Without `packageAccess: false` SwiftPM gives the target the package's name, and a test of it that names a `package`
+/// member of the kit compiles.
+func packageAccessRefusal(manifest: String) -> String? {
+  guard let tokens = acceptanceTarget(in: manifest), let name = tokens.first else {
+    return "Package.swift has no .testTarget(name: \"AcceptanceTests\", …) (decision 121)"
+  }
+  let label = tokens.indices.dropLast(2).first {
+    tokens[$0].text == "packageAccess" && tokens[$0 + 1].text == ":"
+  }
+  let given = label.map { tokens[$0 + 2] }
+  guard given?.text != "false" else { return nil }
+  return
+    "Package.swift:\(given?.line ?? name.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.text)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
 }
 
 /// An import is judged by its line and by the attributes and access words before it, on whatever lines they stand.
@@ -84,38 +112,6 @@ private func modifiersStart(before place: Int, in tokens: [Token]) -> Int {
   return start
 }
 
-/// A `package` name is visible to this package's test targets, so the import rule alone lets it through.
-func packageDeclarations(in source: String) -> Set<String> {
-  var names: Set<String> = []
-  for line in source.split(separator: "\n") {
-    let words = line.split(whereSeparator: { " :<({".contains($0) })
-    if line.hasPrefix("package "), words.count > 2,
-      ["struct", "enum", "class", "protocol", "func", "let", "var", "typealias"].contains(words[1])
-    {
-      names.insert(String(words[2]))
-    }
-  }
-  return names
-}
-
-func uses(of names: Set<String>, in source: String) -> [String] {
-  lex(source).filter { $0.kind == .word && names.contains($0.text) }.map {
-    "\($0.line): \($0.text)"
-  }
-}
-
-private func readPackageNames() throws -> Set<String> {
-  var names: Set<String> = []
-  for module in ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"] {
-    for file in try files(
-      under: repositoryRoot.appendingPathComponent("Sources/\(module)"), suffix: ".swift")
-    {
-      names.formUnion(packageDeclarations(in: try String(contentsOf: file, encoding: .utf8)))
-    }
-  }
-  return names
-}
-
 /// Decision 121.
 @Test func anAcceptanceTestTakesAndImportsOnlyWhatASiteDoes() throws {
   let manifest = try String(
@@ -125,6 +121,8 @@ private func readPackageNames() throws -> Set<String> {
     dependencies == siteDependencies,
     "Package.swift's AcceptanceTests takes \(dependencies.map { "\($0)" } ?? "no dependencies: list"): give it exactly \(siteDependencies), and move a test that needs more to its unit's test target (decision 121)"
   )
+  let packageAccess = packageAccessRefusal(manifest: manifest)
+  #expect(packageAccess == nil, "\(packageAccess ?? "")")
   let folder = repositoryRoot.appendingPathComponent("Tests/AcceptanceTests")
   let sources = try files(under: folder, suffix: ".swift")
   #expect(!sources.isEmpty, "no Swift file in Tests/AcceptanceTests")
@@ -135,18 +133,6 @@ private func readPackageNames() throws -> Set<String> {
       "Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
     }
   }
-  let packageOnly = try readPackageNames()
-  #expect(packageOnly.contains("Kit"), "read no package declaration: \(packageOnly)")
-  var named: [String] = []
-  for file in sources {
-    named += uses(of: packageOnly, in: try String(contentsOf: file, encoding: .utf8)).map {
-      "Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
-    }
-  }
-  #expect(
-    named == [],
-    "an acceptance test names only what a site can: \(packageOnly.sorted().joined(separator: ", ")) are the kit's package declarations: write what the part writes, or move the test to its unit's test target (decision 121)"
-  )
   #expect(
     refused == [],
     "an acceptance test imports what a site imports, plainly (\(siteImports.sorted().joined(separator: ", "))): a test of an internal, @testable or @_spi, goes in its unit's test target (decision 121)"
@@ -208,19 +194,25 @@ private func readPackageNames() throws -> Set<String> {
   #expect(got == [#""CiderSite""#, #".product(name:"X",package:"y")"#, "typedHTML"])
 }
 
-@Test func eachPackageDeclarationIsRead() {
-  let got = packageDeclarations(
-    in: """
-      package struct Kit {}
-      package let place = 1
-      package func check() {}
-      package typealias Name = String
-      public struct Page {}
-      struct Hidden {}
-      """)
-  #expect(got == ["Kit", "place", "check", "Name"])
-}
-
-@Test func eachUseOfAPackageNameIsFound() {
-  #expect(uses(of: ["Kit"], in: "let a = 1\nlet b = Kit.pillButton\n// Kit") == ["2: Kit"])
+@Test func anAcceptanceTargetThatIsGivenThePackagesNameIsRefused() throws {
+  func refusal(_ settings: String) -> String? {
+    packageAccessRefusal(
+      manifest: """
+        .testTarget(
+          name: "AcceptanceTests", dependencies: ["CiderSite", .product(name: "X", package: "y")],
+          \(settings)swiftSettings: gated),
+        .testTarget(name: "OtherTests", packageAccess: false, swiftSettings: gated),
+        """)
+  }
+  #expect(refusal("packageAccess: false, ") == nil)
+  let without = try #require(refusal(""))
+  #expect(
+    without.hasPrefix("Package.swift:2: the test target AcceptanceTests has no packageAccess:, "),
+    "got: \(without)")
+  #expect(without.contains("write `packageAccess: false,`"), "got: \(without)")
+  let given = try #require(refusal("packageAccess: true, "))
+  #expect(
+    given.hasPrefix("Package.swift:3: the test target AcceptanceTests has packageAccess: true, "),
+    "got: \(given)")
+  #expect(given.contains("write `packageAccess: false,`"), "got: \(given)")
 }

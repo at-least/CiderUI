@@ -77,7 +77,7 @@ let package = Package(
     .testTarget(
       name: "AcceptanceTests",
       dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", typedHTML],
-      swiftSettings: gated, plugins: lint),
+      packageAccess: false, swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
       dependencies: [
