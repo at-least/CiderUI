@@ -126,11 +126,11 @@ func ciderLintPassesACleanSource(source: String) {
   arguments: [
     (
       "let c: Class = \"cui-skip\"",
-      "1: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of Shared and use GlobalNav in a target that depends on ciderui, as Shared, which Site depends on, does not"
+      "1: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of Shared and use GlobalNav in a target that depends on CiderSite or CiderConsole, as Shared does not (Site depends on Shared, directly or through another target)"
     ),
     (
       "\nlet c = [\"p-4\", \"cui-headline\"]",
-      "2: \"cui-headline\": ciderui's class: take it out of Shared and write TypeStyle.headline.class in a target that depends on ciderui, as Shared, which Site depends on, does not"
+      "2: \"cui-headline\": ciderui's class: take it out of Shared and write TypeStyle.headline.class in a target that depends on CiderSite or CiderConsole, as Shared does not (Site depends on Shared, directly or through another target)"
     ),
     (
       "let c = \"hover:text-(--cui-c-text)\"",
@@ -138,11 +138,11 @@ func ciderLintPassesACleanSource(source: String) {
     ),
     (
       "let s = \"color: var(--cui-c-text)\"",
-      "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt), or take it out of Shared and write the part that draws it in a target that depends on ciderui, as Shared, which Site depends on, does not"
+      "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt), or take it out of Shared and write the part that draws it in a target that depends on CiderSite or CiderConsole, as Shared does not (Site depends on Shared, directly or through another target)"
     ),
     (
       "let c = \"cui-zzz\"",
-      "1: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or take it out of Shared and use a ciderui part in a target that depends on ciderui, as Shared, which Site depends on, does not"
+      "1: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or take it out of Shared and use a ciderui part in a target that depends on CiderSite or CiderConsole, as Shared does not (Site depends on Shared, directly or through another target)"
     ),
   ])
 func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: String) {

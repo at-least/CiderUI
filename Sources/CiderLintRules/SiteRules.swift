@@ -10,7 +10,7 @@ package func dependencyFindings(
   _ source: String, target: String, dependent: String
 ) -> [SourceFinding] {
   findings(source) {
-    "take it out of \(target) and \($0) in a target that depends on ciderui, as \(target), which \(dependent) depends on, does not"
+    "take it out of \(target) and \($0) in a target that depends on CiderSite or CiderConsole, as \(target) does not (\(dependent) depends on \(target), directly or through another target)"
   }
 }
 
