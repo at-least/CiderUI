@@ -6,7 +6,8 @@
 //	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
 //	tables                    MEASURED.md's tables, from results/, table.ts and tokens.css's --cui-font
 //
-// safari and ios need Safari's "Allow remote automation" on; chromium and firefox run in the image scripts/pw.ts names:
+// safari, ios and chrome run on the Mac, safari and ios with Safari's "Allow remote automation" on; chromium and firefox
+// run in the image scripts/pw.ts names:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure
 import { readFileSync, writeFileSync } from "node:fs";
@@ -35,7 +36,6 @@ import {
   fontStack,
   here,
   interFont,
-  linuxBrowsers,
   load,
   type Mode,
   modeOf,
@@ -46,6 +46,7 @@ import {
   sample,
   scale,
   scaleArgument,
+  systemRefusal,
   tableArgument,
   tablePath,
   tableText,
@@ -152,10 +153,9 @@ function readFontOf(mode: Mode): { stack: string; families: string[] } {
 
 async function run(reader: Reader, mode: Mode): Promise<boolean> {
   const { name } = reader;
-  if (linuxBrowsers.includes(name) && process.platform !== "linux") {
-    throw new Error(
-      `tracking: ${name} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${name} ${mode}`,
-    );
+  const refusal = systemRefusal(name, mode, process.platform);
+  if (refusal !== undefined) {
+    throw new Error(refusal);
   }
   const expr = readExpression(mode);
   const read =

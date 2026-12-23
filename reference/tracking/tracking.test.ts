@@ -28,6 +28,7 @@ import {
   resultsDir,
   scale,
   scaleArgument,
+  systemRefusal,
   tableArgument,
   tablePath,
   tableText,
@@ -390,6 +391,31 @@ test("verify is refused in a browser read on Linux, before the browser is opened
   const probe = join(import.meta.dirname, "probe.ts");
   const ran = spawnSync(process.execPath, [probe, "run", "chromium", "verify"], { encoding: "utf8" });
   assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `tracking: ${refusal("chromium")}\n`]);
+});
+
+test("a browser is refused on the system it is not read on, before it is opened", () => {
+  const onLinux = (browser: string, mode: string): string =>
+    `tracking: ${browser} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${browser} ${mode}`;
+  const onMac = (browser: string, mode: string): string =>
+    `tracking: ${browser} is read on macOS, whose system font is Apple's, and this is linux: on the Mac, node reference/tracking/probe.ts run ${browser} ${mode}`;
+  for (const mode of ["measure", "verify", "inter"] as const) {
+    for (const browser of ["safari", "ios", "chrome"] as const) {
+      assert.equal(systemRefusal(browser, mode, "linux"), onMac(browser, mode));
+      assert.equal(systemRefusal(browser, mode, "darwin"), undefined);
+    }
+    for (const browser of ["chromium", "firefox"] as const) {
+      assert.equal(systemRefusal(browser, mode, "linux"), undefined);
+      assert.equal(systemRefusal(browser, mode, "darwin"), onLinux(browser, mode));
+    }
+  }
+  // a browser opened would add its own words, or its report, to these
+  const probe = join(import.meta.dirname, "probe.ts");
+  const [browser, refusal] =
+    process.platform === "linux"
+      ? ["chrome", onMac("chrome", "measure")]
+      : ["chromium", onLinux("chromium", "measure")];
+  const ran = spawnSync(process.execPath, [probe, "run", browser, "measure"], { encoding: "utf8" });
+  assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `${refusal}\n`]);
 });
 
 test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {
