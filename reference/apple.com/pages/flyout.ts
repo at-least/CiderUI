@@ -1,4 +1,14 @@
-import { blurProps, boxProps, flexProps, focusProps, motionProps, type Page, spaceProps, typeProps } from "../spec.ts";
+import {
+  blurProps,
+  boxProps,
+  flexProps,
+  focusProps,
+  motionProps,
+  navWideWidths,
+  type Page,
+  spaceProps,
+  typeProps,
+} from "../spec.ts";
 
 // The pointer then moves into the flyout's room at the window's right edge, where it hovers nothing. To 833px
 // the links are the menu's (flyout-phone). Read with the locale banner above the nav (70px), so a box's top is
@@ -16,7 +26,7 @@ export function flyout(): Page {
 
   return {
     url: "https://www.apple.com/",
-    widths: [1600, 1200, 900, 834],
+    widths: navWideWidths,
     waitMs: 2500,
     probes: [
       {

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { test } from "node:test";
+import { sheetFiles } from "../harness/document.ts";
+import { drawnNames } from "../harness/lint.ts";
 import { ignoredDirs, root, sets } from "../harness/parts.ts";
 
 // `go` stays: a document naming a .go path names what is gone
@@ -119,9 +121,9 @@ function staleClasses(text: string, classes: ReadonlySet<string>): string[] {
 // decision 116
 function kitClasses(): Set<string> {
   return new Set(
-    [...sets.map((set) => `dist/${set}.css`), "zola/static/ciderui-zola.css"].flatMap((sheet) =>
-      [...readFileSync(join(root, sheet), "utf8").matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name),
-    ),
+    [...sets, "zola" as const]
+      .flatMap(sheetFiles)
+      .flatMap((sheet) => drawnNames(readFileSync(join(root, sheet), "utf8"))),
   );
 }
 
