@@ -192,30 +192,71 @@ private func content(
     "got: \(table)")
 }
 
-/// Decision 124.
-@Test func aTablesBodyAloneIsTheBodyInsideTheTable() throws {
-  let table = ConsoleTable(
+private func jobs(_ body: ConsoleTableBody) -> ConsoleTable<Int> {
+  ConsoleTable(
     column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" },
     otherColumns: [ConsoleTableColumn<Int>(label: "Count", isFigure: true) { "\($0 * 2)" }],
-    rows: [1, 2], body: ConsoleTableBody(id: "jobs", hx: Hx(trigger: [HxTrigger(.load)])))
-  let whole = table.render().html
-  let start = try #require(whole.range(of: "<tbody"))
-  let end = try #require(whole.range(of: "</tbody>"))
-  #expect(table.tbody.render().html == String(whole[start.lowerBound..<end.upperBound]))
+    rows: [1, 2], body: body)
+}
+
+/// Decision 124: HTML's parser drops a `<tbody>` that follows another element, as the line of words here.
+@Test func aReplyOfALineAndATablesBodyHoldsTheBodyInATableOfItsOwn() {
+  let line = P(children: ["1 job queued."])
+  let got = line.render().html + jobs(ConsoleTableBody(id: "jobs")).bodySwap.render().html
   #expect(
-    table.tbody.render().html.hasPrefix(#"<tbody id="jobs" hx-trigger="load"><tr><td>#1</td>"#),
-    "got: \(table.tbody.render().html)")
+    got
+      == #"<p>1 job queued.</p><table><tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td><td class="cui-console-table-figure" data-label="Count">2</td></tr><tr><td>#2</td><td class="cui-console-table-figure" data-label="Count">4</td></tr></tbody></table>"#,
+    "got: \(got)")
 }
 
 /// Decision 124.
-@Test func aTablesBodyOutOfBandCarriesItsIDAndTheSwap() {
-  let table = ConsoleTable(
-    column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" }, rows: [1],
-    body: ConsoleTableBody(id: "jobs", hx: Hx(swapOOB: .replace)))
+@Test(arguments: [
+  ConsoleTableBody(id: "jobs"), ConsoleTableBody(id: "jobs", class: ["mt-4", "bg-alt"]),
+  ConsoleTableBody(
+    id: "jobs",
+    hx: Hx(request: .get("/jobs"), swap: HxSwap(.outerHTML), trigger: [.every(.seconds(5))])),
+])
+func aTablesSwapIsItsOwnBodyButForTheSwap(body: ConsoleTableBody) throws {
+  let table = jobs(body)
+  let whole = table.render().html
+  let start = try #require(whole.range(of: "<tbody"))
+  let end = try #require(whole.range(of: "</tbody>"))
+  let swap = table.bodySwap.render()
   #expect(
-    table.tbody.render().html
-      == #"<tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td></tr></tbody>"#,
-    "got: \(table.tbody.render().html)")
+    swap.html.replacing(#" hx-swap-oob="true""#, with: "")
+      == "<table>\(whole[start.lowerBound..<end.upperBound])</table>")
+  #expect(swap.html.split(separator: #"hx-swap-oob="true""#).count == 2, "got: \(swap.html)")
+  #expect(table.bodySwap.check() + swap.refusals == [])
+}
+
+/// Decision 124.
+@Test func aTablesBodyThatPollsGoesOnPollingOnceSwapped() {
+  let got = jobs(
+    ConsoleTableBody(
+      id: "jobs", hx: Hx(request: .get("/jobs"), trigger: [.every(.seconds(5))]))
+  ).bodySwap.render().html
+  #expect(
+    got.hasPrefix(
+      #"<table><tbody id="jobs" hx-get="/jobs" hx-trigger="every 5s" hx-swap-oob="true"><tr>"#),
+    "got: \(got)")
+}
+
+/// Decision 124: what a page wrote by hand before the kit wrote it.
+@Test func aTablesSwapHasTheBytesOfTheBodyAPageWrappedItself() {
+  let got = ConsoleTable(
+    column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" }, rows: [1],
+    body: ConsoleTableBody(id: "jobs")
+  ).bodySwap.render().html
+  let wrapped = Table(
+    rows: .bodies([
+      Tbody(
+        id: "jobs", hx: Hx(swapOOB: .replace), rows: [Tr(cells: [Td(children: ["#1"])])])
+    ])
+  ).render().html
+  #expect(got == wrapped)
+  #expect(
+    got == #"<table><tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td></tr></tbody></table>"#,
+    "got: \(got)")
 }
 
 @Test func aChartOfABarAboveZeroHidesItsScaleAndAxisWritesHalfAnOddPeakAndNoEmptyWords() {

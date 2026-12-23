@@ -47,6 +47,7 @@
               "browser/settings/settings.ts",
               "browser/settings/transparency.spec.ts",
               "browser/surfaces/surfaces.spec.ts",
+              "browser/swap/swap.spec.ts",
               "browser/touch/touch.spec.ts",
               "browser/type/type.spec.ts",
               "browser/zola/layout.spec.ts",

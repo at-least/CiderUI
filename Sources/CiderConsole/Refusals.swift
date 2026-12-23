@@ -325,9 +325,19 @@ extension ConsoleTable {
   @available(
     *, unavailable,
     message:
-      "a table's <tbody> alone, for a reply that swaps its rows, is tbody; body: is what its init takes, a ConsoleTableBody"
+      "a table's body for a reply that swaps its rows is bodySwap; body: is what its init takes, a ConsoleTableBody"
   )
   public var body: Tbody {
+    fatalError("unavailable")
+  }
+
+  /// Decision 124: a page wrapped it in a `<table>` and gave the body the swap.
+  @available(
+    *, unavailable,
+    message:
+      "a reply that swaps the table's rows holds bodySwap, its <tbody> in a <table> of its own with the swap written: write table.bodySwap in place of the <table> around tbody, and leave swapOOB: out of the ConsoleTableBody's hx:"
+  )
+  public var tbody: Tbody {
     fatalError("unavailable")
   }
 }

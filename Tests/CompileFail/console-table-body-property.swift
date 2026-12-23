@@ -1,4 +1,4 @@
-// error: 'body' is unavailable: a table's <tbody> alone, for a reply that swaps its rows, is tbody; body: is what its init takes, a ConsoleTableBody
+// error: 'body' is unavailable: a table's body for a reply that swaps its rows is bodySwap; body: is what its init takes, a ConsoleTableBody
 import CiderConsole
 
 let table = ConsoleTable(

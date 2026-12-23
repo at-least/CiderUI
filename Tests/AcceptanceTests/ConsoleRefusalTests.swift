@@ -163,6 +163,60 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
+/// Decision 124: at a line of the page's where it gave the table no `body:` too, and in the swap alone.
+@Test func aTablesSwapOfABodyWithNoIDIsRefusedNamingTheTablesParameter() {
+  let line = #line + 2
+  let tables = [
+    ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["backup"]),
+    ConsoleTable(
+      column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["backup"],
+      body: ConsoleTableBody(class: ["mt-4"], hx: Hx(request: .get("/jobs"))), line: UInt(line)),
+  ]
+  for table in tables {
+    let whole = written(table)
+    #expect(whole.checked + whole.rendered == [])
+    let got = written(table.bodySwap)
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == 1, "\(refusals)")
+      #expect(
+        refusals.contains {
+          $0.isAt(
+            #fileID, line,
+            rule:
+              "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply"
+          )
+        }, "\(refusals)")
+    }
+    #expect(got.html == "")
+  }
+}
+
+/// Decision 124: a value TypedHTML refuses, a class of the kit's and a swap the page gave already.
+@Test func whatATablesBodyIsRefusedForItsSwapIsRefusedForToo() {
+  let line = #line + 1
+  let body = ConsoleTableBody(id: "", class: ["cui-console-table"], hx: Hx(swapOOB: .replace))
+  let got = written(owner(of: body).bodySwap)
+  let table = written(owner(of: body))
+  let kits = "ConsoleTableBody class: the class is the kit's, written by its parts"
+  for refusals in [got.checked, got.rendered] {
+    #expect(
+      refusals.contains {
+        $0.isAt(#fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "")
+      }, "\(refusals)")
+    #expect(
+      refusals.contains { $0.isAt(#fileID, line, rule: kits, value: "cui-console-table") },
+      "\(refusals)")
+    #expect(
+      refusals.contains {
+        $0.isAt(
+          #fileID, line, rule: "Hx swappingOOB: this Hx already gives a swap out of band")
+      }, "\(refusals)")
+    #expect(refusals.count == 3, "\(refusals)")
+  }
+  #expect(table.rendered.count == 2, "\(table.rendered)")
+  #expect(!got.html.isEmpty)
+}
+
 @Test func aDialogOfAnEmptyTitleIsRefusedNamingTheScriptsSpelling() {
   let line = #line + 1
   let part = ConsoleDialog(

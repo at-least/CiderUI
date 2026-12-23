@@ -3,8 +3,9 @@ public import TypedHTML
 
 public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
-  /// For a reply that swaps the rows.
-  public let tbody: Tbody
+  /// For a reply that swaps the rows, beside whatever else it holds: the body by its id, out of band, in a `<table>` of
+  /// its own.
+  public let bodySwap: ConsoleTableBodySwap
   let columns: [ConsoleTableColumn<Row>]
 
   public init(
@@ -22,18 +23,16 @@ public struct ConsoleTable<Row>: FlowPart {
               fileID: column.site.fileID, line: column.site.line)
           }, fileID: fileID, line: line)
       ], fileID: fileID, line: line)
-    let tbody = Tbody(
-      id: body.id, class: body.class, hx: body.hx,
-      rows: rows.map { Self.row($0, columns: columns, site: site) }, fileID: body.site.fileID,
-      line: body.site.line)
+    let rows = rows.map { Self.row($0, columns: columns, site: site) }
     content = [
       Table(
         class: [Kit.table],
         dataset: [DataAttribute(name: "stack", value: "", fileID: fileID, line: line)],
-        head: head, rows: .bodies([tbody]), fileID: fileID, line: line),
+        head: head, rows: .bodies([body.tbody(rows: rows, hx: body.hx)]), fileID: fileID, line: line
+      ),
       body.refused,
     ]
-    self.tbody = tbody
+    bodySwap = ConsoleTableBodySwap(body, rows: rows, tableSite: site)
     self.columns = columns
   }
 
@@ -86,7 +85,7 @@ public struct ConsoleTableBody: Sendable {
   let `class`: [Class]
   let hx: Hx?
   let site: CallSite
-  /// Decision 131: the table writes them in its content.
+  /// Decision 131: the table and its body's swap write them in their content.
   let refused: [KitRefusal]
 
   public init(
@@ -100,6 +99,37 @@ public struct ConsoleTableBody: Sendable {
     self.hx = hx
     self.site = site
     self.refused = refused
+  }
+
+  func tbody(rows: [Tr], hx: Hx?) -> Tbody {
+    Tbody(id: id, class: `class`, hx: hx, rows: rows, fileID: site.fileID, line: site.line)
+  }
+}
+
+/// Decision 124: a table's rows for a reply that swaps them, which the table makes as its `bodySwap`. HTML's parser drops
+/// a `<tbody>` that follows another element, and keeps one in a `<table>`.
+public struct ConsoleTableBodySwap: FlowPart {
+  public let content: [any Flow]
+
+  init(_ body: ConsoleTableBody, rows: [Tr], tableSite: CallSite) {
+    guard body.id != nil else {
+      // at the table's line, as a body the page gave none of has the kit's
+      var refused = body.refused
+      tableSite.refuse(
+        "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply",
+        into: &refused)
+      content = [refused]
+      return
+    }
+    let swap =
+      body.hx?.swappingOOB(.replace, fileID: body.site.fileID, line: body.site.line)
+      ?? Hx(swapOOB: .replace)
+    content = [
+      Table(
+        rows: .bodies([body.tbody(rows: rows, hx: swap)]), fileID: tableSite.fileID,
+        line: tableSite.line),
+      body.refused,
+    ]
   }
 }
 

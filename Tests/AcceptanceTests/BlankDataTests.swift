@@ -91,6 +91,10 @@ private func everyConsolePart(
       title: Words(record.name), item: ConsoleSidebar.Item(label: words, href: href)),
     ariaLabel: words, skipLabel: words, openAriaLabel: words, closeAriaLabel: words,
     current: href)
+  let table = ConsoleTable(
+    column: ConsoleTableColumn(label: words) { (row: Record) in
+      ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: Words(row.name))
+    }, rows: [record], body: ConsoleTableBody(id: id))
   return [
     BlankPart(part: ConsoleBadge(label: record.name), refused: []),
     BlankPart(
@@ -169,12 +173,8 @@ private func everyConsolePart(
     BlankPart(
       part: ConsoleSection(title: words, detail: Words(record.name), children: []), refused: []),
     BlankPart(part: ConsoleStatus(label: record.name, color: .info), refused: []),
-    BlankPart(
-      part: ConsoleTable(
-        column: ConsoleTableColumn(label: words) { (row: Record) in
-          ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: Words(row.name))
-        }, rows: [record], body: ConsoleTableBody(id: id)),
-      refused: ["ConsoleTableBody id: \(emptyID)"]),
+    BlankPart(part: table, refused: ["ConsoleTableBody id: \(emptyID)"]),
+    BlankPart(part: table.bodySwap, refused: ["ConsoleTableBody id: \(emptyID)"]),
     BlankPart(
       part: ConsoleTabs(
         ariaLabel: words, tab: ConsoleTabs.Tab(label: words, href: href), current: href),

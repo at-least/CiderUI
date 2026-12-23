@@ -171,6 +171,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-table-column-row-not-annotated | same | yes → yes |
 | console-table-column-without-cell | missing argument for parameter 'cell' in call | no → yes |
 | console-table-columns-list | incorrect argument label in call (have 'columns:rows:', expected 'column:rows:') | no → yes |
+| console-table-tbody | compiled: the body alone, which a page wrapped in a table and gave the swap (decision 124) | no → yes |
 | console-table-without-column | missing argument for parameter 'column' in call | no → yes |
 | console-tabs-current-from-string | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
 | console-tabs-tabs-list | incorrect argument label in call (have 'ariaLabel:tabs:', expected 'ariaLabel:tab:') | no → yes |
