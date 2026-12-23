@@ -306,7 +306,9 @@ async function taken(port: number, address: string): Promise<boolean> {
   });
 }
 
-test("the stand-in for safaridriver listens at 127.0.0.1 alone, so macOS's firewall asks nothing on the Mac's screen", async (t) => {
+// no other machine reaches the stand-in so; what macOS's firewall asks is not settled by it, as webdriver looks for a
+// free port before each start, a run's as a test's, by get-port, by which node listens at every address for a moment
+test("the stand-in for safaridriver listens at 127.0.0.1 alone", async (t) => {
   const driver = await standInDriver(t);
   const browser = await driver.open({ target: "mac" }, ample)();
   const { port } = browser.options;
