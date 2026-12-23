@@ -90,8 +90,8 @@ CiderUI is developed on boss, in `~/projects/CiderUI`. What only the mini can do
 its output and status; a file it writes there stays there:
 
 - `npm run safari`.
-- The probes that read Safari: `node reference/press/ios.ts`, and `node reference/tracking/probe.ts`'s `safari`,
-  `ios` and `chrome` runs, chrome's as it reads the Mac's system font.
+- The probes that read Safari or the Mac's system font: `node reference/press/ios.ts`, and
+  `node reference/tracking/probe.ts`'s `safari`, `ios` and `chrome` runs.
 - `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
 - The gate's `unit-mac` step, which an `onegate test` on boss leaves to the Mac: `on-mini onegate test` before the change
   lands, and the mini's `onegate test-main` once it is on main.
