@@ -812,26 +812,58 @@ test("an <svg> is read as a CSS box, its box the element's", () => {
   assert.deepEqual(plain(readFake(svg, ["box-height"])), { "box-height": "999px" });
 });
 
-function sameRestAndHover(live: ApplePage, recorded: ApplePage): void {
-  for (const [probe, byWidth] of Object.entries(live.probes)) {
-    for (const [width, read] of Object.entries(byWidth)) {
+// each value of `live` at rest and hovered beside the one `recorded` holds in its place, "none" where it holds none
+function restAndHover(live: ApplePage, recorded: ApplePage): { live: string[]; recorded: string[] } {
+  const rows = Object.entries(live.probes).flatMap(([probe, byWidth]) =>
+    Object.entries(byWidth).flatMap(([width, read]) => {
       const old = recorded.probes[probe]?.[Number(width)];
-      if (old === undefined || read === undefined) {
-        continue;
-      }
-      for (const [state, styles] of [["rest", read.styles] as const, ["hover", read.states["hover"] ?? {}] as const]) {
-        const theirs: Readonly<Record<string, string>> = state === "rest" ? old.styles : (old.states["hover"] ?? {});
-        for (const [prop, value] of Object.entries(styles)) {
-          assert.equal(value, theirs[prop] ?? value, `${live.name}:${probe} ${state} ${prop} at ${width}px`);
-        }
-      }
-    }
-  }
+      return [
+        { state: "rest", styles: read?.styles, theirs: old?.styles },
+        { state: "hover", styles: read?.states["hover"], theirs: old?.states["hover"] },
+      ].flatMap(({ state, styles, theirs }) => {
+        const at = `${live.name}:${probe} ${state} at ${width}px`;
+        assert.ok(Object.keys(styles ?? {}).length > 0, `${at}: ${live.file} holds no property: read the page again`);
+        return Object.entries(styles ?? {}).map(([prop, value]) => ({
+          live: `${at}: ${prop} ${value}`,
+          recorded: `${at}: ${prop} ${theirs?.[prop] ?? "none"}`,
+        }));
+      });
+    }),
+  );
+  assert.ok(rows.length > 0, `${live.file} holds no probe of ${live.name}`);
+  return { live: rows.map((row) => row.live), recorded: rows.map((row) => row.recorded) };
 }
 
-test("the press record's rest and hover are the 2026-10-19 records'", () => {
-  sameRestAndHover(storePress, store);
-  sameRestAndHover(homePress, home);
+test("the press record's rest and hover are the 2026-10-19 records', each of its values held there", () => {
+  for (const [press, live] of [
+    [storePress, store],
+    [homePress, home],
+  ] as const) {
+    const read = restAndHover(press, live);
+    assert.deepEqual(read.live, read.recorded);
+  }
+});
+
+test("a press record's probe, width or property that the other record lacks is a difference, and a probe of nothing is refused", () => {
+  const styles = { color: "red" };
+  const recordOf = (probes: ApplePage["probes"]): ApplePage => ({ ...page, probes });
+  const read = { styles, states: { hover: styles } };
+  const live = recordOf({ button: { 1200: read } });
+  for (const lacking of [
+    recordOf({ link: { 1200: read } }),
+    recordOf({ button: { 900: read } }),
+    recordOf({ button: { 1200: { styles: { width: "1px" }, states: { hover: { width: "1px" } } } } }),
+  ]) {
+    assert.deepEqual(restAndHover(live, lacking).recorded, [
+      "test:button rest at 1200px: color none",
+      "test:button hover at 1200px: color none",
+    ]);
+  }
+  assert.throws(() => restAndHover(recordOf({}), live), /fixture\.ts holds no probe of test/);
+  assert.throws(
+    () => restAndHover(recordOf({ button: { 1200: { styles, states: {} } } }), live),
+    /test:button hover at 1200px: fixture\.ts holds no property/,
+  );
 });
 
 test("a list of lengths is its want length by length, within a thirty-second of a pixel", () => {
