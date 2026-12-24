@@ -545,13 +545,22 @@ test("a component escapes its values itself: a page's Markdown and a template ge
   }
 });
 
-test("a number and markup marked safe are written as a template always wrote them", async () => {
+test("a number is written as its digits, a text escaped once, and markup marked safe as given, in Markdown and a template", async () => {
+  const rows = `{% <cui_list> %}{{ <cui_list_row title={2026} href="/" detail="Q & A" aside="Q &amp; A" /> }}{{ <cui_list_row title={"<i>S</i>" | safe} href="/" /> }}{% </cui_list> %}\n`;
   const found = await built({
+    "content/kinds-markdown.md": `+++\ntitle = "Kinds"\n+++\n\n${rows}`,
     "content/kinds/_index.md": `+++\ntitle = "Kinds"\ntemplate = "kinds.html"\n+++\n`,
-    "templates/kinds.html": `{% <cui_list> %}{{ <cui_list_row title={2026} href="/" /> }}{{ <cui_list_row title={"<i>S</i>" | safe} href="/" /> }}{% </cui_list> %}\n`,
+    "templates/kinds.html": rows,
   });
-  for (const want of [`class="cui-list-title">2026</a>`, `class="cui-list-title"><i>S</i></a>`]) {
-    assert.ok((found.get("kinds/index.html") ?? "").includes(want), `kinds/index.html has no ${want}`);
+  for (const path of ["kinds-markdown/index.html", "kinds/index.html"]) {
+    for (const want of [
+      `class="cui-list-title">2026</a>`,
+      `<p class="cui-list-detail">Q &amp; A</p>`,
+      `<div class="cui-list-aside">Q &amp;amp; A</div>`,
+      `class="cui-list-title"><i>S</i></a>`,
+    ]) {
+      assert.ok((found.get(path) ?? "").includes(want), `${path} has no ${want}`);
+    }
   }
 });
 
