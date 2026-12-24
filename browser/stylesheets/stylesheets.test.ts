@@ -96,38 +96,64 @@ test("no part's stylesheet opens with a comment", () => {
   }
 });
 
+// each query of a width in other words than one of `allowed` whole, a container's and a variant of Tailwind's (@variant
+// md) among them: one form alone, so that no step is written past the reader of its number
+function otherWidthQueries(sheet: string, allowed: readonly string[]): string[] {
+  const forms = new Set(allowed.map((query) => `@media (${query})`));
+  return [
+    ...withoutCommentsAndStrings(sheet).matchAll(
+      /@(?:media|container)[^{};]*width[^{};]*|@(?:custom-)?variant[^{};]*/gi,
+    ),
+  ]
+    .map(([at]) => at.trim())
+    .filter((at) => !forms.has(at));
+}
+
+test("a query of a width in another form than the ones allowed is found, joined to another, on its other side or min-width", () => {
+  const other = [
+    "@media (min-width: 735px)",
+    "@media (735px <= width)",
+    "@media screen and (width >= 735px)",
+    "@media (hover: hover) and (width >= 735px)",
+    "@media (width >= 700px)",
+    "@media (width>=735px)",
+    "@container (width >= 735px)",
+    "@variant md",
+  ];
+  const sheet = other.map((at) => `a{${at}{color:red}}`).join("");
+  assert.deepEqual(
+    otherWidthQueries(`@media (width >= 735px){a{width:1px}}/*@media (width > 1px)*/${sheet}`, ["width >= 735px"]),
+    other,
+  );
+});
+
 test("the type steps at the md breakpoint", () => {
   const md = /--breakpoint-md: (\d+px);/.exec(read("styles/theme.css"))?.[1];
   assert.ok(md !== undefined, "theme.css declares no --breakpoint-md");
-  const steps = [...read("styles/type.css").matchAll(/width >= (\d+px)/g)].map((match) => match[1]);
-  assert.ok(steps.length > 0, "type.css has no step");
-  for (const step of steps) {
-    assert.equal(step, md, `type.css steps at ${String(step)}, md at ${md}`);
-  }
+  const type = read("styles/type.css");
+  const step = `width >= ${md}`;
+  assert.ok(type.includes(`@media (${step})`), `type.css has no step @media (${step})`);
+  assert.deepEqual(otherWidthQueries(type, [step]), [], `type.css: write each as @media (${step}), theme.css's md`);
 });
 
 // decision 20
-function consoleWidthQueries(): Set<string> {
-  return new Set(
-    consoleSteps.flatMap((step) => [
-      `width <= ${String(step)}px`,
-      `width > ${String(step)}px`,
-      `width < ${String(step + 1)}px`,
-      `width >= ${String(step + 1)}px`,
-    ]),
-  );
+function consoleWidthQueries(): string[] {
+  return consoleSteps.flatMap((step) => [
+    `width <= ${String(step)}px`,
+    `width > ${String(step)}px`,
+    `width < ${String(step + 1)}px`,
+    `width >= ${String(step + 1)}px`,
+  ]);
 }
 
 test("a console part steps at the console's steps alone, each written as a side of one", () => {
   const allowed = consoleWidthQueries();
   for (const path of partStylesheets().filter((one) => one.startsWith("components/console/"))) {
-    for (const match of read(path).matchAll(/@media \((width [^)]*)\)/g)) {
-      const query = match[1] ?? "";
-      assert.ok(
-        allowed.has(query),
-        `${path}: @media (${query}) is no side of a console step: write one of ${[...allowed].join(", ")} (decision 20), or add the step to browser/harness/want.ts's consoleSteps with its record`,
-      );
-    }
+    assert.deepEqual(
+      otherWidthQueries(read(path), allowed),
+      [],
+      `${path}: no side of a console step: write @media ( ) with one of ${allowed.join(", ")} and nothing beside it (decision 20), or add the step to browser/harness/want.ts's consoleSteps with its record`,
+    );
   }
 });
 
@@ -156,16 +182,103 @@ test("no sheet the console's is built from asks for the system's scheme, whose r
   }
 });
 
-test("no part resets its own block's margin, which a container's spacing sets", () => {
-  for (const path of partStylesheets()) {
-    const text = read(path);
-    const part = basename(path, ".css");
-    const at = text.indexOf(`\n  .cui-${part} {\n`);
-    if (at < 0) {
+// the element with the class `name`, in any state and wherever it stands: nothing inside it, and no pseudo-element
+function isBlock(selector: string, name: string): boolean {
+  const last = cut(selector, /[\s>+~]/).at(-1) ?? "";
+  const element = /^:where\((.*)\)$/.exec(last)?.[1] ?? last;
+  return !element.includes("::") && (element.startsWith("&") || classesOf(element)[0] === name);
+}
+
+// auto, or a length that says itself it is not zero: a zero has many spellings (0px, calc(0px), unset, a var()'s fallback)
+const isSpace = (value: string | undefined): boolean =>
+  value === "auto" || (/^[+-]?[\d.]+(px|rem|em|%)$/.test(value ?? "") && Number.parseFloat(value ?? "") !== 0);
+
+// whether a declaration may put zero above or below the block
+function resetsMargin(property: string, value: string): boolean {
+  const [first, second, third] = cut(value.replace(/!\s*important$/i, ""), /\s/);
+  switch (property.toLowerCase()) {
+    case "all":
+      return true;
+    case "margin":
+      return !isSpace(first) || !isSpace(third ?? first);
+    case "margin-block":
+      return !isSpace(first) || !isSpace(second ?? first);
+    case "margin-top":
+    case "margin-bottom":
+    case "margin-block-start":
+    case "margin-block-end":
+      return !isSpace(first);
+    default:
+      return /^@apply\b.*[\s:]-?m[ytb]?-/.test(property);
+  }
+}
+
+function marginResets(sheet: string, name: string): string[] {
+  const enclosing: string[] = [];
+  const found: string[] = [];
+  let text = "";
+  for (const char of withoutCommentsAndStrings(sheet)) {
+    if (char === "{") {
+      enclosing.push(text.trim());
+    } else if (char === "}" || char === ";") {
+      const [property = "", ...value] = text.split(":");
+      const rules = enclosing.filter((prelude) => !prelude.startsWith("@"));
+      const own = rules.length > 0 && rules.every((list) => selectorsOf(list).some((one) => isBlock(one, name)));
+      if (own && resetsMargin(property.trim(), value.join(":").trim())) {
+        found.push(text.trim().replaceAll(/\s+/g, " "));
+      }
+      if (char === "}") {
+        enclosing.pop();
+      }
+    } else {
+      text += char;
       continue;
     }
-    const block = text.slice(at + 1).split("\n  }\n")[0] ?? "";
-    assert.ok(!block.split("\n").includes("    margin: 0;"), `${path}: .cui-${part} sets margin: 0`);
+    text = "";
+  }
+  return found;
+}
+
+test("a margin of zero above or below a part's own block is found in any property and unit, and one inside the part is not", () => {
+  const resets = [
+    "margin: 0",
+    "margin: 0px",
+    "margin: 0 auto",
+    "margin: 8px 0 0",
+    "margin: unset",
+    "margin-block: 0",
+    "margin-block: 8px 0",
+    "margin-block-start: 0.0rem",
+    "margin-top: 0 !important",
+    "margin-bottom: 0",
+    "margin-top: calc(0px)",
+    "margin: var(--space, 0)",
+    "all: unset",
+    "@apply my-0",
+  ];
+  for (const reset of resets) {
+    assert.deepEqual(marginResets(`@layer components{.cui-a{color:red;${reset};}}`, "cui-a"), [reset]);
+    assert.deepEqual(marginResets(`.cui-b, .cui-a{&:hover{@media (width > 1px){${reset}}}}`, "cui-a"), [reset]);
+    assert.deepEqual(marginResets(`.cui-b .cui-a{:where(&){${reset}}}`, "cui-a"), [reset]);
+    assert.deepEqual(marginResets(`.cui-a .cui-a-b,.cui-a::before{${reset}}`, "cui-a"), []);
+    assert.deepEqual(
+      marginResets(`.cui-a{> p{${reset}}& p{${reset}}}.cui-a-b{${reset}}/*.cui-a{${reset}}*/`, "cui-a"),
+      [],
+    );
+  }
+  for (const kept of ["margin: auto", "margin: 8px 0", "margin-inline: 0", "margin-left: 0", "margin-top: 0.5rem"]) {
+    assert.deepEqual(marginResets(`.cui-a{${kept}}`, "cui-a"), []);
+  }
+});
+
+test("no part resets its own block's margin, which a container's spacing sets", () => {
+  for (const path of partStylesheets()) {
+    const name = `cui-${basename(path, ".css")}`;
+    assert.deepEqual(
+      marginResets(read(path), name),
+      [],
+      `${path}: .${name}'s margin above and below is its container's to set: take it out`,
+    );
   }
 });
 
