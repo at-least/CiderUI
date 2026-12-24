@@ -158,7 +158,7 @@ copyright = { label = "Copyright © 2026 Example Inc.", href = "/about/" }
 | setting | what |
 | --- | --- |
 | `nav` | the global nav's links, `[{ label, href }]`, beside the site's `title`; `[]` for no global nav |
-| `copyright` | the footer's line, a link when `href` is set; `label = ""` for no footer, which a `directory` needs |
+| `copyright` | the footer's line, a link when `href` is set; `label = ""` for no footer; with a `directory` the label is needed |
 | `directory` | the footer's link columns, `[{ title, links = [{ label, href }] }]`, folded under their titles on a phone; `[]` for none |
 | `words` | what the theme writes (Skip to Content, Menu, the date's format, …), in English; a site in another language sets the ones it changes. `zola/theme.toml` lists them all |
 
