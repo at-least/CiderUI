@@ -14,19 +14,20 @@ public struct ConsoleConfirmDialog: Sendable {
     self.site = site
     markup = ConsoleDialog.content(
       id: "\(Kit.confirm)", title: nil, refused: [],
-      children: [P(id: "\(Kit.confirmDetail)", children: [], fileID: fileID, line: line)],
+      children: [P(children: [], fileID: fileID, line: line)],
       action: ConsoleButton(
         label: cancel, named: "ConsoleConfirmDialog cancel", action: .submit(value: "cancel"),
         site: site),
       otherActions: [
-        ConsoleButton(scriptNamedSubmit: Self.confirmed, id: "\(Kit.confirmAction)", site: site)
+        ConsoleButton(scriptNamedSubmit: Self.confirmed, site: site)
       ], class: [], hx: nil,
       dataset: [DataAttribute(name: Self.mark, value: "true", fileID: fileID, line: line)],
       site: site)
   }
 
   /// What the script finds the dialog by, and never by an id: a page makes ids at run time, from its data, and one
-  /// may come to the text of the kit's. The dialog's own ids are for its `aria-labelledby` and `aria-describedby`.
+  /// may come to the text of the kit's. The title's and the body's ids are for the dialog's `aria-labelledby` and
+  /// `aria-describedby`.
   static let mark: StaticString = "confirm-dialog"
   /// What the script finds in the dialog: the title by its class, the detail as the dialog's one paragraph, and the
   /// ok button by its value.

@@ -90,7 +90,7 @@ test("the kit's script fills the confirm dialog from the asking button and sends
 test("a page's own elements of the dialog's ids leave the question to the dialog, and its request is sent", async ({
   browser,
 }) => {
-  expect(sameIDs, "the ids the kit writes in its confirm dialog").toHaveLength(5);
+  expect(sameIDs, "the ids the kit writes in its confirm dialog").toHaveLength(3);
   const { page, posts } = await open(browser, "/same-ids");
   const dialog = await ask(page);
   await expect(dialog.getByRole("heading")).toHaveText("Delete job 12?");

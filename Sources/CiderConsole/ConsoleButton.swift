@@ -42,10 +42,10 @@ public struct ConsoleButton: PhrasingPart {
 
   /// The confirm dialog's ok button: no words and hidden until the kit's script gives it the asking
   /// element's action, so the dialog never shows a nameless button (decision 135).
-  init(scriptNamedSubmit value: String, id: ID, site: CallSite) {
+  init(scriptNamedSubmit value: String, site: CallSite) {
     content = Self.content(
       label: nil, action: .submit(value: value), icon: nil, variant: .filled, size: nil,
-      destructive: false, id: id, class: [], aria: nil, hx: nil, confirm: nil, scriptData: [],
+      destructive: false, id: nil, class: [], aria: nil, hx: nil, confirm: nil, scriptData: [],
       site: site, hidden: true)
   }
 

@@ -38,8 +38,6 @@ let kitNames: Set<String> = [
   "cui-console-checkbox-input",
   "cui-console-code",
   "cui-console-confirm",
-  "cui-console-confirm-action",
-  "cui-console-confirm-detail",
   "cui-console-content",
   "cui-console-content-main",
   "cui-console-description-list",
