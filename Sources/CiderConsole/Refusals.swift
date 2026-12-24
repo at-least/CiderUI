@@ -433,13 +433,13 @@ extension ConsoleChart {
   @available(
     *, unavailable,
     message:
-      "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the half"
+      "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the whole number at its middle line, where one belongs there"
   )
   public struct Scale: Sendable {
     @available(
       *, unavailable,
       message:
-        "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the half"
+        "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the whole number at its middle line, where one belongs there"
     )
     public init(peak: Words, half: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       fatalError("unavailable")

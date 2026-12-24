@@ -248,19 +248,22 @@ func aTablesSwapIsItsOwnBodyButForTheSwap(body: ConsoleTableBody) throws {
     "got: \(got)")
 }
 
-@Test func aChartOfABarAboveZeroHidesItsScaleAndAxisWritesHalfAnOddPeakAndNoEmptyWords() {
+@Test func aChartOfABarAboveZeroHidesItsScaleAndAxisAndWritesNoEmptyWords() {
   let rendered = ConsoleChart(
-    ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
+    ariaLabel: "Events: 4", peakLabel: { "\($0) a day" }, empty: "None yet.",
     axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
-    bars: [ConsoleChart.Bar(title: "Mon: 3", value: 3)]
+    bars: [ConsoleChart.Bar(title: "Mon: 4", value: 4)]
   )
   .render()
   let got = rendered.html
   #expect(
-    got.hasPrefix(#"<figure class="cui-console-chart" aria-label="Events: 3">"#), "got: \(got)")
+    got.hasPrefix(#"<figure class="cui-console-chart" aria-label="Events: 4">"#), "got: \(got)")
+  #expect(
+    got.contains(#"<span class="cui-console-chart-scale" aria-hidden="true">4 a day</span>"#),
+    "got: \(got)")
   #expect(
     got.contains(
-      #"<span class="cui-console-chart-scale" aria-hidden="true" data-at="half">1.5</span>"#),
+      #"<span class="cui-console-chart-scale" aria-hidden="true" data-at="half">2</span>"#),
     "got: \(got)")
   #expect(!got.contains("cui-console-chart-empty"), "got: \(got)")
   #expect(!got.contains("None yet."), "got: \(got)")

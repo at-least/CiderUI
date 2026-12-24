@@ -50,11 +50,6 @@ private func repeated<Page: Hashable>(_ pages: [Page?]) -> [String] {
     ])
 }
 
-@Test(arguments: [(24, "12"), (25, "12.5"), (1, "0.5")])
-func aChartsHalfIsThePeaksHalfInDigits(peak: Int, half: Words) {
-  #expect(ConsoleChart.half(of: peak) == half)
-}
-
 @Test(arguments: [1, 6, 7, 30, 300, 301, 365, 2_000, 100_000])
 func aChartsLastBarEndsInsideThePlot(count: Int) {
   let layout = ConsoleChart.Layout(count: count, peak: 1)
@@ -93,4 +88,12 @@ func aBarsHeightIsItsShareOfThePeakUnderTheTopGridline(value: Int, height: Doubl
 func aMarkThatTheLineOfTheGroundWouldCoverHasNone(count: Int, height: Double, isThin: Bool) {
   let got = ConsoleChart.Layout(count: count, peak: 10).markClass(height: height)
   #expect(got == (isThin ? [Kit.chartMark, Kit.chartMarkThin] : [Kit.chartMark]))
+}
+
+@Test(arguments: [
+  (0, nil), (1, nil), (2, 1), (3, nil), (10, 5), (97, nil), (48_213, 24_106),
+  (Int.max, Int.max / 2),
+])
+func aWholeNumberStandsAtTheMiddleLineWhereItsBarIsHalfAsHighAsTheTallest(peak: Int, count: Int?) {
+  #expect(ConsoleChart.Layout(count: 1, peak: peak).countAtMiddleLine == count)
 }

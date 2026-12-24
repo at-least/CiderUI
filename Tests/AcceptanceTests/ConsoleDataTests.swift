@@ -174,6 +174,17 @@ private func chart(_ values: [Int]) -> String {
   #expect(got.contains(#"y="72" width="80" height="68""#), "got: \(got)")
 }
 
+@Test(arguments: [
+  (1, nil), (2, "1"), (3, nil), (10, "5"), (48_213, "24106"), (Int.max, "4611686018427387903"),
+])
+func aChartsMiddleLineHasTheWholeNumberThatStandsThereOrIsNotDrawn(peak: Int, half: String?) {
+  let got = chart([peak])
+  let label = got.firstMatch(of: /data-at="half">([^<]*)</)?.output.1
+  #expect(label.map(String.init) == half, "got: \(got)")
+  #expect(got.contains(#"<line x1="0" y1="50%""#) == (half != nil), "got: \(got)")
+  #expect(got.contains(">peak \(peak)</span>"), "got: \(got)")
+}
+
 @Test func aChartOfMoreBarsThanThePlotHasUnitsDrawsEachThinAndInItsPlace() throws {
   let got = chart(Array(repeating: 1, count: 2_000))
   let bars = got.matches(of: /<rect x="([^"]+)" y="[^"]+" width="([^"]+)"/)
@@ -199,8 +210,8 @@ private func chart(_ values: [Int]) -> String {
   #expect(
     got
       == #"<figure class="cui-console-chart" aria-label="Events"><div class="cui-console-chart-plot">"#
-      + #"<svg xmlns="http://www.w3.org/2000/svg" class="cui-console-chart-grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/><line x1="0" y1="50%" x2="100%" y2="50%"/></svg>"#
-      + #"<span class="cui-console-chart-scale" aria-hidden="true">peak 7</span><span class="cui-console-chart-scale" aria-hidden="true" data-at="half">3.5</span>"#
+      + #"<svg xmlns="http://www.w3.org/2000/svg" class="cui-console-chart-grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/></svg>"#
+      + #"<span class="cui-console-chart-scale" aria-hidden="true">peak 7</span>"#
       + #"<svg xmlns="http://www.w3.org/2000/svg" height="140" viewBox="0 0 600 140" preserveAspectRatio="none" class="cui-console-chart-svg">"#
       + #"<g class="cui-console-chart-bar"><title>1</title><rect x="3" y="121" width="80" height="19" class="cui-console-chart-mark"/></g>"#
       + #"<g class="cui-console-chart-bar"><title>2</title><rect x="89" y="101" width="80" height="39" class="cui-console-chart-mark"/></g>"#

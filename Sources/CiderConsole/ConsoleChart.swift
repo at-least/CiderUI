@@ -2,7 +2,8 @@ import CiderKit
 public import TypedHTML
 
 /// The scale and the axis are hidden from assistive technology, so `ariaLabel` says what the chart shows ("Events: 96,
-/// peak 24 in one day").
+/// peak 24 in one day"). `peakLabel` and `empty` follow one rule: with a bar above zero the scale is written and `empty`
+/// is not; with none, `empty` is written and the scale is not.
 public struct ConsoleChart: FlowPart {
   public let content: [any Flow]
 
@@ -14,19 +15,24 @@ public struct ConsoleChart: FlowPart {
     let ariaLabel = ariaLabel.named("ConsoleChart ariaLabel", at: site)
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     let peak = bars.map(\.value).max() ?? 0
+    let layout = Layout(count: bars.count, peak: peak)
     var inside: [any Flow] = []
     if let peakLabel, peak > 0 {
       let peakWords = peakLabel(peak).named("ConsoleChart peakLabel", at: site)
+      let half = layout.countAtMiddleLine
       inside += [
-        Self.grid(site),
+        Self.grid(middleLine: half != nil, site),
         Span(
           class: [Kit.chartScale], aria: hidden, children: [peakWords], fileID: fileID,
           line: line),
-        Span(
-          class: [Kit.chartScale], aria: hidden,
-          dataset: [DataAttribute(name: "at", value: "half", fileID: fileID, line: line)],
-          children: [Self.half(of: peak)], fileID: fileID, line: line),
       ]
+      if let half {
+        inside.append(
+          Span(
+            class: [Kit.chartScale], aria: hidden,
+            dataset: [DataAttribute(name: "at", value: "half", fileID: fileID, line: line)],
+            children: ["\(half)"], fileID: fileID, line: line))
+      }
     }
     let empty = empty?.named("ConsoleChart empty", at: site)
     if peak > 0 {
@@ -34,7 +40,6 @@ public struct ConsoleChart: FlowPart {
     } else {
       inside += site.optionalP(Kit.chartEmpty, words: empty)
     }
-    let layout = Layout(count: bars.count, peak: peak)
     // preserveAspectRatio none: the bars stretch to the plot's box, as the grid's lines do
     inside.append(
       SVG(
@@ -66,10 +71,6 @@ public struct ConsoleChart: FlowPart {
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     ]
-  }
-
-  static func half(of peak: Int) -> Words {
-    peak.isMultiple(of: 2) ? "\(peak / 2)" : "\(peak / 2).5"
   }
 
   struct Layout {
@@ -121,19 +122,23 @@ public struct ConsoleChart: FlowPart {
         Self.lowestMark,
         (Double(value) / Double(peak) * (Self.height - Self.gapAboveTallest)).rounded())
     }
+
+    /// Half of the peak rounded down, where its bar is drawn as high as half of the tallest one; else no whole number
+    /// stands at the middle line, as every bar's value is one.
+    var countAtMiddleLine: Int? {
+      let half = peak / 2
+      return peak > 0 && height(of: half) == height(of: peak) / 2 ? half : nil
+    }
   }
 
-  private static func grid(_ site: CallSite) -> SVG {
-    SVG(
+  private static func grid(middleLine: Bool, _ site: CallSite) -> SVG {
+    let heights: [SVGLength] = middleLine ? [.number(0), .percent(50)] : [.number(0)]
+    return SVG(
       class: [Kit.chartGrid], aria: ARIA(hidden: true, fileID: site.fileID, line: site.line),
-      children: [
+      children: heights.map {
         Line(
-          x1: .number(0), y1: .number(0), x2: .percent(100), y2: .number(0),
-          fileID: site.fileID, line: site.line),
-        Line(
-          x1: .number(0), y1: .percent(50), x2: .percent(100), y2: .percent(50),
-          fileID: site.fileID, line: site.line),
-      ], fileID: site.fileID, line: site.line)
+          x1: .number(0), y1: $0, x2: .percent(100), y2: $0, fileID: site.fileID, line: site.line)
+      }, fileID: site.fileID, line: site.line)
   }
 
   public struct Axis: Sendable {
