@@ -7,7 +7,7 @@ enum Generate {
     // Every file is made before any is written, so a refusal leaves the tree as it was.
     let outputs = try generatedFiles.map { (path: $0.path, made: try $0.make()) }
     for (path, made) in outputs {
-      if try writeIfChanged(made.text, toFile: repositoryRoot.appending(path: path).path) {
+      if try writeIfChanged(made.text, to: repositoryRoot.appending(path: path)) {
         print("wrote \(path)\(made.source)")
       } else {
         print("unchanged \(path)")
@@ -61,13 +61,6 @@ extension Refusals {
       (try source(files: try readPartFiles(of: module)), " from \(sourcesPath)")
     }
   }
-}
-
-/// A file of the same text is left as it is, so the build does not compile its module again.
-func writeIfChanged(_ text: String, toFile path: String) throws -> Bool {
-  if let old = try? String(contentsOfFile: path, encoding: .utf8), old == text { return false }
-  try text.write(toFile: path, atomically: true, encoding: .utf8)
-  return true
 }
 
 func generatedHeader(from source: String) -> String {

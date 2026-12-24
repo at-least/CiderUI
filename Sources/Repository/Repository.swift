@@ -15,23 +15,53 @@ struct MissingFolder: Error, CustomStringConvertible {
 
 /// Each file under the folder whose name ends in `suffix`, its subfolders' too, as SwiftPM compiles those: by its path
 /// from the root, in the order of the paths. `""` is the root; what a tool puts into it (packages, builds, worktrees) is
-/// left out.
-package func files(under folder: String, suffix: String) throws -> [String] {
+/// left out. A folder that is not there is a `MissingFolder`, and one that may not be read is Foundation's error, which
+/// names it: `contentsOfDirectory` throws it, where `enumerator(atPath:)` gives an empty list.
+package func files(
+  under folder: String, suffix: String, in root: URL = repositoryRoot
+) throws -> [String] {
   let skipped: Set<String> = [".build", "node_modules", ".git", ".claude"]
-  let place = folder.isEmpty ? repositoryRoot : repositoryRoot.appending(path: folder)
-  // attributesOfItem, not fileExists(atPath:isDirectory:), whose pointer argument is unsafe (decision 134).
-  let attributes = try? FileManager.default.attributesOfItem(atPath: place.path)
-  guard attributes?[.type] as? FileAttributeType == .typeDirectory,
-    let walk = FileManager.default.enumerator(atPath: place.path)
-  else { throw MissingFolder(folder: folder) }
+  let place = { (path: String) in path.isEmpty ? root.path : root.appending(path: path).path }
+  let isThere: Bool
+  do {
+    isThere = try isFolder(place(folder))
+  } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+    isThere = false
+  }
+  guard isThere else { throw MissingFolder(folder: folder) }
   var found: [String] = []
-  while let path = walk.nextObject() as? String {
-    let name = path.split(separator: "/").last.map(String.init) ?? path
-    if skipped.contains(name) {
-      walk.skipDescendants()
-    } else if name.hasSuffix(suffix) {
-      found.append(folder.isEmpty ? path : folder + "/" + path)
+  var left = [folder]
+  while let next = left.popLast() {
+    for name in try FileManager.default.contentsOfDirectory(atPath: place(next))
+    where !skipped.contains(name) {
+      let path = next.isEmpty ? name : next + "/" + name
+      if try isFolder(place(path)) {
+        left.append(path)
+      } else if name.hasSuffix(suffix) {
+        found.append(path)
+      }
     }
   }
   return found.sorted()
+}
+
+/// attributesOfItem, not fileExists(atPath:isDirectory:), whose pointer argument is unsafe (decision 134).
+private func isFolder(_ path: String) throws -> Bool {
+  let attributes = try FileManager.default.attributesOfItem(atPath: path)
+  return attributes[.type] as? FileAttributeType == .typeDirectory
+}
+
+/// Whether the text was written. A file that holds its bytes already is left as it is, so that its stat stays: a build
+/// does not compile its module again, and SwiftPM's `git status`, run by each later build's manifest load, does not open
+/// it. The bytes, as `==` of two Strings takes two spellings of é for one. A file that is not there is written, and one
+/// that cannot be read is Foundation's error, which names it.
+package func writeIfChanged(_ text: String, to file: URL) throws -> Bool {
+  let bytes = Data(text.utf8)
+  do {
+    if try Data(contentsOf: file) == bytes { return false }
+  } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+    // written below, as a new file
+  }
+  try bytes.write(to: file, options: .atomic)
+  return true
 }

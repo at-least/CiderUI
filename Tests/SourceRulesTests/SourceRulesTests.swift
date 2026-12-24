@@ -96,3 +96,28 @@ func aCleanShapeIsNotRefused(source: String) {
   #expect(
     error.map { "\($0)" } == "no folder Sources/Gone in the repository, whose files are read")
 }
+
+/// Only root reads a folder that its mode closes: it is given the file, and everyone else the error, neither an empty list.
+@Test(arguments: ["", "Closed"])
+func aFolderThatMayNotBeReadIsAnErrorAndNoEmptyList(folder: String) throws {
+  let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  let closed = root.appendingPathComponent("Closed")
+  try FileManager.default.createDirectory(at: closed, withIntermediateDirectories: true)
+  defer { try? FileManager.default.removeItem(at: root) }
+  try "let a = 1\n".write(
+    to: closed.appendingPathComponent("A.swift"), atomically: true, encoding: .utf8)
+  try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: closed.path)
+  let found = Result { try files(under: folder, suffix: ".swift", in: root) }
+  try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: closed.path)
+  switch found {
+  case .success(let paths): #expect(paths == ["Closed/A.swift"])
+  case .failure(let error): #expect((error as? CocoaError)?.code == .fileReadNoPermission)
+  }
+}
+
+@Test func aFolderThatCannotBeAskedForIsNotSaidToBeMissing() {
+  let error = #expect(throws: CocoaError.self) {
+    try files(under: String(repeating: "n", count: 300), suffix: ".swift")
+  }
+  #expect(error?.code == .fileReadInvalidFileName, "\(String(describing: error))")
+}
