@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { installLocked } from "../../scripts/packages.ts";
 import { readLines } from "../../scripts/pictures-lines.ts";
+import { outputOf } from "../../scripts/programs.ts";
 import {
   beginning,
   callerOf,
@@ -23,6 +27,7 @@ import {
 } from "../../scripts/pw.ts";
 import { appendRecord, safariRecord } from "../../scripts/records.ts";
 import { readBuilds } from "../harness/built.ts";
+import { inheritedEnvironment } from "../harness/environment.ts";
 import { kitNamesPath } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
 import type { Report } from "../harness/report.ts";
@@ -578,6 +583,103 @@ test("npm's packages are installed where node_modules is not what the lockfile p
   assert.equal(installed(), installing("two 2.0.0 is missing"));
   put("three", "3.0.0");
   assert.equal(installed(), installing("three 3.0.0 is in no lockfile"));
+});
+
+// node scripts/packages.ts's part in a checkout of the test's own, whose lockfile pins one package that bundles another and
+// is no system's here, so npm opens its tarball to plan and installs none
+async function bundling(context: TestContext): Promise<{
+  readonly folder: string;
+  readonly asked: readonly string[];
+  readonly closes: () => Promise<void>;
+  readonly packages: (cache: string) => Promise<{ readonly status: number | null; readonly printed: string }>;
+}> {
+  const folder = scratchDirectory(context, "ciderui-bundling-");
+  const put = (path: string, value: object): void => {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), JSON.stringify(value));
+  };
+  const bundle = { name: "bundle", version: "1.0.0", dependencies: { inner: "^1.0.0" }, cpu: ["none"] };
+  put("package/package.json", { ...bundle, bundleDependencies: ["inner"] });
+  put("package/node_modules/inner/package.json", { name: "inner", version: "1.0.0" });
+  outputOf("test", "tar", ["-czf", join(folder, "bundle.tgz"), "-C", folder, "package"]);
+  const tarball = readFileSync(join(folder, "bundle.tgz"));
+  const asked: string[] = [];
+  const registry = createServer((request, response) => {
+    asked.push(request.url ?? "");
+    response.end(tarball);
+  });
+  registry.listen(0, "127.0.0.1");
+  await once(registry, "listening");
+  const closes = async (): Promise<void> => {
+    registry.closeAllConnections();
+    if (registry.listening) {
+      registry.close();
+      await once(registry, "close");
+    }
+  };
+  context.after(closes);
+  const address = registry.address();
+  assert.ok(typeof address === "object" && address !== null, `the registry has no port: ${JSON.stringify(address)}`);
+  const optionalDependencies = { bundle: "1.0.0" };
+  put("checkout/package.json", { optionalDependencies });
+  put("checkout/package-lock.json", {
+    lockfileVersion: 3,
+    packages: {
+      "": { optionalDependencies },
+      "node_modules/bundle": {
+        ...bundle,
+        bundleDependencies: ["inner"],
+        resolved: `http://127.0.0.1:${String(address.port)}/bundle.tgz`,
+        integrity: `sha512-${createHash("sha512").update(tarball).digest("base64")}`,
+        optional: true,
+      },
+    },
+  });
+  return {
+    folder,
+    asked,
+    closes,
+    packages: async (cache) => {
+      const run = spawn(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { installLocked } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "packages.ts")).href)};
+          try {
+            console.log(installLocked(${JSON.stringify(join(folder, "checkout"))}, () => console.log("npm ci")));
+          } catch (error) {
+            console.log(error.message);
+            process.exit(1);
+          }`,
+        ],
+        {
+          env: inheritedEnvironment({ npm_config_cache: join(folder, cache), npm_config_fetch_retries: "0" }),
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      context.after(() => run.kill("SIGKILL"));
+      const watched = watch(run);
+      return { status: await watched.ends(), printed: watched.printed() };
+    },
+  };
+}
+
+test("a tarball that npm needs to plan and its cache lacks is fetched into it once, and nothing is installed for it", async (context) => {
+  const { asked, closes, packages } = await bundling(context);
+  const same = { status: 0, printed: "packages: node_modules holds what package-lock.json pins, nothing installed\n" };
+  assert.deepEqual(await packages("cache"), same);
+  assert.deepEqual(asked, ["/bundle.tgz"]);
+  await closes();
+  assert.deepEqual(await packages("cache"), same, "with the registry gone, npm's cache holds what it needs");
+  // with neither, node_modules is left as it is
+  const { status, printed } = await packages("another cache");
+  assert.equal(status, 1, printed);
+  assert.match(
+    printed,
+    /^packages: npm install --dry-run .* could not compare node_modules with package-lock\.json, and nothing was installed: .*ECONNREFUSED/,
+  );
+  assert.doesNotMatch(printed, /^npm ci$/m);
 });
 
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {

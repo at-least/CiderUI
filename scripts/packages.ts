@@ -52,12 +52,16 @@ const shown = 5;
 
 // how node_modules differs from what package-lock.json pins, or nothing
 function difference(checkout: string): string {
-  // offline: what the lockfile pins is known without the registry
-  const words = ["install", "--dry-run", "--offline", "--json", "--no-audit", "--no-fund"];
+  // what npm's cache holds is asked of no registry; what it lacks is fetched into it, as the tarball of a package that
+  // bundles others, which npm opens to plan and which npm ci caches on no system but the package's own
+  const words = ["install", "--dry-run", "--prefer-offline", "--json", "--no-audit", "--no-fund"];
+  const called = `npm ${words.join(" ")}`;
   const { status, stdout, stderr } = endOf("packages", "npm", words, { cwd: checkout });
   if (status !== 0) {
-    // as where package.json asks for what the lockfile has not, which npm ci refuses in its own words
-    return `npm could not compare it (${stderr.trim()})`;
+    // npm ci would empty node_modules first and fail for the same reason
+    throw new Error(
+      `packages: ${called} could not compare node_modules with package-lock.json, and nothing was installed: ${stderr.trim()}`,
+    );
   }
   const planned = plannedIn(JSON.parse(stdout));
   const more = planned.length - shown;
