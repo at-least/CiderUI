@@ -130,6 +130,12 @@ export function signedInAt(address: string): boolean {
   return url?.origin === origin && url.pathname !== "/" && !/^\/login(\/|$)/.test(url.pathname);
 }
 
+// the last look at an open page counts where no page is open any more: a window closed before Chrome was quit had been
+// signed in as it was then
+export function stillSignedIn(open: readonly string[], before: boolean): boolean {
+  return open.length === 0 ? before : open.some(signedInAt);
+}
+
 export function loginEnd(kept: Kept | undefined, file: string, everyMs: number): Ended {
   const every = `${String(everyMs / 1000)}s`;
   const again = "sign in again (node reference/asc/probe.ts --login)";
@@ -144,7 +150,10 @@ export function loginEnd(kept: Kept | undefined, file: string, everyMs: number):
   const what = `asc: kept ${String(kept.cookies)} cookies of ${String(kept.domains)} domains, last at ${kept.at}, in ${file}`;
   return kept.signedIn
     ? { pass: true, lines: [`${what}; what changed after that, in the window's last ${every}, is not kept`] }
-    : { pass: false, lines: [`${what}, but no page signed in to App Store Connect was open then: ${again}`] };
+    : {
+        pass: false,
+        lines: [`${what}, but no page was signed in to App Store Connect when one was last open: ${again}`],
+      };
 }
 
 // what a run says as it begins to wait for the spec's elements, and where they did not come

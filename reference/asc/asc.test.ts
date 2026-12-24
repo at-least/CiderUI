@@ -32,6 +32,7 @@ import {
   save,
   signedInAt,
   specGiven,
+  stillSignedIn,
   tokensReader,
   tokensRecord,
   verify,
@@ -182,7 +183,7 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   });
   assert.deepEqual(loginEnd({ ...kept, signedIn: false }, "cookies.json", 5000), {
     pass: false,
-    lines: [`${what}, but no page signed in to App Store Connect was open then: ${again}`],
+    lines: [`${what}, but no page was signed in to App Store Connect when one was last open: ${again}`],
   });
   const none = {
     pass: false,
@@ -192,6 +193,23 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   };
   assert.deepEqual(loginEnd(undefined, "cookies.json", 5000), none);
   assert.deepEqual(loginEnd({ ...kept, cookies: 0, domains: 0 }, "cookies.json", 5000), none);
+});
+
+test("a sign-in whose window was closed before Chrome was quit stands as its last page was", () => {
+  const [apps, login] = ["https://appstoreconnect.apple.com/apps", "https://appstoreconnect.apple.com/login"];
+  const looks: readonly [open: readonly string[], signedIn: boolean][] = [
+    [[], false],
+    [[login], false],
+    [[login, apps], true],
+    [[], true],
+    [[login], false],
+    [[], false],
+  ];
+  let before = false;
+  for (const [open, signedIn] of looks) {
+    before = stillSignedIn(open, before);
+    assert.equal(before, signedIn, `the pages open are [${open.join(", ")}]`);
+  }
 });
 
 test("a page that a hand puts in its state says what the hand does: as the run waits, where nothing came, and in the command that reads it again", () => {

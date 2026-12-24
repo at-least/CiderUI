@@ -37,7 +37,7 @@ import {
   privateJSON,
   recordsDir,
   save,
-  signedInAt,
+  stillSignedIn,
   waitLine,
 } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
@@ -141,7 +141,10 @@ async function login(): Promise<Ended> {
           cookies: cookies.length,
           domains: new Set(cookies.map(({ domain }) => domain)).size,
           at: new Date().toISOString(),
-          signedIn: context.pages().some((one) => signedInAt(one.url())),
+          signedIn: stillSignedIn(
+            context.pages().map((one) => one.url()),
+            last?.signedIn ?? false,
+          ),
         };
       },
       (error: unknown) => {
