@@ -20,14 +20,26 @@ import TypedHTML
   let html = ConsoleConfirmDialog(cancel: "Cancel").markup.map { $0.render().html }.joined()
   let script = ConsoleConfirmDialog.script
   // each selector's element, once in the dialog's markup, so the script finds it and no other
-  for (selector, written) in [
-    ("dialog[data-\(ConsoleConfirmDialog.mark)]", #" data-\#(ConsoleConfirmDialog.mark)="true""#),
-    (ConsoleConfirmDialog.titleSelector, #" class="\#(Kit.dialogTitle.name)""#),
-    (ConsoleConfirmDialog.detailSelector, "<p "),
-    (ConsoleConfirmDialog.actionSelector, #" value="\#(ConsoleConfirmDialog.confirmed)""#),
-  ] {
+  let selected: [(selector: String, written: Regex<Substring>)] = [
+    (
+      "dialog[data-\(ConsoleConfirmDialog.mark)]",
+      Regex(verbatim: #" data-\#(ConsoleConfirmDialog.mark)="true""#)
+    ),
+    (
+      ConsoleConfirmDialog.titleSelector, Regex(verbatim: #" class="\#(Kit.dialogTitle.name)""#)
+    ),
+    (ConsoleConfirmDialog.detailSelector, #/<p[\s>]/#),
+    (
+      ConsoleConfirmDialog.actionSelector,
+      Regex(verbatim: #" value="\#(ConsoleConfirmDialog.confirmed)""#)
+    ),
+  ]
+  for (selector, written) in selected {
     #expect(script.contains(#".querySelector("\#(selector)")"#), "the script reads no \(selector)")
-    #expect(html.components(separatedBy: written).count == 2, "the dialog writes\(written) once")
+    let found = html.matches(of: written).count
+    #expect(
+      found == 1,
+      "wanted once in the dialog: what the script's \(selector) finds, found \(found) in \(html)")
   }
   #expect(!script.contains("getElementById"), "an id is the page's too, made at run time")
   let asking = ConsoleButton(
