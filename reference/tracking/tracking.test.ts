@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../../browser/harness/parts.ts";
@@ -23,6 +23,7 @@ import {
   load,
   type Mode,
   modeOf,
+  ofRecord,
   parseReading,
   type Reading,
   type Row,
@@ -34,7 +35,7 @@ import {
   recordText,
   refuseSpacing,
   resultsDir,
-  runRecord,
+  saveRun,
   scale,
   scaleArgument,
   systemRefusal,
@@ -115,7 +116,7 @@ test("MEASURED.md holds the tables of the recorded results", () => {
 
 for (const record of recordNames(resultsDir).filter(({ mode }) => mode === "inter")) {
   test(`results/${record.name}.json was read at the letter-spacing of table.ts and of apple.com's scale`, () => {
-    refuseSpacing(load(resultsDir, record.name), record, tracking, readAgain(record));
+    refuseSpacing(load(resultsDir, record.name), record, tracking, ofRecord(record, readAgain(record)));
   });
 }
 
@@ -135,7 +136,7 @@ test("the tables are refused of an inter record read at another letter-spacing t
   assert.throws(
     () => {
       const record = recordNameOfRun("safari", "inter");
-      refuseSpacing(load(dir, "safari-inter"), record, tracking, readAgain(record));
+      refuseSpacing(load(dir, "safari-inter"), record, tracking, ofRecord(record, readAgain(record)));
     },
     {
       message:
@@ -793,8 +794,10 @@ test("a record's widths are its mode's own, and one the page did not read is ref
     inter: { size: 17, weight: 400, web: 500, web0: 510, inter: 501, inter0: 511 },
   };
   const again = (mode: string): string => `mend ${mode}`;
-  const parsed = (mode: keyof typeof records, ...rows: readonly unknown[]): Reading =>
-    parseReading({ browser: "Safari", ua: "Safari/1.0", rows }, recordNameOfRun("safari", mode), again(mode));
+  const parsed = (mode: keyof typeof records, ...rows: readonly unknown[]): Reading => {
+    const record = recordNameOfRun("safari", mode);
+    return parseReading({ browser: "Safari", ua: "Safari/1.0", rows }, record, ofRecord(record, again(mode)));
+  };
   for (const mode of ["measure", "verify", "inter"] as const) {
     assert.deepEqual(parsed(mode, records[mode]), {
       browser: "Safari",
@@ -835,40 +838,52 @@ test("a record's widths are its mode's own, and one the page did not read is ref
   assert.throws(() => parsed("measure", { size: "17" }), {
     message: `reference/tracking/results/safari-measure.json: rows[0]'s size is "17" and its weight not there, where each is a number: ${again("measure")}`,
   });
-  assert.throws(() => parseReading({ browser: "Safari" }, recordNameOfRun("safari", "measure"), again("measure")), {
+  const record = recordNameOfRun("safari", "measure");
+  assert.throws(() => parseReading({ browser: "Safari" }, record, ofRecord(record, again("measure"))), {
     message: `reference/tracking/results/safari-measure.json: no object with rows: ${again("measure")}`,
   });
 });
 
-test("a run's reading is checked before it is written: one that load would refuse gives no text to write", () => {
+test("a run's record is written over the one there was once it is checked, and one that load would refuse is not", (context) => {
+  const dir = scratchDirectory(context, "ciderui-tracking-");
   const record = recordNameOfRun("safari", "inter");
   const date = "2026-12-22T16:12:50.703Z";
   const { ua, rows } = load(resultsDir, "safari-inter");
-  const { text, measured: read } = runRecord(record, "safari 27.2", date, { ua, rows }, tracking);
-  assert.equal(text, recordText("safari 27.2", date, { ua, rows }));
-  assert.deepEqual([read.browser, read.name, read.date, read.rows.length], ["safari 27.2", "safari-inter", date, 28]);
+  const file = join(dir, "safari-inter.json");
+  writeFileSync(file, "the record there was");
+  const save = (got: unknown): ReturnType<typeof saveRun> => saveRun(record, "safari 27.2", date, got, tracking, dir);
   const [first, ...others] = rows;
-  const stands = "nothing is written, and the record there was stands";
+  const at = "tracking: safari inter: what the page gave";
+  const again =
+    "nothing is written, and the record there was stands: read it again (node reference/tracking/probe.ts run safari inter)";
   for (const [got, refusal] of [
-    [undefined, /^Error: tracking: safari inter: the page gave not there, no object: /],
-    [{ ua }, /: no object with rows: /],
-    [{ ua, rows: [{ ...first, inter: null }, ...others] }, /: inter at 12px and 400 is null, not a number above 0: /],
-    [{ ua, rows: others }, /, and has no row at 12px and 400: /],
-    [{ ua, rows: rows.map((one) => ({ ...one, inter: one.inter0 })) }, / Inter's 12px and 400 at \+0\.0000em, /],
+    [undefined, "is not there, no object"],
+    [{ ua }, "no object with rows"],
+    [{ ua, rows: [{ ...first, inter: null }, ...others] }, "inter at 12px and 400 is null, not a number above 0"],
+    [{ ua, rows: others }, "and has no row at 12px and 400"],
+    [{ ua, rows: rows.map((one) => ({ ...one, inter: one.inter0 })) }, "Inter's 12px and 400 at +0.0000em"],
   ] as const) {
-    assert.throws(() => runRecord(record, "safari 27.2", date, got, tracking), refusal);
-    assert.throws(() => runRecord(record, "safari 27.2", date, got, tracking), new RegExp(`: ${stands}$`));
+    assert.throws(
+      () => save(got),
+      ({ message }: Error) =>
+        message.startsWith(at) &&
+        message.includes(refusal) &&
+        message.endsWith(`: ${again}`) &&
+        !message.includes("results/") &&
+        !message.includes("damaged"),
+      refusal,
+    );
+    assert.equal(readFileSync(file, "utf8"), "the record there was", refusal);
   }
+  const { file: written, measured: read } = save({ ua, rows });
+  assert.equal(written, file);
+  assert.equal(readFileSync(file, "utf8"), recordText("safari 27.2", date, { ua, rows }));
+  assert.deepEqual([read.browser, read.name, read.date, read.rows.length], ["safari 27.2", "safari-inter", date, 28]);
   // off apple.com's cut is what measure finds, and is written
-  const off = measured("Safari", 0.01);
-  const finding = runRecord(
-    recordNameOfRun("safari", "measure"),
-    "safari 27.2",
-    date,
-    { ua, rows: off.rows },
-    tracking,
-  );
+  const off = { ua, rows: measured("Safari", 0.01).rows };
+  const finding = saveRun(recordNameOfRun("safari", "measure"), "safari 27.2", date, off, tracking, dir);
   assert.equal(analyze("Safari", finding.measured).pass, false);
+  assert.deepEqual(readdirSync(dir).toSorted(), ["safari-inter.json", "safari-measure.json"]);
 });
 
 test("a run's record is the browser, the date, then what the page handed back, indented one space", () => {

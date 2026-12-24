@@ -8,7 +8,7 @@
 //
 // safari, ios and chrome run on the Mac, safari and ios with Safari's "Allow remote automation" on; chromium and firefox
 // run in Playwright's image, by the command that a run outside it is refused with.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
@@ -42,6 +42,7 @@ import {
   load,
   type Mode,
   modeOf,
+  ofRecord,
   type Reading,
   type RecordName,
   readAgain,
@@ -49,8 +50,8 @@ import {
   recordNameOfRun,
   refuseSpacing,
   resultsDir,
-  runRecord,
   sample,
+  saveRun,
   scale,
   scaleArgument,
   systemRefusal,
@@ -182,9 +183,7 @@ async function run(reader: Reader, mode: Mode): Promise<boolean> {
       ? await viaSafari(reader, expr)
       : await viaPlaywright(reader.name, expr);
   const got: unknown = JSON.parse(read.json);
-  const { text, measured } = runRecord(record, read.label, new Date().toISOString(), got, tracking);
-  const file = join(resultsDir, `${record.name}.json`);
-  writeFileSync(file, text);
+  const { file, measured } = saveRun(record, read.label, new Date().toISOString(), got, tracking, resultsDir);
   const seconds = ((performance.now() - began) / 1000).toFixed(1);
   console.error(
     `tracking: ${name} ${mode}: wrote ${file}, ${String(measured.rows.length)} rows read by ${read.label} in ${seconds}s`,
@@ -202,7 +201,7 @@ function reanalyze(name: BrowserName, mode: Mode): boolean {
   const record = recordNameOfRun(name, mode);
   const measured = load(resultsDir, record.name);
   if (mode === "inter") {
-    refuseSpacing(measured, record, tracking, readAgain(record));
+    refuseSpacing(measured, record, tracking, ofRecord(record, readAgain(record)));
   }
   return analyzed(mode, measured);
 }
