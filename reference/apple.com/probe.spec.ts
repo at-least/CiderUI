@@ -100,17 +100,17 @@ test("an error page and a page the site sent the probe to are refused, but where
     const reads = async (path: string, more: Partial<Page> = {}): Promise<string> => {
       const probes = [{ name: "made", inject: '<p class="made">x</p>', into: "main", props: ["color"] }];
       const page: Page = { url: origin + path, widths: [900], settleMs: 0, probes, ...more };
-      return measure(browser, "own", page).then(
+      return measure(browser, "home", page).then(
         ({ raw, nulls }) => `${String(nulls.length)} null at ${String(raw["finalUrl"])}`,
         (error: unknown) => (error instanceof Error ? error.message : String(error)),
       );
     };
     const sent = (path: string): string =>
-      `own: ${origin}${path} was sent to ${origin}/home: nothing is read or written: where that is the page meant, write ${endsAtText(`${origin}/home`)} in reference/apple.com/pages/own.ts`;
+      `home: ${origin}${path} was sent to ${origin}/home: nothing is read or written: where that is the page meant, write ${endsAtText(`${origin}/home`)} in reference/apple.com/pages/home.ts`;
     expect(await reads("/home")).toBe(`0 null at ${origin}/home`);
-    expect(await reads("/gone")).toBe(`own: ${origin}/gone answered 503: nothing is read or written`);
+    expect(await reads("/gone")).toBe(`home: ${origin}/gone answered 503: nothing is read or written`);
     expect(await reads("/gone", { colorScheme: "dark" })).toBe(
-      `own: ${origin}/gone answered 503: nothing is read or written`,
+      `home: ${origin}/gone answered 503: nothing is read or written`,
     );
     expect(await reads("/moved")).toBe(sent("/moved"));
     expect(await reads("/later", { waitMs: 500 })).toBe(sent("/later"));
