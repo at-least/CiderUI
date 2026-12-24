@@ -608,6 +608,48 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
   #expect(
     targetsWithoutBackstop(manifest: manifest) == [],
     "Package.swift: no product holds these targets: write swiftSettings: gated in each")
+  #expect(
+    gatedHasTheBackstop(manifest: manifest),
+    "Package.swift: gated must add .unsafeFlags([\"-Xfrontend\", \"\(backstop)\"]): write let gated = strict + [.unsafeFlags([\"-Xfrontend\", \"\(backstop)\"])]"
+  )
+}
+
+private let backstop = "-warn-long-expression-type-checking=500"
+
+/// Whether what the manifest names `gated` gives the compiler the flag, whatever else is in it.
+func gatedHasTheBackstop(manifest: String) -> Bool {
+  let wanted = lex(".unsafeFlags([\"-Xfrontend\", \"\(backstop)\"])").map(\.written)
+  let written = (value(ofConstant: "gated", in: manifest) ?? []).map(\.written)
+  return written.indices.contains { written[$0...].starts(with: wanted) }
+}
+
+@Test(arguments: [
+  (
+    #"let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
+    true
+  ),
+  ("let gated = strict", false),
+  ("let gated: [SwiftSetting] = strict  // -warn-long-expression-type-checking=500", false),
+  (
+    #"let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=5000"])]"#,
+    false
+  ),
+  (#"let gated = strict + [.unsafeFlags(["-warn-long-expression-type-checking=500"])]"#, false),
+  (
+    #"""
+    let gated = strict
+    let other = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
+    """#, false
+  ),
+  (
+    #"let other = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
+    false
+  ),
+])
+func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
+  let manifest =
+    "let strict: [SwiftSetting] = []\n\(settings)\nlet package = Package(name: \"Kit\")"
+  #expect(gatedHasTheBackstop(manifest: manifest) == holds)
 }
 
 @Test func aPlantedTargetWithoutTheBackstopIsFound() {

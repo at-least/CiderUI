@@ -81,6 +81,19 @@ func targetsHeld(by products: [ManifestCall], among targets: [ManifestCall]) -> 
   return held
 }
 
+/// The tokens of the value that the manifest gives a constant (`let gated = …`), up to the next declaration; nil where it
+/// declares none of the name.
+func value(ofConstant name: String, in manifest: String) -> ArraySlice<Token>? {
+  let tokens = lex(manifest)[...]
+  guard
+    let start = tokens.indices.first(where: {
+      tokens[$0...].prefix(2).map(\.code) == ["let", name]
+    })
+  else { return nil }
+  let rest = tokens[(start + 2)...]
+  return rest[..<(rest.firstIndex { ["let", "var", "func"].contains($0.code) } ?? rest.endIndex)]
+}
+
 /// What the manifest asks of each package it takes from a URL of that ending (`.package(url: "…", from: "1.0.0")`): the
 /// tokens after the URL's comma.
 func requirements(ofPackageAt ending: String, in manifest: String) -> [ArraySlice<Token>] {
