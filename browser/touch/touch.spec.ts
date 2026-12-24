@@ -13,31 +13,38 @@ interface Reading {
   readonly target: [number, number];
 }
 
-// Each control shown that no read before it took: an opened sheet lies over the controls already read, where a finger
-// presses the sheet. Every function it calls is inside it: page.evaluate sends its source alone
-function readTargets(): Reading[] {
-  const selector =
-    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [tabindex]:not([tabindex="-1"])';
+const pressed = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]";
+
+// Each control shown that no read before it took, as an opened sheet lies over the controls already read, where a finger
+// presses the sheet, and each that opened something, which may be drawn otherwise since. Every function it calls is inside it: page.evaluate sends its source alone
+function readTargets(controls: string): Reading[] {
   const area = (one: Element): number => one.getBoundingClientRect().width * one.getBoundingClientRect().height;
   const labelsOf = (e: HTMLElement): HTMLLabelElement[] =>
     "labels" in e && e.labels instanceof NodeList
       ? [...e.labels].filter((l): l is HTMLLabelElement => l instanceof HTMLLabelElement)
       : [];
+  for (const read of document.querySelectorAll<HTMLElement>("[data-cui-read]")) {
+    if (read.matches("details[open] > summary, [data-cui-opener]")) {
+      read.removeAttribute("data-cui-read");
+    }
+  }
+  // a control no one sees is drawn by a label of its own or, a checkbox, by the box after it
+  const isSeen = (e: HTMLElement): boolean =>
+    [e, ...labelsOf(e), ...(e instanceof HTMLInputElement ? [e.nextElementSibling] : [])].some(
+      (one) => one?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) === true,
+    );
   return (
-    [...document.querySelectorAll<HTMLElement>(selector)]
+    [...document.querySelectorAll<HTMLElement>(`${controls}, [tabindex]:not([tabindex="-1"])`)]
       .filter(
         (e) =>
           !e.hasAttribute("data-cui-read") &&
           e.checkVisibility({ visibilityProperty: true }) &&
+          isSeen(e) &&
           !e.matches(":disabled") &&
           (labelsOf(e).length > 0 || getComputedStyle(e).pointerEvents !== "none"),
       )
       // a scroll box takes tabindex for the keyboard; a finger drags it and presses nothing
-      .filter(
-        (e) =>
-          e.matches("a[href], button, input, select, textarea, summary, [role=button]") ||
-          !/auto|scroll/.test(getComputedStyle(e).overflow),
-      )
+      .filter((e) => e.matches(controls) || !/auto|scroll/.test(getComputedStyle(e).overflow))
       .map((e) => {
         e.setAttribute("data-cui-read", "");
         const r = e.getBoundingClientRect();
@@ -112,6 +119,14 @@ function readTargets(): Reading[] {
   );
 }
 
+// each control that no pass read, but a disabled one, which takes no press, and one HTML's hidden keeps out until a script
+// shows it
+function leftUnread(controls: string): string[] {
+  return [...document.querySelectorAll(controls)]
+    .filter((e) => !e.hasAttribute("data-cui-read") && !e.matches(":disabled") && e.closest("[hidden]") === null)
+    .map((e) => [e.tagName.toLowerCase(), ...e.classList].join("."));
+}
+
 const pair = ([x, y]: readonly [number, number]): string => `${String(x)}x${String(y)}`;
 
 const chromiumAlone = "the HIG's sizes are a layout's: Chromium reads every example once";
@@ -122,8 +137,13 @@ interface ReadControl {
   readonly fails: boolean;
 }
 
+interface Controls {
+  readonly read: readonly ReadControl[];
+  readonly unread: readonly string[];
+}
+
 // room round the example: a target at the window's edge reads short (a tap there lands nowhere)
-async function controlsOf(browser: Browser, example: Example): Promise<ReadControl[]> {
+async function controlsOf(browser: Browser, example: Example): Promise<Controls> {
   const page = await open(
     browser,
     example.set,
@@ -132,7 +152,7 @@ async function controlsOf(browser: Browser, example: Example): Promise<ReadContr
   );
   const read: ReadControl[] = [];
   await eachPass(playwrightDriver(page), [390], async (pass) => {
-    for (const control of await page.evaluate(readTargets)) {
+    for (const control of await page.evaluate(readTargets, pressed)) {
       const verdict = verdictOf(control.target, control.inText);
       read.push({
         name: control.name,
@@ -141,34 +161,48 @@ async function controlsOf(browser: Browser, example: Example): Promise<ReadContr
       });
     }
   });
+  const unread = (await page.evaluate(leftUnread, pressed)).map(
+    (control) =>
+      `${exampleName(example)} at 390px: ${control} takes no finger as the page comes nor with everything opened: draw it where one can press it (look at display, visibility, opacity and pointer-events), write a button or a field disabled, put HTML's hidden on what a script shows later, or have openEverything (browser/harness/passes.ts) open what it is in`,
+  );
   await page.context().close();
-  return read;
+  return { read, unread };
 }
 
 const examples = readExamples();
 refuseUnknownExamples(knownShort, examples);
 
-// the control: a sweep that reads no control passes every example having held nothing
-test("the sweep reads a button's target", async ({ browser, browserName }) => {
-  test.skip(browserName !== "chromium", chromiumAlone);
-  const button = examples.find((example) => example.part === "pill-button" && example.id === "default");
-  expect(
-    button,
-    "components/site/pill-button/examples/default.html is gone: name another example with a button",
-  ).toBeDefined();
-  if (button !== undefined) {
-    expect(await controlsOf(browser, button)).not.toEqual([]);
-  }
-});
-
-async function shortOf(browser: Browser, name: string, more: string): Promise<string[]> {
+async function controlsWith(browser: Browser, name: string, more: string): Promise<Controls> {
   const example = examples.find((one) => exampleName(one) === name);
   if (example === undefined) {
     throw new Error(`no example ${name}: name another for this control`);
   }
-  const controls = await controlsOf(browser, { ...example, markup: example.markup + more });
-  return controls.filter((control) => control.fails).map(({ line }) => line);
+  return controlsOf(browser, { ...example, markup: example.markup + more });
 }
+
+async function shortOf(browser: Browser, name: string, more: string): Promise<string[]> {
+  const { read } = await controlsWith(browser, name, more);
+  return read.filter((control) => control.fails).map(({ line }) => line);
+}
+
+// the control: a sweep that reads no control passes every example having held nothing
+test("a control drawn is read, and one that no pass draws is said to be unread, but for a disabled or a hidden one", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  const drawn = await controlsWith(browser, "pill-button/default", "");
+  expect(drawn.read.length).toBeGreaterThan(0);
+  expect(drawn.unread).toEqual([]);
+  const kept = `<button type="button" disabled>One</button><button type="button" hidden>Two</button>`;
+  for (const unseen of ["visibility:hidden", "opacity:0", "display:none"]) {
+    const planted = `${kept}<style>.cui-pill-button,button{${unseen}!important}</style>`;
+    const undrawn = await controlsWith(browser, "pill-button/default", planted);
+    expect(undrawn.read, unseen).toEqual([]);
+    expect(undrawn.unread.length, unseen).toBe(drawn.read.length);
+    expect(undrawn.unread[0], unseen).toContain("pill-button/default at 390px: a.cui-pill-button takes no finger ");
+  }
+});
 
 test("a control inside a closed menu, sheet, dialog or footer section is read once it is opened", async ({
   browser,
@@ -196,6 +230,16 @@ test("a control inside a closed menu, sheet, dialog or footer section is read on
       name: "global-footer/directory",
       planted: ".cui-global-footer-list a{padding-block:0!important}",
       want: "SHORT global-footer/directory at 390px with everything opened: a box ",
+    },
+    {
+      name: "global-footer/directory",
+      planted: ".cui-global-footer-toggle:checked + .cui-global-footer-title label{padding-block:0!important}",
+      want: "SHORT global-footer/directory at 390px with everything opened: input.cui-global-footer-toggle[checkbox] box ",
+    },
+    {
+      name: "console-disclosure/disclosure",
+      planted: "details[open]>summary{min-height:16px!important;height:16px!important;padding-block:0!important}",
+      want: "SHORT console-disclosure/disclosure at 390px with everything opened: summary.cui-console-disclosure-summary box ",
     },
   ]) {
     expect((await shortOf(browser, name, `<style>${planted}</style>`)).join("\n"), planted).toContain(want);
@@ -225,16 +269,17 @@ for (const example of examples) {
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    const controls = await controlsOf(browser, example);
-    test.info().annotations.push(...controls.map(({ line }) => ({ type: "control", description: line })));
+    const { read, unread } = await controlsOf(browser, example);
+    test.info().annotations.push(...read.map(({ line }) => ({ type: "control", description: line })));
     expect(
       letOffVerdict(
         exampleName(example),
-        controls.filter((control) => control.fails),
+        read.filter((control) => control.fails),
         knownShort,
         (entry, control) => entry.target === control.name,
         ({ line }) => `${line}, want a target of 44x44`,
       ),
     ).toEqual([]);
+    expect(unread).toEqual([]);
   });
 }
