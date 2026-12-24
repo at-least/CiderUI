@@ -542,8 +542,10 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
     let cited = citing == .live ? swift : withRefused
     // `title:`, or `link:otherLinks:` of one call
     if span.wholeMatch(of: #/(?:[a-z_][A-Za-z0-9_]*:)+/#) != nil {
-      let labels = span.split(separator: ":").map(String.init)
-        .filter { $0 != "fileID" && $0 != "line" }
+      let written: [String] = span.split(separator: ":").map(String.init)
+      let labels: [String] = written.filter { (label: String) -> Bool in
+        label != "fileID" && label != "line"
+      }
       if !prefixesThatAreNoLabel.contains(span), !cited.isTakenBySomething(labels: labels) {
         stale.append(
           StaleName(
