@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Asked } from "../answer.ts";
 import {
   ident,
   isObject,
@@ -74,13 +75,15 @@ export function maskPathIDs(path: string): string {
     .replace(/\d{6,}/g, "<app>");
 }
 
-// checked after the load, as the sign-in's redirect can come after it
-export function wrongPage(name: string, spec: Spec, filled: string, pageURL: string): string | undefined {
-  const reached = new URL(pageURL);
-  if (reached.pathname === filled) {
-    return undefined;
-  }
-  return `${name}: not on ${spec.path} (sent to ${reached.host}${maskPathIDs(reached.pathname)}): sign in again (node reference/asc/probe.ts --login)`;
+export const origin = "https://appstoreconnect.apple.com";
+
+// the spec's page, its path filled, as answer.ts asks after it: signed out, a page is sent to the sign-in's
+export function askedOf(filled: string): Asked {
+  return {
+    url: origin + filled,
+    mend: () => "sign in again (node reference/asc/probe.ts --login)",
+    shown: maskPathIDs,
+  };
 }
 
 export function fillPath(path: string, ids: Readonly<Record<string, string>>, idsFile: string): string {

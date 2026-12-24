@@ -79,6 +79,8 @@ export type Probe = ProbeFields & ((OnThePage & Partial<Added>) | (Added & Parti
 
 export interface Page {
   readonly url: string;
+  // the whole address, without its query, that the site sends url to on purpose: at any other the page is refused
+  readonly endsAt?: RegExp;
   // chrome plays what needs Widevine, which Playwright's Chromium cannot
   readonly browser?: "chromium" | "chrome";
   readonly colorScheme?: "dark" | "light";

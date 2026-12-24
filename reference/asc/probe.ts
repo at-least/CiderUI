@@ -11,13 +11,13 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
+import { wrongAnswer } from "../answer.ts";
 import { isObject, readsIn } from "../records.ts";
-import { fillPath, pageCall, recordsDir, save, wrongPage } from "./asc.ts";
+import { askedOf, fillPath, origin, pageCall, recordsDir, save } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
 
-const origin = "https://appstoreconnect.apple.com";
 const profile = join(homedir(), "Library", "Application Support", "ciderui-signed-in");
 const cookiesFile = join(profile, "cookies.json");
 const idsFile = join(profile, "ids.json");
@@ -136,7 +136,7 @@ async function run(name: string, spec: Spec): Promise<unknown> {
     await restoreCookies(context);
     const page = context.pages()[0] ?? (await context.newPage());
     say(`loading ${origin}${spec.path}`);
-    await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
+    const answer = await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
     // App Store Connect renders its body by script about 2 s after load
     await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
     await page.waitForTimeout(textSettlesMs);
@@ -158,7 +158,8 @@ async function run(name: string, spec: Spec): Promise<unknown> {
           }
         });
     }
-    const wrong = wrongPage(name, spec, path, page.url());
+    // after the load and what is waited for, as the sign-in's redirect can come after it
+    const wrong = wrongAnswer(name, askedOf(path), { status: answer?.status(), url: page.url() });
     if (wrong !== undefined) {
       throw new Error(wrong);
     }

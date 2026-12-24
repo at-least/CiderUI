@@ -1,4 +1,9 @@
 // apple.com's buttons a press is read on, by a mouse (probe.ts) and under a finger (ios.ts)
+import type { Asked } from "../answer.ts";
+
+export function askedOf(url: string): Asked {
+  return { url, mend: (reached) => `where that is the page meant, write ${reached} in reference/press/targets.ts` };
+}
 
 export interface Target {
   readonly probe: string;

@@ -21,8 +21,9 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
+import { answerInPage, answerOf, wrongAnswer } from "../answer.ts";
 import { booleanAt, numberAt, objectAt, textAt, tsLiteral, writeRecord } from "../records.ts";
-import { darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
+import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
   readonly name: string;
@@ -208,6 +209,11 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
 async function load(browser: Browser, spec: Spec): Promise<void> {
   await browser.navigateTo(spec.url);
   await setTimeout(4000);
+  const name = `ios: ${spec.name}`;
+  const wrong = wrongAnswer(name, askedOf(spec.url), answerOf(await evaluate(browser, answerInPage), name));
+  if (wrong !== undefined) {
+    throw new Error(wrong);
+  }
   if (spec.inject !== undefined) {
     await evaluate(
       browser,

@@ -7,6 +7,8 @@ export function signin(): Page {
     '<div class="form-checkbox"><input type="checkbox" id="cui-checked" class="form-checkbox-input" checked><label for="cui-checked" class="form-label"><span class="form-checkbox-indicator" aria-hidden="true"></span>Remember me</label></div>';
   return {
     url: "https://secure.store.apple.com/shop/account/home",
+    // signed out; the number of its host is another one from load to load
+    endsAt: /^https:\/\/secure\d*\.store\.apple\.com\/shop\/signIn\/account$/,
     waitMs: 5000,
     probes: [
       { name: "title", frame, select: ".si-container-title", props: typeProps },

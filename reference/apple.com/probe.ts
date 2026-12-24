@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
+import { endsAtText, wrongAnswer } from "../answer.ts";
 import { ident, isObject, readsIn, writeRecord } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
@@ -428,9 +429,11 @@ export function strip(head: string): string {
   return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
 }
 
-async function prepare(window: Window, page: Page): Promise<Session> {
+// the page loaded as its spec has it, with the status its last load was answered with
+async function open(window: Window, page: Page): Promise<{ session: Session; status: number | undefined }> {
+  let answer = await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
   const reload = async (): Promise<void> => {
-    await window.reload({ waitUntil: "load" });
+    answer = await window.reload({ waitUntil: "load" });
   };
   if (page.colorScheme !== undefined) {
     await window.emulateMedia({ colorScheme: page.colorScheme });
@@ -449,7 +452,7 @@ async function prepare(window: Window, page: Page): Promise<Session> {
   }
   await devTools.send("DOM.enable");
   await devTools.send("CSS.enable");
-  return { window, devTools, touch };
+  return { session: { window, devTools, touch }, status: answer?.status() };
 }
 
 export function widthsOf(page: Page): readonly number[] {
@@ -470,6 +473,7 @@ async function launchFor(page: Page): Promise<Browser> {
 
 export async function measure(
   browser: Browser,
+  name: string,
   page: Page,
   // told each step before it is taken, so a run the page ends names where it was
   say: (step: string) => void = () => undefined,
@@ -479,14 +483,26 @@ export async function measure(
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
     say(`loading ${page.url}`);
-    await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
-    const session = await prepare(window, page);
-    const final = new URL(window.url());
+    const { session, status } = await open(window, page);
     const date = new Date().toISOString();
     const reading = new Reading(page, session);
     if (page.waitMs !== undefined && page.waitMs > 0) {
       await window.waitForTimeout(page.waitMs);
     }
+    const answer = { status, url: window.url() };
+    const wrong = wrongAnswer(
+      name,
+      {
+        ...page,
+        mend: (reached) =>
+          `where that is the page meant, write ${endsAtText(reached)} in reference/apple.com/pages/${name}.ts`,
+      },
+      answer,
+    );
+    if (wrong !== undefined) {
+      throw new Error(wrong);
+    }
+    const final = new URL(answer.url);
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
       say(`reading at ${String(width)}px`);
@@ -555,7 +571,7 @@ async function main(name: string | undefined): Promise<boolean> {
   const browser = await launchFor(page);
   let measured: Awaited<ReturnType<typeof measure>>;
   try {
-    measured = await measure(browser, page, (step) => {
+    measured = await measure(browser, name ?? "", page, (step) => {
       console.log(`apple.com: ${name ?? ""}: ${step}`);
     });
   } finally {

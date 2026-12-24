@@ -7,8 +7,9 @@ import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import { settle } from "../../browser/harness/input.ts";
 import { chromiumArgs, playwrightDriver } from "../../browser/harness/page.ts";
+import { wrongAnswer } from "../answer.ts";
 import { tsLiteral, writeRecord } from "../records.ts";
-import { darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
+import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
   readonly ident: string;
@@ -109,7 +110,14 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
   try {
     console.log(`press: ${spec.name}: loading ${spec.url}`);
     const page = await browser.newPage({ viewport: { width: widths[0], height } });
-    await page.goto(spec.url, { waitUntil: "load", timeout: 120_000 });
+    const answer = await page.goto(spec.url, { waitUntil: "load", timeout: 120_000 });
+    const wrong = wrongAnswer(`press: ${spec.name}`, askedOf(spec.url), {
+      status: answer?.status(),
+      url: page.url(),
+    });
+    if (wrong !== undefined) {
+      throw new Error(wrong);
+    }
     await page.evaluate(() => {
       // a press releases into a click: cancelled, so no link is followed and no script answers it
       addEventListener(

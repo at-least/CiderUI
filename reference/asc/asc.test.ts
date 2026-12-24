@@ -5,8 +5,10 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
+import { wrongAnswer } from "../answer.ts";
 import { ident, isObject, readsIn } from "../records.ts";
 import {
+  askedOf,
   canonical,
   digest,
   fillPath,
@@ -24,7 +26,6 @@ import {
   tokensReader,
   tokensRecord,
   verify,
-  wrongPage,
 } from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 import { commandOf, cookieOf, specOf } from "./probe.ts";
@@ -268,19 +269,19 @@ test("every spec reads a probe or a token prefix", () => {
   }
 });
 
-test("a page the sign-in sent elsewhere is named with its ids masked, never an id", () => {
+test("a page the sign-in sent to another path or host is named with its ids masked, never an id", () => {
+  const asked = askedOf("/apps/1234567/overview");
+  const sentTo = (url: string): string | undefined => wrongAnswer("apps", asked, { status: 200, url });
+  const refusal = (reached: string): string =>
+    `apps: https://appstoreconnect.apple.com/apps/<app>/overview was sent to ${reached}: nothing is read or written: sign in again (node reference/asc/probe.ts --login)`;
+  assert.equal(sentTo("https://appstoreconnect.apple.com/apps/1234567/overview"), undefined);
   assert.equal(
-    wrongPage("apps", probeSpec, "/apps/1234567/overview", "https://appstoreconnect.apple.com/apps/1234567/overview"),
-    undefined,
+    sentTo("https://idmsa.apple.com/teams/11111111-2222-3333-4444-555555555555/apps/1234567"),
+    refusal("https://idmsa.apple.com/teams/<team>/apps/<app>"),
   );
   assert.equal(
-    wrongPage(
-      "apps",
-      probeSpec,
-      "/apps/1234567/overview",
-      "https://idmsa.apple.com/teams/11111111-2222-3333-4444-555555555555/apps/1234567",
-    ),
-    "apps: not on /apps/<app>/overview (sent to idmsa.apple.com/teams/<team>/apps/<app>): sign in again (node reference/asc/probe.ts --login)",
+    sentTo("https://idmsa.apple.com/apps/1234567/overview"),
+    refusal("https://idmsa.apple.com/apps/<app>/overview"),
   );
 });
 

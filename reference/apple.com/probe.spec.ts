@@ -1,4 +1,6 @@
+import { createServer } from "node:http";
 import { type Browser, expect, test } from "@playwright/test";
+import { answerInPage, endsAtText } from "../answer.ts";
 import { bagAccordion } from "./pages/bag-accordion.ts";
 import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
@@ -42,7 +44,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
       { name: "gone", select: ".nothing", props: ["color"], widths: [390] },
     ],
   };
-  const { raw, nulls, clicked } = await measure(browser, page);
+  const { raw, nulls, clicked } = await measure(browser, "own", page);
   expect(Object.keys(raw)).toEqual(["url", "finalUrl", "browser", "date", "widths"]);
   const widths = raw["widths"];
   expect(typeof widths === "object" && widths !== null ? Object.keys(widths) : []).toEqual(["390", "900"]);
@@ -67,9 +69,69 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   ]);
 });
 
+// a site of our own: /gone answers 503, /moved is sent to /home, and /later goes there by its script
+async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
+  const body = "<!doctype html><main><p>text</p></main>";
+  const later = `${body}<script>location.replace("/home")</script>`;
+  const server = createServer(({ url }, response) => {
+    if (url === "/moved") {
+      response.writeHead(302, { location: "/home?from=moved" }).end();
+    } else {
+      response
+        .writeHead(url === "/gone" ? 503 : 200, { "content-type": "text/html" })
+        .end(url === "/later" ? later : body);
+    }
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  try {
+    await work(`http://127.0.0.1:${String(typeof address === "object" ? address?.port : address)}`);
+  } finally {
+    server.close();
+  }
+}
+
+test("an error page and a page the site sent the probe to are refused, but where its spec says that it ends there", async ({
+  browser,
+}) => {
+  await atSite(async (origin) => {
+    const reads = async (path: string, more: Partial<Page> = {}): Promise<string> => {
+      const probes = [{ name: "made", inject: '<p class="made">x</p>', into: "main", props: ["color"] }];
+      const page: Page = { url: origin + path, widths: [900], settleMs: 0, probes, ...more };
+      return measure(browser, "own", page).then(
+        ({ raw, nulls }) => `${String(nulls.length)} null at ${String(raw["finalUrl"])}`,
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+    };
+    const sent = (path: string): string =>
+      `own: ${origin}${path} was sent to ${origin}/home: nothing is read or written: where that is the page meant, write ${endsAtText(`${origin}/home`)} in reference/apple.com/pages/own.ts`;
+    expect(await reads("/home")).toBe(`0 null at ${origin}/home`);
+    expect(await reads("/gone")).toBe(`own: ${origin}/gone answered 503: nothing is read or written`);
+    expect(await reads("/gone", { colorScheme: "dark" })).toBe(
+      `own: ${origin}/gone answered 503: nothing is read or written`,
+    );
+    expect(await reads("/moved")).toBe(sent("/moved"));
+    expect(await reads("/later", { waitMs: 500 })).toBe(sent("/later"));
+    expect(await reads("/moved", { endsAt: /^http:\/\/127\.0\.0\.1:\d+\/home$/ })).toBe(`0 null at ${origin}/home`);
+  });
+});
+
+test("a page asked in itself what its address answers gives the status and the address, as Safari's are asked", async ({
+  page,
+}) => {
+  await atSite(async (origin) => {
+    await page.goto(`${origin}/gone`);
+    expect(await page.evaluate(answerInPage)).toEqual({ status: 503, url: `${origin}/gone` });
+    await page.goto(`${origin}/moved`);
+    expect(await page.evaluate(answerInPage)).toEqual({ status: 200, url: `${origin}/home?from=moved` });
+  });
+});
+
 async function readAt900(browser: Browser, body: string, probes: readonly Probe[]): Promise<unknown> {
   const url = `data:text/html,${encodeURIComponent(`<!doctype html><html><body>${body}</body></html>`)}`;
-  const { raw } = await measure(browser, { url, widths: [900], settleMs: 0, probes });
+  const { raw } = await measure(browser, "own", { url, widths: [900], settleMs: 0, probes });
   const widths = raw["widths"];
   return typeof widths === "object" && widths !== null ? Object.values(widths)[0] : undefined;
 }
@@ -188,7 +250,7 @@ test("the bag's compact questions are read closed at every width, whichever of t
   const compact = ["one", "two", "three"].map((id) => accordion(id, id, answer).replaceAll("h2", "h3")).join("");
   const outer = accordion("Questions", "faq", `<ul class="rc-accordion-compact">${compact}</ul>`);
   const { probes } = bagAccordion();
-  const { raw } = await measure(browser, {
+  const { raw } = await measure(browser, "bag-accordion", {
     url: `data:text/html,${encodeURIComponent(`<!doctype html><html><body><ul>${outer}</ul></body></html>`)}`,
     widths: [1600, 390],
     settleMs: 0,
@@ -220,7 +282,7 @@ test("what a click hit is told where an earlier probe reads it, or what is insid
       settleMs: 0,
       probes: probes.map((probe) => ({ ...probe, afterClickMs: 0 })),
     };
-    const { raw, nulls, clicked } = await measure(browser, page);
+    const { raw, nulls, clicked } = await measure(browser, "own", page);
     return lines("own", page, raw, nulls, clicked).slice(0, -1);
   };
   const said = (name: string, by: string, widths = "900"): string =>
@@ -261,6 +323,6 @@ test("the bag's questions as they were read before, the one read being the one c
       { name: "compact.open", click: `${item} .rc-accordion-button`, afterClickMs: 0, select: item },
     ],
   };
-  const { clicked } = await measure(browser, page);
+  const { clicked } = await measure(browser, "own", page);
   expect(clicked).toEqual([{ width: 390, probe: "compact.icon", by: "compact.open" }]);
 });

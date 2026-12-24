@@ -26,6 +26,7 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
+import { type Answer, answerInPage, answerOf, wrongAnswer } from "../answer.ts";
 import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
@@ -82,6 +83,15 @@ interface Read {
 
 const page = "https://www.apple.com/";
 
+function refuseAnswer(name: BrowserName, answer: Answer): void {
+  const mend = (reached: string): string =>
+    `the records are of that page alone, whose webfonts are measured: where it is at ${reached} now, write that in reference/tracking/probe.ts`;
+  const wrong = wrongAnswer(`tracking: ${name}`, { url: page, mend }, answer);
+  if (wrong !== undefined) {
+    throw new Error(wrong);
+  }
+}
+
 async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: string): Promise<Read> {
   const engine = name === "firefox" ? firefox : chromium;
   const browser = await engine.launch(
@@ -89,7 +99,8 @@ async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: stri
   );
   try {
     const opened = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await opened.goto(page, { waitUntil: "load", timeout: 120_000 });
+    const answer = await opened.goto(page, { waitUntil: "load", timeout: 120_000 });
+    refuseAnswer(name, { status: answer?.status(), url: opened.url() });
     const json = await opened.evaluate(`${expr}.then((v) => JSON.stringify(v))`);
     if (typeof json !== "string") {
       throw new Error(`${name}: the page gave no JSON text`);
@@ -118,6 +129,7 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
         // implicit (left as it is), page load, script
         await browser.setTimeouts(undefined, 180_000, 120_000);
         await browser.navigateTo(page);
+        refuseAnswer(name, answerOf(await browser.executeScript(`return ${answerInPage}`, []), `tracking: ${name}`));
         const capabilities = browser.capabilities;
         const platform = "safari:platformVersion" in capabilities ? String(capabilities["safari:platformVersion"]) : "";
         const label =
