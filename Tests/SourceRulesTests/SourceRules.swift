@@ -22,50 +22,101 @@ func libraryFindings(in source: String, isKitFile: Bool = false) -> [SourceFindi
 }
 
 /// Decision 74: a text of spaces alone is no words, so a part that writes a `String` as words asks `Words(text)` whether
-/// there are any, never whether the text is empty. Judged is a name that the file declares a `String` and writes as
-/// words: an item of a `children: [label]`, or `words.append(label)` where the file declares `words: [any Phrasing]` or
-/// `[any Flow]`. Passed are a name that the file gives a list too, which `isEmpty` may be asked of, and a text written
-/// in another way or under another name than it is asked by.
+/// there are any, never whether the text is empty. Judged is a name that the file declares a `String` or a `String?`,
+/// where one declaration of the file's top level asks it and writes it as words: an item of a `children: [label]`, or
+/// `words.append(label)` where the file declares `words: [any Phrasing]` or `[any Flow]`. Passed are a name that may
+/// stand for something else there, which `isEmpty` may be asked of or which may be what is written (the file gives it a
+/// list too, or that declaration a `Words` or, by `let label = `, anything but such a text), and a text written in another
+/// way, in another declaration or under another name than it is asked by, or under one that the file declares nowhere
+/// (`if let text = label, !text.isEmpty`).
 private func blankTextFindings(in tokens: [Token]) -> [SourceFinding] {
   let codes = tokens.map { $0.code ?? "" }
-  /// The words and dots of `row.title`, which ends before `end`.
-  func path(endingBefore end: Int) -> ArraySlice<String> {
-    var start = end - 1
-    while start >= 2, [".", "?."].contains(codes[start - 1]) { start -= 2 }
-    return codes[max(start, 0)..<end]
+  let texts = names(ofType: "String", in: codes[...])
+  let lists = names(ofType: "[", in: codes[...])
+  return topLevelDeclarations(in: codes).flatMap { declaration in
+    let written = writtenAsWords(in: declaration, of: codes)
+    let others = lists.union(names(ofType: "Words", in: declaration))
+      .union(namesBound(toOtherThan: texts, in: declaration))
+    return declaration.indices.dropFirst(2)
+      .filter { codes[$0] == "isEmpty" && [".", "?."].contains(codes[$0 - 1]) }
+      .compactMap { place -> SourceFinding? in
+        let text = path(endingBefore: place - 1, in: declaration)
+        guard let name = text.last, texts.contains(name), !others.contains(name),
+          written.contains(text)
+        else { return nil }
+        let asked = text.joined()
+        return SourceFinding(
+          line: tokens[place].line, problem: "\(asked)\(codes[place - 1])isEmpty",
+          fix:
+            "a text of spaces alone would be written as words that no one sees: write `if let words = Words(\(asked))`, after an `if let` of the text where it is a `String?`, and `words` in the element (decision 74)"
+        )
+      }
   }
-  var texts: Set<String> = []
-  var lists: Set<String> = []
-  var written: Set<ArraySlice<String>> = []
-  for place in codes.indices.dropLast(3) where codes[place + 1] == ":" {
-    if codes[place + 2] == "String", codes[place + 3] != "?" { texts.insert(codes[place]) }
-    if codes[place + 2] == "[" { lists.insert(codes[place]) }
-    if codes[place] == "children", codes[place + 2] == "[" {
-      written.formUnion(items(after: place + 2, in: codes))
+}
+
+/// Each up to the brace that closes it, and what stands before it at the top level with it.
+private func topLevelDeclarations(in codes: [String]) -> [ArraySlice<String>] {
+  var depth = 0
+  var found: [ArraySlice<String>] = []
+  var start = codes.startIndex
+  for (place, code) in codes.enumerated() {
+    if code == "{" { depth += 1 }
+    if code == "}" { depth -= 1 }
+    if code == "}", depth == 0 {
+      found.append(codes[start...place])
+      start = place + 1
     }
   }
-  let appended: ArraySlice = [".", "append", "("]
+  return found + [codes[start...]]
+}
+
+/// Each name before `: String`, `: String?` or `: [`; `label: Words(text)` is an argument, not a type.
+private func names(ofType type: String, in codes: ArraySlice<String>) -> Set<String> {
+  Set(
+    codes.indices.dropLast(3).filter {
+      codes[$0 + 1] == ":" && codes[$0 + 2] == type && codes[$0 + 3] != "("
+    }.map { codes[$0] })
+}
+
+/// Each name of a `let label = ` or a `var label = ` whose value is no path to one of the texts, as `row.label` is.
+private func namesBound(
+  toOtherThan texts: Set<String>, in codes: ArraySlice<String>
+) -> Set<String> {
+  Set(
+    codes.indices.dropLast(4).filter { place in
+      guard ["let", "var"].contains(codes[place]), codes[place + 2] == "=" else { return false }
+      var last = place + 3
+      while last + 2 < codes.endIndex, [".", "?."].contains(codes[last + 1]) { last += 2 }
+      return !texts.contains(codes[last]) || codes[last + 1] == "("
+    }.map { codes[$0 + 1] })
+}
+
+private func writtenAsWords(
+  in codes: ArraySlice<String>, of file: [String]
+) -> Set<ArraySlice<String>> {
+  var written: Set<ArraySlice<String>> = []
+  for place in codes.indices.dropLast(3)
+  where codes[place...].starts(with: ["children", ":", "["]) {
+    written.formUnion(items(after: place + 2, in: codes))
+  }
   for place in codes.indices.dropLast(5)
-  where codes[(place + 1)...].starts(with: appended) && isMarkupList(codes[place], in: codes) {
+  where codes[(place + 1)...].starts(with: [".", "append", "("])
+    && isMarkupList(codes[place], in: file)
+  {
     if let item = items(after: place + 3, in: codes).first { written.insert(item) }
   }
-  return codes.indices.dropFirst(2).filter { codes[$0] == "isEmpty" && codes[$0 - 1] == "." }
-    .compactMap { place in
-      let text = path(endingBefore: place - 1)
-      guard let name = text.last, texts.contains(name), !lists.contains(name),
-        written.contains(text)
-      else { return nil }
-      let asked = text.joined()
-      return SourceFinding(
-        line: tokens[place].line, problem: "\(asked).isEmpty",
-        fix:
-          "a text of spaces alone would be written as words that no one sees: write `if let words = Words(\(asked))`, and `words` in the element (decision 74)"
-      )
-    }
+  return written
+}
+
+/// The words and dots of `row.title`, whose last word stands before `end`.
+private func path(endingBefore end: Int, in codes: ArraySlice<String>) -> ArraySlice<String> {
+  var start = end - 1
+  while start >= codes.startIndex + 2, [".", "?."].contains(codes[start - 1]) { start -= 2 }
+  return codes[start..<end]
 }
 
 /// What stands between the commas of the list or the parentheses that open at `open`.
-private func items(after open: Int, in codes: [String]) -> [ArraySlice<String>] {
+private func items(after open: Int, in codes: ArraySlice<String>) -> [ArraySlice<String>] {
   var depth = 0
   let inside = codes[(open + 1)...].prefix { code in
     if ["(", "[", "{"].contains(code) { depth += 1 }

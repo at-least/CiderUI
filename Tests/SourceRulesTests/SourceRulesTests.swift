@@ -48,6 +48,18 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
       "init(label: String) { label.isEmpty ? [] : Span(children: [Mark(kind: [1, 2]), label]) }",
       "1: label.isEmpty"
     ),
+    (
+      "init(label: String?) { if let label, !label.isEmpty { Span(children: [label]) } }",
+      "1: label.isEmpty"
+    ),
+    (
+      "struct Row { let title: String? }\nif let title = row.title, !title.isEmpty { P(children: [title]) }",
+      "2: title.isEmpty"
+    ),
+    (
+      "init(label: String?) { if label?.isEmpty == false, let label { Span(children: [label]) } }",
+      "1: label?.isEmpty"
+    ),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -69,8 +81,13 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "func f(name: String) { var names: [String] = []; if !name.isEmpty { names.append(name) } }",
     "func f(name: String) { if !name.isEmpty { P(children: [Code(of: name)]) } }",
     "init(title: [any Phrasing]) { if !title.isEmpty { P(children: title) } }",
-    "init(label: String?) { if label?.isEmpty == true { Span(children: [label]) } }",
+    "init(label: String?) { if let label, let words = Words(label) { Span(children: [words]) } }",
+    "init(value: String?) { Input(value: value?.isEmpty == true ? nil : value) }",
+    "init(title: [any Phrasing]?) { if let title, !title.isEmpty { P(children: title) } }",
+    "init(label: String?) { log(label?.isEmpty); if let label = Words(label ?? a) { Span(children: [label]) } }",
+    "init(label: String) { log(label.isEmpty); if let label = Words(label) { Span(children: [label]) } }",
     "struct Card { let title: [any Phrasing] }\nstruct Row { let title: String }\nif title.isEmpty { P(children: [title]) }",
+    "struct A { let label: Words\n var x: P { P(children: [label]) } }\nstruct B { let label: String\n var y: Bool { label.isEmpty } }",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])
