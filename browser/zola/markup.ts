@@ -7,9 +7,11 @@ import { root } from "../harness/parts.ts";
 
 const sheets = sheetFiles("zola");
 
-// decision 116
+// decision 116; the kit's classes and the theme's own, which are cz-
 export function readSiteClasses(): ReadonlySet<string> {
-  return new Set(sheets.flatMap((path) => drawnNames(readFileSync(join(root, path), "utf8"))));
+  const css = sheets.map((path) => readFileSync(join(root, path), "utf8"));
+  const own = css.flatMap((sheet) => [...sheet.matchAll(/\.(cz-[\w-]+)/g)].map(([, name = ""]) => name));
+  return new Set([...css.flatMap(drawnNames), ...own]);
 }
 
 const tag = /<(\/?)([a-z][a-z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
@@ -33,15 +35,29 @@ const voids = new Set([
 ]);
 // HTML's interactive content, which neither a link nor a button may hold
 const interactive = new Set(["a", "button", "select", "textarea", "input", "label", "details", "iframe", "embed"]);
+// and an element that is such content only where it has the attribute
+const interactiveWith: Readonly<Record<string, string>> = { audio: "controls", video: "controls", img: "usemap" };
 
-// ARIA 1.2's values of the stateful attributes
+// ARIA 1.2's values of the attributes that take a word of a list
 const ariaValues: Readonly<Record<string, readonly string[]>> = {
+  "aria-atomic": ["false", "true"],
+  "aria-autocomplete": ["both", "inline", "list", "none"],
+  "aria-busy": ["false", "true"],
   "aria-checked": ["false", "mixed", "true"],
   "aria-current": ["date", "false", "location", "page", "step", "time", "true"],
   "aria-disabled": ["false", "true"],
   "aria-expanded": ["false", "true"],
+  "aria-haspopup": ["dialog", "false", "grid", "listbox", "menu", "tree", "true"],
+  "aria-hidden": ["false", "true"],
   "aria-invalid": ["false", "grammar", "spelling", "true"],
+  "aria-live": ["assertive", "off", "polite"],
+  "aria-modal": ["false", "true"],
+  "aria-multiline": ["false", "true"],
+  "aria-multiselectable": ["false", "true"],
+  "aria-orientation": ["horizontal", "undefined", "vertical"],
   "aria-pressed": ["false", "mixed", "true"],
+  "aria-readonly": ["false", "true"],
+  "aria-required": ["false", "true"],
   "aria-selected": ["false", "true"],
   "aria-sort": ["ascending", "descending", "none", "other"],
 };
@@ -63,7 +79,10 @@ export function markupProblems(html: string, classes: ReadonlySet<string>): stri
       }
       continue;
     }
-    const outer = interactive.has(name) ? open.find((each) => each === "a" || each === "button") : undefined;
+    const written = [...attributes.matchAll(attribute)];
+    const needs = interactiveWith[name];
+    const takesInput = interactive.has(name) || written.some(([, key = ""]) => key.toLowerCase() === needs);
+    const outer = takesInput ? open.find((each) => each === "a" || each === "button") : undefined;
     if (outer !== undefined || (name === "label" && open.includes("label"))) {
       problems.push(`${at}: a <${name}> inside a <${outer ?? "label"}>`);
     }
@@ -71,7 +90,7 @@ export function markupProblems(html: string, classes: ReadonlySet<string>): stri
       mains += 1;
     }
     const seen = new Set<string>();
-    for (const [, rawKey = "", double, single, bare] of attributes.matchAll(attribute)) {
+    for (const [, rawKey = "", double, single, bare] of written) {
       const key = rawKey.toLowerCase();
       const value = double ?? single ?? bare ?? "";
       if (seen.has(key)) {
@@ -83,7 +102,7 @@ export function markupProblems(html: string, classes: ReadonlySet<string>): stri
         problems.push(`${at}: ${key}="${value}" is none of ${legal.join(", ")}`);
       }
       if (key === "class") {
-        for (const word of value.split(/\s+/).filter((each) => each.startsWith("cui-"))) {
+        for (const word of value.split(/\s+/).filter((each) => /^(cui|cz)-/.test(each))) {
           if (!classes.has(word)) {
             problems.push(`${at}: ${word} is no class of ${sheets.join(" or ")}`);
           }
