@@ -15,11 +15,12 @@ package struct CallSite: Sendable {
     refused.append(KitRefusal(message, fileID: fileID, line: line))
   }
 
-  /// Decision 131: nil where the URL is empty, so the part writes no link to the page it is on.
+  /// Decision 131: nil where the URL is empty, so the part writes no link to the page it is on; another is named for its
+  /// parameter (decision 94).
   package func linkTarget(
     _ url: URLValue, named parameter: StaticString, refusing refused: inout [KitRefusal]
   ) -> URLValue? {
-    guard url == "" else { return url }
+    guard url == "" else { return url.named(parameter, at: self) }
     refuse("\(parameter) is empty: give the URL it links to", into: &refused)
     return nil
   }
@@ -64,6 +65,12 @@ extension FormName {
 
 extension LanguageTag {
   package func named(_ parameter: StaticString, at site: CallSite) -> LanguageTag {
+    named(parameter.description, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension URLValue {
+  package func named(_ parameter: StaticString, at site: CallSite) -> URLValue {
     named(parameter.description, fileID: site.fileID, line: site.line)
   }
 }

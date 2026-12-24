@@ -9,6 +9,7 @@ public struct ConsoleLink: PhrasingPart {
     children: [any Phrasing], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    let href = href.named("ConsoleLink href", at: site)
     let id = id?.named("ConsoleLink id", at: site)
     let `class` = `class`.map { $0.named("ConsoleLink class", at: site) }
     content = [

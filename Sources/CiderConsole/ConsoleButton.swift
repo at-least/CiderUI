@@ -80,7 +80,8 @@ public struct ConsoleButton: PhrasingPart {
     case .link(let href):
       return [
         A(
-          href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,
+          href: href.named("ConsoleButton action's URL", at: site), id: id, class: classes,
+          aria: aria, hx: hx, dataset: dataset,
           children: children, fileID: fileID, line: line),
         refused,
       ]

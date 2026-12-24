@@ -7,15 +7,23 @@ import Testing
 
 /// Decision 94: each value a page gives a part is named for the element that takes it.
 private let checkedTypes: Set<String> = [
-  "Words", "Words?", "ID", "ID?", "FormName", "FormName?", "LanguageTag", "[Class]",
+  "Words", "Words?", "ID", "ID?", "FormName", "FormName?", "LanguageTag", "[Class]", "URLValue",
+  "URLValue?",
 ]
+
+/// The labels whose URL is compared with the others and given to no element, so none refuses it.
+private let labelsOfURLsNoElementTakes: Set<String> = ["current"]
 
 func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [(
   label: String, name: String, type: String
 )] {
   let fileTokens = lex(file.text)
   let initTokens = lex(partInit.declaration)
-  return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
+  let checked = partInit.parameters.filter {
+    checkedTypes.contains($0.type)
+      && !($0.type.hasPrefix("URLValue") && labelsOfURLsNoElementTakes.contains($0.label))
+  }
+  return try checked.compactMap { parameter in
     let signature = partInit.declaration.firstMatch(
       of: try Regex(
         "\\b\(parameter.label) (\\w+): \(NSRegularExpression.escapedPattern(for: parameter.type))"))
@@ -199,12 +207,29 @@ private func unchecked(_ text: String) throws -> [String] {
   let got = try unchecked(
     """
     public struct Part: FlowPart {
-      public init(label: Words, id: ID?, class: [Class] = [], href: URLValue) {
-        A(children: [label.named("Part label", at: site)])
+      public init(
+        label: Words, id: ID?, class: [Class] = [], href: URLValue, back: URLValue? = nil,
+        current: URLValue? = nil
+      ) {
+        A(href: href, children: [label.named("Part label", at: site)])
       }
     }
     """)
-  #expect(got == ["id", "class"])
+  #expect(got == ["id", "class", "href", "back"])
+}
+
+@Test func anAddressNamedByItselfOrWhereAnEmptyOneIsRefusedIsNotFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(href: URLValue, back: URLValue?, home: URLValue) {
+        let href = href.named("Part href", at: site)
+        let back = back?.named("Part back", at: site)
+        let home = site.linkTarget(home, named: "Part home", refusing: &refused)
+      }
+    }
+    """)
+  #expect(got == [])
 }
 
 @Test func aValueNamedInTheInitOrAHelperItCallsIsNotFound() throws {

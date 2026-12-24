@@ -9,6 +9,7 @@ public struct TextLink: PhrasingPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    let href = href.named("TextLink href", at: site)
     let id = id?.named("TextLink id", at: site)
     let `class` = `class`.map { $0.named("TextLink class", at: site) }
     content = [

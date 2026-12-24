@@ -150,7 +150,7 @@ public struct ConsoleTableCell: PhrasingPart {
     let site = CallSite(fileID: fileID, line: line)
     let detail = detail?.named("ConsoleTableCell detail", at: site)
     var words: [any Phrasing] = []
-    if let href {
+    if let href = href?.named("ConsoleTableCell href", at: site) {
       // Decision 74: a blank name still links, its words the table's mark for none (decision 97).
       let text: Words = Words(label) ?? "—"
       words.append(

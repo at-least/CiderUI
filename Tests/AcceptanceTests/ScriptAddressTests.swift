@@ -4,7 +4,18 @@ import Testing
 import TypedHTML
 
 // TypedHTML decision 67: an address a browser runs as script is refused by the element that takes it, which writes
-// about:invalid. Each part below that takes the record's address has a line of its own, 1 and up.
+// about:invalid. Each part below that takes the record's address has a line of its own, 1 and up, and its refusal the name
+// of the parameter that took it, in the lines' order.
+
+private let siteNames = [
+  "GlobalNav home", "GlobalNav.Link action's URL", "GlobalNav.Link action's URL",
+  "PillButton action's URL", "TextLink href", "GlobalFooter href",
+]
+private let consoleNames = [
+  "ConsoleSidebar home", "ConsoleSidebar.Item href", "ConsoleContent.Back href",
+  "ConsoleTabs.Tab href", "ConsoleButton action's URL", "ConsoleLink href",
+  "ConsoleTableCell href",
+]
 
 @Sendable private func sitePage(url: String) -> Document {
   let address = URLValue(url)
@@ -94,24 +105,44 @@ import TypedHTML
 
 private let scriptAddress = "javascript:alert(1)"
 
-/// The lines of the refusals, those of an address alone that hold its text, which each of `check()` and
-/// `render().refusals` is to list.
-private func linesRefused(in refusals: [Refusal]) -> [Int] {
-  refusals.filter {
-    $0.isAt(#fileID, Int($0.line), rule: "URLValue: ", value: scriptAddress)
-  }.map { Int($0.line) }.sorted()
+/// Whether each name has its refusal, an address alone's that holds its text, at the line of its place, and no other
+/// refusal stands among them: what `check()` and `render().refusals` are each to list. An address of an `hx:` has no name.
+private func refusesEach(_ names: [String?], in refusals: [Refusal]) -> Bool {
+  refusals.count == names.count
+    && names.enumerated().allSatisfy { place, name in
+      refusals.contains {
+        $0.isAt(
+          #fileID, place + 1, rule: (name.map { $0 + ": " } ?? "") + "URLValue: ",
+          value: scriptAddress)
+      }
+    }
 }
 
-@Test(arguments: [(sitePage, 1...6), (consolePage, 1...7), (requestingPage, 1...11)])
-func anAddressThatABrowserRunsIsRefusedAtTheLineOfEachPartThatTakesIt(
-  page: @Sendable (String) -> Document, lines: ClosedRange<Int>
+@Test(arguments: [
+  (sitePage, siteNames), (consolePage, consoleNames),
+  (requestingPage, [String?](repeating: nil, count: 11)),
+])
+func anAddressThatABrowserRunsIsRefusedAtTheLineAndByTheNameOfEachParameterThatTakesIt(
+  page: @Sendable (String) -> Document, names: [String?]
 ) {
   let got = written(page(scriptAddress))
-  #expect(linesRefused(in: got.checked) == Array(lines), "\(got.checked)")
-  #expect(linesRefused(in: got.rendered) == Array(lines), "\(got.rendered)")
-  #expect(got.checked.count == lines.count, "\(got.checked)")
-  #expect(got.rendered.count == lines.count, "\(got.rendered)")
+  #expect(refusesEach(names, in: got.checked), "\(got.checked)")
+  #expect(refusesEach(names, in: got.rendered), "\(got.rendered)")
   #expect(!got.html.contains("javascript:"), "\(got.html)")
   // no part leaves out more than the address
   #expect(got.html == written(page("about:invalid")).html)
+}
+
+@Test func twoAddressesRefusedOnOneLineAreToldApartByTheirParameters() {
+  let nav = GlobalNav(
+    wordmark: "Cider", home: URLValue(scriptAddress),
+    link: GlobalNav.Link(label: "Store", action: .link(URLValue(scriptAddress)), line: 1),
+    ariaLabel: "Global", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close", line: 1)
+  let got = written(nav).rendered
+  #expect(got.count == 2, "\(got)")
+  for name in ["GlobalNav home", "GlobalNav.Link action's URL"] {
+    #expect(
+      got.contains { $0.isAt(#fileID, 1, rule: "\(name): URLValue: ", value: scriptAddress) },
+      "\(got)")
+  }
 }

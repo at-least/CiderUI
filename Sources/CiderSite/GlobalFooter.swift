@@ -7,11 +7,10 @@ public struct GlobalFooter: FlowPart {
   public init(
     copyright: Words, href: URLValue?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let words: [any Phrasing] = [
-      copyright.named("GlobalFooter copyright", at: CallSite(fileID: fileID, line: line))
-    ]
+    let site = CallSite(fileID: fileID, line: line)
+    let words: [any Phrasing] = [copyright.named("GlobalFooter copyright", at: site)]
     let legal: [any Phrasing] =
-      if let href {
+      if let href = href?.named("GlobalFooter href", at: site) {
         [A(href: href, children: words, fileID: fileID, line: line)]
       } else {
         words
