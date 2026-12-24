@@ -76,8 +76,7 @@ is written for agents.
   `Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
   `Sources/*/*Stylesheet.generated.swift` from `dist/`,
   `Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,
-  `Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
-  `Autocomplete.generated.swift` from `Sources/generate/Autocomplete.swift` and each set's
+  `Sources/CiderFonts/Font.generated.swift` from `fonts/`, and each set's
   `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
   `components/*/*/examples/*.html` from `Sources/examples` (decision 78) and `dist/console-confirm.js`
   from `ConsoleConfirmDialog.script` (decision 135), `swift run examples <directory>`

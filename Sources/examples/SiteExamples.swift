@@ -68,39 +68,40 @@ let siteExamples: [Example] = [
     [Section(class: [Scheme.dark.class], children: [buy(variant: .secondaryNeutral)])]
   },
   Example(site: "text-field", id: "field") {
-    [TextField(id: "email", type: .email, label: "Email", autocomplete: .email)]
+    [TextField(id: "email", type: .email, label: "Email", autocomplete: .field(.email))]
   },
   Example(site: "text-field", id: "long") {
     [
       TextField(
         id: "email", type: .email,
         label: "A label far longer than the field it names on a phone, and longer still",
-        autocomplete: .email)
+        autocomplete: .field(.email))
     ]
   },
   Example(site: "text-field", id: "filled") {
     [
       TextField(
-        id: "zip", label: "ZIP Code", value: "10001", autocomplete: .postalCode)
+        id: "zip", label: "ZIP Code", value: "10001", autocomplete: .field(.postalCode))
     ]
   },
   Example(site: "text-field", id: "error") {
     [
       TextField(
-        id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: .email,
+        id: "recipient", type: .email, label: "Recipient Email Address",
+        autocomplete: .field(.email),
         validity: .error("Please enter a valid email address."))
     ]
   },
   Example(site: "text-field", id: "disabled") {
     [
       TextField(
-        id: "sender", label: "Sender Name", autocomplete: .name, disabled: true)
+        id: "sender", label: "Sender Name", autocomplete: .field(.name), disabled: true)
     ]
   },
   Example(site: "text-field", id: "disabled-error") {
     [
       TextField(
-        id: "sender", label: "Sender Name", value: "Ann", autocomplete: .name,
+        id: "sender", label: "Sender Name", value: "Ann", autocomplete: .field(.name),
         validity: .error("Enter your full name."), disabled: true)
     ]
   },
@@ -121,7 +122,7 @@ let siteExamples: [Example] = [
   Example(site: "text-field", id: "help") {
     [
       TextField(
-        id: "account", type: .email, label: "Account Email", autocomplete: .email,
+        id: "account", type: .email, label: "Account Email", autocomplete: .field(.email),
         help: "The same one you use in the app.")
     ]
   },

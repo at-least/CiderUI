@@ -133,8 +133,8 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   #expect(got.components(separatedBy: htmx).count == 3, "got: \(got)")
 }
 
-@Test func anAutofillTokenIsWrittenAsTheTokenItNames() {
-  let field = TextField(id: "password", label: "Password", autocomplete: .currentPassword)
+@Test func aFieldsAutocompleteIsWrittenAsAnInputs() {
+  let field = TextField(id: "password", label: "Password", autocomplete: .field(.currentPassword))
   #expect(
     field.render().html.contains(#"autocomplete="current-password""#), "got: \(field.render().html)"
   )

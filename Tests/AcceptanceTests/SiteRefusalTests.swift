@@ -62,6 +62,33 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
+/// Decision 114: the Input's own refusal says what HTML has, and the kit's how a TextField is written so; the page keeps
+/// what it gave (decision 131).
+@Test(
+  arguments: [
+    (.field(.streetAddress), "Input's autocomplete: .field(.streetAddress) on type: .email: ", nil),
+    (.field(.tel), "Input's autocomplete: .field(.tel) on type: .email: ", nil),
+    (.field(.email, section: "a b"), "Autocomplete section: is not one word", "a b"),
+  ] as [(Autocomplete, String, String?)])
+func anAutocompleteThatATextFieldsInputRefusesIsRefusedNamingItsParameterToo(
+  autocomplete: Autocomplete, rule: String, value: String?
+) {
+  let line = #line + 1
+  let part = TextField(id: "email", type: .email, label: "Email", autocomplete: autocomplete)
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 2, "\(refusals)")
+    #expect(
+      refusals.first?.isAt(
+        #fileID, line,
+        rule:
+          "TextField autocomplete is refused, as the refusal of its Input's at this line says why: what that calls type .text is type: left out here"
+      ) == true, "\(refusals)")
+    #expect(refusals.last?.isAt(#fileID, line, rule: rule, value: value) == true, "\(refusals)")
+  }
+  #expect(got.html.contains(#"<input autocomplete=""#), "got: \(got.html)")
+}
+
 @Test func aTextFieldOfEmptyHelpIsRefused() {
   let line = #line + 1
   let part = TextField(id: "email", type: .email, label: "Email", help: "")

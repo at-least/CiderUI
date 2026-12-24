@@ -36,9 +36,15 @@ public struct TextField: FlowPart {
       let words = words.named("TextField validity", at: site)
       error = (words, id.extended(by: "-error", fileID: fileID, line: line))
     }
+    var refused: [KitRefusal] = []
+    site.refuse(
+      autocomplete, on: type?.inputType, named: "TextField autocomplete",
+      spelling:
+        "what that calls type .text is type: left out here, .email and .tel are the other two that a TextField has, and .field(.addressLine1) is the first line of a street address",
+      into: &refused)
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
-      autocomplete: autocomplete?.value, disabled: disabled, name: name,
+      autocomplete: autocomplete, disabled: disabled, name: name,
       pattern: pattern, placeholder: " ", required: required, type: type?.inputType, value: value,
       id: id,
       class: [Kit.textFieldInput] + `class`, autocapitalize: autocapitalize,
@@ -75,7 +81,7 @@ public struct TextField: FlowPart {
           id: error.id, class: [Kit.textFieldError], children: [Glyph.alert(site), error.words],
           fileID: fileID, line: line))
     }
-    content = pieces
+    content = [refused] + pieces
   }
 
   /// The text fields apple.com draws but text, which is `type` left out.

@@ -25,7 +25,7 @@ struct GeneratedFile: Sendable {
 /// Every file `swift run generate` writes. `theListHoldsEachFileThatNamesTheGenerator` holds it to the tree.
 let generatedFiles: [GeneratedFile] =
   [lucideFile] + stylesheets.map(\.generatedFile) + [confirmScriptFile, fontsFile]
-  + autocompletes.map(\.generatedFile) + refusals.map(\.generatedFile)
+  + refusals.map(\.generatedFile)
 
 private let lucideFile = GeneratedFile(path: "Sources/CiderIcons/Lucide.generated.swift") {
   let lucide = try readLucide()
@@ -46,12 +46,6 @@ extension Stylesheet {
     GeneratedFile(path: generatedPath) {
       (source(css: try repositoryFile(distPath)), " from \(distPath)")
     }
-  }
-}
-
-extension AutocompleteEnum {
-  fileprivate var generatedFile: GeneratedFile {
-    GeneratedFile(path: generatedPath) { (source, " from HTML's autofill field names") }
   }
 }
 

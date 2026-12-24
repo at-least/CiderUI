@@ -129,11 +129,11 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
   )
   public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: String, pattern: String? = nil
+    autocomplete: String?, pattern: String? = nil
   ) -> Self {
     fatalError("unavailable")
   }
@@ -145,7 +145,7 @@ extension ConsoleField.Control {
   )
   public static func input<Bound>(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, min: Bound,
+    autocomplete: Autocomplete? = nil, pattern: String? = nil, min: Bound,
     max: Bound? = nil
   ) -> Self {
     fatalError("unavailable")
@@ -158,7 +158,7 @@ extension ConsoleField.Control {
   )
   public static func input<Bound>(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, max: Bound
+    autocomplete: Autocomplete? = nil, pattern: String? = nil, max: Bound
   ) -> Self {
     fatalError("unavailable")
   }
@@ -168,7 +168,7 @@ extension ConsoleField.Control {
   )
   public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, autofocus: Bool
+    autocomplete: Autocomplete? = nil, pattern: String? = nil, autofocus: Bool
   ) -> Self {
     fatalError("unavailable")
   }
@@ -180,7 +180,7 @@ extension ConsoleField.Control {
   )
   public static func number<Bounds>(
     _ bounds: Bounds, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil
+    autocomplete: Autocomplete? = nil
   ) -> Self {
     fatalError("unavailable")
   }
@@ -192,7 +192,7 @@ extension ConsoleField.Control {
   )
   public static func number<Bound>(
     min: Bound, max: Bound? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil
+    autocomplete: Autocomplete? = nil
   ) -> Self {
     fatalError("unavailable")
   }
@@ -204,7 +204,7 @@ extension ConsoleField.Control {
   )
   public static func number<Bound>(
     max: Bound, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil
+    autocomplete: Autocomplete? = nil
   ) -> Self {
     fatalError("unavailable")
   }
@@ -212,10 +212,10 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
   )
   public static func number(
-    value: String? = nil, placeholder: String? = nil, autocomplete: String
+    value: String? = nil, placeholder: String? = nil, autocomplete: String?
   ) -> Self {
     fatalError("unavailable")
   }
@@ -223,10 +223,10 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
   )
   public static func number<Bounds>(
-    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil, autocomplete: String
+    _ bounds: Bounds, value: String? = nil, placeholder: String? = nil, autocomplete: String?
   ) -> Self {
     fatalError("unavailable")
   }
@@ -238,7 +238,7 @@ extension ConsoleField.Control {
   )
   public static func number(
     value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
+    autocomplete: Autocomplete? = nil, pattern: String?
   ) -> Self {
     fatalError("unavailable")
   }
@@ -250,7 +250,7 @@ extension ConsoleField.Control {
   )
   public static func number<Bounds>(
     _ bounds: Bounds, value: String? = nil, placeholder: String? = nil,
-    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String?
+    autocomplete: Autocomplete? = nil, pattern: String?
   ) -> Self {
     fatalError("unavailable")
   }

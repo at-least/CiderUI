@@ -25,6 +25,20 @@ package struct CallSite: Sendable {
     return nil
   }
 
+  /// Decision 114: TypedHTML refuses an `Autocomplete` under the name of its `Input`, which the page did not write, and what
+  /// that says to write is an `Input`'s. The part's input keeps it, written as given (decision 131), and its refusal; this
+  /// one, beside it, names the part's parameter and says how the part spells the fix. An input of that type alone is asked,
+  /// as the part's own may be refused for more.
+  package func refuse(
+    _ autocomplete: Autocomplete?, on type: InputType?, named parameter: StaticString,
+    spelling: StaticString, into refused: inout [KitRefusal]
+  ) {
+    guard !Input(autocomplete: autocomplete, type: type).render().refusals.isEmpty else { return }
+    refuse(
+      "\(parameter) is refused, as the refusal of its Input's at this line says why: \(spelling)",
+      into: &refused)
+  }
+
   /// Decision 96: a name the part writes is refused even where it does not write it this time, as its stylesheet would
   /// draw it; the refusal names its setter (decision 115). Nil where refused, so the part's own attribute stands alone.
   package func scriptData(

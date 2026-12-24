@@ -683,13 +683,13 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on")
+  @available(*, unavailable, message: "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off")
   public init(
     id: ID,
     type: Kind? = nil,
     label: Words,
     value: String? = nil,
-    autocomplete: String,
+    autocomplete: String?,
     validity: Validity? = nil,
     help: Words? = nil,
     prefix: Words? = nil,

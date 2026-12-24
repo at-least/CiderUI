@@ -369,6 +369,35 @@ func aBackOfNoHrefIsRefused(href: URLValue) {
   #expect(!got.html.isEmpty)
 }
 
+/// Decision 114: each control judges by the type that it writes.
+@Test(
+  arguments: [
+    (.input(type: .password, autocomplete: .field(.email)), ".field(.email) on type: .password"),
+    (.input(autocomplete: .field(.streetAddress)), ".field(.streetAddress) with no type:"),
+    (.number(autocomplete: .field(.oneTimeCode)), ".field(.oneTimeCode) on type: .number"),
+    (.number(1...9, autocomplete: .field(.oneTimeCode)), ".field(.oneTimeCode) on type: .number"),
+  ] as [(ConsoleField.Control, String)])
+func anAutocompleteThatAControlsInputRefusesIsRefusedNamingItsParameterToo(
+  control: ConsoleField.Control, words: String
+) {
+  let line = #line + 1
+  let part = ConsoleField(label: "Code", id: "code", control: control)
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 2, "\(refusals)")
+    #expect(
+      refusals.first?.isAt(
+        #fileID, line,
+        rule:
+          "ConsoleField autocomplete is refused, as the refusal of its Input's at this line says why: what that calls type .text is .input() with type: left out"
+      ) == true, "\(refusals)")
+    #expect(
+      refusals.last?.isAt(#fileID, line, rule: "Input's autocomplete: \(words)") == true,
+      "\(refusals)")
+  }
+  #expect(got.html.contains(#"<input autocomplete=""#), "got: \(got.html)")
+}
+
 @Test func aFieldOfAnEmptyIDIsRefused() {
   let line = #line + 1
   let part = ConsoleField(label: "Name", id: "", control: .input())

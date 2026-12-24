@@ -185,6 +185,11 @@ struct Substitution: Sendable {
 private let iconIsAGlyph =
   "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
 
+/// Of a `String` that the page holds: a literal has TypedHTML's refusal, which the compiler takes before this one. The
+/// console's controls, functions of no init, have it word for word in their set's Refusals.swift.
+private let autocompleteIsNoString =
+  "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
+
 let refusals = [
   Refusals(
     module: "CiderSite",
@@ -237,10 +242,8 @@ let refusals = [
       ),
       Substitution(
         type: "TextField", label: "autocomplete",
-        written: [Parameter(label: "autocomplete", type: "String")],
-        message:
-          "autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
-      ),
+        written: [Parameter(label: "autocomplete", type: "String?")],
+        message: autocompleteIsNoString),
       Substitution(
         type: "Page", label: "main", written: [Parameter(label: "content", type: "any Flow")],
         message:

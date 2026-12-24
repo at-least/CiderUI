@@ -125,7 +125,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 @Test func aConsoleFieldWritesTheControlItsChoiceNames() {
   let email = ConsoleField(
-    label: "Email", id: "email", control: .input(type: .email, autocomplete: .email))
+    label: "Email", id: "email", control: .input(type: .email, autocomplete: .field(.email)))
   let note = ConsoleField(
     label: "Note", id: "note", control: .textarea(text: "Hi", rows: 2), required: true)
   #expect(

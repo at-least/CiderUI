@@ -101,6 +101,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-empty-state-without-size | missing argument for parameter 'size' in call | no → yes |
 | console-field-aria | same | yes → yes |
 | console-field-autocomplete-from-string | compiled: autocomplete: took any String (decision 114) | no → yes |
+| console-field-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
+| console-field-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
 | console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
 | console-field-input-min | extra arguments at positions #2, #3 in call | no → yes |
@@ -112,10 +114,13 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-invalid | same | yes → yes |
 | console-field-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
 | console-field-number-autocomplete-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleField.Autocomplete' | no → yes |
+| console-field-number-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
+| console-field-number-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
 | console-field-number-half-open | no exact matches in call to static method 'number' | no → yes |
 | console-field-number-min | no exact matches in call to static method 'number' | no → yes |
 | console-field-number-pattern | extra argument 'pattern' in call | yes → yes |
 | console-field-number-pattern-without-bounds | extraneous argument label 'pattern:' in call | no → yes |
+| console-field-number-range-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
 | console-field-pattern | extra argument 'pattern' in call | no → yes |
 | console-field-without-control | missing argument for parameter 'control' in call | no → yes |
 | console-field-without-label | same | yes → yes |
@@ -253,6 +258,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | stylesheet-path-as-url | same | yes → yes |
 | text-field-aria | same | yes → yes |
 | text-field-autocomplete-from-string | compiled: autocomplete: took any String (decision 114) | no → yes |
+| text-field-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
+| text-field-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
 | text-field-error-and-invalid | same | yes → yes |
 | text-field-error-string | extra argument 'error' in call | no → yes |
 | text-field-help-from-string | compiled: help: took a String, an empty one writing an empty line (decision 113) | no → yes |
@@ -286,6 +293,7 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 | assets-not-routed | a site serving `Page`s and no route for `SiteStylesheet.servedFiles` and `Font.servedFiles` | nothing in the kit: the page links the stylesheet's path, which the site routes (decision 90); its absence is the browser's 404; a console page given `confirmDialog:` loads `ConsoleConfirmScript.servedFiles`' path the same way, and without it the page asks through the browser's own confirm (decision 135). A route that sends a file's response cannot leave out a header, send the gzip without Content-Encoding or misread Accept-Encoding, as the response is all of it (decision 130); a route that drops a header of the response it was given is not refused |
 | empty-words | `PillButton(label: "", action: .button())` | TypedHTML's `Words` refusal at the part's line, naming its parameter (decisions 94 and 131) |
 | checkbox-of-an-empty-label | `ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))` | the kit's refusal at the checkbox's line, naming `ConsoleCheckbox(ariaLabel:name:)` (decisions 108 and 131) |
+| autofill-field-of-another-type | `TextField(id: "email", type: .email, label: "Email", autocomplete: .field(.tel))` | TypedHTML's refusal of the field at the part's line, and beside it the kit's, naming the part's parameter and how the part spells the fix (decisions 114 and 131) |
 | empty-href | `ConsoleTabs.Tab(label: "Jobs", href: "")` | the kit's refusal at the tab's line, the tab written with no href (decisions 85 and 131) |
 | two-tabs-of-one-href | `ConsoleTabs(ariaLabel: "Project", tab: jobs, otherTabs: [jobs])` | the kit's refusal naming both places (decisions 93 and 131) |
 | confirm-question-twice | `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask)` | TypedHTML's refusal at the button's or the form's line (TypedHTML decision 51): the `Hx` already asks, so the question is given once, the confirm's (decision 125) |
