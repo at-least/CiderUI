@@ -12,7 +12,6 @@ export interface Stop {
   readonly own: readonly string[];
 }
 
-// a type, not an interface: an argument sent to the page is Json (driver.ts)
 interface Marking {
   readonly selector: string;
   readonly focusedAt: number | null;

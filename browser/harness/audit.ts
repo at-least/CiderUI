@@ -54,7 +54,6 @@ export async function audit(page: Page, rules: string[], within?: string): Promi
   };
 }
 
-// a type, not an interface: an argument sent to the page is Json (driver.ts)
 interface Texts {
   readonly answered: string[];
   readonly markup: string;
@@ -90,8 +89,11 @@ function textsBeside({ answered, markup, within }: Texts): { held: number; leftO
 
 // axe cuts what is opened at each element round it of overflow: hidden, a card or the root, where the browser's top layer
 // is cut by nothing: of the global nav's opened menu it read one link, and of a card's opened dialog none. And it asks
-// that a ground hold its text's whole content box, which stands out of a line lower than the face
-const readable = ":has(:popover-open){overflow:visible!important}*{line-height:normal!important}";
+// that a ground hold its text's whole content box, which stands out of a line lower than the face. An <svg> that draws
+// nothing (a chart's with no bar) is to axe a ground it cannot see through, over the words behind it; a ground of its own,
+// which no part gives one, would go unread
+const readable =
+  ":has(:popover-open){overflow:visible!important}*{line-height:normal!important}svg:empty{visibility:hidden!important}";
 
 // axe answers nothing for a text of marks alone ("—", "↩") and leaves a faint one of one character undecided, so each is
 // read as two letters in its place, drawn in its color

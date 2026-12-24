@@ -1,4 +1,4 @@
-import type { Example } from "../harness/parts.ts";
+import { type LetOff, type LetOffList, letOffVerdict } from "../harness/letoff.ts";
 
 export const outline = ["outline-style", "outline-color", "outline-width", "outline-offset"] as const;
 
@@ -65,25 +65,38 @@ export function contrast(a: RGB, b: RGB): number {
 // WCAG 2.2's 1.4.11 asks 3:1 of what shows a control's state against what is beside it
 export const focusContrast = 3;
 
-// the ring on a tinted banner on a dark card is under 3:1 (2.74:1 on the warning's tint, 2.94:1 on the success's): the
-// accent is one color in both schemes, and no fitting of it is decided. Each entry fails once its ring stands 3:1, so
-// the list holds only what is short.
-export const shortOnADarkCardsBanner: readonly string[] = [
-  "console-banner/banner on card dark: a.cui-console-link",
-  "console-banner/banner on card dark: a.cui-console-button[data-size=sm]",
-  "console-banner/colors on card dark: a.cui-console-link",
-];
-
-type Named = Pick<Example, "part" | "id">;
-
-// two parts' examples may have one id (console-banner's colors and console-status's)
-export function exampleOn(example: Named, surface: string): string {
-  return `${example.part}/${example.id} on ${surface}`;
+interface ShortOutline extends LetOff {
+  // the name of one of parts.ts's surfaces
+  readonly surface: string;
 }
 
-export function letOffExamples<E extends Named>(letOff: readonly string[], examples: readonly E[]): E[] {
-  return examples.filter((example) => letOff.some((known) => known.startsWith(exampleOn(example, ""))));
-}
+const accentOnATint =
+  "under 3:1 on a banner's tint (2.74:1 the warning's, 2.94:1 the success's): the accent is one color in both schemes, and no fitting of it is decided";
+
+export const shortOnADarkCardsBanner: LetOffList<ShortOutline> = {
+  place: "browser/rules/verdict.ts's shortOnADarkCardsBanner",
+  said: ({ surface, target }) => `${target} on ${surface}`,
+  entries: [
+    {
+      example: "console-banner/banner",
+      surface: "card dark",
+      target: "a.cui-console-link",
+      reason: accentOnATint,
+    },
+    {
+      example: "console-banner/banner",
+      surface: "card dark",
+      target: "a.cui-console-button[data-size=sm]",
+      reason: accentOnATint,
+    },
+    {
+      example: "console-banner/colors",
+      surface: "card dark",
+      target: "a.cui-console-link",
+      reason: accentOnATint,
+    },
+  ],
+};
 
 export interface Painted {
   readonly ground: RGB;
@@ -92,8 +105,9 @@ export interface Painted {
 }
 
 export interface OutlineRead {
-  // exampleOn's
+  // letoff.ts's exampleName
   readonly example: string;
+  readonly surface: string;
   // passes.ts's passName
   readonly pass: string;
   readonly stop: string;
@@ -102,34 +116,48 @@ export interface OutlineRead {
   readonly painted: Painted | undefined;
 }
 
+interface OutlineFault {
+  readonly read: OutlineRead;
+  // a line drawn, under focusContrast, which alone an entry lets off
+  readonly isShort: boolean;
+  readonly line: string;
+}
+
 const rgb = (color: RGB): string => `rgb(${color.join(", ")})`;
 
-export function outlineVerdict(read: OutlineRead, letOff: readonly string[]): { failures: string[]; letOffAs: string } {
-  const where = `${read.example} at ${read.pass}`;
-  if (read.style === "none" || read.lineWidth === "0px" || read.painted === undefined) {
-    return {
-      failures: [
-        `${where}: ${read.stop} focused draws outline ${read.style} ${read.lineWidth}, want a line of some width`,
-      ],
-      letOffAs: "",
-    };
-  }
+function outlineFaults(read: OutlineRead): OutlineFault[] {
+  const focused = `${read.example} on ${read.surface} at ${read.pass}: ${read.stop} focused draws`;
   const p = read.painted;
+  if (read.style === "none" || read.lineWidth === "0px" || p === undefined) {
+    const line = `${focused} outline ${read.style} ${read.lineWidth}, want a line of some width`;
+    return [{ read, isShort: false, line }];
+  }
   const ratio = contrast(p.outline, p.ground);
-  const known = `${read.example}: ${read.stop}`;
-  const failures: string[] = [];
-  let letOffAs = "";
-  if (ratio < focusContrast && letOff.includes(known)) {
-    letOffAs = known;
-  } else if (ratio < focusContrast) {
-    failures.push(
-      `${where}: ${read.stop} focused draws its outline ${rgb(p.outline)} on ${rgb(p.ground)}, ${ratio.toFixed(2)}:1, want at least ${String(focusContrast)}:1`,
-    );
+  const faults: OutlineFault[] = [];
+  if (ratio < focusContrast) {
+    faults.push({
+      read,
+      isShort: true,
+      line: `${focused} its outline ${rgb(p.outline)} on ${rgb(p.ground)}, ${ratio.toFixed(2)}:1, want at least ${String(focusContrast)}:1`,
+    });
   }
   if (rgb(p.outline) === rgb(p.fill)) {
-    failures.push(
-      `${where}: ${read.stop} focused draws its outline in its own fill, ${rgb(p.fill)}, want another color`,
-    );
+    const line = `${focused} its outline in its own fill, ${rgb(p.fill)}, want another color`;
+    faults.push({ read, isShort: false, line });
   }
-  return { failures, letOffAs };
+  return faults;
+}
+
+export function outlineVerdict(
+  example: string,
+  reads: readonly OutlineRead[],
+  letOff: LetOffList<ShortOutline> = shortOnADarkCardsBanner,
+): string[] {
+  return letOffVerdict(
+    example,
+    reads.flatMap(outlineFaults),
+    letOff,
+    ({ surface, target }, { isShort, read }) => isShort && surface === read.surface && target === read.stop,
+    ({ line }) => line,
+  );
 }

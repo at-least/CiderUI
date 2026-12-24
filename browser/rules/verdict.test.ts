@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readExamples } from "../harness/parts.ts";
 import {
   contrast,
-  exampleOn,
   focusVerdict,
   idleExceptions,
   insideAt,
-  letOffExamples,
   noRing,
   type OutlineRead,
   outlineVerdict,
@@ -15,7 +12,6 @@ import {
   type RGB,
   type Ring,
   ringInside,
-  shortOnADarkCardsBanner,
   type TabStop,
 } from "./verdict.ts";
 
@@ -95,8 +91,9 @@ const accent: RGB = [0, 113, 227];
 // a warning banner's tint on a dark card: the accent on it is 2.70:1
 const tint: RGB = [60, 50, 20];
 
-const read = (example: string, at: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
-  example,
+const read = (at: string, surface: string, style: string, lineWidth: string, painted?: Painted): OutlineRead => ({
+  example: "a/b",
+  surface,
   pass: "1200px as the page comes",
   stop: at,
   style,
@@ -104,101 +101,57 @@ const read = (example: string, at: string, style: string, lineWidth: string, pai
   painted,
 });
 
+const link = "a.cui-console-link";
+const short = read(link, "card dark", "solid", "2px", { ground: tint, outline: accent, fill: black });
+const shortLine = `a/b on card dark at 1200px as the page comes: ${link} focused draws its outline rgb(0, 113, 227) on rgb(60, 50, 20), 2.70:1, want at least 3:1`;
+
 test("a focused outline of no line fails", () => {
   const painted = { ground: white, outline: accent, fill: white };
   for (const [name, one, drawn] of [
-    ["no style", read("a on page", "a.cui-console-link", "none", "2px", painted), "none 2px"],
-    ["no width", read("a on page", "a.cui-console-link", "solid", "0px", painted), "solid 0px"],
-    ["nothing painted", read("a on page", "a.cui-console-link", "solid", "2px"), "solid 2px"],
+    ["no style", read(link, "page", "none", "2px", painted), "none 2px"],
+    ["no width", read(link, "page", "solid", "0px", painted), "solid 0px"],
+    ["nothing painted", read(link, "page", "solid", "2px"), "solid 2px"],
   ] as const) {
     assert.deepEqual(
-      outlineVerdict(one, []),
-      {
-        failures: [
-          `a on page at 1200px as the page comes: a.cui-console-link focused draws outline ${drawn}, want a line of some width`,
-        ],
-        letOffAs: "",
-      },
+      outlineVerdict("a/b", [one]),
+      [`a/b on page at 1200px as the page comes: ${link} focused draws outline ${drawn}, want a line of some width`],
       name,
     );
   }
 });
 
 test("a focused outline under 3:1 on its ground fails, one at 3:1 or more passes", () => {
+  assert.deepEqual(outlineVerdict("a/b", [short]), [shortLine]);
   assert.deepEqual(
-    outlineVerdict(
-      read("a on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
-      [],
-    ),
-    {
-      failures: [
-        "a on card dark at 1200px as the page comes: a.cui-console-link focused draws its outline rgb(0, 113, 227) on rgb(60, 50, 20), 2.70:1, want at least 3:1",
-      ],
-      letOffAs: "",
-    },
-  );
-  assert.deepEqual(
-    outlineVerdict(
-      read("a on page", "a.cui-console-link", "solid", "2px", { ground: white, outline: accent, fill: white }),
-      [],
-    ),
-    { failures: [], letOffAs: "" },
+    outlineVerdict("a/b", [read(link, "page", "solid", "2px", { ground: white, outline: accent, fill: white })]),
+    [],
   );
 });
 
-test("a stop the list lets off is let off only while its outline is under 3:1", () => {
-  const letOff = ["banner on card dark: a.cui-console-link"];
-  assert.deepEqual(
-    outlineVerdict(
-      read("banner on card dark", "a.cui-console-link", "solid", "2px", { ground: tint, outline: accent, fill: black }),
-      letOff,
-    ),
-    { failures: [], letOffAs: "banner on card dark: a.cui-console-link" },
-    "under 3:1",
-  );
-  assert.deepEqual(
-    outlineVerdict(
-      read("banner on card dark", "a.cui-console-link", "solid", "2px", {
-        ground: white,
-        outline: accent,
-        fill: black,
-      }),
-      letOff,
-    ),
-    { failures: [], letOffAs: "" },
-    "at 3:1 or more",
-  );
-});
-
-test("a let-off outline is its own part's example's, not that of another part's example of one id", () => {
-  const banner = { part: "console-banner", id: "colors" };
-  const status = { part: "console-status", id: "colors" };
-  const letOff = [`${exampleOn(banner, "card dark")}: a.cui-console-link`];
-  assert.deepEqual(letOffExamples(letOff, [banner, status]), [banner]);
-  const painted = { ground: tint, outline: accent, fill: black };
-  const short = (example: string): OutlineRead => read(example, "a.cui-console-link", "solid", "2px", painted);
-  assert.deepEqual(outlineVerdict(short(exampleOn(banner, "card dark")), letOff).failures, []);
-  assert.equal(outlineVerdict(short(exampleOn(status, "card dark")), letOff).failures.length, 1);
-});
-
-test("every outline listed as short names an example the console has", () => {
-  const examples = readExamples();
-  for (const known of shortOnADarkCardsBanner) {
-    assert.equal(letOffExamples([known], examples).length, 1, known);
-  }
+test("an outline listed as short is let off on its surface alone, and its entry is refused once it stands 3:1", () => {
+  const letOff = {
+    place: "some.ts's list",
+    said: (): string => "<entry>",
+    entries: [{ example: "a/b", surface: "card dark", target: link, reason: "why" }],
+  };
+  const idle =
+    "<entry> of a/b is let off and no such fault is read: take its entry out of some.ts's list, or correct it where it names another";
+  assert.deepEqual(outlineVerdict("a/b", [short], letOff), []);
+  assert.deepEqual(outlineVerdict("a/b", [{ ...short, surface: "page dark" }], letOff), [
+    shortLine.replace("card dark", "page dark"),
+    idle,
+  ]);
+  assert.deepEqual(outlineVerdict("a/b", [{ ...short, painted: undefined }], letOff).at(-1), idle);
+  assert.deepEqual(outlineVerdict("a/c", [{ ...short, example: "a/c" }], letOff), [shortLine.replace("a/b", "a/c")]);
 });
 
 test("a focused outline in its own fill fails", () => {
   assert.deepEqual(
-    outlineVerdict(
-      read("a on page", "a.cui-console-button", "solid", "2px", { ground: white, outline: black, fill: black }),
-      [],
-    ),
-    {
-      failures: [
-        "a on page at 1200px as the page comes: a.cui-console-button focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
-      ],
-      letOffAs: "",
-    },
+    outlineVerdict("a/b", [
+      read("a.cui-console-button", "page", "solid", "2px", { ground: white, outline: black, fill: black }),
+    ]),
+    [
+      "a/b on page at 1200px as the page comes: a.cui-console-button focused draws its outline in its own fill, rgb(0, 0, 0), want another color",
+    ],
   );
 });

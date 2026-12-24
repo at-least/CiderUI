@@ -11,8 +11,7 @@ const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 const chromiumAlone = "the rules a DOM answers: one engine reads every example once";
 
 // no kit sheet and everything opened: axe passes over what is hidden, and the kit hides a control until it is opened or
-// at a width (the global nav's close button); a popover shown as manual closes no other; a details' name dropped, so
-// its group opens whole
+// at a width (the global nav's close button)
 async function found(browser: Browser, markup: string): Promise<string[]> {
   const context = await browser.newContext();
   try {

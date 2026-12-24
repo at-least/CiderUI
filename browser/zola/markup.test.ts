@@ -25,6 +25,7 @@ test("each rule refuses its planted break, naming the element", () => {
       `<input aria-autocomplete="on">`,
       `<input aria-autocomplete="on">: aria-autocomplete="on" is none of both, inline, list, none`,
     ],
+    [`<li aria-grabbed="yes"></li>`, `<li aria-grabbed="yes">: aria-grabbed="yes" is none of false, true, undefined`],
     [`<div aria-multiline="1"></div>`, `<div aria-multiline="1">: aria-multiline="1" is none of false, true`],
     [
       `<ul aria-orientation="up"></ul>`,

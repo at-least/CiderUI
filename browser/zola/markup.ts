@@ -47,6 +47,7 @@ const ariaValues: Readonly<Record<string, readonly string[]>> = {
   "aria-current": ["date", "false", "location", "page", "step", "time", "true"],
   "aria-disabled": ["false", "true"],
   "aria-expanded": ["false", "true"],
+  "aria-grabbed": ["false", "true", "undefined"],
   "aria-haspopup": ["dialog", "false", "grid", "listbox", "menu", "tree", "true"],
   "aria-hidden": ["false", "true"],
   "aria-invalid": ["false", "grammar", "spelling", "true"],

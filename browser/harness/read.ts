@@ -5,7 +5,6 @@
 // - a content of attr(<name>) is the attribute's value as CSS writes a string, which Firefox draws and reports unresolved;
 // - a user-select of auto is its nearest ancestor's not auto, inherited as Chromium and WebKit compute it, where Firefox
 //   reports auto (and selects as they do).
-// a type, not an interface: an interface is no Json (driver.ts), having no index signature
 interface ReadArgs {
   readonly selector: string;
   readonly pseudo: string | null;
@@ -134,7 +133,6 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
   return Object.fromEntries(props.map((prop) => [prop, read(prop)]));
 }
 
-// a type, not an interface: an interface is no Json (driver.ts), having no index signature
 interface ComputeArgs {
   readonly selector: string;
   readonly tokens: readonly { readonly prop: string; readonly value: string; readonly source: string }[];

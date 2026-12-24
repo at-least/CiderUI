@@ -31,14 +31,6 @@ export const undecidable: LetOffList<Undecidable> = {
   said: ({ rule, undecided, target }) => `${rule} (undecided: ${undecided}) ${target}`,
   entries: [
     {
-      example: "console-chart/empty",
-      rule: "color-contrast",
-      target: "p",
-      undecided: "bgOverlap",
-      reason:
-        "the chart's drawing, which has no bar in it here, lies over the words; console-chart.look.ts holds their color",
-    },
-    {
       example: "text-field/error",
       rule: "color-contrast",
       target: "#recipient",
