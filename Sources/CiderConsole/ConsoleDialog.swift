@@ -14,15 +14,16 @@ public struct ConsoleDialog: FlowPart {
     let site = CallSite(fileID: fileID, line: line)
     let id = id.named("ConsoleDialog id", at: site)
     var refused: [KitRefusal] = []
-    // TypedHTML's refusal of an empty Words cannot name the confirm dialog, whose title the kit's script writes, so the
+    // TypedHTML's refusal of blank Words cannot name the confirm dialog, whose title the kit's script writes, so the
     // kit's stands alone
-    if title == "" {
+    let isBlank = title.isBlank
+    if isBlank {
       site.refuse(
-        "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)",
+        "ConsoleDialog title is blank: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)",
         into: &refused)
     }
     content = Self.content(
-      id: id, title: title == "" ? nil : title.named("ConsoleDialog title", at: site),
+      id: id, title: isBlank ? nil : title.named("ConsoleDialog title", at: site),
       refused: refused, children: children, action: action, otherActions: otherActions,
       class: `class`, hx: hx, dataset: [], site: site)
   }

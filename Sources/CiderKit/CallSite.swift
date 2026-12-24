@@ -15,13 +15,13 @@ package struct CallSite: Sendable {
     refused.append(KitRefusal(message, fileID: fileID, line: line))
   }
 
-  /// Decision 131: nil where the URL is empty, so the part writes no link to the page it is on; another is named for its
-  /// parameter (decision 94).
+  /// Decision 131: nil where the URL is blank, so the part writes no link to the page it is on, which a browser makes
+  /// of `" "` as of `""`; another is named for its parameter (decision 94).
   package func linkTarget(
     _ url: URLValue, named parameter: StaticString, refusing refused: inout [KitRefusal]
   ) -> URLValue? {
-    guard url == "" else { return url.named(parameter, at: self) }
-    refuse("\(parameter) is empty: give the URL it links to", into: &refused)
+    guard url.isBlank else { return url.named(parameter, at: self) }
+    refuse("\(parameter) is blank: give the URL it links to", into: &refused)
     return nil
   }
 
@@ -46,6 +46,10 @@ package struct CallSite: Sendable {
 // where TypedHTML refuses it.
 
 extension Words {
+  /// Whether TypedHTML refuses the text as empty or whitespace, asked by the one public way to its rule, as its own
+  /// `isBlank` is not public (decision 92). A blank text holds no character that rendering escapes.
+  package var isBlank: Bool { Words(render().html) == nil }
+
   package func named(_ parameter: StaticString, at site: CallSite) -> Words {
     named(parameter.description, fileID: site.fileID, line: site.line)
   }

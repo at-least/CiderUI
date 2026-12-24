@@ -12,6 +12,12 @@ func written(_ node: some Node) -> Written {
   return Written(checked: node.check(), rendered: rendered.refusals, html: rendered.html)
 }
 
+/// Each links to the page itself, as a browser takes spaces and control characters off an address's ends.
+let blankAddresses: [URLValue] = ["", " ", "\n", "\t", "\u{1}"]
+
+/// Each names nothing: TypedHTML's rule on `Words` takes whitespace and what a browser draws nothing of (decision 94).
+let blankWords: [Words] = ["", " ", "\u{200B}"]
+
 extension Refusal {
   /// TypedHTML decision 61: the rule is read in `description`, what a server logs, and the value it refused apart,
   /// nil where it names none.

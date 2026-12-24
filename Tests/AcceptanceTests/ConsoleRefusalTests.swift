@@ -219,17 +219,18 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(got.html == "")
 }
 
-@Test func aDialogOfAnEmptyTitleIsRefusedNamingTheScriptsSpelling() {
+@Test(arguments: blankWords)
+func aDialogOfABlankTitleIsRefusedNamingTheScriptsSpelling(title: Words) {
   let line = #line + 1
   let part = ConsoleDialog(
-    id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit()))
+    id: "d", title: title, action: ConsoleButton(label: "OK", action: .submit()))
   let got = written(part)
   #expect(
     got.checked.contains {
       $0.isAt(
         #fileID, line,
         rule:
-          "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
+          "ConsoleDialog title is blank: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.checked)")
   #expect(
@@ -237,28 +238,13 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
       $0.isAt(
         #fileID, line,
         rule:
-          "ConsoleDialog title is empty: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
+          "ConsoleDialog title is blank: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
 
-@Test func aDialogOfABlankTitleIsRefusedNamingItsParameter() {
-  let line = #line + 1
-  let part = ConsoleDialog(
-    id: "d", title: " ", action: ConsoleButton(label: "OK", action: .submit()))
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(#fileID, line, rule: "ConsoleDialog title: Words are empty or whitespace", value: " ")
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "ConsoleDialog title: Words are empty or whitespace", value: " ")
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
+  #expect(got.rendered.count == 1, "TypedHTML's refusal of blank Words beside it: \(got.rendered)")
 @Test func aConfirmOfEmptyWordsIsRefusedNamingItsParameter() {
   let line = #line + 1
   let part = owner(of: ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: " "))
@@ -314,17 +300,18 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(!got.html.isEmpty)
 }
 
-@Test func aBackOfNoHrefIsRefused() {
+@Test(arguments: blankAddresses)
+func aBackOfNoHrefIsRefused(href: URLValue) {
   let line = #line + 1
-  let part = owner(of: ConsoleContent.Back(label: "Jobs", href: ""))
+  let part = owner(of: ConsoleContent.Back(label: "Jobs", href: href))
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is blank: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "ConsoleContent.Back href is blank: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -402,15 +389,16 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(!got.html.isEmpty)
 }
 
-@Test func aSidebarItemOfNoHrefIsRefused() {
+@Test(arguments: blankAddresses)
+func aSidebarItemOfNoHrefIsRefused(href: URLValue) {
   let line = #line + 1
-  let part = owner(of: ConsoleSidebar.Item(label: "Jobs", href: "", icon: Lucide.bell()))
+  let part = owner(of: ConsoleSidebar.Item(label: "Jobs", href: href, icon: Lucide.bell()))
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is blank") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar.Item href is blank") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -435,15 +423,16 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(!got.html.isEmpty)
 }
 
-@Test func aTabOfNoHrefIsRefused() {
+@Test(arguments: blankAddresses)
+func aTabOfNoHrefIsRefused(href: URLValue) {
   let line = #line + 1
-  let part = owner(of: ConsoleTabs.Tab(label: "Overview", href: ""))
+  let part = owner(of: ConsoleTabs.Tab(label: "Overview", href: href))
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is blank") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleTabs.Tab href is blank") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -623,12 +612,13 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(!got.html.isEmpty)
 }
 
-@Test func aCheckboxOfAnEmptyLabelIsRefusedNamingAriaLabel() {
+@Test(arguments: blankWords)
+func aCheckboxOfABlankLabelIsRefusedNamingAriaLabel(label: Words) {
   let line = #line + 1
-  let part = ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))
+  let part = ConsoleCheckbox(label: label, name: "issue", aria: ARIA(label: "Select SIGABRT"))
   let got = written(part)
   let rule =
-    "ConsoleCheckbox label is empty: a box whose words stand elsewhere, as in a table's selecting column, is ConsoleCheckbox(ariaLabel:name:)"
+    "ConsoleCheckbox label is blank: a box whose words stand elsewhere, as in a table's selecting column, is ConsoleCheckbox(ariaLabel:name:)"
   for refusals in [got.checked, got.rendered] {
     #expect(refusals.count == 1, "\(refusals)")
     #expect(refusals.first?.isAt(#fileID, line, rule: rule) == true, "\(refusals)")
@@ -637,11 +627,11 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
 }
 
 /// The refusal that names the fix is read first, and is the one a server logs.
-@Test func aCheckboxOfAnEmptyLabelAndNoNameIsRefusedNamingAriaLabelFirst() {
+@Test func aCheckboxOfABlankLabelAndNoNameIsRefusedNamingAriaLabelFirst() {
   let line = #line + 1
-  let part = ConsoleCheckbox(label: "", name: "issue")
+  let part = ConsoleCheckbox(label: " ", name: "issue")
   let got = written(part)
-  let rule = "ConsoleCheckbox label is empty: a box whose words stand elsewhere"
+  let rule = "ConsoleCheckbox label is blank: a box whose words stand elsewhere"
   #expect(got.checked.first?.isAt(#fileID, line, rule: rule) == true, "\(got.checked)")
   #expect(
     got.checked.dropFirst().map(\.rule).allSatisfy {
@@ -651,21 +641,18 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(got.rendered.first?.isAt(#fileID, line, rule: rule) == true, "\(got.rendered)")
 }
 
-@Test func aCheckboxOfBlankWordsIsRefusedNamingTheirParameter() {
+@Test(arguments: ["", " "] as [Words])
+func aCheckboxOfABlankAriaLabelIsRefusedNamingItsParameter(ariaLabel: Words) {
   let line = #line + 1
-  let label = ConsoleCheckbox(label: " ", name: "issue")
-  let ariaLabel = ConsoleCheckbox(ariaLabel: "", name: "issue")
-  for (part, line, parameter, value) in [
-    (label, line, "label", " "), (ariaLabel, line + 1, "ariaLabel", ""),
-  ] {
-    let got = written(part)
-    let rule = "ConsoleCheckbox \(parameter): Words are empty or whitespace"
-    for refusals in [got.checked, got.rendered] {
-      #expect(
-        refusals.contains { $0.isAt(#fileID, line, rule: rule, value: value) }, "\(refusals)")
-    }
-    #expect(!got.html.isEmpty)
+  let part = ConsoleCheckbox(ariaLabel: ariaLabel, name: "issue")
+  let got = written(part)
+  let rule = "ConsoleCheckbox ariaLabel: Words are empty or whitespace"
+  for refusals in [got.checked, got.rendered] {
+    #expect(
+      refusals.contains { $0.isAt(#fileID, line, rule: rule, value: ariaLabel.render().html) },
+      "\(refusals)")
   }
+  #expect(!got.html.isEmpty)
 }
 
 /// Decision 131: the compiler refuses either in a list of flow, but in a target of the Swift 5 language mode an
@@ -872,19 +859,20 @@ func aBlankLiteralOfAnOptionalLineIsRefusedOnceAtTheLineOfWhatTakesItAndWritesIt
   #expect(!got.html.isEmpty)
 }
 
-@Test func aSidebarOfNoHomeIsRefused() {
+@Test(arguments: blankAddresses)
+func aSidebarOfNoHomeIsRefused(home: URLValue) {
   let line = #line + 1
   let sidebar = ConsoleSidebar(
-    wordmark: "Acme", home: "",
+    wordmark: "Acme", home: home,
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
     ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   let part = owner(of: sidebar)
   let got = written(part)
   #expect(
-    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is empty") },
+    got.checked.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is blank") },
     "\(got.checked)")
   #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is empty") },
+    got.rendered.contains { $0.isAt(#fileID, line, rule: "ConsoleSidebar home is blank") },
     "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -952,7 +940,7 @@ private func owner(of page: ConsolePage) -> Document {
   let got = written(owner(of: ConsolePage(lang: "en", content: owner(of: sidebar))))
   let blank = "Words are empty or whitespace"
   let rules = [
-    "ConsoleSidebar wordmark: \(blank)", "ConsoleSidebar home is empty",
+    "ConsoleSidebar wordmark: \(blank)", "ConsoleSidebar home is blank",
     "ConsoleSidebar ariaLabel: \(blank)", "ConsoleSidebar skipLabel: \(blank)",
     "ConsoleSidebar openAriaLabel: \(blank)", "ConsoleSidebar closeAriaLabel: \(blank)",
     "ConsoleSidebar items 1 and 2 have one href",

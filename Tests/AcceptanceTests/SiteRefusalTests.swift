@@ -109,24 +109,25 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aGlobalNavOfNoHomeIsRefused() {
+@Test(arguments: blankAddresses)
+func aGlobalNavOfNoHomeIsRefused(home: URLValue) {
   let line = #line + 1
   let part = GlobalNav(
-    wordmark: "Cider", home: "", link: GlobalNav.Link(label: "Store", action: .link("/store")),
+    wordmark: "Cider", home: home, link: GlobalNav.Link(label: "Store", action: .link("/store")),
     ariaLabel: "Global", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, rule: "GlobalNav home is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "GlobalNav home is blank: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "GlobalNav home is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "GlobalNav home is blank: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
 
-@Test(arguments: [GlobalNav.Action.link(""), .post("")])
+@Test(arguments: blankAddresses.flatMap { [GlobalNav.Action.link($0), .post($0)] })
 func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   let line = #line + 1
   let part = owner(of: GlobalNav.Link(label: "Sign Out", action: action))
@@ -134,12 +135,12 @@ func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, rule: "GlobalNav.Link action's URL is empty: give the URL it links to")
+        #fileID, line, rule: "GlobalNav.Link action's URL is blank: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, rule: "GlobalNav.Link action's URL is empty: give the URL it links to")
+        #fileID, line, rule: "GlobalNav.Link action's URL is blank: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -349,17 +350,18 @@ func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   #expect(!got.html.isEmpty)
 }
 
-@Test func aPillLinkOfAnEmptyURLIsRefused() {
+@Test(arguments: blankAddresses)
+func aPillLinkOfABlankURLIsRefused(href: URLValue) {
   let line = #line + 1
-  let part = PillButton(label: "Buy", action: .link(""))
+  let part = PillButton(label: "Buy", action: .link(href))
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, rule: "PillButton action's URL is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "PillButton action's URL is blank: give the URL it links to")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "PillButton action's URL is empty: give the URL it links to")
+      $0.isAt(#fileID, line, rule: "PillButton action's URL is blank: give the URL it links to")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -390,14 +392,16 @@ private func owner(of page: Page) -> Document {
 
 // Decision 131: a refused part is written as given, but for what would do what its rule refuses.
 
-@Test func aLinkOfAnEmptyURLIsWrittenWithNoHref() {
-  let got = PillButton(label: "Buy", action: .link("")).render().html
+@Test(arguments: blankAddresses)
+func aLinkOfABlankURLIsWrittenWithNoHref(href: URLValue) {
+  let got = PillButton(label: "Buy", action: .link(href)).render().html
   #expect(got == #"<a class="cui-pill-button">Buy</a>"#, "got: \(got)")
 }
 
-@Test func aPostOfAnEmptyURLIsWrittenWithNoForm() {
+@Test(arguments: blankAddresses)
+func aPostOfABlankURLIsWrittenWithNoForm(action: URLValue) {
   let got = GlobalNav(
-    wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Sign Out", action: .post("")),
+    wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Sign Out", action: .post(action)),
     ariaLabel: "Global", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close"
   ).render().html
   #expect(

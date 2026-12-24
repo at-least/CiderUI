@@ -12,8 +12,8 @@ private struct Record: Sendable {
 }
 
 /// Made at run time, so no literal reaches a part.
-private func blankRecord() -> Record {
-  Record(name: " ", slug: "", url: "", lang: "")
+private func blankRecord(url: String) -> Record {
+  Record(name: " ", slug: "", url: url, lang: "")
 }
 
 /// A part written from the record, and the words of each refusal its blank values bring.
@@ -37,7 +37,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
   let id: ID = "\(record.slug)"
   let name: FormName = "\(record.slug)"
   let lang: LanguageTag = "\(record.lang)"
-  let emptyURL = "is empty: give the URL it links to"
+  let blankURL = "is blank: give the URL it links to"
   let emptyID = "ID: an id is one token"
   let site: [BlankPart] = [
     BlankPart(part: Accordion(items: [Accordion.Item(title: words, children: [])]), refused: []),
@@ -51,7 +51,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
         wordmark: words, home: href, link: GlobalNav.Link(label: words, action: .link(href)),
         otherLinks: [GlobalNav.Link(label: words, action: .post(href))], ariaLabel: words,
         skipLabel: words, openAriaLabel: words, closeAriaLabel: words),
-      refused: ["GlobalNav home \(emptyURL)", "GlobalNav.Link action's URL \(emptyURL)"]),
+      refused: ["GlobalNav home \(blankURL)", "GlobalNav.Link action's URL \(blankURL)"]),
     BlankPart(
       part: Message(content: .line([record.name]), id: id),
       refused: ["Message id: \(emptyID)"]),
@@ -69,7 +69,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
       part: PillButton(
         label: words, action: .link(href), id: id,
         scriptData: [PillButton.ScriptData(name: "job", value: record.name)]),
-      refused: ["PillButton action's URL \(emptyURL)", "PillButton id: \(emptyID)"]),
+      refused: ["PillButton action's URL \(blankURL)", "PillButton id: \(emptyID)"]),
     BlankPart(part: Prose(children: [P(children: [record.name])]), refused: []),
     BlankPart(part: Ribbon(children: [record.name]), refused: []),
     BlankPart(
@@ -128,8 +128,8 @@ private func everyPart(of record: Record) -> [BlankPart] {
         sidebar: sidebar, back: ConsoleContent.Back(label: words, href: href), title: words,
         detail: Words(record.name)),
       refused: [
-        "ConsoleSidebar home \(emptyURL)", "ConsoleSidebar.Item href \(emptyURL)",
-        "ConsoleContent.Back href \(emptyURL)",
+        "ConsoleSidebar home \(blankURL)", "ConsoleSidebar.Item href \(blankURL)",
+        "ConsoleContent.Back href \(blankURL)",
       ]),
     BlankPart(
       part: ConsoleDescriptionList(
@@ -176,13 +176,14 @@ private func everyPart(of record: Record) -> [BlankPart] {
     BlankPart(
       part: ConsoleTabs(
         ariaLabel: words, tab: ConsoleTabs.Tab(label: words, href: href), current: href),
-      refused: ["ConsoleTabs.Tab href \(emptyURL)"]),
+      refused: ["ConsoleTabs.Tab href \(blankURL)"]),
   ]
   return site + console
 }
 
-@Test func everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal() {
-  for blank in everyPart(of: blankRecord()) {
+@Test(arguments: ["", " "])
+func everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal(url: String) {
+  for blank in everyPart(of: blankRecord(url: url)) {
     let got = written(blank.part)
     let name = type(of: blank.part)
     for words in blank.refused {
