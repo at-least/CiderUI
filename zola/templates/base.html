@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="{{ <cui_href href={get_url(path='ciderui-zola.css', cachebust=true)} of="base_url in config.toml" /> }}">
 {%- if config.generate_feeds %}
 {%- for feed in config.feed_filenames %}
-<link rel="alternate" type="{% if feed == 'rss.xml' %}application/rss+xml{% else %}application/atom+xml{% endif %}" title="{{ config.title }}" href="{{ <cui_href href={get_url(path=feed)} of="base_url in config.toml" /> }}">
+<link rel="alternate" type="{% if feed == 'atom.xml' %}application/atom+xml{% elif feed == 'rss.xml' %}application/rss+xml{% else %}{{ throw(message="ciderui-zola: feed_filenames in config.toml holds " ~ feed | json_encode ~ ", whose type the theme does not know: write atom.xml or rss.xml") }}{% endif %}" title="{{ config.title }}" href="{{ <cui_href href={get_url(path=feed)} of="base_url in config.toml" /> }}">
 {%- endfor %}
 {%- endif %}
 {% block head %}{% endblock head -%}

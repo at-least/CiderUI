@@ -152,6 +152,16 @@ test("a site's head block follows the feeds, and an empty description writes no 
   }
 });
 
+test("a feed of a name whose type the theme does not know is refused, naming the two it knows", async () => {
+  const build = await buildSite(scratch, {
+    "config.toml": `generate_feeds = true\nfeed_filenames = ["atom.xml", "feed.json"]\n${read("zola/test/site/config.toml")}`,
+    "templates/feed.json": "{}\n",
+  });
+  assert.ok(!build.ok, "zola build succeeded");
+  const want = `ERROR Reason: error: ciderui-zola: feed_filenames in config.toml holds "feed.json", whose type the theme does not know: write atom.xml or rss.xml\n`;
+  assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
+});
+
 // Zola gives a page's template no section
 test("a page with no description takes the site's", async () => {
   const raw = read("zola/test/site/content/writing.md");
