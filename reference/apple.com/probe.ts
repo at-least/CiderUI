@@ -11,134 +11,15 @@ import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { ident, isObject, readsIn, writeRecord } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
 import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
 
-const scrolledTo = `async (y) => {
-  if (window.scrollY === y) return;
-  window.scrollTo(0, y);
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
-}`;
+type InPage = keyof ReturnType<typeof inPage>;
 
-const place = `async (probe) => {
-  await (${scrolledTo})(probe.scroll ?? 0);
-  if (probe.blur) document.activeElement?.blur();
-  for (const step of probe.set ?? []) {
-    const target = document.querySelector(step.selector);
-    if (!target) return null;
-    switch (step.kind) {
-      case 'attr': target.setAttribute(step.name, step.value); break;
-      case 'noAttr': target.removeAttribute(step.name); break;
-      case 'value': target.value = step.value; break;
-      case 'addClass': target.classList.add(step.value); break;
-      default: throw new Error(\`unknown set kind: \${step.kind}\`);
-    }
-  }
-  // what a blur or a set moves (the page's script checking a field, a
-  // label's transition) settled before it is read
-  if (probe.blur || probe.set) await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
-  const roots = (root) => [root, ...[...root.querySelectorAll('*')].filter(e => e.shadowRoot).flatMap(e => roots(e.shadowRoot))];
-  for (const root of roots(document)) {
-    root.querySelectorAll('[data-cui-probe]').forEach(e => e.removeAttribute('data-cui-probe'));
-    root.querySelectorAll('[data-cui-state]').forEach(e => e.removeAttribute('data-cui-state'));
-  }
-  let scope = document;
-  let el;
-  if (probe.inject) {
-    const host = probe.into ? document.querySelector(probe.into) : document.body;
-    if (!host) return null;
-    const t = document.createElement('template');
-    t.innerHTML = probe.inject.trim();
-    const node = t.content.firstElementChild;
-    node.setAttribute('data-cui-injected', '');
-    host.append(node);
-    scope = node;
-    el = probe.select ? (node.matches(probe.select) ? node : node.querySelector(probe.select)) : node;
-  } else {
-    el = probe.select.split(' >>> ').reduce((root, part) => root && (root === document ? root : root.shadowRoot)?.querySelector(part), document);
-  }
-  if (!el) return null;
-  const on = probe.stateOn ? scope.querySelector(probe.stateOn) ?? document.querySelector(probe.stateOn) : el;
-  if (!on) return null;
-  el.setAttribute('data-cui-probe', '');
-  on.setAttribute('data-cui-state', '');
-  // without the probe's tags, and without query strings (the store's carry
-  // session ids)
-  return el.outerHTML.replace(/ data-cui-[a-z]+=""/g, '').replace(/(href|src|srcset)="([^"?]*)\\?[^"]*"/g, '$1="$2?…"').slice(0, 240);
-}`;
-
-const watchAnimations = `(within) => {
-  const seen = new Set();
-  const t0 = performance.now();
-  window.cuiAnimations = [];
-  const name = (e) => \`\${e.tagName.toLowerCase()}\${e.id ? '#' + e.id : ''}\${[...e.classList].slice(0, 3).map(c => '.' + c).join('')}\`;
-  const look = () => {
-    for (const a of document.getAnimations()) {
-      const target = a.effect?.target;
-      if (seen.has(a) || !target?.closest?.(within)) continue;
-      seen.add(a);
-      const timing = a.effect.getTiming();
-      const frames = a.effect.getKeyframes();
-      const what = a.transitionProperty ?? a.animationName;
-      const prop = Object.keys(frames[0] ?? {}).find(k => !['offset', 'computedOffset', 'easing', 'composite'].includes(k));
-      window.cuiAnimations.push({
-        kind: a.constructor.name, what, on: name(target), duration: timing.duration, delay: Math.round(timing.delay * 100) / 100, direction: timing.direction,
-        // a transition's timing is its effect's, an animation's its keyframes'
-        easing: a.transitionProperty ? timing.easing : frames[0]?.easing,
-        from: prop ? frames[0][prop] : null, to: prop ? frames.at(-1)[prop] : null,
-        seen: Math.round(performance.now() - t0),
-      });
-    }
-  };
-  window.cuiWatch = setInterval(look, 4);
-}`;
-
-// each page function below holds its own copy: a function sent to the page carries no closure
-const walk = `(root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null`;
-
-const read = `(probe) => {
-  const walk = ${walk};
-  const el = walk(document, '[data-cui-probe]');
-  const cs = getComputedStyle(el, probe.pseudo ?? null);
-  const out = { styles: {} };
-  for (const p of probe.props ?? []) out.styles[p] = cs.getPropertyValue(p);
-  for (const v of probe.vars ?? []) out.styles[v] = cs.getPropertyValue(v).trim();
-  for (const p of probe.image ?? []) {
-    const m = cs.getPropertyValue(p).match(/^url\\("data:image\\/svg\\+xml;base64,([A-Za-z0-9+/=]+)"\\)$/);
-    if (!m) throw new Error(\`\${probe.name}: \${p} is not a base64 SVG\`);
-    const svg = new DOMParser().parseFromString(atob(m[1]), 'image/svg+xml').documentElement;
-    const paint = (e, a) => e.closest(\`[\${a}]\`)?.getAttribute(a) ?? null;
-    out.styles[p] = { viewBox: svg.getAttribute('viewBox'), shapes: [...svg.querySelectorAll('circle, ellipse, rect, path, polygon, polyline, line')].map(e => ({ shape: e.tagName, fill: paint(e, 'fill'), stroke: paint(e, 'stroke') })) };
-  }
-  if (probe.keyframes) {
-    out.keyframes = {};
-    for (const name of cs.animationName.split(',').map(n => n.trim()).filter(n => n !== 'none')) {
-      let rule = null;
-      for (const sheet of document.styleSheets) {
-        // a stylesheet from another origin cannot be read: the rule, if it is
-        // there, stays not found, and the run fails
-        let rules;
-        try { rules = sheet.cssRules; } catch { continue; }
-        rule = [...rules].find(r => r.type === CSSRule.KEYFRAMES_RULE && r.name === name) ?? rule;
-      }
-      out.keyframes[name] = rule && [...rule.cssRules].map(k => ({ at: k.keyText, style: k.style.cssText }));
-    }
-  }
-  if (probe.sections) {
-    const [section, attribute, row] = probe.sections;
-    out.sections = [...el.querySelectorAll(section)].map(s => [s.getAttribute(attribute), s.querySelectorAll(row).length]);
-  }
-  if (probe.matches) out.matches = Object.fromEntries(probe.matches.map(s => [s, el.matches(s)]));
-  if (probe.box) {
-    const r = el.getBoundingClientRect();
-    out.box = { width: r.width, height: r.height, ...(probe.position ? { top: r.top, left: r.left } : {}) };
-  }
-  return out;
-}`;
-
-export const pageFunctions = { place, read } as const;
-
-const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`;
+function callText(name: InPage, arg: unknown): string {
+  return `(${inPage.toString()})().${name}(${JSON.stringify(arg ?? null)})`;
+}
 
 // what a click or a tap hits is marked on the element itself: one the page draws anew for it is not known again
 function markClicked(element: Node, by: string): void {
@@ -146,54 +27,13 @@ function markClicked(element: Node, by: string): void {
   Reflect.set(element, "cuiClicked", [...(Array.isArray(before) ? before.map(String) : []), by]);
 }
 
-const elementAt = `(x, y) => {
-  let hit = document.elementFromPoint(x, y);
-  for (let inner; (inner = hit?.shadowRoot?.elementFromPoint(x, y)) && inner !== hit;) hit = inner;
-  return hit;
-}`;
-
-// the probes whose click hit the element read, or one it is inside
-const clickedBy = `() => {
-  const walk = ${walk};
-  const by = [];
-  for (let e = walk(document, '[data-cui-probe]'); e; e = e.parentElement ?? e.getRootNode().host) by.push(...(e.cuiClicked ?? []));
-  return by;
-}`;
-
-const removeInjected = `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`;
-
-const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))`;
-
-const still = `*, *::before, *::after { transition: none !important; }`;
-
-// a document's style does not reach into a shadow root: one too in each root around the element read and the one the state
-// is forced on, as a color passes down from the outer to the inner
-const stillInShadow = `(css) => {
-  const walk = ${walk};
-  const shadows = new Set();
-  for (const tag of ['[data-cui-probe]', '[data-cui-state]']) {
-    for (let root = walk(document, tag).getRootNode(); root !== document; root = root.host.getRootNode()) shadows.add(root);
-  }
-  for (const root of shadows) {
-    const style = document.createElement('style');
-    style.textContent = css;
-    style.setAttribute('data-cui-still', '');
-    root.append(style);
-  }
-}`;
-
-// flushed before the still style goes, or the state's last change starts a transition a later probe reads in flight
-const unstill = `() => {
-  const walk = ${walk};
-  void document.body.offsetHeight;
-  for (let still; (still = walk(document, '[data-cui-still]'));) still.remove();
-}`;
+const still = "*, *::before, *::after { transition: none !important; }";
 
 // stringified in the page so an object keeps its keys' order; sent as a call expression, as Playwright evaluates a
 // function's text as its value, never calling it, and a page's policy may forbid eval
-async function call(frame: Frame, fn: string, arg: unknown): Promise<unknown> {
+async function call(frame: Frame, name: InPage, arg: unknown): Promise<unknown> {
   const text: unknown = await frame.evaluate(
-    `(async () => { const v = await (${fn})(${JSON.stringify(arg ?? null)}); return v === undefined ? undefined : JSON.stringify(v); })()`,
+    `(async () => { const v = await ${callText(name, arg)}; return v === undefined ? undefined : JSON.stringify(v); })()`,
   );
   return typeof text === "string" ? JSON.parse(text) : undefined;
 }
@@ -392,7 +232,7 @@ class Reading {
   }
 
   private async settle(ms: number): Promise<unknown> {
-    return call(this.session.window.mainFrame(), settleFor, ms);
+    return call(this.session.window.mainFrame(), "settle", ms);
   }
 
   async atWidth(width: number): Promise<Record<string, unknown>> {
@@ -407,7 +247,7 @@ class Reading {
       got[probe.name] = await this.probe(frame, probe, width);
       // gone before the next probe's action, which it could take
       if (probe.inject !== undefined) {
-        await call(frame, removeInjected, null);
+        await call(frame, "removeInjected", null);
       }
     }
     return got;
@@ -422,13 +262,13 @@ class Reading {
     }
     const watched = first && probe.animations !== undefined;
     if (watched) {
-      await call(frame, watchAnimations, probe.animations);
+      await call(frame, "watchAnimations", probe.animations);
     }
     await this.perform(frame, probe, action, width);
-    const head = await call(frame, place, given(probe));
+    const head = await call(frame, "place", given(probe));
     if (head === null || head === undefined) {
       if (watched) {
-        await call(frame, animationsWatched, null);
+        await call(frame, "animationsWatched", null);
       }
       this.nulls.push({ width, probe });
       return null;
@@ -442,7 +282,7 @@ class Reading {
 
   // a probe's own click, or an earlier probe's, is what it was written to read after
   private async tellClicked(frame: Frame, probe: Probe, width: number): Promise<void> {
-    const hit = await call(frame, clickedBy, null);
+    const hit = await call(frame, "clickedBy", null);
     const { probes } = this.page;
     for (const { name } of probes.slice(probes.indexOf(probe) + 1)) {
       if (Array.isArray(hit) && hit.includes(name) && probe.afterClickOf !== name) {
@@ -456,7 +296,7 @@ class Reading {
     switch (action.kind) {
       case "hover": {
         // scrolled first, so what it hovers is in the window
-        await call(frame, scrolledTo, probe.scroll ?? 0);
+        await call(frame, "scrolledTo", probe.scroll ?? 0);
         let to: readonly [number, number];
         if (action.at !== undefined) {
           to = action.at(width);
@@ -509,9 +349,7 @@ class Reading {
         // a point: for a layer over the element that takes its click
         if (action.at !== undefined) {
           const [x, y] = action.at(width);
-          const hit = await this.session.window.evaluateHandle<Element | null>(
-            `(${elementAt})(${String(x)}, ${String(y)})`,
-          );
+          const hit = await this.session.window.evaluateHandle<Element | null>(callText("elementAt", [x, y]));
           await hit.asElement()?.evaluate(markClicked, probe.name);
           await mouse.click(x, y);
         } else {
@@ -539,7 +377,7 @@ class Reading {
   }
 
   private async read(frame: Frame, probe: Probe, head: string, width: number, watched: boolean): Promise<unknown> {
-    const values = await call(frame, read, given(probe));
+    const values = await call(frame, "read", given(probe));
     if (!isObject(values)) {
       throw new Error(`${probe.name}: read gave no object`);
     }
@@ -548,7 +386,7 @@ class Reading {
       this.nulls.push({ width, probe, keyframes: rule });
     }
     if (watched) {
-      entry = { ...entry, animations: await call(frame, animationsWatched, null) };
+      entry = { ...entry, animations: await call(frame, "animationsWatched", null) };
     }
     if (probe.states !== undefined && probe.states.length > 0) {
       entry = { ...entry, states: await this.forceStates(frame, probe) };
@@ -569,18 +407,18 @@ class Reading {
         e.setAttribute("data-cui-still", "");
       }
     });
-    await call(frame, stillInShadow, still);
+    await call(frame, "stillInShadow", still);
     const states: Record<string, unknown> = {};
     for (const state of probe.states ?? []) {
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
-      const under = await call(frame, read, given(probe));
+      const under = await call(frame, "read", given(probe));
       if (!isObject(under)) {
         throw new Error(`${probe.name}: read gave no object`);
       }
       states[state] = under["styles"];
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
     }
-    await call(frame, unstill, null);
+    await call(frame, "unstill", null);
     return states;
   }
 }

@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { ident, isObject, readsIn } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
 import {
   type Action,
@@ -15,7 +16,6 @@ import {
   find,
   keyframeNulls,
   lines,
-  pageFunctions,
   specOf,
   strip,
   widthsOf,
@@ -415,10 +415,8 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     widths: [390],
   };
   const handed = new Set(Object.keys(given(every)));
-  for (const [fn, source] of Object.entries(pageFunctions)) {
-    for (const [, key = ""] of source.matchAll(/probe\.(\w+)/g)) {
-      assert.ok(handed.has(key), `${fn} reads probe.${key}, which given() does not hand it`);
-    }
+  for (const [, key = ""] of inPage.toString().matchAll(/probe\.(\w+)/g)) {
+    assert.ok(handed.has(key), `page.ts reads probe.${key}, which given() does not hand it`);
   }
 });
 
