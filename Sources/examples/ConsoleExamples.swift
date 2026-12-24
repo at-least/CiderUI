@@ -147,6 +147,8 @@ let consoleExamples: [Example] = [
         button("Compare", disabled: true), button("Resolve", variant: .filled, disabled: true),
         button("See All", variant: .plain, disabled: true),
         button("Delete", destructive: true, disabled: true),
+        button("Delete Project", variant: .filled, destructive: true, disabled: true),
+        button("Remove", variant: .plain, destructive: true, disabled: true),
       ])
     ]
   },
@@ -280,6 +282,8 @@ let consoleExamples: [Example] = [
           ConsoleCheckbox(label: "Mute this issue", name: "mute"),
           ConsoleCheckbox(label: "Notify me when it comes back", name: "notify", checked: true),
           ConsoleCheckbox(label: "Share with every project", name: "share", disabled: true),
+          ConsoleCheckbox(
+            label: "Keep the reports", name: "keep", checked: true, disabled: true),
         ])
     ]
   },

@@ -214,7 +214,8 @@ test("an indeterminate input sets the property on the first checkbox its selecto
       input.matches(":indeterminate"),
     ),
   );
-  expect(read).toEqual([true, false, false]);
+  expect(read.length, "the example's checkboxes").toBeGreaterThan(1);
+  expect(read).toEqual(read.map((_, place) => place === 0));
   await expect(give(playwrightDriver(page), [{ indeterminate: ".cui-console-checkbox" }], false)).rejects.toThrow(
     "indeterminate is a checkbox's: the selector found another element",
   );

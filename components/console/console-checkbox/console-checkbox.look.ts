@@ -5,6 +5,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 const off = "label:nth-child(1)";
 const on = "label:nth-child(2)";
 const disabled = "label:nth-child(3)";
+const disabledOn = "label:nth-child(4)";
 const box = ".cui-console-checkbox-box";
 
 export const table = look(import.meta.dirname, [
@@ -66,6 +67,23 @@ export const table = look(import.meta.dirname, [
       {
         target: disabled,
         want: kit("a disabled checkbox's label the disabled label", { color: "oklch(0.359 0.012 285.8 / 0.39)" }),
+      },
+      {
+        target: `${disabledOn} ${box}`,
+        want: tb(tokens, { "background-color": "component-Checkbox-variant-effect-disabled-backgroundColor" }),
+      },
+      {
+        target: `${disabledOn} ${box}`,
+        want: kit("checked and disabled, the box of a disabled one and not the brand's blue: its edge is back", {
+          "border-top-color": "oklch(0.359 0.012 285.8 / 0.13)",
+        }),
+      },
+      {
+        target: `${disabledOn} ${box} svg:first-child`,
+        want: kit("checked and disabled, its check still there, in the disabled label", {
+          visibility: "visible",
+          color: "oklch(0.359 0.012 285.8 / 0.39)",
+        }),
       },
       {
         target: `${off} .cui-console-checkbox-input`,

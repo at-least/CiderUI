@@ -275,6 +275,18 @@ export const table = look(import.meta.dirname, [
         }),
       },
       {
+        target: redFilled,
+        want: tb(tokens, {
+          "background-color": "color-role-error-accent-tertiary",
+          color: "color-role-error-label-onAccent-primary",
+        }),
+      },
+      { target: redPlain, want: tb(tokens, { color: "color-role-error-label-disabled" }) },
+      {
+        target: redPlain,
+        want: kit("a plain red button has no fill, disabled too", { "background-color": "rgba(0, 0, 0, 0)" }),
+      },
+      {
         target: gray,
         want: kit("no pointer over a disabled button", {
           cursor: "default",
@@ -306,6 +318,14 @@ export const table = look(import.meta.dirname, [
         target: ".cui-console-button",
         want: kit("a link marked disabled: no pointer, as a disabled button", {
           cursor: "default",
+        }),
+      },
+      {
+        target: ".cui-console-button",
+        state: "hover",
+        want: kit("hovered, a link marked disabled stays as it is", {
+          "background-color": "oklch(0.575 0.012 286 / 0.12)",
+          color: "oklch(0.359 0.012 285.8 / 0.39)",
         }),
       },
     ],

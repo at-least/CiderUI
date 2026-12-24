@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
-import { readParts, root, sets } from "../harness/parts.ts";
+import { readExamples, readParts, root, sets } from "../harness/parts.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
 
@@ -273,6 +273,80 @@ test("no part resets its own block's margin, which a container's spacing sets", 
       marginResets(read(path), name),
       [],
       `${path}: .${name}'s margin above and below is its container's to set: take it out, or write a length in px, rem, em or % that is not zero, or auto, as no other value says itself that it is not zero`,
+    );
+  }
+});
+
+interface OffLook {
+  readonly classes: readonly string[];
+  // each attribute the rule asks for, as [name, value]
+  readonly attributes: readonly (readonly [string, string])[];
+}
+
+// The looks a sheet gives an element that is off, by its data-* values: a rule that names one beside :disabled or an ARIA
+// state, or that gives one a --cui-<part>-…-disabled, which the part's own disabled rule reads
+function offLooks(sheet: string): { readonly rule: string; readonly look: OffLook }[] {
+  return [...sheet.matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, list = "", declarations = ""]) =>
+    selectorsOf(list).flatMap((rule) => {
+      const setsOff = /(?:^|;)\s*--cui-[\w-]+-disabled\s*:/.test(declarations);
+      const isOff = rule.includes(":disabled") || rule.includes("[aria-");
+      if (!rule.includes("[data-") || !(setsOff || isOff)) {
+        return [];
+      }
+      const parsed = /^((?:\.cui-[\w-]+)+)((?:\[[\w-]+=[^\]]+\]|:disabled)+)$/.exec(rule);
+      if (parsed === null) {
+        throw new Error(`${rule}: a form of an off element's rule that offLooks does not read: read it there`);
+      }
+      const [, classes = "", states = ""] = parsed;
+      const attributes = [...states.matchAll(/\[([\w-]+)=["']?([^"'\]]+)["']?\]/g)].map(
+        ([, name = "", value = ""]) => [name, value] as const,
+      );
+      return [{ rule, look: { classes: classes.split(".").filter((name) => name !== ""), attributes } }];
+    }),
+  );
+}
+
+// whether an element of the markup that is off, by HTML's disabled or an ARIA state the rule asks for, has the look
+function isDrawnOff(markup: string, { classes, attributes }: OffLook): boolean {
+  return [...markup.matchAll(/<[a-z][^>]*>/g)].some(([tag]) => {
+    const words = (/\sclass="([^"]*)"/.exec(tag)?.[1] ?? "").split(" ");
+    const asks = attributes.some(([name]) => name.startsWith("aria-"));
+    return (
+      (asks || /\sdisabled[\s>]/.test(tag) || tag.includes(' aria-disabled="true"')) &&
+      classes.every((name) => words.includes(name)) &&
+      attributes.every(([name, value]) => tag.includes(` ${name}="${value}"`))
+    );
+  });
+}
+
+test("a data-* value whose look is off by a rule of its own is found where no example is off with it", () => {
+  const sheet = `.cui-a[data-color=error]{--cui-a-label-disabled:red}.cui-a[data-color=info]{--cui-a-label:red}@media (width > 1px){.cui-b[data-size=sm][aria-current=page]{color:red}}`;
+  const looks = offLooks(sheet);
+  assert.deepEqual(
+    looks.map(({ rule }) => rule),
+    [".cui-a[data-color=error]", ".cui-b[data-size=sm][aria-current=page]"],
+  );
+  const drawn = (markup: string): boolean[] => looks.map(({ look }) => isDrawnOff(markup, look));
+  assert.deepEqual(drawn(`<a class="cui-a" data-color="error"><b class="cui-b" data-size="sm">`), [false, false]);
+  assert.deepEqual(drawn(`<a class="cui-a"><i disabled class="cui-a">`), [false, false]);
+  assert.deepEqual(
+    drawn(`<a disabled class="x cui-a" data-color="error"><b aria-current="page" class="cui-b" data-size="sm">`),
+    [true, true],
+  );
+  assert.throws(() => offLooks(".cui-a[data-size=sm]:not(:disabled){color:red}"), /that offLooks does not read/);
+});
+
+test("each data-* value that a rule draws otherwise off stands off in an example", () => {
+  for (const set of sets) {
+    const markup = readExamples()
+      .filter((example) => example.set === set)
+      .map((example) => example.markup)
+      .join("");
+    const undrawn = offLooks(read(`dist/${set}.css`)).filter(({ look }) => !isDrawnOff(markup, look));
+    assert.deepEqual(
+      undrawn.map(({ rule }) => rule),
+      [],
+      `dist/${set}.css draws these otherwise where they are off, and no example is: add one to Sources/examples, and its look case`,
     );
   }
 });
