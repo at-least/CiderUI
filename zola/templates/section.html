@@ -5,7 +5,7 @@
 {%- if section.title %}{{ <cui_needs text={section.title} message={section.relative_path ~ ` needs a title in its front matter, or title = "" for none`} /> }}
 <header class="cz-header">
 <h1 class="cz-title">{{ section.title }}</h1>
-{%- if section.description %}<p class="cz-description">{{ section.description }}</p>{% endif %}
+{%- if <cui_given text={section.description} /> %}<p class="cz-description">{{ section.description }}</p>{% endif %}
 </header>
 {%- endif %}
 {%- if section.content %}

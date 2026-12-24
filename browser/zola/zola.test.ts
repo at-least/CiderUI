@@ -392,6 +392,41 @@ test("the home page's title, a section's heading and the copyright's link are no
   }
 });
 
+test("an optional text of blanks alone is written as one that is not given: nothing", async () => {
+  const raw = read("zola/test/site/config.toml");
+  const own = `description = "The pages ciderui-zola's checks build."`;
+  assert.ok(raw.includes(own), `zola/test/site/config.toml has no line ${own}`);
+  const row = (blank: string): string =>
+    `{{ <cui_list_row title="Row" href="/x/" detail="${blank}" aside="${blank}" /> }}`;
+  for (const blank of ["", " ", "\u3000\u200B"]) {
+    const files = {
+      "content/_index.md": `+++\ntitle = "Home"\ndescription = "${blank}"\n+++\n`,
+      "content/news/_index.md": `+++\ntitle = "News"\ndescription = "${blank}"\n+++\n`,
+      "content/news/blank.md": `+++\ntitle = "Blank"\ndescription = "${blank}"\n+++\n\n{% <cui_list> %}${row(blank)}{% </cui_list> %}\n`,
+    };
+    const inheriting = await built(files);
+    const none = await built({ ...files, "config.toml": raw.replace(own, `description = "${blank}"`) });
+    for (const path of ["index.html", "news/index.html", "news/blank/index.html"]) {
+      const given = `${path}, its description ${JSON.stringify(blank)}`;
+      assert.equal(
+        description.exec(inheriting.get(path) ?? "")?.[0],
+        `<meta name="description" content="The pages ciderui-zola&#39;s checks build.">`,
+        `${given}: the site's stands in`,
+      );
+      const html = none.get(path) ?? "";
+      assert.match(html, /<h1 class="cz-title">/, path);
+      assert.doesNotMatch(html, /<meta name="description"|class="cz-description"/, `${given}, and the site's`);
+    }
+    const page = none.get("news/blank/index.html") ?? "";
+    assert.ok(
+      page.includes(`<li class="cui-list-row"><div><a href="/x/" class="cui-list-title">Row</a></div></li>`),
+      page,
+    );
+    const listed = `<li class="cui-list-row"><div><a href="https://check.test/news/blank/" class="cui-list-title">Blank</a></div></li>`;
+    assert.ok((none.get("news/index.html") ?? "").includes(listed), `news/index.html has no ${listed}`);
+  }
+});
+
 const storyTitle = "Story 1: a release with one change worth reading about";
 const storyDescription =
   "What story 1 changed, and why it matters to the people who use it every day, in two lines at most before the rest is cut.";
@@ -526,6 +561,7 @@ const oddRaw = /<b>|gt;"|&&|&'|'x/;
 // it writes another way when it is not given (the footer's line is no link with no href)
 const oddCalls: Readonly<Record<string, string>> = {
   cui_text: `{{ <cui_text text=${odd} /> }}`,
+  cui_given: `{{ <cui_given text=${odd} /> }}`,
   cui_needs: `<p>{{ <cui_needs text="a text" message="a message" /> }}</p>`,
   cui_href: `{{ <cui_href href=${odd} of="a link" /> }}`,
   cui_globalnav: `{{ <cui_globalnav wordmark=${odd} home=${odd} links={[{"label": ${odd}, "href": ${odd}}]} aria_label=${odd} skip_label=${odd} open_aria_label=${odd} close_aria_label=${odd} /> }}`,
@@ -567,7 +603,7 @@ test("a component escapes its values itself: a page's Markdown and a template ge
 });
 
 test("a number is written as its digits, a text escaped once, and markup marked safe as given, in Markdown and a template", async () => {
-  const rows = `{% <cui_list> %}{{ <cui_list_row title={2026} href="/" detail="Q & A" aside="Q &amp; A" /> }}{{ <cui_list_row title={"<i>S</i>" | safe} href="/" /> }}{% </cui_list> %}\n`;
+  const rows = `{% <cui_list> %}{{ <cui_list_row title={2026} href="/" detail="Q & A" aside="Q &amp; A" /> }}{{ <cui_list_row title={0} href="/" /> }}{{ <cui_list_row title={"<i>S</i>" | safe} href="/" /> }}{% </cui_list> %}\n`;
   const found = await built({
     "content/kinds-markdown.md": `+++\ntitle = "Kinds"\n+++\n\n${rows}`,
     "content/kinds/_index.md": `+++\ntitle = "Kinds"\ntemplate = "kinds.html"\n+++\n`,
@@ -576,6 +612,7 @@ test("a number is written as its digits, a text escaped once, and markup marked 
   for (const path of ["kinds-markdown/index.html", "kinds/index.html"]) {
     for (const want of [
       `class="cui-list-title">2026</a>`,
+      `class="cui-list-title">0</a>`,
       `<p class="cui-list-detail">Q &amp; A</p>`,
       `<div class="cui-list-aside">Q &amp;amp; A</div>`,
       `class="cui-list-title"><i>S</i></a>`,

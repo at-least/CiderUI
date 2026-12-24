@@ -4,7 +4,7 @@
 <article class="cz-article">
 <header class="cz-header">
 <h1 class="cz-title">{{ page.title }}</h1>
-{%- if page.description %}<p class="cz-description">{{ page.description }}</p>{% endif %}
+{%- if <cui_given text={page.description} /> %}<p class="cz-description">{{ page.description }}</p>{% endif %}
 {%- if page.date %}{{ <cui_needs text={config.extra.words.date} message="a page's date needs [extra.words] date" /> }}<time class="cz-date" datetime="{{ page.date }}">{{ page.date | date(format=config.extra.words.date) }}</time>{% endif %}
 </header>
 {%- if page.content %}

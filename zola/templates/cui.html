@@ -8,10 +8,19 @@
 {{ text | escape if text is string else text | str | escape }}
 {%- endcomponent cui_text %}
 
+{#- An optional text, written as cui_text writes it, and as nothing where it is
+    not given or of blanks alone, which name nothing: `<cui_given text={x} />` in
+    an `if` says whether it is given. -#}
+{% component cui_given(text) -%}
+{%- if (text or text is number) and text | str is not matching(pat="^[\\s\\p{Default_Ignorable_Code_Point}]*$") -%}
+{{ <cui_text text={text} /> }}
+{%- endif -%}
+{%- endcomponent cui_given %}
+
 {#- Every throw for an empty text is this one, the pages' too. A text of blanks
-    alone is empty: it names nothing. -#}
+    alone is empty, as cui_given has it. -#}
 {% component cui_needs(text, message) -%}
-{%- if not text or text | str is matching(pat="^[\\s\\p{Default_Ignorable_Code_Point}]*$") -%}
+{%- if not <cui_given text={text} /> -%}
 {{ throw(message="ciderui-zola: " ~ message) }}
 {%- endif -%}
 {%- endcomponent cui_needs %}
@@ -110,5 +119,5 @@
 {% component cui_list_row(title, href, detail="", aside="") -%}
 {{- <cui_needs text={title} message="cui_list_row needs a title" /> -}}
 {{- <cui_needs text={href} message="cui_list_row needs an href" /> -}}
-<li class="cui-list-row"><div><a href="{{ <cui_href href={href} of={"cui_list_row " ~ title | json_encode} /> }}" class="cui-list-title">{{ <cui_text text={title} /> }}</a>{% if detail %}<p class="cui-list-detail">{{ <cui_text text={detail} /> }}</p>{% endif %}</div>{% if aside %}<div class="cui-list-aside">{{ <cui_text text={aside} /> }}</div>{% endif %}</li>
+<li class="cui-list-row"><div><a href="{{ <cui_href href={href} of={"cui_list_row " ~ title | json_encode} /> }}" class="cui-list-title">{{ <cui_text text={title} /> }}</a>{% if <cui_given text={detail} /> %}<p class="cui-list-detail">{{ <cui_text text={detail} /> }}</p>{% endif %}</div>{% if <cui_given text={aside} /> %}<div class="cui-list-aside">{{ <cui_text text={aside} /> }}</div>{% endif %}</li>
 {%- endcomponent cui_list_row %}

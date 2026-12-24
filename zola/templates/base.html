@@ -2,7 +2,8 @@
     its scheme, and / for a site that names no host. get_url marks what it gives safe, so each is escaped where it is
     written. -#}
 {%- if config.base_url is not matching(pat="^((?i-u:https?)://[^/?#\\s\\x00-\\x1f\\x7f]|/)[^?#\\s\\x00-\\x1f\\x7f]*$") %}{{ throw(message="ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than " ~ config.base_url | json_encode ~ ": write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character") }}{% endif -%}
-{%- set description = (page.description if page is defined and page.description else (section.description if section is defined and section.description else config.description)) -%}
+{%- set own_description = page.description if page is defined else (section.description if section is defined else "") -%}
+{%- set description = own_description if <cui_given text={own_description} /> else config.description -%}
 <!doctype html>
 <html lang="{{ lang }}">
 <head>
@@ -10,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ <cui_needs text={config.title} message="the page's title needs the site's title (title in config.toml)" /> }}{% block title %}{{ config.title }}{% endblock title %}</title>
 {%- block description %}
-{%- if description %}
+{%- if <cui_given text={description} /> %}
 <meta name="description" content="{{ description }}">
 {%- endif %}
 {%- endblock description %}
