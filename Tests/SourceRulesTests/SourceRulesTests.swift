@@ -60,6 +60,22 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
       "init(label: String?) { if label?.isEmpty == false, let label { Span(children: [label]) } }",
       "1: label?.isEmpty"
     ),
+    (
+      "struct A { init(label: Words) { P(children: [label]) }\ninit(label: String) { if !label.isEmpty { P(children: [label]) } } }",
+      "2: label.isEmpty"
+    ),
+    (
+      "struct A { struct Row { let title: String }\ninit(title: Words, rows: [Row]) { rows.map { row in row.title.isEmpty ? [] : P(children: [row.title]) } } }",
+      "2: row.title.isEmpty"
+    ),
+    (
+      "struct A { func f(label: String) { if let label = Words(label) { P(children: [label]) } }\nfunc g(label: String) { if !label.isEmpty { P(children: [label]) } } }",
+      "2: label.isEmpty"
+    ),
+    (
+      "struct A { let label: String\nvar isShown: P { let words = 1\nif !label.isEmpty { P(children: [label]) } }\nvar other: P { let label = Words(a) } }",
+      "3: label.isEmpty"
+    ),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -88,6 +104,8 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "init(label: String) { log(label.isEmpty); if let label = Words(label) { Span(children: [label]) } }",
     "struct Card { let title: [any Phrasing] }\nstruct Row { let title: String }\nif title.isEmpty { P(children: [title]) }",
     "struct A { let label: Words\n var x: P { P(children: [label]) } }\nstruct B { let label: String\n var y: Bool { label.isEmpty } }",
+    "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { labels.map { label in P(children: [label]) } } }",
+    "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { switch a { case .words(let label): P(children: [label]) } } }",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])

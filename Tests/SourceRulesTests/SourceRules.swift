@@ -23,51 +23,70 @@ func libraryFindings(in source: String, isKitFile: Bool = false) -> [SourceFindi
 
 /// Decision 74: a text of spaces alone is no words, so a part that writes a `String` as words asks `Words(text)` whether
 /// there are any, never whether the text is empty. Judged is a name that the file declares a `String` or a `String?`,
-/// where one declaration of the file's top level asks it and writes it as words: an item of a `children: [label]`, or
-/// `words.append(label)` where the file declares `words: [any Phrasing]` or `[any Flow]`. Passed are a name that may
-/// stand for something else there, which `isEmpty` may be asked of or which may be what is written (the file gives it a
-/// list too, or that declaration a `Words` or, by `let label = `, anything but such a text), and a text written in another
-/// way, in another declaration or under another name than it is asked by, or under one that the file declares nowhere
-/// (`if let text = label, !text.isEmpty`).
+/// where one `func`, `init` or computed property, the innermost, asks it and writes it as words: an item of a
+/// `children: [label]`, or `words.append(label)` where the file declares `words: [any Phrasing]` or `[any Flow]`. Passed
+/// are a name that the file gives a list too, which `isEmpty` may be asked of; a name alone, not `row.label`, that the same
+/// function gives a `Words` or, by `let label = `, anything but such a text; and a text written in another way, in
+/// another function or under another name than it is asked by, or under one that the file declares nowhere
+/// (`if let text = label, !text.isEmpty`). Refused without need is a text asked for another purpose in the function that
+/// writes a `Words` of the same name from a closure's parameter or a pattern (`labels.map { label in … }`).
 private func blankTextFindings(in tokens: [Token]) -> [SourceFinding] {
   let codes = tokens.map { $0.code ?? "" }
   let texts = names(ofType: "String", in: codes[...])
   let lists = names(ofType: "[", in: codes[...])
-  return topLevelDeclarations(in: codes).flatMap { declaration in
-    let written = writtenAsWords(in: declaration, of: codes)
-    let others = lists.union(names(ofType: "Words", in: declaration))
-      .union(namesBound(toOtherThan: texts, in: declaration))
-    return declaration.indices.dropFirst(2)
-      .filter { codes[$0] == "isEmpty" && [".", "?."].contains(codes[$0 - 1]) }
-      .compactMap { place -> SourceFinding? in
-        let text = path(endingBefore: place - 1, in: declaration)
-        guard let name = text.last, texts.contains(name), !others.contains(name),
-          written.contains(text)
-        else { return nil }
-        let asked = text.joined()
-        return SourceFinding(
-          line: tokens[place].line, problem: "\(asked)\(codes[place - 1])isEmpty",
-          fix:
-            "a text of spaces alone would be written as words that no one sees: write `if let words = Words(\(asked))`, after an `if let` of the text where it is a `String?`, and `words` in the element (decision 74)"
-        )
-      }
-  }
+  let functions = functions(in: codes)
+  return codes.indices.dropFirst(2)
+    .filter { codes[$0] == "isEmpty" && [".", "?."].contains(codes[$0 - 1]) }
+    .compactMap { place in
+      let function = codes[functions.first { $0.contains(place) } ?? codes.indices]
+      let text = path(endingBefore: place - 1, in: function)
+      guard let name = text.last, texts.contains(name), !lists.contains(name),
+        writtenAsWords(in: function, of: codes).contains(text)
+      else { return nil }
+      let others = names(ofType: "Words", in: function)
+        .union(namesBound(toOtherThan: texts, in: function))
+      guard text.count > 1 || !others.contains(name) else { return nil }
+      let asked = text.joined()
+      return SourceFinding(
+        line: tokens[place].line, problem: "\(asked)\(codes[place - 1])isEmpty",
+        fix:
+          "a text of spaces alone would be written as words that no one sees: write `if let words = Words(\(asked))`, after an `if let` of the text where it is a `String?`, and `words` in the element (decision 74)"
+      )
+    }
 }
 
-/// Each up to the brace that closes it, and what stands before it at the top level with it.
-private func topLevelDeclarations(in codes: [String]) -> [ArraySlice<String>] {
-  var depth = 0
-  var found: [ArraySlice<String>] = []
-  var start = codes.startIndex
-  for (place, code) in codes.enumerated() {
-    if code == "{" { depth += 1 }
-    if code == "}" { depth -= 1 }
-    if code == "}", depth == 0 {
-      found.append(codes[start...place])
-      start = place + 1
+/// Each `func`, `init` and computed property from that word to the brace that closes it, an inner one before the one
+/// round it.
+private func functions(in codes: [String]) -> [Range<Int>] {
+  var found: [Range<Int>] = []
+  var open: [Int?] = []
+  var head = 0
+  for (place, code) in codes.enumerated() where code == "{" || code == "}" {
+    if code == "{" {
+      open.append(functionStart(in: codes[head..<place]))
+    } else if let start = open.popLast() ?? nil {
+      found.append(start..<place + 1)
+    }
+    head = place + 1
+  }
+  return found
+}
+
+/// Where the function begins whose body's brace follows `head`: not at a call of an `init`, nor at a `var` with a value or
+/// with a statement or a type of its own before the brace.
+private func functionStart(in head: ArraySlice<String>) -> Int? {
+  let ends: Set<String> = [
+    "=", "if", "guard", "for", "while", "repeat", "do", "switch", "struct", "enum", "class",
+    "actor", "extension", "protocol",
+  ]
+  return head.indices.last { place in
+    switch head[place] {
+    case "func": true
+    case "init": place == head.startIndex || head[place - 1] != "."
+    case "var": ends.isDisjoint(with: head[place...])
+    default: false
     }
   }
-  return found + [codes[start...]]
 }
 
 /// Each name before `: String`, `: String?` or `: [`; `label: Words(text)` is an argument, not a type.
