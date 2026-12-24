@@ -105,6 +105,10 @@ test("a result is refused for each thing wrong with it", () => {
       "it holds what may be the account's: an id or an address",
     ],
   });
+  const unset = { title: { html: "h1", styles: { "font-size": "" }, box: { width: 120, height: 29.5 } } };
+  assert.deepEqual(verify("overview", probeSpec, handed(probeSpec, probeSpec.path, "probes", unset, probeReader)), {
+    fails: ["title: font-size is empty: the page sets no such property"],
+  });
   const other: Spec = { ...probeSpec, probes: [{ name: "title", select: "h2", props: [] }] };
   assert.deepEqual(verify("overview", probeSpec, handed(other, probeSpec.path, "probes", validProbes, probeReader)), {
     fails: ["the page was given other probes than pages.ts's overview"],
@@ -118,7 +122,7 @@ test("a result is refused for each thing wrong with it", () => {
   });
   const tokens: Spec = { path: "/a", width: 1920, tokens: { prefixes: ["--tb-color-", "--tb-font-"], exclude: [] } };
   assert.deepEqual(verify("tokens", tokens, handed(tokens, "/a", "tokens", { "--tb-color-bg": "" }, tokensReader)), {
-    fails: ["--tb-color-bg matched nothing", "no token begins --tb-font-"],
+    fails: ["--tb-color-bg is empty: the page sets no such property", "no token begins --tb-font-"],
   });
 });
 

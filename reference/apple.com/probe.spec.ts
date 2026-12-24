@@ -62,9 +62,9 @@ test("the probe reads a page's probes at each width, forces a state, and names w
     },
     "390": { clicked: { matches: { "[data-clicks='1']": true } }, gone: null },
   });
-  expect(nulls.map(({ width, probe }) => `${String(width)} ${probe.name}`)).toEqual(["390 gone"]);
+  expect(nulls.map(({ width, probe }) => `${String(width)} ${probe}`)).toEqual(["390 gone"]);
   expect(lines("own", page, raw, nulls, clicked)).toEqual([
-    "NULL 390px gone: .nothing   ",
+    'NULL 390px gone: no element matches its select, ".nothing"',
     `own: 5 probes at 900, 390px, 1 null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ]);
 });
@@ -127,6 +127,64 @@ test("a page asked in itself what its address answers gives the status and the a
     await page.goto(`${origin}/moved`);
     expect(await page.evaluate(answerInPage)).toEqual({ status: 200, url: `${origin}/home?from=moved` });
   });
+});
+
+test("a probe whose element is not all there says which of its selectors matched nothing, or which property is empty", async ({
+  browser,
+}) => {
+  const page: Page = {
+    url: `data:text/html,${encodeURIComponent('<!doctype html><style>:root { --there: 4px }</style><p id="p">p</p>')}`,
+    widths: [390],
+    settleMs: 0,
+    probes: [
+      { name: "into", inject: "<b>b</b>", into: "main", props: ["color"] },
+      { name: "within", inject: "<b>b</b>", select: "i", props: ["color"] },
+      { name: "set", set: [{ kind: "addClass", selector: ".s", value: "on" }], select: "#p" },
+      { name: "state", select: "#p", stateOn: ".host", states: ["hover"] },
+      { name: "shadow", select: "#p >>> span" },
+      { name: "nav", select: "#p", vars: ["--there", "--globalnav-backgroud"], props: ["color"] },
+    ],
+  };
+  const { raw, nulls, clicked } = await measure(browser, "own", page);
+  expect(lines("own", page, raw, nulls, clicked).slice(0, -1)).toEqual([
+    'NULL 390px into: no element matches its into, "main"',
+    'NULL 390px within: no element matches its select, "i"',
+    'NULL 390px set: no element matches its set, ".s"',
+    'NULL 390px state: no element matches its stateOn, ".host"',
+    'NULL 390px shadow: no element matches its select, "#p >>> span"',
+    "NULL 390px nav: --globalnav-backgroud is empty: the page sets no such property",
+  ]);
+});
+
+test("an error names the page, the probe and the width it came at, and each width is said as it begins and ends", async ({
+  browser,
+}) => {
+  const page: Page = {
+    url: `data:text/html,${encodeURIComponent('<!doctype html><p id="p">p</p><button hidden>b</button>')}`,
+    widths: [900, 390],
+    settleMs: 0,
+    probes: [
+      { name: "p", select: "#p" },
+      { name: "link", hover: "button", select: "#p", widths: [390] },
+    ],
+  };
+  const said: string[] = [];
+  const failed = await measure(browser, "flyout", page, (step) => {
+    said.push(step.replace(/[\d.]+s$/, "…s"));
+  }).then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+  expect(failed).toMatchObject({
+    message: "flyout:link at 390px: button has no box to hover",
+    cause: { message: "button has no box to hover" },
+  });
+  expect(said).toEqual([
+    `loading ${page.url}`,
+    "reading 1 probes at 900px",
+    "read 1 probes at 900px in …s",
+    "reading 2 probes at 390px",
+  ]);
 });
 
 async function readAt900(browser: Browser, body: string, probes: readonly Probe[]): Promise<unknown> {

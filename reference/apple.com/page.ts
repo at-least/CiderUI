@@ -1,12 +1,18 @@
 import type { Probe, SetStep } from "./spec.ts";
 
+// which of a probe's selectors matched no element
+export interface Missing {
+  readonly missing: "select" | "into" | "set" | "stateOn";
+  readonly selector: string;
+}
+
 type Style = string | { readonly viewBox: string | null; readonly shapes: readonly object[] };
 
 interface InPage {
   readonly animationsWatched: () => unknown;
   readonly clickedBy: () => string[];
   readonly elementAt: (point: readonly [number, number]) => Element | null;
-  readonly place: (probe: Probe) => Promise<string | null>;
+  readonly place: (probe: Probe) => Promise<{ readonly head: string } | Missing>;
   readonly read: (probe: Probe) => Readonly<Record<string, unknown>>;
   readonly removeInjected: () => void;
   readonly scrolledTo: (y: number) => Promise<void>;
@@ -82,8 +88,8 @@ export function inPage(): InPage {
     }
   };
 
-  // the markup of the element a probe reads, once it is tagged with the one its states are put on, or null
-  const place = async (probe: Probe): Promise<string | null> => {
+  // the markup of the element a probe reads, once it is tagged with the one its states are put on
+  const place = async (probe: Probe): Promise<{ readonly head: string } | Missing> => {
     await scrolledTo(probe.scroll ?? 0);
     if (probe.blur === true) {
       const active = document.activeElement;
@@ -94,7 +100,7 @@ export function inPage(): InPage {
     for (const step of probe.set ?? []) {
       const target = document.querySelector(step.selector);
       if (!target) {
-        return null;
+        return { missing: "set", selector: step.selector };
       }
       set(target, step);
     }
@@ -114,7 +120,7 @@ export function inPage(): InPage {
     if (probe.inject !== undefined) {
       const host = probe.into === undefined ? document.body : document.querySelector(probe.into);
       if (!host) {
-        return null;
+        return { missing: "into", selector: probe.into ?? "body" };
       }
       const template = document.createElement("template");
       template.innerHTML = probe.inject.trim();
@@ -134,26 +140,27 @@ export function inPage(): InPage {
       }
     }
     if (!el) {
-      return null;
+      return { missing: "select", selector: probe.select ?? "" };
     }
     const on =
       probe.stateOn === undefined ? el : (scope.querySelector(probe.stateOn) ?? document.querySelector(probe.stateOn));
     if (!on) {
-      return null;
+      return { missing: "stateOn", selector: probe.stateOn ?? "" };
     }
     el.setAttribute("data-cui-probe", "");
     on.setAttribute("data-cui-state", "");
     // without the probe's tags, and without query strings (the store's carry session ids)
-    return el.outerHTML
+    const head = el.outerHTML
       .replace(/ data-cui-[a-z]+=""/g, "")
       .replace(/(href|src|srcset)="([^"?]*)\?[^"]*"/g, '$1="$2?…"')
       .slice(0, 240);
+    return { head };
   };
 
-  const picture = (probe: Probe, property: string, value: string): Style => {
+  const picture = (property: string, value: string): Style => {
     const data = /^url\("data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)"\)$/.exec(value)?.[1];
     if (data === undefined) {
-      throw new Error(`${probe.name}: ${property} is not a base64 SVG`);
+      throw new Error(`${property} is not a base64 SVG`);
     }
     const svg = new DOMParser().parseFromString(atob(data), "image/svg+xml").documentElement;
     const paint = (e: Element, attribute: string): string | null =>
@@ -201,7 +208,7 @@ export function inPage(): InPage {
       styles[v] = cs.getPropertyValue(v).trim();
     }
     for (const p of probe.image ?? []) {
-      styles[p] = picture(probe, p, cs.getPropertyValue(p));
+      styles[p] = picture(p, cs.getPropertyValue(p));
     }
     if (probe.keyframes === true) {
       const names = cs.animationName

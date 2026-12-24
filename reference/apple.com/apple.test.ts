@@ -17,7 +17,7 @@ import {
   commandOf,
   domNode,
   find,
-  keyframeNulls,
+  lacks,
   lines,
   specOf,
   strip,
@@ -319,10 +319,10 @@ test("a probe's action is the one kind it names; two kinds are refused, a hover 
     assert.equal(saying(actionOf(probe, touch)), want, JSON.stringify(probe));
   }
   assert.throws(() => actionOf({ name: "p", select: ".p", hover: ".a" }, true), {
-    message: "p: a hover on a touch spec",
+    message: "a hover on a touch spec",
   });
   assert.throws(() => actionOf({ name: "p", select: ".p", tap: ".b" }, false), {
-    message: "p: a tap on a spec that is not touch",
+    message: "a tap on a spec that is not touch",
   });
   for (const [probe, kinds] of [
     [{ name: "p", select: ".p", hover: ".a", click: ".c" }, "hover and click"],
@@ -330,7 +330,7 @@ test("a probe's action is the one kind it names; two kinds are refused, a hover 
     [{ name: "p", select: ".p", type: ["m"], click: ".c" }, "type and click"],
   ] as const) {
     assert.throws(() => actionOf(probe, false), {
-      message: `p: ${kinds} on one probe: give it one action, and each its own probe`,
+      message: `${kinds} on one probe: give it one action, and each its own probe`,
     });
   }
 });
@@ -351,12 +351,20 @@ test("an action is taken at its probe's first width, and only a hover at a later
   assert.deepEqual(actionAt({ kind: "click", target: ".c" }, false), { kind: "none" });
 });
 
-test("a keyframes rule the page lacks is named, each in its order", () => {
+test("a keyframes rule and a property the page lacks are named, each in its order, a state's where rest has it", () => {
   const frames = [{ at: "0" }];
-  assert.deepEqual(keyframeNulls({ html: "<a>" }), []);
-  assert.deepEqual(keyframeNulls({ keyframes: { spin: frames, rise: frames } }), []);
-  assert.deepEqual(keyframeNulls({ keyframes: { rise: null, spin: frames, fall: null } }), ["rise", "fall"]);
-  assert.deepEqual(keyframeNulls({ keyframes: "none" }), []);
+  const styles = { color: "red", "--bar": "1px", content: '""' };
+  assert.deepEqual(lacks({ html: "<a>", styles, states: { hover: styles } }), []);
+  assert.deepEqual(lacks({ keyframes: { spin: frames, rise: frames } }), []);
+  assert.deepEqual(lacks({ keyframes: { rise: null, spin: frames, fall: null } }), [
+    "@keyframes rise not found",
+    "@keyframes fall not found",
+  ]);
+  assert.deepEqual(lacks({ keyframes: "none" }), []);
+  assert.deepEqual(lacks({ styles: { "--gone": "", color: "red" }, states: { hover: { "--gone": "", color: "" } } }), [
+    "--gone is empty: the page sets no such property",
+    "color in hover is empty: the page sets no such property",
+  ]);
 });
 
 test("the tagged node is found by its attribute's name, never another's value, down the keys named, through a frame's document", () => {
@@ -484,7 +492,7 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
   assert.throws(() => specOf("toString"), /^Error: no page toString: one of airpods, /);
   const page: Page = { url: "https://example.com/", probes: [{ name: "row", select: ".r" }] };
   const raw = { browser: "chromium 151 on linux", finalUrl: "https://example.com/" };
-  const missing = [{ width: 390, probe: { name: "row", select: "a" }, keyframes: "rise" }];
+  const missing = [{ width: 390, probe: "row", why: "@keyframes rise not found" }];
   assert.deepEqual(lines("own", page, raw, missing, []), [
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",

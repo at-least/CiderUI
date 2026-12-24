@@ -218,9 +218,12 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
     fails.push(`${kind} is not an object`);
   }
   for (const [key, value] of entries) {
-    if (value === null || value === "") {
+    if (value === null) {
       fails.push(`${key} matched nothing`);
     }
+    const styles = isObject(value) && isObject(value["styles"]) ? Object.entries(value["styles"]) : [];
+    const empty = value === "" ? [key] : styles.filter(([, style]) => style === "").map(([prop]) => `${key}: ${prop}`);
+    fails.push(...empty.map((property) => `${property} is empty: the page sets no such property`));
   }
   if ("tokens" in spec) {
     for (const prefix of spec.tokens.prefixes) {

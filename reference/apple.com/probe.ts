@@ -159,11 +159,11 @@ export function actionOf(probe: Probe, touch: boolean): Action {
     probe.click !== undefined || probe.clickAt !== undefined ? "click" : "",
   ].filter((kind) => kind !== "");
   if (actions.length > 1) {
-    throw new Error(`${probe.name}: ${actions.join(" and ")} on one probe: give it one action, and each its own probe`);
+    throw new Error(`${actions.join(" and ")} on one probe: give it one action, and each its own probe`);
   }
   if (probe.hover !== undefined || probe.hoverAt !== undefined) {
     if (touch) {
-      throw new Error(`${probe.name}: a hover on a touch spec`);
+      throw new Error("a hover on a touch spec");
     }
     return {
       kind: "hover",
@@ -173,7 +173,7 @@ export function actionOf(probe: Probe, touch: boolean): Action {
   }
   if (probe.tap !== undefined) {
     if (!touch) {
-      throw new Error(`${probe.name}: a tap on a spec that is not touch`);
+      throw new Error("a tap on a spec that is not touch");
     }
     return { kind: "tap", target: probe.tap };
   }
@@ -195,19 +195,35 @@ export function actionAt(action: Action, first: boolean): Action {
   return first || action.kind === "hover" ? action : { kind: "none" };
 }
 
-export function keyframeNulls(entry: Readonly<Record<string, unknown>>): string[] {
-  const keyframes = entry["keyframes"];
-  return isObject(keyframes)
-    ? Object.entries(keyframes)
-        .filter(([, frames]) => frames === null)
-        .map(([rule]) => rule)
-    : [];
+function empties(styles: unknown): string[] {
+  return Object.entries(isObject(styles) ? styles : {})
+    .filter(([, value]) => value === "")
+    .map(([property]) => property);
 }
 
+// what a probe asked of its element and the page does not have: the page gives "" for a property that nothing sets, as a
+// variable it renamed, and a check of "" would hold it to nothing
+export function lacks(entry: Readonly<Record<string, unknown>>): string[] {
+  const { styles, states, keyframes } = entry;
+  const atRest = empties(styles);
+  const inState = Object.entries(isObject(states) ? states : {}).flatMap(([state, under]) =>
+    empties(under)
+      .filter((property) => !atRest.includes(property))
+      .map((property) => `${property} in ${state}`),
+  );
+  return [
+    ...[...atRest, ...inState].map((property) => `${property} is empty: the page sets no such property`),
+    ...Object.entries(isObject(keyframes) ? keyframes : {})
+      .filter(([, frames]) => frames === null)
+      .map(([rule]) => `@keyframes ${rule} not found`),
+  ];
+}
+
+// why a probe's reading at a width is none
 interface Null {
   readonly width: number;
-  readonly probe: Probe;
-  readonly keyframes?: string;
+  readonly probe: string;
+  readonly why: string;
 }
 
 // a probe that read, at a width, what a probe after it had clicked at an earlier one
@@ -222,10 +238,12 @@ class Reading {
   readonly nulls: Null[] = [];
   readonly clicked: Clicked[] = [];
 
+  private readonly name: string;
   private readonly page: Page;
   private readonly session: Session;
 
-  constructor(page: Page, session: Session) {
+  constructor(name: string, page: Page, session: Session) {
+    this.name = name;
     this.page = page;
     this.session = session;
   }
@@ -242,11 +260,16 @@ class Reading {
       if (probe.widths !== undefined && !probe.widths.includes(width)) {
         continue;
       }
-      const frame = frameOf(this.session, probe);
-      got[probe.name] = await this.probe(frame, probe, width);
-      // gone before the next probe's action, which it could take
-      if (probe.inject !== undefined) {
-        await call(frame, "removeInjected", null);
+      try {
+        const frame = frameOf(this.session, probe);
+        got[probe.name] = await this.probe(frame, probe, width);
+        // gone before the next probe's action, which it could take
+        if (probe.inject !== undefined) {
+          await call(frame, "removeInjected", null);
+        }
+      } catch (error) {
+        const said = error instanceof Error ? error.message : String(error);
+        throw new Error(`${this.name}:${probe.name} at ${String(width)}px: ${said}`, { cause: error });
       }
     }
     return got;
@@ -264,16 +287,21 @@ class Reading {
       await call(frame, "watchAnimations", probe.animations);
     }
     await this.perform(frame, probe, action, width);
-    const head = await call(frame, "place", given(probe));
-    if (head === null || head === undefined) {
+    const placed = await call(frame, "place", given(probe));
+    if (!isObject(placed)) {
+      throw new Error("place gave no object");
+    }
+    const { head, missing, selector } = placed;
+    if (typeof missing === "string") {
       if (watched) {
         await call(frame, "animationsWatched", null);
       }
-      this.nulls.push({ width, probe });
+      const why = `no element matches its ${missing}, ${JSON.stringify(selector)}`;
+      this.nulls.push({ width, probe: probe.name, why });
       return null;
     }
     if (typeof head !== "string") {
-      throw new Error(`${probe.name}: place gave no text`);
+      throw new Error("place gave no text");
     }
     await this.tellClicked(frame, probe, width);
     return this.read(frame, probe, head, width, watched);
@@ -305,7 +333,7 @@ class Reading {
             .first()
             .boundingBox();
           if (box === null || box.width === 0 || box.height === 0) {
-            throw new Error(`${probe.name}: ${action.target ?? ""} has no box to hover`);
+            throw new Error(`${action.target ?? ""} has no box to hover`);
           }
           to = [box.x + box.width / 2, box.y + box.height / 2];
         }
@@ -328,7 +356,7 @@ class Reading {
         await this.settle(900);
         const box = await target.boundingBox();
         if (box === null || box.width === 0 || box.height === 0) {
-          throw new Error(`${probe.name}: ${action.target} has no box to tap`);
+          throw new Error(`${action.target} has no box to tap`);
         }
         // Chromium's gesture recognizer makes a tap of these; a page scrolled after it keeps what it hovered
         const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -378,25 +406,23 @@ class Reading {
   private async read(frame: Frame, probe: Probe, head: string, width: number, watched: boolean): Promise<unknown> {
     const values = await call(frame, "read", given(probe));
     if (!isObject(values)) {
-      throw new Error(`${probe.name}: read gave no object`);
+      throw new Error("read gave no object");
     }
     let entry: Record<string, unknown> = { html: strip(head), ...values };
-    for (const rule of keyframeNulls(entry)) {
-      this.nulls.push({ width, probe, keyframes: rule });
-    }
     if (watched) {
       entry = { ...entry, animations: await call(frame, "animationsWatched", null) };
     }
     if (probe.states !== undefined && probe.states.length > 0) {
       entry = { ...entry, states: await this.forceStates(frame, probe) };
     }
+    this.nulls.push(...lacks(entry).map((why) => ({ width, probe: probe.name, why })));
     return entry;
   }
 
   private async forceStates(frame: Frame, probe: Probe): Promise<Record<string, unknown>> {
     const nodeId = await stateNode(this.session, frame);
     if (nodeId === undefined || nodeId === 0) {
-      throw new Error(`${probe.name}: the DevTools session does not see the tagged element`);
+      throw new Error("the DevTools session does not see the tagged element");
     }
     // transitions off, animations left running: ended, a filled one read at its base's value and ran again once the
     // still style went (ribbon:ribbon.link)
@@ -412,7 +438,7 @@ class Reading {
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
       const under = await call(frame, "read", given(probe));
       if (!isObject(under)) {
-        throw new Error(`${probe.name}: read gave no object`);
+        throw new Error("read gave no object");
       }
       states[state] = under["styles"];
       await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
@@ -483,7 +509,7 @@ export async function measure(
     say(`loading ${page.url}`);
     const { session, status } = await open(window, page);
     const date = new Date().toISOString();
-    const reading = new Reading(page, session);
+    const reading = new Reading(name, page, session);
     if (page.waitMs !== undefined && page.waitMs > 0) {
       await window.waitForTimeout(page.waitMs);
     }
@@ -503,8 +529,11 @@ export async function measure(
     const final = new URL(answer.url);
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
-      say(`reading at ${String(width)}px`);
+      const count = page.probes.filter((probe) => probe.widths?.includes(width) ?? true).length;
+      const began = performance.now();
+      say(`reading ${String(count)} probes at ${String(width)}px`);
       byWidth.set(width, await reading.atWidth(width));
+      say(`read ${String(count)} probes at ${String(width)}px in ${((performance.now() - began) / 1000).toFixed(1)}s`);
     }
     return {
       raw: {
@@ -543,11 +572,7 @@ export function lines(
 ): string[] {
   const widths = widthsOf(page).join(", ");
   return [
-    ...nulls.map(({ width, probe, keyframes }) =>
-      keyframes === undefined
-        ? `NULL ${String(width)}px ${probe.name}: ${probe.select ?? ""} ${probe.inject ?? ""} ${probe.into ?? ""} ${probe.stateOn ?? ""}`
-        : `NULL ${String(width)}px ${probe.name}: @keyframes ${keyframes} not found`,
-    ),
+    ...nulls.map(({ width, probe, why }) => `NULL ${String(width)}px ${probe}: ${why}`),
     ...clicked.map(({ width, probe, by }) => {
       const before = widthsBefore(page, probe, by);
       return `CLICKED ${String(width)}px ${probe}: ${by} clicked what it reads, or what that is inside, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: "${by}"`;
