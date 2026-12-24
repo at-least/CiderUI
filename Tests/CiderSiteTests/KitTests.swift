@@ -18,7 +18,7 @@ import TypedHTML
 
 @Test func eachKitClassIsOneCiderUIsStylesheetsDefine() throws {
   var css = try repositoryFile("styles/base.css") + repositoryFile("styles/site.css")
-  for sheet in try files(under: "components/site", suffix: ".css") {
+  for sheet in partStylesheets(among: try files(under: "components/site", suffix: ".css")) {
     css += try repositoryFile(sheet)
   }
   let classes = (Kit.classes + Scheme.allCases.map(\.class)).map { Span(class: [$0]).render().html }
@@ -29,6 +29,22 @@ import TypedHTML
     css.range(of: "\\.\(name)(?![a-z0-9-])", options: .regularExpression) == nil
   }
   #expect(missing == [])
+}
+
+/// `components/<set>/<part>/<part>.css`, the one sheet of a part that is built (`browser/harness/built.ts`): a rule in any
+/// other reaches no page.
+private func partStylesheets(among paths: [String]) -> [String] {
+  paths.filter { path in
+    let names = path.split(separator: "/")
+    return names.count == 4 && names[3] == names[2] + ".css"
+  }
+}
+
+@Test func aPartsStylesheetIsTheOneNamedAsItsFolder() {
+  let folder = "components/site/ribbon"
+  let ribbon = "\(folder)/ribbon.css"
+  let unbuilt = ["\(folder)/old.css", "\(folder).css", "\(folder)/examples/examples.css"]
+  #expect(partStylesheets(among: unbuilt + [ribbon]) == [ribbon])
 }
 
 /// Each case of a part's data-* enum is written by an example, which the browser test reads against its rule.
