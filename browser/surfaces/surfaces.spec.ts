@@ -33,7 +33,7 @@ async function contrastOf(browser: Browser, example: Example, planted = ""): Pro
   return audited;
 }
 
-test("a text too faint is found on the surface and in the pass that draw it so, one in its ground's own color, of a mark alone, in a closed dialog on a card or in the phone's menu too, and one not drawn is said to be unread", async ({
+test("a text too faint is found on the surface and in the pass that draw it so, one in its ground's own color, of a mark alone, in a closed dialog on a card, in the phone's menu or in a closed footer section too, and one not drawn is said to be unread", async ({
   browser,
   browserName,
 }) => {
@@ -52,13 +52,24 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
     },
     {
       example: "console-dialog/dialog",
-      planted: ".cui-console-dialog[open] .cui-console-dialog-title{color:var(--cui-c-console-neutral-background-primary)}",
+      planted:
+        ".cui-console-dialog[open] .cui-console-dialog-title{color:var(--cui-c-console-neutral-background-primary)}",
       found: ["on the card at 390px with everything opened: color-contrast (undecided: equalRatio) "],
     },
     {
       example: "global-nav/globalnav",
       planted: ".cui-global-nav-list:popover-open .cui-global-nav-link{color:#ddd}",
       found: ['on the page at 390px with everything opened: color-contrast a[href$="support"]: '],
+    },
+    {
+      example: "global-footer/directory",
+      planted: "@media (width < 834px){.cui-global-footer-list a{color:#ccc!important}}",
+      found: ["on the page at 390px with everything opened: color-contrast "],
+    },
+    {
+      example: "global-footer/directory",
+      planted: ".cui-global-footer-toggle:checked + .cui-global-footer-title label{color:#ddd!important}",
+      found: ["on the page at 390px with everything opened: color-contrast "],
     },
     {
       example: "console-field/fields",

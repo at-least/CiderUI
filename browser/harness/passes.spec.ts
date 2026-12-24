@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+import { playwrightDriver } from "./page.ts";
+import { eachPass, openedParts, passName } from "./passes.ts";
+
+test("a box is kept checked where it shows words or a control at a width, its label marked with them, and any other is left as it was", async ({
+  browser,
+}) => {
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>
+    .shown, .narrow { display: none }
+    :checked + label + .shown { display: block }
+    @media (width < 834px) { :checked + label + .shown + .narrow { display: block } }
+    #mark { visibility: hidden }
+    :checked ~ #mark { visibility: visible }
+  </style>
+  <div><input type="checkbox" id="words"><label for="words" id="words-label">A</label><p class="shown" id="wide">Words</p><p class="narrow" id="narrow">More</p></div>
+  <div><input type="checkbox" id="control"><label for="control" id="control-label">B</label><p class="shown" id="wordless"><button aria-label="Close"></button></p></div>
+  <div><input type="checkbox" id="off" disabled><label for="off">C</label><p class="shown">Words</p></div>
+  <div><input type="checkbox" id="empty"><label for="empty">D</label><i id="mark"></i></div>
+  <div><input type="radio" id="radio"><label for="radio">E</label><p class="shown">Words</p></div>`);
+  const read: Record<string, { checked: string[]; opened: string[] }> = {};
+  await eachPass(playwrightDriver(page), [1200, 390], async (pass) => {
+    read[passName(pass)] = await page.evaluate((parts) => {
+      const ids = (selector: string): string[] => [...document.querySelectorAll(selector)].map(({ id }) => id);
+      return { checked: ids("input:checked"), opened: ids(parts) };
+    }, openedParts);
+  });
+  await page.close();
+  const closed = { checked: [], opened: [] };
+  const checked = ["words", "control"];
+  expect(read).toEqual({
+    "1200px as the page comes": closed,
+    "390px as the page comes": closed,
+    "1200px with everything opened": { checked, opened: ["words-label", "wide", "control-label", "wordless"] },
+    "390px with everything opened": { checked, opened: ["words-label", "wide", "narrow", "control-label", "wordless"] },
+  });
+});

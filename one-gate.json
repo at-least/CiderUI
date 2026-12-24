@@ -37,6 +37,7 @@
               "browser/harness/fonts.spec.ts",
               "browser/harness/input.spec.ts",
               "browser/harness/page.ts",
+              "browser/harness/passes.spec.ts",
               "browser/harness/stale.setup.ts",
               "browser/harness/sweep.ts",
               "browser/look/look.spec.ts",

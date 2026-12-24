@@ -227,7 +227,7 @@ test("a ring taken away at a phone's width alone, of a disclosure closed or open
       id: "directory",
       planted: ".cui-global-footer-title label{outline:none!important}",
       stop: "input.cui-global-footer-toggle",
-      at: ["390px as the page comes"],
+      at: ["390px as the page comes", "390px with everything opened"],
     },
   ]) {
     const example = examples.find((one) => one.part === part && one.id === id);

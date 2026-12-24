@@ -170,7 +170,10 @@ async function shortOf(browser: Browser, name: string, more: string): Promise<st
   return controls.filter((control) => control.fails).map(({ line }) => line);
 }
 
-test("a control inside a closed menu, sheet or dialog is read once it is opened", async ({ browser, browserName }) => {
+test("a control inside a closed menu, sheet, dialog or footer section is read once it is opened", async ({
+  browser,
+  browserName,
+}) => {
   test.skip(browserName !== "chromium", chromiumAlone);
   for (const { name, planted, want } of [
     {
@@ -185,8 +188,14 @@ test("a control inside a closed menu, sheet or dialog is read once it is opened"
     },
     {
       name: "console-dialog/confirm",
-      planted: "dialog[open] .cui-console-button{min-height:20px;height:20px}dialog[open] .cui-console-button::after{display:none}",
+      planted:
+        "dialog[open] .cui-console-button{min-height:20px;height:20px}dialog[open] .cui-console-button::after{display:none}",
       want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
+    },
+    {
+      name: "global-footer/directory",
+      planted: ".cui-global-footer-list a{padding-block:0!important}",
+      want: "SHORT global-footer/directory at 390px with everything opened: a box ",
     },
   ]) {
     expect((await shortOf(browser, name, `<style>${planted}</style>`)).join("\n"), planted).toContain(want);

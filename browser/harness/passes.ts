@@ -1,5 +1,6 @@
-// The states a sweep reads an example in: the page as it comes at each width, then with what is closed in it opened, which
-// nothing closes again. An example that holds nothing closed has the first alone, as the second would read the same page.
+// The states a sweep reads an example in: the page as it comes at each width, then at each with what is closed in it there
+// opened, which nothing closes again. A width at which nothing is closed, nor was at one before it, has the first alone, as
+// the second would read the same page.
 import type { Driver } from "./driver.ts";
 import { settle } from "./input.ts";
 import { defaultHeight } from "./plan.ts";
@@ -15,15 +16,18 @@ export const sweepWidths = [1200, 390] as const;
 export const passName = ({ width, opened }: Pass): string =>
   `${String(width)}px ${opened ? "with everything opened" : "as the page comes"}`;
 
-// what openEverything opened
-export const openedParts = ":popover-open, details[open]";
+// what openEverything opened, data-cui-opened its mark on what a checked box shows and on the box's labels, which may be
+// drawn otherwise beside it
+export const openedParts = ":popover-open, details[open], [data-cui-opened]";
 
 // how many it opened; a popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
 // showModal() draws it, with the page beside it still read. It has `open`, as showModal() sets it, and is not :modal,
-// whose rules no sweep reads. A details' name is dropped, so its group opens whole
+// whose rules no sweep reads. A details' name is dropped, so its group opens whole. A checkbox stays checked where that
+// shows words or a control that were not drawn, which the page's width may decide (a footer's list), so one kept so is
+// asked again at the next; a radio is left as it is, as one of a group would close what another opened
 export function openEverything(): number {
   let opened = 0;
-  for (const shown of document.querySelectorAll<HTMLElement>("[popover], dialog:not([open])")) {
+  for (const shown of document.querySelectorAll<HTMLElement>("[popover]:not(:popover-open), dialog:not([open])")) {
     shown.popover = "manual";
     shown.showPopover();
     if (shown instanceof HTMLDialogElement) {
@@ -36,6 +40,32 @@ export function openEverything(): number {
     opened += details.open ? 0 : 1;
     details.open = true;
   }
+  const isDrawn = (e: Element): boolean => e.checkVisibility({ visibilityProperty: true });
+  for (const marked of document.querySelectorAll("[data-cui-opened]")) {
+    marked.removeAttribute("data-cui-opened");
+  }
+  const asked = "input[type=checkbox]:not(:checked, :disabled), [data-cui-opener]";
+  for (const box of document.querySelectorAll<HTMLInputElement>(asked)) {
+    box.checked = false;
+    box.removeAttribute("data-cui-opener");
+    const closed = [...document.body.querySelectorAll("*")].filter((e) => !isDrawn(e));
+    box.checked = true;
+    const shown = new Set(closed.filter(isDrawn));
+    const holding = [...shown].filter(
+      (e) =>
+        !(e.parentElement !== null && shown.has(e.parentElement)) &&
+        (/\S/.test(e.textContent) || e.matches("a, button, input") || e.querySelector("a, button, input") !== null),
+    );
+    if (holding.length === 0) {
+      box.checked = false;
+      continue;
+    }
+    box.setAttribute("data-cui-opener", "");
+    for (const e of [...holding, ...(box.labels ?? [])]) {
+      e.setAttribute("data-cui-opened", "");
+    }
+    opened += 1;
+  }
   return opened;
 }
 
@@ -45,11 +75,15 @@ export async function eachPass(
   read: (pass: Pass) => Promise<void>,
 ): Promise<void> {
   for (const opened of [false, true]) {
-    if (opened && (await driver.evaluate(openEverything, undefined)) === 0) {
-      return;
-    }
+    let count = 0;
     for (const width of widths) {
       await driver.resize(width, defaultHeight);
+      if (opened) {
+        count += await driver.evaluate(openEverything, undefined);
+        if (count === 0) {
+          continue;
+        }
+      }
       await settle(driver);
       await read({ width, opened });
     }
