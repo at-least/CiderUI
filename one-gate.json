@@ -127,7 +127,7 @@
             "Package.swift",
             "Package.resolved",
             "typedhtml-lint.txt",
-            "browser/swap/reply.html",
+            "browser/swap",
             "dist",
             "fonts"
           ]

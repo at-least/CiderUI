@@ -199,20 +199,21 @@ private func jobs(_ body: ConsoleTableBody) -> ConsoleTable<Int> {
     rows: [1, 2], body: body)
 }
 
-private let swapReply = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-  .appendingPathComponent("../../browser/swap/reply.html")
+private let swapReplies = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+  .appendingPathComponent("../../browser/swap")
 
-/// Decision 124: the reply that browser/swap/swap.spec.ts serves, a line of words and a table's body.
-@Test func theReplyTheBrowsersSwapIsTheKits() throws {
+/// Decision 124: the replies that browser/swap/swap.spec.ts serves, each a line of words and a table's body.
+@Test(arguments: [("reply.html", "jobs"), ("reply-of-an-empty-id.html", "")] as [(String, ID)])
+func eachReplyTheBrowsersSwapIsTheKits(file: String, id: ID) throws {
   let line = P(children: ["1 job queued."])
   let table = ConsoleTable(
     column: ConsoleTableColumn<String>(label: "Job") { $0 }, rows: ["Report"],
     body: ConsoleTableBody(
-      id: "jobs",
+      id: id,
       hx: Hx(request: .get("/polled-after"), trigger: [.every(.milliseconds(100))])))
   let got = line.render().html + table.bodySwap.render().html + "\n"
-  let served = try String(contentsOf: swapReply, encoding: .utf8)
-  #expect(got == served, "write browser/swap/reply.html as the kit writes it")
+  let served = try String(contentsOf: swapReplies.appending(path: file), encoding: .utf8)
+  #expect(got == served, "write browser/swap/\(file) as the kit writes it")
 }
 
 /// Decision 124.

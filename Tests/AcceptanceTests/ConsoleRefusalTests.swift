@@ -189,10 +189,9 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-/// Decision 124: of no id htmx finds no body to swap; of an empty one it asks for the selector `#`, which throws, and the
-/// reply's other words are lost with the body.
-@Test(arguments: [nil, ""] as [String?])
-func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnce(slug: String?) {
+/// Decision 124: of no id nothing is written, and of an empty one the body, with a swap that finds no element.
+@Test(arguments: [(nil, ""), ("", #" hx-swap-oob="none::not(*)""#)] as [(String?, String)])
+func aTablesSwapOfNoIDOrAnEmptyOneTellsWhatTheBodyIsRefusedForOnce(slug: String?, swap: String) {
   let bodyLine = #line + 1
   let body = ConsoleTableBody(
     id: slug.map { "\($0)" }, class: ["\u{20}"], hx: Hx(swapOOB: .replace))
@@ -216,7 +215,8 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
     }
     #expect(refusals.count == told.count, "\(refusals)")
   }
-  #expect(got.html == "")
+  #expect(got.html.isEmpty == (slug == nil), "\(got.html)")
+  #expect(got.html.contains(swap), "\(got.html)")
 }
 
 private struct Reply: FlowPart {
@@ -246,16 +246,16 @@ private struct Reply: FlowPart {
     (nil, nil),
   ] as [(Hx?, String?)])
 func anIDOfATablesSwapElsewhereInTheReplyIsRefusedWhereASwapGoesByItToo(hx: Hx?, rule: String?) {
-  let table = owner(of: ConsoleTableBody(id: "jobs"))
   let line = #line + 1
+  let table = owner(of: ConsoleTableBody(id: "jobs"))
   let refusals = written(
     Reply(content: [table.bodySwap, Div(id: "jobs", hx: hx, children: ["None."])])
   ).checked
   #expect(refusals.count == (rule == nil ? 0 : 1), "\(refusals)")
   #expect(rule.map { refusals.first?.description.contains($0) == true } ?? true, "\(refusals)")
+  #expect(refusals.allSatisfy { Int($0.line) == line }, "at the bodySwap: \(refusals)")
 }
 
-  #expect(refusals.allSatisfy { Int($0.line) == line }, "at the bodySwap: \(refusals)")
 @Test(arguments: blankWords)
 func aDialogOfABlankTitleIsRefusedNamingTheScriptsSpelling(title: Words) {
   let line = #line + 1
@@ -278,10 +278,10 @@ func aDialogOfABlankTitleIsRefusedNamingTheScriptsSpelling(title: Words) {
           "ConsoleDialog title is blank: the confirm dialog, whose title the kit's script writes, is ConsolePage(confirmDialog:)"
       )
     }, "\(got.rendered)")
+  #expect(got.rendered.count == 1, "TypedHTML's refusal of blank Words beside it: \(got.rendered)")
   #expect(!got.html.isEmpty)
 }
 
-  #expect(got.rendered.count == 1, "TypedHTML's refusal of blank Words beside it: \(got.rendered)")
 @Test func aConfirmOfEmptyWordsIsRefusedNamingItsParameter() {
   let line = #line + 1
   let part = owner(of: ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: " "))

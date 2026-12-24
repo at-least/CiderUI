@@ -112,18 +112,13 @@ public struct ConsoleTableBodySwap: FlowPart {
     let swap =
       body.hx?.swappingOOB(.replace, fileID: body.site.fileID, line: body.site.line)
       ?? Hx(swapOOB: .replace)
-    guard let id = body.id else {
+    guard body.id != nil else {
       // at the table's line, as a body the page gave none of has the kit's
       var refused: [KitRefusal] = []
       tableSite.refuse(
         "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply",
         into: &refused)
       content = [refused, Self.refusals(of: body, swap: swap)]
-      return
-    }
-    // htmx makes the selector # of an empty id, which throws before it writes what else the reply holds
-    guard id != "" else {
-      content = [KitRefusal(refusing: id), Self.refusals(of: body, swap: swap)]
       return
     }
     content = [
