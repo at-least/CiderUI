@@ -119,7 +119,7 @@
         {
           "step": "unit-mac",
           "why": "Safari's run locks the Mac's screen by macOS's lockf and sets its appearance by osascript",
-          "node-test": { "among": ["browser/safari"] },
+          "node-test": { "among": ["browser/safari/safari.test.ts"] },
           "only-on": "macOS",
           "always-runs": true
         },
