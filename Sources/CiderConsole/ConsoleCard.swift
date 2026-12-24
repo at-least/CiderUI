@@ -7,6 +7,10 @@ public struct ConsoleCard: FlowPart {
     title: [any Phrasing] = [], actions: [any Phrasing] = [], children: [any Flow] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    guard !title.isEmpty || !actions.isEmpty || !children.isEmpty else {
+      content = []
+      return
+    }
     var blocks: [any Flow] = []
     if !title.isEmpty || !actions.isEmpty {
       var head: [any Flow] = []

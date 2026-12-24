@@ -20,6 +20,18 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     node: P(children: [ConsoleBadge(label: "\u{200B}", color: .info)]), want: "<p></p>"),
   ConsoleDataCase(
     testDescription: "a banner of nothing", node: ConsoleBanner(color: .error), want: ""),
+  ConsoleDataCase(testDescription: "a card of nothing", node: ConsoleCard(), want: ""),
+  ConsoleDataCase(
+    testDescription: "a card whose children are made from no records",
+    node: ConsoleCard(children: [String]().map { P(children: [$0]) }), want: ""),
+  ConsoleDataCase(
+    testDescription: "a card of an action alone", node: ConsoleCard(actions: ["Edit"]),
+    want:
+      #"<div class="cui-console-card"><div class="cui-console-card-header">Edit</div></div>"#),
+  ConsoleDataCase(
+    testDescription: "a card of a child alone",
+    node: ConsoleCard(children: [P(children: ["1 job"])]),
+    want: #"<div class="cui-console-card"><p>1 job</p></div>"#),
   ConsoleDataCase(
     testDescription: "a dl of no items", node: ConsoleDescriptionList(items: []), want: ""),
   ConsoleDataCase(
