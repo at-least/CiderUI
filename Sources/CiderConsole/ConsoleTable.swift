@@ -98,6 +98,23 @@ public struct ConsoleTableBody: Sendable {
     self.site = site
   }
 
+  /// The body's `hx:` with the swap. htmx loses a body that it is told both to keep and to replace, and TypedHTML's
+  /// refusal names a `Tbody` and a swap, which the page did not write. An `Hx` tells no kit whether it holds `preserve:`,
+  /// nor gives itself without it (decision 92), so an element that takes the swap alone is asked, which refuses more than
+  /// the `Hx` itself is refused for where it does, and the swap is then all that is written of the `hx:`.
+  func swap(refusing refused: inout [KitRefusal]) -> Hx {
+    guard let hx else { return Hx(swapOOB: .replace) }
+    let swap = hx.swappingOOB(.replace, fileID: site.fileID, line: site.line)
+    let ofTheHx = KitRefusal(refusing: swap, fileID: site.fileID, line: site.line)
+    let ofItsElement = Span(id: "asked", hx: swap, children: []).render().refusals
+    guard ofItsElement.count > ofTheHx.render().refusals.count else { return swap }
+    site.refuse(
+      "ConsoleTableBody hx gives preserve: true, by which htmx keeps the page's body, and the table's bodySwap replaces that body: leave preserve: out of the body given to the table made for the reply; to keep the page's body, leave bodySwap out of the reply",
+      into: &refused)
+    refused.append(ofTheHx)
+    return Hx(swapOOB: .replace)
+  }
+
   func tbody(rows: [Tr], hx: Hx?) -> Tbody {
     Tbody(id: id, class: `class`, hx: hx, rows: rows, fileID: site.fileID, line: site.line)
   }
@@ -109,12 +126,10 @@ public struct ConsoleTableBodySwap: FlowPart {
   public let content: [any Flow]
 
   init(_ body: ConsoleTableBody, rows: [Tr], tableSite: CallSite) {
-    let swap =
-      body.hx?.swappingOOB(.replace, fileID: body.site.fileID, line: body.site.line)
-      ?? Hx(swapOOB: .replace)
+    var refused: [KitRefusal] = []
+    let swap = body.swap(refusing: &refused)
     guard body.id != nil else {
       // at the table's line, as a body the page gave none of has the kit's
-      var refused: [KitRefusal] = []
       tableSite.refuse(
         "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply",
         into: &refused)
@@ -122,9 +137,10 @@ public struct ConsoleTableBodySwap: FlowPart {
       return
     }
     content = [
+      refused,
       Template(
         children: [body.tbody(rows: rows, hx: swap)], fileID: tableSite.fileID,
-        line: tableSite.line)
+        line: tableSite.line),
     ]
   }
 

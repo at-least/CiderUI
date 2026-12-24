@@ -133,6 +133,23 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   #expect(got.components(separatedBy: htmx).count == 3, "got: \(got)")
 }
 
+/// Decision 110: htmx keeps each radio by the id that the group gives it, so `preserve:` is right on a group.
+@Test func anOptionGroupThatHtmxKeepsKeepsEachRadioByItsID() {
+  let group = OptionGroup(
+    name: "account", value: nil,
+    options: [
+      OptionGroup.Option(value: "personal", title: "Personal"),
+      OptionGroup.Option(value: "company", title: "Company"),
+    ], hx: Hx(preserve: true))
+  let got = written(group)
+  #expect(got.checked + got.rendered == [])
+  for id in ["account-0", "account-1"] {
+    #expect(
+      got.html.contains(
+        #"id="\#(id)" class="cui-option-group-input" hx-preserve="true">"#), "got: \(got.html)")
+  }
+}
+
 @Test func aFieldsAutocompleteIsWrittenAsAnInputs() {
   let field = TextField(id: "password", label: "Password", autocomplete: .field(.currentPassword))
   #expect(

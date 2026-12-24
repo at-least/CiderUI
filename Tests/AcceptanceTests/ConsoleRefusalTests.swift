@@ -219,6 +219,59 @@ func aTablesSwapOfNoIDOrAnEmptyOneTellsWhatTheBodyIsRefusedForOnce(slug: String?
   #expect(got.html.contains(swap), "\(got.html)")
 }
 
+/// Decision 124: at the body's line, which the page wrote, whatever its id, and the table that is not swapped keeps its
+/// body, where that has an id htmx keeps it by.
+@Test(
+  arguments: [
+    ("jobs", nil), ("2026", "ConsoleTableBody id: ID stands beside hx: Hx(preserve: true)"),
+    ("", "ConsoleTableBody id: ID: an id is one token"),
+    (nil, "Tbody's hx gives preserve: true with no id"),
+  ] as [(String?, String?)])
+func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalOfTheKits(slug: String?, ofTheTable: String?) {
+  let request = HxRequest.get("/jobs")
+  let line = #line + 1
+  let kept = ConsoleTableBody(id: slug.map { "\($0)" }, hx: Hx(request: request, preserve: true))
+  let sent = ConsoleTableBody(id: slug.map { "\($0)" })
+  let table = written(owner(of: kept))
+  #expect(table.rendered.count == (ofTheTable == nil ? 0 : 1), "\(table.rendered)")
+  #expect(
+    table.rendered.first?.description.contains(ofTheTable ?? "") ?? true, "\(table.rendered)")
+  let got = written(owner(of: kept).bodySwap)
+  let ofTheID = written(owner(of: sent).bodySwap)
+  for (refusals, others) in [
+    (got.checked, ofTheID.checked.count), (got.rendered, ofTheID.rendered.count),
+  ] {
+    let ofPreserve = refusals.filter { $0.description.contains("preserve") }
+    #expect(ofPreserve.count == 1, "\(refusals)")
+    #expect(
+      ofPreserve.first?.isAt(
+        #fileID, line,
+        rule:
+          "ConsoleTableBody hx gives preserve: true, by which htmx keeps the page's body, and the table's bodySwap replaces that body: leave preserve: out"
+      ) == true, "\(refusals)")
+    #expect(refusals.count == 1 + others, "\(refusals)")
+  }
+  // the swap alone of the hx:, and nothing at all of a body with no id
+  #expect(got.html == ofTheID.html, "\(got.html)")
+}
+
+/// Decision 124: what the `hx:` is refused for by itself is told beside it, once.
+@Test func aTablesSwapOfABodyThatHtmxKeepsTellsWhatElseItsHxIsRefusedFor() {
+  let line = #line + 1
+  let body = ConsoleTableBody(id: "jobs", hx: Hx(swapOOB: .replace, preserve: true))
+  let got = written(owner(of: body).bodySwap)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 2, "\(refusals)")
+    #expect(
+      refusals.first?.isAt(#fileID, line, rule: "ConsoleTableBody hx gives preserve: true") == true,
+      "\(refusals)")
+    #expect(
+      refusals.last?.isAt(
+        #fileID, line, rule: "Hx swappingOOB: this Hx already gives a swap out of band") == true,
+      "\(refusals)")
+  }
+}
+
 private struct Reply: FlowPart {
   let content: [any Flow]
 }
