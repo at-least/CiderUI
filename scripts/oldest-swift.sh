@@ -5,7 +5,8 @@
 # it (readmePromisesTheOldestSwiftThatPackageSwiftNames). The checkout itself does not build with that Swift, as the
 # warning group ExplicitSendable of its settings is of a later one, and SwiftPM leaves the warning settings of a package
 # taken by its address out, so no such site meets that.
-# It starts swift:<that version>-noble by Docker and removes it at the end; nothing is written in the checkout.
+# It starts a container of swift:<that version>-noble by Docker and removes the container at the end; the image stays, so
+# that a later run downloads nothing, and docker rmi removes it. Nothing is written in the checkout.
 # .github/workflows/oldest-swift.yml runs it on each push to main, as the gate's container has no Docker to start one with.
 set -euo pipefail
 if (($# > 0)); then
@@ -15,7 +16,7 @@ fi
 cd "$(dirname "$0")/.."
 folder=$(mktemp -d)
 container=
-trap '[[ -z $container ]] || docker rm -f "$container" >/dev/null; rm -rf "$folder"' EXIT
+trap 'rm -rf "$folder"; [[ -z $container ]] || docker rm -f "$container" >/dev/null' EXIT
 changed=$(git status --porcelain)
 [[ -z $changed ]] ||
   printf 'oldest-swift: not committed, so not in what is built:\n%s\n' "$changed"
