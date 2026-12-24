@@ -15,7 +15,7 @@
           "check": "real-input",
           "why": "a state is put on by real input, never forced through the DevTools protocol (decision 102); the apple.com probe alone forces on apple.com's page what no real input reaches, a :focus-visible with no keyboard path",
           "refuse-lines": {
-            "pattern": "newCDPSession",
+            "pattern": "CDPSession|connectOverCDP",
             "among": ["."],
             "endings": [".ts"],
             "except": ["reference/apple.com/probe.ts"]
