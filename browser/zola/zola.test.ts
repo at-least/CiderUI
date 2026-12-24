@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { fetchZola, verified, zolaAsset, zolaAssets, zolaVersion } from "../../scripts/zola.ts";
+import { fetchZola, get, verified, zolaAsset, zolaAssets, zolaVersion } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
@@ -969,6 +971,7 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
   );
   for (const asset of Object.values(zolaAssets)) {
     assert.match(asset.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(asset.bytes > 0, `${asset.url} has the size ${String(asset.bytes)}`);
   }
   assert.throws(() => zolaAsset("win32-x64"), /no Zola [\d.]+ is pinned for win32-x64: add its release archive's/);
   const asset = zolaAsset("darwin-arm64");
@@ -980,6 +983,32 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
     "a download of other bytes is refused",
   );
   assert.deepEqual(readdirSync(cache), [], "a refused download left its work directory");
+});
+
+test("a download is given up at its bound where its answer never ends, and refused at a byte more or less than is pinned", async (context) => {
+  const server = createServer((request, response) => {
+    response.writeHead(200).write("four");
+    if (request.url === "/whole") {
+      response.end();
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
+  const address = server.address();
+  assert.ok(typeof address === "object" && address !== null, `the server has no port: ${JSON.stringify(address)}`);
+  const from = `http://127.0.0.1:${String(address.port)}`;
+  assert.equal(Buffer.from(await get({ url: `${from}/whole`, bytes: 4 })).toString(), "four");
+  await assert.rejects(get({ url: `${from}/whole`, bytes: 5 }), /answered 4 bytes, not the 5 pinned$/);
+  // refused as the byte past the size comes, which the answer that never ends shows
+  await assert.rejects(get({ url: `${from}/stalled`, bytes: 3 }), /answered more than the 3 bytes pinned$/);
+  await assert.rejects(
+    get({ url: `${from}/stalled`, bytes: 5 }, 200),
+    /\/stalled had answered 4 of 5 bytes after 0\.2s and was given up: look at this machine's network/,
+  );
 });
 
 test("the test site a run reads is built in a directory of the run's own, under the tree the image mounts", async (context) => {

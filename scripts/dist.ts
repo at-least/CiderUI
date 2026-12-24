@@ -17,6 +17,8 @@ import { refuseWords } from "./words.ts";
 function tailwind(input: string, output: string, empty: string): void {
   outputOf("dist", join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
     cwd: empty,
+    // ms: every sheet together takes about a second
+    bound: 60_000,
     toInstall: "run npm ci",
   });
 }
