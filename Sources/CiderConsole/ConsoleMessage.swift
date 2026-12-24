@@ -32,23 +32,21 @@ public struct ConsoleMessage: FlowPart {
     let (fileID, line) = (site.fileID, site.line)
     let state =
       isError ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
-    // TypedHTML's Hx has no hx-preserve (decision 92)
-    let attributes =
-      preserve ? [Attribute(name: "hx-preserve", value: "true", fileID: fileID, line: line)] : []
+    let hx = preserve ? Hx(preserve: true, fileID: fileID, line: line) : nil
     let classes = [Kit.message] + `class`
     let role: Role = isError ? .alert : .status
     switch message {
     case .line(let children):
       return [
         P(
-          id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line)
+          id: id, class: classes, role: role, hx: hx, dataset: state, children: children,
+          fileID: fileID, line: line)
       ]
     case .blocks(let children):
       return [
         Div(
-          id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line)
+          id: id, class: classes, role: role, hx: hx, dataset: state, children: children,
+          fileID: fileID, line: line)
       ]
     }
   }

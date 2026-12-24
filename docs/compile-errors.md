@@ -196,7 +196,6 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | globalnav-post-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
 | globalnav-without-links | missing argument for parameter 'link' in call | no → yes |
 | globalnav-without-skip-label | same | yes → yes |
-| hx-preserve | extra argument 'preserve' in call | no → yes |
 | icon-class-from-string | same | yes → yes |
 | icon-from-img | compiled: icon: took any phrasing (decision 73), and wrote the image | no → yes |
 | icon-from-span | compiled: icon: took any phrasing (decision 73), and wrote the span | no → yes |

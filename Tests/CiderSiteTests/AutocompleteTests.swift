@@ -10,7 +10,7 @@ func anAutofillTokensCaseIsItsWordsInCamelCase(token: String, caseName: String) 
   #expect(generate.caseName(token) == caseName)
 }
 
-@Test func eachCaseIsWrittenAsTheTokenItNames() {
+@Test func eachCaseIsTypedHTMLsFieldOfItsName() {
   let source = AutocompleteEnum(module: "CiderSite", part: "TextField").source
-  #expect(source.contains(#"case .currentPassword: "current-password""#))
+  #expect(source.contains("case .currentPassword: .field(.currentPassword)"))
 }

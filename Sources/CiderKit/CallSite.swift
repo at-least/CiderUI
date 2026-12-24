@@ -46,12 +46,6 @@ package struct CallSite: Sendable {
 // where TypedHTML refuses it.
 
 extension Words {
-  /// Whether TypedHTML refuses the text as empty or whitespace, asked by the failable init, which is nil for such a
-  /// text: `Words.isBlank` is not public in TypedHTML 0.18.0, and `KitRefusal(refusing:)`, which is, refuses words that
-  /// hold blank ones too. TypedHTML's next version makes `Words.isBlank` public, which then takes this one's place
-  /// (decision 92). A blank text holds no character that rendering escapes.
-  package var isBlank: Bool { Words(render().html) == nil }
-
   package func named(_ parameter: StaticString, at site: CallSite) -> Words {
     named(parameter.description, fileID: site.fileID, line: site.line)
   }

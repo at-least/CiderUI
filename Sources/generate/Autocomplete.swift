@@ -23,17 +23,23 @@ struct AutocompleteEnum: Sendable {
 
   var source: String {
     let cases = autofillTokens.map { "    case \(caseName($0))" }
-    let tokens = autofillTokens.map { "      case .\(caseName($0)): \"\($0)\"" }
+    let values = autofillTokens.map { token in
+      let name = caseName(token)
+      return "      case .\(name): "
+        + (["on", "off"].contains(token) ? ".\(name)" : ".field(.\(name))")
+    }
     return """
       \(generatedHeader(from: "Sources/generate/Autocomplete.swift"))
+
+      import TypedHTML
 
       extension \(part) {
         public enum Autocomplete: Sendable {
       \(cases.joined(separator: "\n"))
 
-          var token: String {
+          var value: TypedHTML.Autocomplete {
             switch self {
-      \(tokens.joined(separator: "\n"))
+      \(values.joined(separator: "\n"))
             }
           }
         }

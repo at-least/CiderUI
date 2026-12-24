@@ -289,17 +289,6 @@ extension ConsoleConfirmDialog: FlowPart {
   }
 }
 
-extension Hx {
-  @available(
-    *, unavailable,
-    message:
-      "TypedHTML's Hx has no hx-preserve: a message htmx keeps through a swap is ConsoleMessage(content:preservedID:)"
-  )
-  public init(preserve: Bool) {
-    fatalError("unavailable")
-  }
-}
-
 extension ConsoleScheme {
   @available(
     *, unavailable,

@@ -32,7 +32,7 @@ public struct ConsoleField: FlowPart {
       case .input(
         let type, let min, let max, let value, let placeholder, let autocomplete, let pattern):
         Input(
-          autocomplete: autocomplete?.token, disabled: disabled, max: max.map(String.init),
+          autocomplete: autocomplete?.value, disabled: disabled, max: max.map(String.init),
           min: min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
           required: required, type: type, value: value, id: id, class: classes,
           autofocus: autofocus, aria: aria, hx: hx, fileID: fileID, line: line)

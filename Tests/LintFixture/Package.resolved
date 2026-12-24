@@ -1,13 +1,13 @@
 {
-  "originHash" : "0da092f2b794c5b1cd0b6ba5dfd0235225568dc7b11bc286edccbbcb32e74719",
+  "originHash" : "2985f66de166d009bcb8b2305c809826a29a6fd2447bfd89e74911419030906a",
   "pins" : [
     {
       "identity" : "typed-html",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/at-least/typed-html.git",
       "state" : {
-        "revision" : "b6012562dcfe2537b08dd796ac2ffb514d709d97",
-        "version" : "0.18.0"
+        "revision" : "fcd71ed938d0b79b9617e4c54b43b58e39c614d7",
+        "version" : "0.19.0"
       }
     }
   ],

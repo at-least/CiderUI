@@ -15,7 +15,7 @@ let package = Package(
   dependencies: [
     .package(name: "cider-ui", path: "../.."),
     .package(name: "cards", path: "Cards"),
-    .package(url: "https://github.com/at-least/typed-html.git", from: "0.18.0"),
+    .package(url: "https://github.com/at-least/typed-html.git", from: "0.19.0"),
   ],
   targets: [
     // Before the other targets that take TypedHTML's lint, as the first of them judges the manifest in its own build, where

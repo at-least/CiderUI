@@ -38,7 +38,7 @@ public struct TextField: FlowPart {
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
-      autocomplete: autocomplete?.token, disabled: disabled, name: name,
+      autocomplete: autocomplete?.value, disabled: disabled, name: name,
       pattern: pattern, placeholder: " ", required: required, type: type?.inputType, value: value,
       id: id,
       class: [Kit.textFieldInput] + `class`, autocapitalize: autocapitalize,
