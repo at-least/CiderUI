@@ -64,20 +64,10 @@ struct NoKitClass: Error, CustomStringConvertible {
   var description: String { "no stylesheet under \(folder) names a cui- class: was it moved?" }
 }
 
-private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
+private func classesNamed(in folder: String) throws -> Set<String> {
   var names: Set<String> = []
-  var entries = [repositoryRoot.appending(path: folder)]
-  for _ in 0...depth {
-    entries = try entries.flatMap { url -> [URL] in
-      let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
-      guard attributes?[.type] as? FileAttributeType == .typeDirectory else { return [] }
-      return try FileManager.default.contentsOfDirectory(atPath: url.path).map {
-        url.appendingPathComponent($0)
-      }
-    }
-  }
-  for file in entries where file.pathExtension == "css" {
-    let css = try String(contentsOf: file, encoding: .utf8).replacing(/\/\*[\s\S]*?\*\//, with: "")
+  for path in try files(under: folder, suffix: ".css") {
+    let css = try repositoryFile(path).replacing(/\/\*[\s\S]*?\*\//, with: "")
     names.formUnion(
       css.matches(of: /(?:\.|@utility\s+)(cui-[a-zA-Z0-9-]+)/).map { String($0.output.1) })
   }
@@ -101,10 +91,10 @@ private func editDistance(_ a: String, _ b: String) -> Int {
 
 @Test(arguments: [("site", "console"), ("console", "site")])
 func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throws {
-  let classes = try classesNamed(in: "components/\(set)", depth: 1)
+  let classes = try classesNamed(in: "components/\(set)")
     .union(
-      classesNamed(in: "styles", depth: 0).subtracting(
-        classesNamed(in: "components/\(other)", depth: 1))
+      classesNamed(in: "styles").subtracting(
+        classesNamed(in: "components/\(other)"))
     )
   var refused: [String] = []
   for (path, tags) in try markup(of: set) {
@@ -243,8 +233,8 @@ let drawingNames: Set<String> = ["data-variant", "data-size", "data-color", "dat
 
 /// `eachKitClassAnExampleWritesIsOneOfItsSets` reads a class's set off its folder.
 @Test func noClassIsNamedByBothSetsParts() throws {
-  let both = try classesNamed(in: "components/site", depth: 1)
-    .intersection(classesNamed(in: "components/console", depth: 1))
+  let both = try classesNamed(in: "components/site")
+    .intersection(classesNamed(in: "components/console"))
   #expect(
     both.sorted() == [], "a class is one set's: rename it, or move it to the root's stylesheets")
 }

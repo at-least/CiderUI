@@ -18,11 +18,8 @@ import TypedHTML
 
 @Test func eachKitClassIsOneCiderUIsStylesheetsDefine() throws {
   var css = try repositoryFile("styles/base.css") + repositoryFile("styles/site.css")
-  for part in try FileManager.default.contentsOfDirectory(
-    atPath: repositoryRoot.appendingPathComponent("components/site").path)
-  {
-    let sheet = repositoryRoot.appendingPathComponent("components/site/\(part)/\(part).css")
-    css += (try? String(contentsOf: sheet, encoding: .utf8)) ?? ""
+  for sheet in try files(under: "components/site", suffix: ".css") {
+    css += try repositoryFile(sheet)
   }
   let classes = (Kit.classes + Scheme.allCases.map(\.class)).map { Span(class: [$0]).render().html }
   let missing = classes.map {

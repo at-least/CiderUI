@@ -12,23 +12,10 @@ func eachExampleIsCheckedAsAFragment(_ example: Example) throws {
 }
 
 @Test func everyExampleFileIsWrittenByAFixtureOrByHand() throws {
-  let components = repositoryRoot.appending(path: "components")
-  var files: [String] = []
-  for set in try FileManager.default.contentsOfDirectory(atPath: components.path) {
-    let parts = components.appendingPathComponent(set)
-    for part in (try? FileManager.default.contentsOfDirectory(atPath: parts.path)) ?? [] {
-      let folder = "components/\(set)/\(part)/examples"
-      let found = try? FileManager.default.contentsOfDirectory(
-        atPath: repositoryRoot.appending(path: folder).path)
-      for file in found ?? [] where file.hasSuffix(".html") {
-        files.append("\(folder)/\(file)")
-      }
-    }
-  }
   let written = everyExample.map(\.path)
   #expect(Set(written).count == written.count, "an example is written twice")
   #expect(
-    files.sorted() == (written + handWritten).sorted(),
+    try files(under: "components", suffix: ".html") == (written + handWritten).sorted(),
     "an example file no fixture writes: add its fixture to Sources/examples, or the file to handWritten with why"
   )
 }
