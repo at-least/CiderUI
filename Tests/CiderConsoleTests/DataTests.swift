@@ -3,6 +3,40 @@ import TypedHTML
 
 @testable import CiderConsole
 
+private final class Comparisons {
+  var count = 0
+}
+
+/// A page's address that counts how often two are compared.
+private struct CountedPage: Hashable {
+  let number: Int
+  let comparisons: Comparisons
+
+  static func == (left: CountedPage, right: CountedPage) -> Bool {
+    left.comparisons.count += 1
+    return left.number == right.number
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine(number)
+  }
+}
+
+/// Compared each with all before it, 20,000 take 200,000,000 comparisons; by their hashes, about one each.
+@Test func aRepeatedPageIsFoundInAsManyComparisonsAsThereAreItems() {
+  let comparisons = Comparisons()
+  let numbers = Array(0..<19_998) + [7, 7]
+  let got = repeatedPlaces(in: numbers.map { CountedPage(number: $0, comparisons: comparisons) })
+  #expect(got.map(\.first) == [7, 7])
+  #expect(got.map(\.place) == [19_998, 19_999])
+  #expect(comparisons.count < 10 * numbers.count, "\(comparisons.count) comparisons")
+}
+
+@Test func aPlaceIsRepeatedByEachLaterOneInTheirOrderAndNilByNone() {
+  let got = repeatedPlaces(in: ["a", nil, "b", "a", nil, "b", "a"])
+  #expect(got.map { [$0.first, $0.place] } == [[0, 3], [2, 5], [0, 6]])
+}
+
 @Test(arguments: [(24, "12"), (25, "12.5"), (1, "0.5")])
 func aChartsHalfIsThePeaksHalfInDigits(peak: Int, half: Words) {
   #expect(ConsoleChart.half(of: peak) == half)
