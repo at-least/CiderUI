@@ -71,9 +71,11 @@ function plantedTree(context: TestContext): string {
   return tree;
 }
 
+const tailwind = "node_modules/tailwindcss/package.json";
+
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 
-test("a sheet's sources follow each @import and @source of a quoted path, once each, Tailwind's own and inline sources none", (context) => {
+test("a sheet's sources follow each @import and @source of a quoted path, once each, Tailwind's own its version and inline sources none", (context) => {
   const tree = plantedTree(context);
   const from = relative(root, tree);
   const entry = [
@@ -88,6 +90,7 @@ test("a sheet's sources follow each @import and @source of a quoted path, once e
     [join(from, "inner.css")]: sha256(`@import "./base.css";\n.inner {}`),
     [join(from, "parts", "a", "a.html")]: sha256("<p>a</p>"),
     [join(from, "parts", "b.html")]: sha256("<p>b</p>"),
+    [tailwind]: sha256(readFileSync(join(root, tailwind), "utf8")),
   });
   const file = readSources({ output: "x.css", entry: { file: join(from, "entry.css") } });
   assert.deepEqual(Object.keys(file), [
@@ -96,6 +99,7 @@ test("a sheet's sources follow each @import and @source of a quoted path, once e
     join(from, "inner.css"),
     join(from, "parts", "a", "a.html"),
     join(from, "parts", "b.html"),
+    tailwind,
   ]);
 });
 
@@ -126,6 +130,17 @@ test("an @import of a path neither from / nor from . is refused, naming the stat
     () => readSources({ output: "x.css", entry: { text: `@import "inner.css" layer(base);` } }),
     /^Error: built\.ts follows an @import or @source of a quoted path from \/ or \., or of tailwindcss: write @import "inner\.css" layer\(base\); so$/,
   );
+});
+
+test("an at-rule that names a file and is not followed is refused, naming it, in an imported sheet too", (context) => {
+  const tree = scratchDirectory(context, "ciderui-built-");
+  for (const statement of [`@reference "./x.css"`, `@plugin "./x.js"`, `@config "./x.js"`]) {
+    writeFileSync(join(tree, "inner.css"), `.a {}\n${statement};`);
+    const message = `built.ts follows an @import and an @source alone: ${statement} names a file whose change would leave the sheet taken for fresh: write it without, or have readBy (browser/harness/built.ts) follow it`;
+    const entry = { text: `@import ${JSON.stringify(join(tree, "inner.css"))};` };
+    assert.throws(() => readSources({ output: "x.css", entry }), { message });
+    assert.throws(() => readSources({ output: "x.css", entry: { text: `${statement} { a: b }` } }), { message });
+  }
 });
 
 function setEntry(output: string): { readonly lines: string[]; readonly inline: string[] } {

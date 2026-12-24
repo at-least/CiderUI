@@ -48,10 +48,24 @@ export type Manifest = Readonly<
 
 const hash = (text: string | Buffer): string => createHash("sha256").update(text).digest("hex");
 
+// in every tree that has Tailwind; its version stands for the stylesheets of its own that an @import reads
+const tailwind = "node_modules/tailwindcss/package.json";
+
 // a form this does not follow is refused, so no file Tailwind reads is left out of the hashes
 function readBy(css: string, from: string, found: Set<string>): void {
-  for (const [statement, path = ""] of withoutComments(css).matchAll(/@(?:import|source)\s+(?:"([^"]*)")?[^;]*;/g)) {
-    if (path.startsWith("tailwindcss") || /^@source\s+inline\(/.test(statement)) {
+  const read = withoutComments(css);
+  const [unfollowed] = /@(?:reference|plugin|config)\b[^;{}]*/.exec(read) ?? [];
+  if (unfollowed !== undefined) {
+    throw new Error(
+      `built.ts follows an @import and an @source alone: ${unfollowed.trim()} names a file whose change would leave the sheet taken for fresh: write it without, or have readBy (browser/harness/built.ts) follow it`,
+    );
+  }
+  for (const [statement, path = ""] of read.matchAll(/@(?:import|source)\s+(?:"([^"]*)")?[^;]*;/g)) {
+    if (/^@source\s+inline\(/.test(statement)) {
+      continue;
+    }
+    if (path.startsWith("tailwindcss")) {
+      found.add(tailwind);
       continue;
     }
     if (!path.startsWith("/") && !path.startsWith(".")) {
