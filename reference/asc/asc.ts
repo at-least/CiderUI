@@ -253,11 +253,32 @@ export function pageRecord(reading: Reading, probes: ReadonlySet<string>): strin
   return lines.join("\n");
 }
 
+// the literals, a token's name or a beginning that ends in "-", that none of the tokens answers
+export function lacked(tokens: readonly string[], literals: ReadonlySet<string>): string[] {
+  return [...literals].filter((literal) =>
+    literal.endsWith("-") ? !tokens.some((token) => token.startsWith(literal)) : !tokens.includes(literal),
+  );
+}
+
 export function tokensRecord(reading: Reading, literals: ReadonlySet<string>): string | undefined {
   const prefixes = [...literals].filter((literal) => literal.endsWith("-"));
-  const named = [...reading.tokens]
-    .map(([token, value]) => [token.replace(/^--tb-/, ""), value] as const)
-    .filter(([token]) => literals.has(token) || prefixes.some((prefix) => token.startsWith(prefix)));
+  const read = [...reading.tokens].map(([token, value]) => [token.replace(/^--tb-/, ""), value] as const);
+  const lacking = lacked(
+    read.map(([token]) => token),
+    literals,
+  );
+  if (lacking.length > 0) {
+    throw new Error(
+      lacking
+        .map((literal) =>
+          literal.endsWith("-")
+            ? `token("${literal}"): no token of the reading begins --tb-${literal}: name another beginning where it is called`
+            : `tb(tokens, "${literal}"): the reading has no --tb-${literal}: name another where it is called, or write the value kit(reason)`,
+        )
+        .join("\n"),
+    );
+  }
+  const named = read.filter(([token]) => literals.has(token) || prefixes.some((prefix) => token.startsWith(prefix)));
   if (named.length === 0) {
     return undefined;
   }

@@ -14,6 +14,7 @@ import {
   fillPath,
   handBack,
   holdsIDOrAddress,
+  lacked,
   maskPathIDs,
   pageCall,
   pageRecord,
@@ -193,9 +194,13 @@ test("the tokens record holds the tokens named and every one a literal ending in
     "tokens",
     handed(probeSpec, "/a", "tokens", { "--tb-a-2": "2", "--tb-b": "b", "--tb-a-1": "1", "--tb-c": "c" }, tokensReader),
   );
-  const text = tokensRecord(read, new Set(["a-", "c", "font-size"])) ?? "";
+  const text = tokensRecord(read, new Set(["a-", "c"])) ?? "";
   assert.ok(text.includes(`    "a-2": "2",\n    "a-1": "1",\n    c: "c",\n  },`), text);
-  assert.equal(tokensRecord(read, new Set(["font-size"])), undefined);
+  assert.equal(tokensRecord(read, new Set()), undefined);
+  assert.throws(() => tokensRecord(read, new Set(["a-", "font-size", "d-"])), {
+    message:
+      'tb(tokens, "font-size"): the reading has no --tb-font-size: name another where it is called, or write the value kit(reason)\ntoken("d-"): no token of the reading begins --tb-d-: name another beginning where it is called',
+  });
 });
 
 test("every record is what its readers read: each page a reader imports, each probe one it names", async () => {
@@ -326,6 +331,11 @@ test("save writes the record of a result that passes, marked generated, and noth
 
 test("the tokens record holds each token a reader names, or one a literal ending in - starts, and no other", () => {
   const { tokens: named } = readsIn(root);
+  assert.deepEqual(
+    lacked(Object.keys(tokensRecorded.tokens), named),
+    [],
+    "records/tokens.ts lacks what a reader names: node reference/asc/probe.ts --run tokens",
+  );
   const prefixes = [...named].filter((literal) => literal.endsWith("-"));
   for (const token of Object.keys(tokensRecorded.tokens)) {
     assert.ok(
