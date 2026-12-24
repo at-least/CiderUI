@@ -1007,9 +1007,29 @@ test("a download is given up at its bound where its answer never ends, and refus
   await assert.rejects(get({ url: `${from}/whole`, bytes: 5 }), /answered 4 bytes, not the 5 pinned$/);
   // refused as the byte past the size comes, which the answer that never ends shows
   await assert.rejects(get({ url: `${from}/stalled`, bytes: 3 }), /answered more than the 3 bytes pinned$/);
+  // of a real answer the bound alone is sure to come, which a busy machine may reach before the first byte
   await assert.rejects(
     get({ url: `${from}/stalled`, bytes: 5 }, 200),
-    /\/stalled had answered 4 of 5 bytes after 0\.2s and was given up: look at this machine's network/,
+    /\/stalled had answered [04] of 5 bytes after 0\.2s and was given up: look at this machine's network/,
+  );
+});
+
+test("a download given up at its bound says how much of it had come", async (context) => {
+  // an answer read before any timer runs, and then nothing until it is given up
+  context.mock.method(globalThis, "fetch", async (_url: string, { signal }: { readonly signal: AbortSignal }) => {
+    const body = new ReadableStream({
+      start(answer) {
+        answer.enqueue(Buffer.from("four"));
+        signal.addEventListener("abort", () => {
+          answer.error(signal.reason);
+        });
+      },
+    });
+    return Promise.resolve(new Response(body));
+  });
+  await assert.rejects(
+    get({ url: "https://zola.test/stalled", bytes: 5 }, 20),
+    /\/stalled had answered 4 of 5 bytes after 0\.02s and was given up: /,
   );
 });
 
