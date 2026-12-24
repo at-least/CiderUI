@@ -1,4 +1,5 @@
-// node reference/apple.com/probe.ts <page>: writes records/<page>.ts. It runs in Playwright's image, or, a page with
+// node reference/apple.com/probe.ts <page>: prints all that the page was read as, in JSON on stdout, and writes
+// records/<page>.ts of what a look table or a sweep reads. It runs in Playwright's image, or, a page with
 // browser: "chrome", in reference/chrome.Dockerfile's, by the command that a run outside it is refused with.
 
 import { join } from "node:path";

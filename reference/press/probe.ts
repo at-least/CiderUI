@@ -1,6 +1,6 @@
 // node reference/press/probe.ts: reads what a forced :active cannot, as a mouse press is a hover too: whether the hover's
-// rule or the press's draws the edge. It writes reference/press/records.ts, and runs in Playwright's image, by the
-// command that a run outside it is refused with.
+// rule or the press's draws the edge. It prints the whole reading in JSON on stdout and writes reference/press/records.ts
+// of it, in Playwright's image, by the command that a run outside it is refused with.
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import { settle } from "../../browser/harness/input.ts";

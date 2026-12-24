@@ -3,7 +3,7 @@
 // ids.json stay outside the repository.
 //
 //	--login              a Chrome window to sign in in; its cookies are kept until it is quit
-//	--run <spec>         the spec's page read (pages.ts) and its record written
+//	--run <spec>         the spec's page read (pages.ts), printed in JSON on stdout, and its record written
 //	<spec>               the script that reads the spec's page, to paste into its console by hand
 //	--save <spec> <file> the record written from what that script handed back (a tokens spec downloads its file)
 import { readFileSync, writeFileSync } from "node:fs";
