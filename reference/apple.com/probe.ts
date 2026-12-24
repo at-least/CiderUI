@@ -7,7 +7,7 @@ import { type Browser, type CDPSession, chromium, type Frame, type Page as Windo
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { noCommand } from "../../scripts/words.ts";
-import { endsAtText, wrongAnswer } from "../answer.ts";
+import { endsAtText, place, wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, printReading, readsIn, writeRecord } from "../records.ts";
 import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
@@ -26,6 +26,10 @@ function markClicked(element: Node, by: string): void {
   const before: unknown = Reflect.get(element, "cuiClicked");
   Reflect.set(element, "cuiClicked", [...(Array.isArray(before) ? before.map(String) : []), by]);
 }
+
+// set on the window of the page that was opened, which another page put in its place does not have: an address that the
+// page's script changes with no page loaded (pushState) keeps it, and a reload of the same address does not
+const openedMark = "cuiOpened";
 
 const still = "*, *::before, *::after { transition: none !important; }";
 
@@ -270,12 +274,23 @@ class Reading {
         if (probe.inject !== undefined) {
           await call(frame, "removeInjected", null);
         }
+        await this.refuseLeft();
       } catch (error) {
         const said = error instanceof Error ? error.message : String(error);
         throw new Error(`${this.name}:${probe.name} at ${String(width)}px: ${said}`, { cause: error });
       }
     }
     return got;
+  }
+
+  // what is read after the page was left is another page's, whatever its probes find there
+  private async refuseLeft(): Promise<void> {
+    const { window } = this.session;
+    if (!(await window.evaluate((mark) => Reflect.get(globalThis, mark) === true, openedMark))) {
+      throw new Error(
+        `${this.page.url} was left for ${place(window.url())}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`,
+      );
+    }
   }
 
   private async probe(frame: Frame, probe: Probe, width: number): Promise<unknown> {
@@ -532,6 +547,8 @@ export async function measure(
     if (page.waitMs !== undefined && page.waitMs > 0) {
       await window.waitForTimeout(page.waitMs);
     }
+    // before its address is asked, so that no page comes between the one asked and the one marked
+    await window.evaluate((mark) => Reflect.set(globalThis, mark, true), openedMark);
     const answer = { status, url: window.url() };
     const wrong = wrongAnswer(
       name,

@@ -69,13 +69,20 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   ]);
 });
 
-// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script, and /once answers
-// 200 and then 503
+// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script, /once answers 200 and
+// then 503, and /slow is a page whose end never comes
 async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
-  const body = "<!doctype html><main><p>text</p></main>";
+  const body = `<!doctype html><main><p>text</p></main>
+    <a id="away" href="/other">away</a><a id="slowly" href="/slow">slowly</a>
+    <button id="again" onclick="location.reload()">again</button>
+    <button id="named" onclick="history.pushState(null, '', '/named')">named</button>`;
   const later = `${body}<script>location.replace("/home")</script>`;
   let onceAnswered = false;
   const server = createServer(({ url }, response) => {
+    if (url === "/slow") {
+      response.writeHead(200, { "content-type": "text/html" }).write(`${body}${" ".repeat(4096)}`);
+      return;
+    }
     if (url === "/once") {
       response.writeHead(onceAnswered ? 503 : 200, { "content-type": "text/html" }).end(body);
       onceAnswered = true;
@@ -96,6 +103,7 @@ async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
   try {
     await work(`http://127.0.0.1:${String(typeof address === "object" ? address?.port : address)}`);
   } finally {
+    server.closeAllConnections();
     server.close();
   }
 }
@@ -137,6 +145,34 @@ test("a page that answers 200 and then 503, as it is loaded again for its color 
       );
     });
   }
+});
+
+test("a page that a probe's click leaves is refused with both addresses, and one whose script changes its address alone is read", async ({
+  browser,
+}) => {
+  await atSite(async (origin) => {
+    const clicking = async (path: string, click: string): Promise<string> => {
+      const page: Page = {
+        url: origin + path,
+        widths: [900, 390],
+        settleMs: 0,
+        probes: [
+          { name: "text", select: "p", props: ["color"] },
+          { name: "clicked", click, select: "p", props: ["color"], widths: [390] },
+        ],
+      };
+      return measure(browser, "home", page).then(
+        ({ nulls }) => `${String(nulls.length)} null`,
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+    };
+    const left = (from: string, to: string): string =>
+      `home:clicked at 390px: ${origin}${from} was left for ${origin}${to}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`;
+    expect(await clicking("/home", "#named")).toBe("0 null");
+    expect(await clicking("/home", "#away")).toBe(left("/home", "/other"));
+    expect(await clicking("/home", "#slowly")).toBe(left("/home", "/slow"));
+    expect(await clicking("/once", "#again")).toBe(left("/once", "/once"));
+  });
 });
 
 test("a page asked in itself what its address answers gives the status and the address, as Safari's are asked", async ({

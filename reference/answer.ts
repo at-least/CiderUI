@@ -8,7 +8,8 @@ export interface Answer {
   readonly url: string;
 }
 
-function place(address: string): string {
+// an address without its query and its fragment
+export function place(address: string): string {
   const { protocol, host, pathname } = new URL(address);
   return `${protocol}//${host}${pathname}`;
 }
