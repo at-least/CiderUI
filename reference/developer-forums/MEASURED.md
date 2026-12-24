@@ -1,6 +1,6 @@
 # Apple Developer Forums, measured
 
-The one Apple console-like site found that pages a list: the forums' post lists (`/forums/latest`), read for crashcart's pager and its view switch, where App Store Connect paged no list (`../asc/`). Signed out; read only: the pages reached by their address, nothing typed or posted.
+The one Apple console-like site found that pages a list: the forums' post lists (`/forums/latest`), read for a console's pager and its view switch, where App Store Connect paged no list (`../asc/`). Signed out; read only: the pages reached by their address, nothing typed or posted.
 
 Chrome 156 on macOS, its window 1920 by 907 at 2 device pixels; read 2026-10-28 19:54 UTC. pages/pager.js ran in the page; results/pager.json holds what it returned, its `page-1` and `tabs` entries read by smaller scripts in the same session.
 

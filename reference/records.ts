@@ -222,8 +222,8 @@ export function readByOther(held: Readonly<Record<string, string>>, now: Readonl
     .map(([probe, digest]) => `${probe} was read by ${digest}, and is read by ${now[probe] ?? "no probe"} now`);
 }
 
-// a key and a string as the records were laid out before they were marked generated, so a page read again changes the
-// lines of the values it changed alone: a key bare where it is a name, a string in the quotes that need fewer escapes
+// a key bare where it is a name, and a string in the quotes that need fewer escapes, as every record has them: a page read
+// again changes the lines of the values it changed alone
 export function tsKey(key: string): string {
   return /^[A-Za-z_$][\w$]*$/.test(key) ? key : tsString(key);
 }

@@ -1,6 +1,6 @@
 # The icons
 
-The numbers ciderui's icons are drawn from. apple.com draws its small icons with its own icon font (SF Pro Icons) or its own SVG; both are Apple's, so neither is copied. What is read is a glyph's box in em, the place of its ink in it and its strokes' thickness; ciderui's icon is drawn from those numbers alone, and held to sharing most of the ink with apple.com's (Sources/CiderSite/Glyph.swift).
+The numbers ciderui's icons are drawn from. apple.com draws its small icons with its own icon font (SF Pro Icons) or its own SVG; both are Apple's, so neither is copied. What is read is a glyph's box in em, the place of its ink in it and its strokes' thickness; ciderui's icon is drawn from those numbers alone (Sources/CiderSite/Glyph.swift), and was held by the probe, when it was drawn, to sharing most of the ink with apple.com's.
 
 ## The global nav's icons
 

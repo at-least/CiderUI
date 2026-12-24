@@ -1,6 +1,6 @@
 # The console parts in each browser
 
-Do the console parts crashcart draws (the tabs' phone row, the page column) do in each browser what their look tables (`components/console/console-tabs/console-tabs.look.ts`, `components/console/console-content/console-content.look.ts`) hold them to in Chromium? Each part's example is read in a frame of a set width, so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. The claims are main.go's header's.
+Do two of the console's parts (the tabs' phone row, the page column) do in each browser what their look tables (`components/console/console-tabs/console-tabs.look.ts`, `components/console/console-content/console-content.look.ts`) hold them to in Chromium? Each part's example is read in a frame of a set width, so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. The claims are main.go's header's.
 
 | browser | 1 one row, scrolling | 2 fade: start, end, between | 3 focused tab brought in whole, its ring inside | 4 page column (900, 1200, 1920) |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Do the console parts crashcart draws (the tabs' phone row, the page column) do i
 | Safari 26.5, iOS simulator | not run: the same | | | | |
 | Chrome 156, macOS | not run: the same | | | | |
 
-Claim 3 failed first in Chromium: the last tab, 3.4px of it in the row, focused by script, was left where it was (3.375px of 54.9px shown); Firefox 153 brought it in. A browser's focus scrolls only a tab it judges out of view: with the row scrolled 0, 20 and 40px (the tab's start 3, 23 and 43px inside the row's end), both browsers left the 23px and 43px ones clipped. The phone row's `scroll-padding-inline: 24px` (the fade's width) made both bring in the 3px and 23px ones whole; the 43px one, its start outside the padding, they still leave clipped by 12px, which the host's script brings in: crashcart's, on focus, `scrollIntoView` to the nearest edge (its e2e/layout.mjs: each of six tabs whole once focused, the row at either end, in Chromium). Here the 43px one so scrolled lands whole at the row's end (Chromium and Firefox: the row scrolled to its end, 52px and 51px), the side the row's end state leaves unfaded.
+Claim 3 failed first in Chromium: the last tab, 3.4px of it in the row, focused by script, was left where it was (3.375px of 54.9px shown); Firefox 153 brought it in. A browser's focus scrolls only a tab it judges out of view: with the row scrolled 0, 20 and 40px (the tab's start 3, 23 and 43px inside the row's end), both browsers left the 23px and 43px ones clipped. The phone row's `scroll-padding-inline: 24px` (the fade's width) made both bring in the 3px and 23px ones whole; the 43px one, its start outside the padding, they still leave clipped by 12px, which a site's own script brings in by `scrollIntoView` to the nearest edge on focus. Here the 43px one so scrolled lands whole at the row's end (Chromium and Firefox: the row scrolled to its end, 52px and 51px), the side the row's end state leaves unfaded.
 
 Measured 2026-10-28 to 2026-11-07, the rows above; results/ holds the runs of 2026-12-09, each with its date and browser.
 

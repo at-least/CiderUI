@@ -62,6 +62,6 @@ What the probe found:
 - **Safari's pointer moves.** safaridriver's pointer move of a duration is one jump at its end (one `pointermove`), so a sweep passed over no link; the Go probe's `move` gives it a move a frame. A move outside the page (below its 812px) does nothing at all, not even an error.
 - **The bar's blur.** Kept on while a flyout shows, in Chromium, the curtain does not reach the page at all: the stripes' spread under it stayed 127.5, its tint not drawn there either, the curtain held to the bar (`backdrop-filter` makes the bar the containing block of its fixed descendants; it would be the backdrop root of the curtain's own blur too). So the bar drops it while a flyout shows, and takes it back 0.45s after one stops showing, the curtain gone by then.
 
-Not measured: Firefox on macOS, a real iPhone or iPad; an iPad with a trackpad or mouse (its pointer hovers: the page's hover rules would apply); the flyouts' motion (the component's tests read it in Chromium).
+Not measured: Firefox on macOS, a real iPhone or iPad; an iPad with a trackpad or mouse (its pointer hovers: the page's hover rules would apply); the flyouts' motion.
 
 The runs' records, results/, are in git history at 4cb72e89, under `reference/flyout/`; the probe that read them and its page.html are in no commit.

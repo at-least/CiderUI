@@ -488,7 +488,7 @@ class Reading {
   }
 }
 
-// without the page's words: a record says where a value was read, not what the page says
+// without the page's words: a reading says of which element a value was read, not what the page says
 export function strip(head: string): string {
   return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
 }

@@ -1,6 +1,6 @@
 # Playwright's image (scripts/pw.ts's, by digest) with Google Chrome beside its Chromium, for apple.com's probe of the
-# pages Playwright's Chromium cannot play (tv.apple.com's trailers: Widevine; pages.ts's browser "chrome"). Google's
-# own package for the machine's architecture (dpkg's name: amd64 on lab, arm64 on an arm64 host), one way on both, as
+# pages Playwright's Chromium cannot play (tv.apple.com's trailers: Widevine; browser: "chrome" in the tv-player specs of
+# reference/apple.com/pages/). Google's own package for the machine's architecture, dpkg's name for it amd64 or arm64, as
 # Playwright's installer has no Chrome for Linux arm64. Chrome is the stable Google serves the day of the build, not
 # pinned: a record names the one it read in. No context is read:
 #
