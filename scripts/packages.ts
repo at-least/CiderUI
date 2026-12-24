@@ -66,7 +66,7 @@ function difference(checkout: string): string {
   const called = `npm ${words.join(" ")}`;
   const { status, stdout, stderr } = endOf("packages", "npm", words, { cwd: checkout });
   if (status !== 0) {
-    // npm ci would empty node_modules first and fail for the same reason
+    // nothing is installed on a guess: npm ci empties node_modules first
     throw new Error(
       `packages: ${called} could not compare node_modules with package-lock.json, and nothing was installed: ${stderr.trim()}`,
     );

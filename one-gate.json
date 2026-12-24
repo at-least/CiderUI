@@ -9,7 +9,7 @@
           "check": "packages",
           "why": "every check and step past it reads node_modules",
           "run": ["node", "scripts/packages.ts"],
-          "fix": "npm ci failed: mend what it printed above"
+          "fix": "mend what npm printed above; where it could not reach the registry, run node scripts/packages.ts once with a network, which puts what it lacks into npm's cache"
         },
         {
           "check": "real-input",
