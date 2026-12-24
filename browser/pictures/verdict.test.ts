@@ -6,6 +6,7 @@ import {
   commitsIn,
   keptHolds,
   line,
+  lineless,
   named,
   pictureName,
   renamed,
@@ -146,6 +147,22 @@ test("git log's commits are read each with its id and its whole message", () => 
     { id: "b2", message: "Two\n" },
   ]);
   assert.deepEqual(commitsIn(""), []);
+});
+
+test("a commit that changes what a picture is drawn from and has no line is refused, with the line for one that changed none", () => {
+  const paths = ["components/console/console-button/console-button.css", "dist/console.css"];
+  const silent = { ...commit("c2", ""), paths };
+  assert.equal(
+    lineless(
+      [{ ...commit("c1", "Pictures-changed: none"), paths }, silent, { ...commit("c3", ""), paths: [] }],
+      "main",
+    ),
+    `each commit after main that changes a stylesheet, an example or a font names the pictures it changed, and these have no Pictures-changed: line:
+  c2 "components/site/pill-button: a lighter border." changes components/console/console-button/console-button.css and 1 more
+run npm run pictures, and write in the message of each the pictures it changed, or Pictures-changed: none, by git commit --amend, or by git rebase where it is not the last`,
+  );
+  assert.equal(lineless([{ ...commit("c1", line(new Set([btn390]))), paths }], "main"), "");
+  assert.equal(lineless([], "main"), "");
 });
 
 test("a run's tally sums each example's pictures, and judges nothing where a side took other than every picture", () => {

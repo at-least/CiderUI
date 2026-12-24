@@ -3,10 +3,11 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { installLocked } from "../../scripts/packages.ts";
+import { readLines } from "../../scripts/pictures-lines.ts";
 import {
   beginning,
   callerOf,
@@ -283,6 +284,61 @@ test("reading a checkout names the tree its commit will have and writes nothing 
   own("commit", "--quiet", "--message", "two");
   assert.equal(own("rev-parse", "HEAD^{tree}"), tree);
   assert.deepEqual(readCheckout("test", repository), { head: own("rev-parse", "HEAD"), tree, changed: false });
+});
+
+test("the commits a push to main would publish are read for their lines, and none that main holds", (context) => {
+  const repository = scratchDirectory(context, "ciderui-lines-");
+  const own = (...args: readonly string[]): string =>
+    git(["-c", "user.name=test", "-c", "user.email=test@localhost", ...args], "test", { checkout: repository });
+  const commit = (path: string, message: string): string => {
+    mkdirSync(dirname(join(repository, path)), { recursive: true });
+    writeFileSync(join(repository, path), message);
+    own("add", "--all");
+    own("commit", "--quiet", "--message", message);
+    return own("rev-parse", "--short", "HEAD");
+  };
+  const refused = (): string[] =>
+    [...readLines(repository).refused.matchAll(/^ {2}(\S+) "/gm)].map(([, id = ""]) => id);
+  own("init", "--quiet", "--initial-branch", "main");
+  commit("dist/site.css", "Published with no line");
+  assert.throws(
+    () => readLines(repository),
+    /^Error: pictures: this clone has no origin\/main, .*: run git fetch origin$/,
+  );
+  own("update-ref", "refs/remotes/origin/main", "HEAD");
+  assert.deepEqual(readLines(repository), { count: 0, refused: "" });
+  const lacking = [
+    "components/site/pill-button/pill-button.css",
+    "components/site/pill-button/examples/default.html",
+    "dist/site.css",
+    "fonts/inter.woff2",
+  ].map((path) => commit(path, `${path} drawn otherwise`));
+  commit("components/site/pill-button/pill-button.css", "A line\n\nPictures-changed: none");
+  for (const path of [
+    "components/site/pill-button/pill-button.look.ts",
+    "dist/console-confirm.js",
+    "README.md",
+    "styles/index.css",
+  ]) {
+    commit(path, "Nothing a picture is drawn from");
+  }
+  assert.deepEqual(refused(), lacking);
+  // a merge that takes both sides as they are has nothing of its own, and one that writes another text has
+  const side = (message: string): void => {
+    own("checkout", "--quiet", "-b", "side", "HEAD~1");
+    commit("dist/site.css", `The side's ${message}\n\nPictures-changed: none`);
+    own("checkout", "--quiet", "main");
+  };
+  commit("README.md", "main goes on");
+  side("one");
+  own("merge", "--quiet", "--no-edit", "side");
+  assert.deepEqual(refused(), lacking);
+  own("branch", "--quiet", "-D", "side");
+  commit("dist/site.css", "main's own\n\nPictures-changed: none");
+  side("other");
+  assert.throws(() => own("merge", "--quiet", "side"), /ended with status 1/);
+  assert.deepEqual(refused(), lacking);
+  assert.deepEqual([...lacking, commit("dist/site.css", "Both sides in one")], refused());
 });
 
 test("a scratch directory is removed when its test ends", () => {

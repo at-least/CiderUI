@@ -87,6 +87,12 @@
           "fix": "call outputOf (scripts/programs.ts), or endOf where the caller judges the program's status itself"
         },
         {
+          "check": "pictures-changed",
+          "why": "a commit that changes a stylesheet, an example or a font says which pictures it changed, so that none is drawn otherwise unseen; the comparison takes minutes and a container, and the line in the message none (decision 102)",
+          "run": ["node", "scripts/pictures-lines.ts"],
+          "prints-its-fix": true
+        },
+        {
           "check": "assertion-messages",
           "why": "a failed assertion says what was found and what was wanted; the asserted expression written out again says neither",
           "refuse-lines": { "pattern": "[\"'`]not so: ", "among": ["."], "endings": [".ts"] },

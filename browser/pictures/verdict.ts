@@ -24,6 +24,24 @@ export function named(message: string): Set<string> | undefined {
   );
 }
 
+export interface Drawing extends Commit {
+  // the paths it changes that a picture is drawn from
+  readonly paths: readonly string[];
+}
+
+// the commits after the base that change what a picture is drawn from and say nothing of the pictures, or nothing
+export function lineless(commits: readonly Drawing[], base: string): string {
+  const silent = commits.filter(({ message, paths }) => paths.length > 0 && named(message) === undefined);
+  const told = silent.map(({ id, message, paths }) => {
+    const [first = "", ...rest] = paths;
+    const more = rest.length === 0 ? "" : ` and ${String(rest.length)} more`;
+    return `\n  ${id} "${message.split("\n")[0] ?? ""}" changes ${first}${more}`;
+  });
+  return silent.length === 0
+    ? ""
+    : `each commit after ${base} that changes a stylesheet, an example or a font names the pictures it changed, and these have no ${trailer}: line:${told.join("")}\nrun npm run pictures, and write in the message of each the pictures it changed, or ${line(new Set())}, by git commit --amend, or by git rebase where it is not the last`;
+}
+
 const renamedTrailer = "Pictures-renamed";
 
 export interface Commit {
