@@ -7,9 +7,8 @@
 # changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
 # own files alone. A test target applying both builds with a cui- class the kit writes and a planted one on a marked
 # line; one naming a class the kit renamed fails at it. A class of the kit's is refused in each way Spelt writes one out,
-# by CiderLint, and Made makes one from text, by TypedHTMLLint, as no part looks for one; and so is the conformance of
-# Class to ExpressibleByStringInterpolation, in a target depended on. A program that takes the kit's four products and
-# imports no Foundation links, as nothing but the kit asks the linker for what the kit calls.
+# by CiderLint, and Made makes one from text, by TypedHTMLLint, as no part looks for one. A program that takes the kit's
+# four products and imports no Foundation links, as nothing but the kit asks the linker for what the kit calls.
 # Usage: scripts/plugin.sh [<target>]: every check, the gate's plugin step on Linux, or the refusals of one target of
 # Tests/LintFixture alone. Its plugin-mac step names Site, which shows what is the Mac's own (decision 91).
 set -euo pipefail
@@ -169,21 +168,14 @@ if ! built=$(reread); then
   echo "plugin: Reread of $copy, the fixture's copy, does not build, where neither it nor Later, which it depends on, holds a refusal" >&2
   exit 1
 fi
-# The conformance is written here, as OneGate's standard takes no @retroactive in a file of the checkout.
-cat >"$copy/Sources/Later/Later.swift" <<'LATER'
-public import TypedHTML
-public let later: Class = "cui-skip"
-extension Class: @retroactive ExpressibleByStringInterpolation {}
-LATER
+printf 'public import TypedHTML\npublic let later: Class = "cui-skip"\n' >"$copy/Sources/Later/Later.swift"
 if built=$(reread); then
   echo "plugin: Reread of $copy built again after Later, which it depends on, came to hold \"cui-skip\": the files Plugins/CiderLint/plugin.swift reads of the targets depended on are to be the command's inputFiles too" >&2
   exit 1
 fi
-for line in '2: error: "cui-skip": ' "3: error: extension Class: ExpressibleByStringInterpolation: a class with an interpolation has a name that stands nowhere in the source, where no lint reads it: delete the conformance and write each class as a literal, as class: [\"card\"]; a class chosen at run time is a switch over literals, as let width: Class = switch size { case .large: \"card-wide\"; case .small: \"card\" }"; do
-  if ! grep -qF -- "$PWD/$copy/Sources/Later/Later.swift:$line" <<<"$built"; then
-    grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
-    echo "plugin: Reread of $copy, whose Later.swift came to hold \"cui-skip\" and the conformance of Class to ExpressibleByStringInterpolation, was not refused by Later.swift:$line" >&2
-    exit 1
-  fi
-done
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone, whose class and whose conformance of Class to ExpressibleByStringInterpolation it refused; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"
+if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<<"$built"; then
+  grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
+  echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
+  exit 1
+fi
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone, whose class it refused; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"

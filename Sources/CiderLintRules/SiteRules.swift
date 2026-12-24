@@ -16,29 +16,7 @@ package func dependencyFindings(
 
 /// `withKit` says a fix that only a target with the kit can write, `write …` or `use …`, to the target's reader.
 private func findings(_ source: String, withKit: (String) -> String) -> [SourceFinding] {
-  let tokens = lex(source)
-  return interpolationFindings(tokens)
-    + tokens.filter { $0.kind == .string }.flatMap { literalFindings($0, withKit: withKit) }
-}
-
-/// Decision 104, in every target read: the conformance without which a class with an interpolation does not compile
-/// (Tests/CompileFail/class-interpolated.swift), as the name such a class holds stands nowhere in the source. TypedHTML's
-/// agent is told of it: this rule goes once TypedHTML's lint refuses the conformance.
-private func interpolationFindings(_ tokens: [Token]) -> [SourceFinding] {
-  let conformance = "ExpressibleByStringInterpolation"
-  return tokens.indices.filter { tokens[$0].code == "extension" }.compactMap { start in
-    let head = tokens[(start + 1)...].prefix { $0.code != "{" }
-    let type = head.prefix { $0.code != ":" }
-    let name = type.map { String(($0.code ?? "").unicodeScalars.filter { $0 != "`" }) }
-    guard [["Class"], ["TypedHTML", ".", "Class"]].contains(name),
-      let named = head[type.endIndex...].first(where: { $0.code == conformance })
-    else { return nil }
-    return SourceFinding(
-      line: named.line, problem: "extension Class: \(conformance)",
-      fix:
-        "a class with an interpolation has a name that stands nowhere in the source, where no lint reads it: delete the conformance and write each class as a literal, as class: [\"card\"]; a class chosen at run time is a switch over literals, as let width: Class = switch size { case .large: \"card-wide\"; case .small: \"card\" }"
-    )
-  }
+  lex(source).filter { $0.kind == .string }.flatMap { literalFindings($0, withKit: withKit) }
 }
 
 private func literalFindings(_ literal: Token, withKit: (String) -> String) -> [SourceFinding] {
@@ -199,25 +177,22 @@ func kebab(_ name: String) -> String {
 }
 
 /// Decision 104, in a test target: a `cui-` name the kit does not write, which a test asserting a class absent would
-/// pass with silently; a line that ends with `plantedMarker` as a comment names one on purpose. And the conformance that
-/// `interpolationFindings` refuses, which no marker excuses.
+/// pass with silently; a line that ends with `plantedMarker` as a comment names one on purpose.
 package func testFindings(_ source: String) -> [SourceFinding] {
   // by scalars, as the lexer counts lines: "\r\n" is one Character
   let lines = source.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false)
-  let tokens = lex(source)
-  let segments = tokens.filter { $0.kind == .string }.flatMap { $0.literalSegments() }
+  let segments = lex(source).filter { $0.kind == .string }.flatMap { $0.literalSegments() }
   let marked = Set(
     lines.indices.filter { index in
       lines[index].reversed().drop(while: \.properties.isWhitespace)
         .starts(with: plantedMarker.unicodeScalars.reversed())
         && !segments.contains { $0.line == index + 1 && $0.text.contains(plantedMarker) }
     }.map { $0 + 1 })
-  return interpolationFindings(tokens)
-    + segments.filter { !marked.contains($0.line) }.flatMap { segment in
-      unknownNames(in: segment.text).map {
-        SourceFinding(line: segment.line, problem: "\"\($0)\"", fix: unknownFix(for: $0))
-      }
+  return segments.filter { !marked.contains($0.line) }.flatMap { segment in
+    unknownNames(in: segment.text).map {
+      SourceFinding(line: segment.line, problem: "\"\($0)\"", fix: unknownFix(for: $0))
     }
+  }
 }
 
 /// What a test writes at the end of a line that names a `cui-` name the kit does not write on purpose.
