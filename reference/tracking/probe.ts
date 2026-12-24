@@ -46,6 +46,7 @@ import {
   recordedTables,
   recordNameOfRun,
   recordText,
+  refuseSpacing,
   resultsDir,
   sample,
   scale,
@@ -183,7 +184,11 @@ async function run(reader: Reader, mode: Mode): Promise<boolean> {
 }
 
 function reanalyze(name: BrowserName, mode: Mode): boolean {
-  const measured = load(resultsDir, `${name}-${mode}`);
+  const record = recordNameOfRun(name, mode);
+  const measured = load(resultsDir, record.name);
+  if (mode === "inter") {
+    refuseSpacing(measured, record, tracking);
+  }
   const { pass, report } = analysis(mode, measured.browser, measured, readFontOf(mode));
   process.stdout.write(report);
   return pass;

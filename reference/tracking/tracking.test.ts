@@ -31,6 +31,7 @@ import {
   recordNameOfRun,
   recordNames,
   recordText,
+  refuseSpacing,
   resultsDir,
   scale,
   scaleArgument,
@@ -108,6 +109,36 @@ test("MEASURED.md holds the tables of the recorded results", () => {
       `reference/tracking/MEASURED.md does not hold this table with no row more or less, as node reference/tracking/probe.ts tables gives it: write it so, a blank line before and after:\n${table}`,
     );
   }
+});
+
+for (const record of recordNames(resultsDir).filter(({ mode }) => mode === "inter")) {
+  test(`results/${record.name}.json was read at the letter-spacing of table.ts and of apple.com's scale`, () => {
+    refuseSpacing(load(resultsDir, record.name), record, tracking);
+  });
+}
+
+test("the tables are refused of an inter record read at another letter-spacing than table.ts or the scale has", (context) => {
+  const font = fontStack(readFileSync(join(root, "styles", "tokens.css"), "utf8"));
+  const moved = tracking.map(({ size, em }) => ({ size, em: size === 21 ? em + 0.002 : em }));
+  assert.throws(() => recordedTables(resultsDir, moved, font), {
+    message:
+      "reference/tracking/results/safari-inter.json was read with Inter's 21px and 400 at -0.0049em, where table.ts has -0.0029em; Inter's 21px and 600 at -0.0049em, where table.ts has -0.0029em: read it again (node reference/tracking/probe.ts run safari inter)",
+  });
+  const dir = scratchDirectory(context, "ciderui-tracking-");
+  const { browser, date, ua, rows } = load(resultsDir, "safari-inter");
+  const wider = rows.map((one) =>
+    one.size === 17 && one.weight === 600 ? { ...one, web: one.web + 0.001 * characters * 17 } : one,
+  );
+  writeFileSync(join(dir, "safari-inter.json"), recordText(browser, date, { ua, rows: wider }));
+  assert.throws(
+    () => {
+      refuseSpacing(load(dir, "safari-inter"), recordNameOfRun("safari", "inter"), tracking);
+    },
+    {
+      message:
+        "reference/tracking/results/safari-inter.json was read with apple.com's 17px and 600 at -0.0210em, where tracking.ts's scale has -0.0220em: read it again (node reference/tracking/probe.ts run safari inter)",
+    },
+  );
 });
 
 test("the documents say the verify records' worst, rounded as the table rounds it", () => {

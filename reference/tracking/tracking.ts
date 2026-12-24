@@ -445,6 +445,41 @@ interface Tracking {
   readonly em: number;
 }
 
+function emAt(tracking: readonly Tracking[], size: number): number {
+  const entry = tracking.find((one) => one.size === size);
+  if (entry === undefined) {
+    throw new Error(`table.ts has no ${String(size)}`);
+  }
+  return entry.em;
+}
+
+// an inter record holds each text with its letter-spacing and with none, so it tells what it was read at: a record older
+// than table.ts, or than the scale, says nothing of the letter-spacing there is now
+export function refuseSpacing(measured: Reading, record: RecordName, tracking: readonly Tracking[]): void {
+  // the records' own rounding: Firefox lays each character out at a sixtieth of a pixel, half of which is 0.0007em at 12px
+  const rounding = record.browser === "firefox" ? 0.001 : 0.00005;
+  const faults = measured.rows.flatMap((row) =>
+    [
+      { read: emDelta(row.inter - row.inter0, row.size), now: emAt(tracking, row.size), of: "Inter's", at: "table.ts" },
+      {
+        read: emDelta(row.web - row.web0, row.size),
+        now: scaleAt(row.size).letterSpacing,
+        of: "apple.com's",
+        at: "tracking.ts's scale",
+      },
+    ].flatMap(({ read, now, of, at }) =>
+      Math.abs(read - now) > rounding
+        ? [`${of} ${placeText(row)} at ${signed(read)}em, where ${at} has ${signed(now)}em`]
+        : [],
+    ),
+  );
+  if (faults.length > 0) {
+    throw new Error(
+      `reference/tracking/results/${record.name}.json was read with ${faults.join("; ")}: read it again (node reference/tracking/probe.ts run ${record.browser} ${record.mode})`,
+    );
+  }
+}
+
 interface Derived {
   readonly rows: readonly Tracking[];
   readonly maxGap: number;
@@ -493,7 +528,6 @@ function signedEm(value: number): string {
 }
 
 export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): string {
-  const ciderui = new Map(tracking.map(({ size, em }) => [size, em]));
   const measured = [runs.safari, runs.chrome, runs.ios];
   let out =
     "| size | apple.com cut | apple.com letter-spacing | Δ at 400 (Safari / Chrome / iOS) | Δ at 600 (Safari / Chrome / iOS) | ciderui letter-spacing |\n";
@@ -502,10 +536,7 @@ export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): st
     const cells = weights.map((weight) =>
       measured.map((result) => signedEm(cutDelta(find(result, size, weight), cut))).join(" / "),
     );
-    const ours = ciderui.get(size);
-    if (ours === undefined) {
-      throw new Error(`table.ts has no ${String(size)}`);
-    }
+    const ours = emAt(tracking, size);
     out += `| ${String(size)}px | ${cut} | ${signedEm(letterSpacing)} | ${cells.join(" | ")} | ${signedEm(ours)} |\n`;
   }
   out += "\n";
@@ -555,6 +586,7 @@ export function recordedTables(
     ios: load(dir, tablesReads.ios),
     inter: load(dir, tablesReads.inter),
   };
+  refuseSpacing(runs.inter, recordNameOfFile(`${tablesReads.inter}.json`), tracking);
   return `${formatTables(runs, tracking)}\n${verifyTable(verifyRecords(dir), font)}`;
 }
 
