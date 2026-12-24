@@ -60,6 +60,21 @@ func dataRendersWhateverItIs(_ data: DataCase) {
   }
 }
 
+/// é in one scalar and in two are one text to Swift, and two values to a browser, which sends the bytes it was given.
+@Test(arguments: [("e\u{301}", 1), ("\u{e9}", 0)])
+func anOptionIsCheckedByTheBytesOfItsValue(value: String, checked: Int) {
+  let got = storage(
+    value: value,
+    options: [
+      OptionGroup.Option(value: "\u{e9}", title: "One scalar"),
+      OptionGroup.Option(value: "e\u{301}", title: "Two scalars"),
+    ]
+  )
+  .render().html
+  let inputs = got.split(separator: "<input").dropFirst().map { $0.hasPrefix(" checked") }
+  #expect(inputs == [checked == 0, checked == 1], "got: \(got)")
+}
+
 @Test func anInvalidTextFieldWritesNoErrorLine() {
   let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render().html
   #expect(

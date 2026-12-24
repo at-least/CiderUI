@@ -13,8 +13,12 @@ public struct OptionGroup: FlowPart {
     let name = name.named("OptionGroup name", at: site)
     let formName = FormName(name).named("OptionGroup name", at: site)
     let `class` = `class`.map { $0.named("OptionGroup class", at: site) }
-    // Decision 74: a value no option has checks none; of two options of one value, the first.
-    let checked = value.flatMap { value in options.firstIndex { $0.value == value } }
+    // Decision 74: a value no option has checks none; of two options of one value, the first. By bytes, as a browser sends
+    // them: Swift takes two spellings of an accent as equal, and sorts a run of combining marks in the square of its length
+    // to tell.
+    let checked = value.flatMap { value in
+      options.firstIndex { $0.value.utf8.elementsEqual(value.utf8) }
+    }
     let radios: [any Flow] = options.enumerated().map { place, option in
       let id = name.extended(by: "-\(place)", fileID: fileID, line: line)
       var title: [any Phrasing] = [option.title]
