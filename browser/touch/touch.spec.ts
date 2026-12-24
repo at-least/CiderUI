@@ -1,10 +1,10 @@
 import { type Browser, expect, test } from "@playwright/test";
-import { exampleName, letOffVerdict, refuseUnknownExamples } from "../harness/letoff.ts";
+import { exampleName } from "../harness/letoff.ts";
 import { open, playwrightDriver } from "../harness/page.ts";
 import { type Example, readExamples } from "../harness/parts.ts";
 import { eachPass, passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { fails, knownShort, verdictOf } from "./verdict.ts";
+import { fails, verdictOf } from "./verdict.ts";
 
 interface Reading {
   readonly name: string;
@@ -170,7 +170,6 @@ async function controlsOf(browser: Browser, example: Example): Promise<Controls>
 }
 
 const examples = readExamples();
-refuseUnknownExamples(knownShort, examples);
 
 async function controlsWith(browser: Browser, name: string, more: string): Promise<Controls> {
   const example = examples.find((one) => exampleName(one) === name);
@@ -271,15 +270,7 @@ for (const example of examples) {
     test.skip(browserName !== "chromium", chromiumAlone);
     const { read, unread } = await controlsOf(browser, example);
     test.info().annotations.push(...read.map(({ line }) => ({ type: "control", description: line })));
-    expect(
-      letOffVerdict(
-        exampleName(example),
-        read.filter((control) => control.fails),
-        knownShort,
-        (entry, control) => entry.target === control.name,
-        ({ line }) => `${line}, want a target of 44x44`,
-      ),
-    ).toEqual([]);
+    expect(read.filter((control) => control.fails).map(({ line }) => `${line}, want a target of 44x44`)).toEqual([]);
     expect(unread).toEqual([]);
   });
 }

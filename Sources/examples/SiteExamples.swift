@@ -137,7 +137,7 @@ let siteExamples: [Example] = [
   Example(site: "global-nav", id: "after") {
     [
       nav(GlobalNav.Link(label: "Support", action: .link("/support"))),
-      A(href: "#after", class: ["after"], children: ["After"]),
+      A(href: "#after", class: ["after", "inline-block", "p-3"], children: ["After"]),
     ]
   },
   Example(site: "global-nav", id: "scrolled") {
@@ -146,7 +146,7 @@ let siteExamples: [Example] = [
       Div(class: ["h-[2000px]"], children: []),
       P(id: "target", children: ["Target"]),
       Div(class: ["h-[2000px]"], children: []),
-      A(href: "#target", class: ["to"], children: ["To"]),
+      A(href: "#target", class: ["to", "inline-block", "min-w-11", "p-3"], children: ["To"]),
     ]
   },
   Example(site: "option-group", id: "option") {

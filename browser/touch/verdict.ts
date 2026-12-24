@@ -1,5 +1,3 @@
-import type { LetOff } from "../harness/letoff.ts";
-
 // the HIG's control sizes (Accessibility, Mobility): 44x44pt the default on iOS, 28x28pt the minimum. A target is read
 // up to 0.5px short each way, so 43 holds a 44px one
 const defaultTarget = 43;
@@ -22,17 +20,3 @@ export function verdictOf(target: readonly [number, number], linkInText: boolean
 export function fails(verdict: Verdict): boolean {
   return verdict === "MIN" || verdict === "SHORT";
 }
-
-// controls under 44x44 that stay so until the user decides: mending one changes its example's picture
-export const knownShort: readonly LetOff[] = [
-  {
-    example: "global-nav/after",
-    target: "a.after",
-    reason: "the link the example writes after the bar for a Tab to land on, no part's, and an inline text 20px high",
-  },
-  {
-    example: "global-nav/scrolled",
-    target: "a.to",
-    reason: "the link the example writes for a click to scroll the page by, no part's, and an inline text 20px high",
-  },
-];
