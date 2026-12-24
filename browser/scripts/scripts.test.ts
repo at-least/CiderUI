@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -318,10 +318,20 @@ test("reading a checkout names the tree its commit will have and writes nothing 
   const own = (...args: readonly string[]): string =>
     git(["-c", "user.name=test", "-c", "user.email=test@localhost", ...args], "test", { checkout: repository });
   own("init", "--quiet");
-  writeFileSync(join(repository, "held"), "one");
+  // a change of a file's inode, which no filesystem sets back, tells git nothing here: its time and its size do
+  own("config", "core.trustctime", "false");
+  const [held, index] = [join(repository, "held"), join(repository, ".git", "index")];
+  const second = new Date("2026-01-02T03:04:05.000Z");
+  writeFileSync(join(repository, "unchanged"), "in the first commit alone");
+  writeFileSync(held, "one");
+  utimesSync(held, second, second);
   own("add", "--all");
   own("commit", "--quiet", "--message", "one");
-  writeFileSync(join(repository, "held"), "two");
+  // edited in the second its index was written, its size the same, and read later: git reads such a file again by the
+  // index's time
+  utimesSync(index, second, second);
+  writeFileSync(held, "two");
+  utimesSync(held, second, second);
   writeFileSync(join(repository, "key"), "in no commit");
   const objects = (): string[] =>
     readdirSync(join(repository, ".git", "objects"), { recursive: true, encoding: "utf8" });

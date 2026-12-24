@@ -2,7 +2,16 @@
 // checkout exists, so a run after the first starts in a second
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import {
@@ -67,7 +76,8 @@ function readWorkingTree(who: string, checkout: string): string {
   const [index, objects] = [join(scratch, "index"), join(scratch, "objects")];
   try {
     mkdirSync(objects);
-    copyFileSync(own("index"), index);
+    // with its time, by which git tells that a file of the same size may have changed since the index was written
+    cpSync(own("index"), index, { preserveTimestamps: true });
     const into: Repository = {
       checkout,
       environment: {
