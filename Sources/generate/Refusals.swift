@@ -190,6 +190,10 @@ private let iconIsAGlyph =
 private let autocompleteIsNoString =
   "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
 
+/// Wherever the call has it: before `class:`, or after it as every part does.
+private let messageTakesNoHx =
+  "a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)"
+
 let refusals = [
   Refusals(
     module: "CiderSite",
@@ -369,8 +373,17 @@ let refusals = [
       Substitution(
         type: "ConsoleMessage", label: "id",
         written: [Parameter(label: "id", type: "ID? = nil"), Parameter(label: "hx", type: "Hx")],
-        message:
-          "a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)"
+        message: messageTakesNoHx
+      ),
+      Substitution(
+        type: "ConsoleMessage", label: "class",
+        written: [Parameter(label: "class", type: "[Class]"), Parameter(label: "hx", type: "Hx")],
+        message: messageTakesNoHx
+      ),
+      Substitution(
+        type: "ConsoleMessage", label: "preservedID",
+        written: [Parameter(label: "preservedID", type: "ID"), Parameter(label: "hx", type: "Hx")],
+        message: messageTakesNoHx
       ),
       Substitution(
         type: "ConsoleField", label: "hx",

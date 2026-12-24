@@ -1039,13 +1039,26 @@ extension ConsoleMessage {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)")
+  @available(*, unavailable, message: "a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)")
   public init(
     content: Content,
     isError: Bool = false,
     id: ID? = nil,
     hx: Hx,
     class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)")
+  public init(
+    content: Content,
+    isError: Bool = false,
+    id: ID? = nil,
+    class: [Class],
+    hx: Hx,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1107,6 +1120,32 @@ extension ConsoleMessage {
     isError: Bool = false,
     id: ID? = nil,
     preserve: Bool,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)")
+  public init(
+    content: Content,
+    isError: Bool = false,
+    preservedID: ID,
+    class: [Class],
+    hx: Hx,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)")
+  public init(
+    content: Content,
+    isError: Bool = false,
+    preservedID: ID,
+    hx: Hx,
     class: [Class] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line

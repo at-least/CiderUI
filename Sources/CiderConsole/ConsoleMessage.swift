@@ -20,9 +20,23 @@ public struct ConsoleMessage: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    // TypedHTML refuses an id that is no name in CSS beside preserve: under the name of the element that takes both, which
+    // the page did not write, so an element of both is asked. One that is no ID at all is refused where the message
+    // takes it.
+    let isID = KitRefusal(refusing: preservedID).render().refusals.isEmpty
+    let asked = Span(id: preservedID, hx: Hx(preserve: true), children: []).render().refusals
+    let refused = (isID ? asked : []).compactMap(\.value).map {
+      KitRefusal(
+        "ConsoleMessage preservedID", value: $0,
+        rule:
+          "CSS takes it for no name, and htmx finds the place of the message it keeps by \"#\" and this id, so each later swap fails: give an id of letters, digits, \"-\" and \"_\" that begins with a letter, as \"grant-result\", the same in the page and in each reply",
+        fileID: fileID, line: line)
+    }
     let preservedID = preservedID.named("ConsoleMessage preservedID", at: site)
-    content = Self.content(
-      message, isError: isError, id: preservedID, preserve: true, class: `class`, site: site)
+    content =
+      Self.content(
+        message, isError: isError, id: preservedID, preserve: refused.isEmpty, class: `class`,
+        site: site) + [refused]
   }
 
   private static func content(

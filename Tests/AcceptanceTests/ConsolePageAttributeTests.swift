@@ -231,6 +231,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 @Test func aPreservedConsoleMessageWritesHxPreserve() {
   let line = ConsoleMessage(content: .line([]), preservedID: "grant_result")
+  let failed = ConsoleMessage(content: .line([]), isError: true, preservedID: "grant_result")
   let blocks = ConsoleMessage(content: .blocks([]), preservedID: "phone_result")
   #expect(
     line.render().html
@@ -239,6 +240,11 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     blocks.render().html
       == #"<div id="phone_result" class="cui-console-message" role="status" hx-preserve="true"></div>"#
   )
+  #expect(
+    failed.render().html
+      == #"<p id="grant_result" class="cui-console-message" role="alert" hx-preserve="true" data-state="error"></p>"#
+  )
+  for message in [line, blocks, failed] { #expect(message.check() == []) }
 }
 
 /// Decision 86.

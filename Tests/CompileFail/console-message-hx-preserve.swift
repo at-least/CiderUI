@@ -1,4 +1,4 @@
-// error: a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)
+// error: a message takes no hx:, as it makes no request; one that htmx keeps through a swap, as by Hx(preserve: true), is ConsoleMessage(content:preservedID:)
 import CiderConsole
 import TypedHTML
 

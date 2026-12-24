@@ -130,11 +130,14 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-link-download-bool | extra argument 'download' in call | no → yes |
 | console-list-row-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
+| console-message-class-hx-preserve | argument 'hx' must precede argument 'class' | no → yes |
 | console-message-dataset | same | yes → yes |
 | console-message-error-label | compiled: the Bool had its former label (decision 76) | no → yes |
+| console-message-hx-before-class-preserve | extra argument 'hx' in call | no → yes |
 | console-message-hx-preserve | extra argument 'hx' in call | no → yes |
 | console-message-preserve | extra argument 'preserve' in call | no → yes |
 | console-message-preserve-without-id | extra argument 'preserve' in call | no → yes |
+| console-message-preserved-id-hx-preserve | extra argument 'hx' in call | yes → yes |
 | console-message-role | same | yes → yes |
 | console-message-text | extra argument 'text' in call | no → yes |
 | console-message-without-content | missing argument for parameter 'content' in call | no → yes |
@@ -294,6 +297,7 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 | empty-words | `PillButton(label: "", action: .button())` | TypedHTML's `Words` refusal at the part's line, naming its parameter (decisions 94 and 131) |
 | checkbox-of-an-empty-label | `ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))` | the kit's refusal at the checkbox's line, naming `ConsoleCheckbox(ariaLabel:name:)` (decisions 108 and 131) |
 | autofill-field-of-another-type | `TextField(id: "email", type: .email, label: "Email", autocomplete: .field(.tel))` | TypedHTML's refusal of the field at the part's line, and beside it the kit's, naming the part's parameter and how the part spells the fix (decisions 114 and 131) |
+| preserved-id-that-is-no-name-in-css | `ConsoleMessage(content: .line([]), preservedID: "2026")` | the kit's refusal at the message's line, the message written without `hx-preserve` (decisions 110 and 131) |
 | empty-href | `ConsoleTabs.Tab(label: "Jobs", href: "")` | the kit's refusal at the tab's line, the tab written with no href (decisions 85 and 131) |
 | two-tabs-of-one-href | `ConsoleTabs(ariaLabel: "Project", tab: jobs, otherTabs: [jobs])` | the kit's refusal naming both places (decisions 93 and 131) |
 | confirm-question-twice | `ConsoleButton(label: "Delete", action: .button(), hx: Hx(request: .post("/jobs/12/delete"), confirm: "Sure?"), confirm: ask)` | TypedHTML's refusal at the button's or the form's line (TypedHTML decision 51): the `Hx` already asks, so the question is given once, the confirm's (decision 125) |
