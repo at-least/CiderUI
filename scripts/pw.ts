@@ -192,19 +192,25 @@ echo "what still ran after $2s was killed"`;
   return ["sh", "-c", script, "pw-end-run", `${environment.runDir}=${runDir}`, String(bound), runDir];
 }
 
-// ms: twice what the program that ends a run gives it, as one that Docker does not answer would never end
-const endCommandBound = (ending: number): number => 2 * ending * 1000;
+// ms that Docker may take to end a run, to write a file of its directory or to copy one out of it, twice what the program
+// that ends a run gives it: one that Docker does not answer would never end, and the run with it
+const answerBound = (ending: number): number => 2 * ending * 1000;
 
 // SIGHUP: the terminal or the ssh connection a run was started from is gone
 const endSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
 
 // the status of a run, which a signal to this process ends too, whoever else hears it: docker exec hands none on to what
-// it started. The signals are listened for before it starts, as one that came between would leave it running, and each
-// one asks again. A run that could not be ended is no longer waited for, and `otherwise` says what ends it
+// it started. The signals are listened for before it starts, as one that came between would leave it running. The first asks
+// and is waited for, killing what does not end, so one after it has nothing to add. A run that could not be ended is no
+// longer waited for, and `otherwise` says what ends it
 async function statusOrEnded(start: () => ChildProcess, endRun: () => string, otherwise: string): Promise<number> {
   const asked = new Set<NodeJS.Signals>();
   let child: ChildProcess | undefined;
   const end = (signal: NodeJS.Signals): void => {
+    if (asked.size > 0) {
+      console.error(`pw: ${signal}: the run is ending already`);
+      return;
+    }
     asked.add(signal);
     console.error(`pw: ${signal}: ending the run`);
     const failed = failureOf(() => {
@@ -266,7 +272,7 @@ export function openHere(checkout: string, ending = endingBound): Container {
             env: inheritedEnvironment({ ...env, [environment.runDir]: runDir }),
             stdio: "inherit",
           }),
-        () => outputOf("pw", endProgram, endWords, { bound: endCommandBound(ending) }),
+        () => outputOf("pw", endProgram, endWords, { bound: answerBound(ending) }),
         `look for what carries ${environment.runDir}=${runDir} in /proc/*/environ`,
       );
     },
@@ -325,13 +331,15 @@ export function openContainer(ending = endingBound): Container {
         () => spawn("docker", ["exec", ...envArgs, container, ...startCommand(args)], { stdio: "inherit" }),
         () =>
           outputOf("pw", "docker", ["exec", container, ...endCommand(runDir, ending)], {
-            bound: endCommandBound(ending),
+            bound: answerBound(ending),
           }),
         `docker rm -f ${container} ends it, with every run's output there`,
       );
     },
     copyFrom(path, to) {
-      return failureOf(() => outputOf("pw", "docker", ["cp", `${container}:${path}`, to]));
+      return failureOf(() =>
+        outputOf("pw", "docker", ["cp", `${container}:${path}`, to], { bound: answerBound(ending) }),
+      );
     },
     remove(...paths) {
       return failureOf(() => outputOf("pw", "docker", ["exec", container, "rm", "-rf", ...paths]));
@@ -340,7 +348,9 @@ export function openContainer(ending = endingBound): Container {
     write(path, text) {
       const dir = path.slice(0, path.lastIndexOf("/"));
       const program = ["sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path];
-      return failureOf(() => outputOf("pw", "docker", ["exec", "-i", container, ...program], { input: text }));
+      return failureOf(() =>
+        outputOf("pw", "docker", ["exec", "-i", container, ...program], { input: text, bound: answerBound(ending) }),
+      );
     },
   };
 }

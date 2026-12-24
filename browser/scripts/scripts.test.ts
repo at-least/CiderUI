@@ -177,7 +177,7 @@ interface StandIns {
   // a shell's lines in the place of npx, which runs Playwright
   readonly npx: string;
   // a stand-in for docker, for a run that is not in Playwright's image; without it the run is in the image
-  readonly docker?: "begins once told" | "never answers what ends a run";
+  readonly docker?: "begins once told" | "never answers what ends a run" | "never answers once the run has ended";
   // s that a run asked to end is given
   readonly ending?: number;
   // what stands in the temporary directory before the run, each a folder that holds a file
@@ -194,13 +194,16 @@ interface StandInRun {
 
 // docker's part for the one container of a run: what it is asked to run there runs here, its /tmp a folder of the test's
 const dockerStandIn = (temporary: string, begun: string, docker: string): string => `
-const { existsSync } = require("node:fs");
+const { existsSync, writeFileSync } = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const there = (word) => word.replaceAll("/tmp/", ${JSON.stringify(`${temporary}/`)}).replace(/^\\/tmp$/, ${JSON.stringify(temporary)});
 const wait = (until) => { while (!until()) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10); };
 const [verb, ...words] = process.argv.slice(2);
+const isOver = ${JSON.stringify(`${begun}-and-over`)};
+if (${JSON.stringify(docker)}.endsWith("once the run has ended") && existsSync(isOver)) wait(() => false);
 const run = (program, args, env = {}) => {
   const { status, signal } = spawnSync(program, args.map(there), { env: { ...process.env, ...env }, stdio: "inherit" });
+  if (words.includes("pw-run")) writeFileSync(isOver, "");
   process.exit(signal === null ? status : 128 + require("node:os").constants.signals[signal]);
 };
 if (verb === "inspect") {
@@ -375,11 +378,53 @@ exec sleep 20 > /dev/null 2>&1`,
   },
 );
 
-testOfARun("a run whose Playwright a signal ended is told by that signal", async (start) => {
-  const { watched } = start({ npx: "kill -KILL $$" });
+testOfARun("a second signal to a run that is ending asks nothing again", async (start) => {
+  const { run, watched } = start({
+    npx: `echo "npx: started"
+exec sleep 20 > /dev/null 2>&1`,
+    docker: "never answers what ends a run",
+    ending: 1,
+  });
+  await watched.says("npx: started");
+  // the first holds the run's process until its bound, and the others are heard after it
+  run.kill("SIGINT");
+  await watched.says("pw: SIGINT: ending the run");
+  run.kill("SIGTERM");
+  run.kill("SIGHUP");
   assert.equal(await watched.ends(), 1, watched.printed());
-  assert.match(watched.printed(), /^pw: Playwright's run was ended by SIGKILL$/m);
+  assert.deepEqual(
+    watched
+      .printed()
+      .match(/^pw: SIG[A-Z]+: (?!the run may go on).*$/gm)
+      ?.toSorted(),
+    ["pw: SIGHUP: the run is ending already", "pw: SIGINT: ending the run", "pw: SIGTERM: the run is ending already"],
+  );
 });
+
+testOfARun(
+  "a run whose report docker does not give, nor takes its end, ends at the bounds and says so",
+  async (start) => {
+    const { watched } = start({ npx: reports, docker: "never answers once the run has ended", ending: 1 });
+    assert.equal(await watched.ends(), 1, watched.printed());
+    assert.match(
+      watched.printed(),
+      /^pw: the run wrote no report\.json: pw: docker cp [^]* had not ended after 2s and was ended, saying nothing$/m,
+    );
+    assert.match(
+      watched.printed(),
+      /^pw: the run's output is .*; its end was not written to its run\.json: pw: docker exec [^]* had not ended after 2s and was ended, saying nothing$/m,
+    );
+  },
+);
+
+// the second as a shell and docker exec give it, by the status alone
+for (const npx of ["kill -KILL $$", "exit 137"]) {
+  testOfARun(`a run whose Playwright a signal ended is told by that signal: ${npx}`, async (start) => {
+    const { watched } = start({ npx });
+    assert.notEqual(await watched.ends(), 0, watched.printed());
+    assert.match(watched.printed(), /^pw: Playwright's run was ended by SIGKILL$/m);
+  });
+}
 
 testOfARun("a report that is cut off is told with its path, and the run's end is written", async (start) => {
   const { temporary, watched } = start({ npx: `echo '{ "suites": [' > "$CIDERUI_RUN_DIR/report.json"; exit 1` });
