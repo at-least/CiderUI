@@ -176,11 +176,12 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   assert.equal(existsSync(marker), false);
 });
 
-test("a run stopped by a signal gives the Mac's dark back and releases the screen's lock", async (context) => {
+test("a run stopped by a signal ends its session, gives the Mac's dark back and releases the screen's lock", async (context) => {
   const dir = scratch(context);
   const lock = join(dir, "ui.lock");
   const marker = join(dir, "marker");
   const mac = join(dir, "appearance");
+  const ended = join(dir, "ended");
   writeFileSync(mac, "dark");
   const module = pathToFileURL(join(root, "scripts", "safari.ts")).href;
   const run = spawn(
@@ -192,12 +193,16 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
       import { onScreen, stopSignals } from ${JSON.stringify(module)};
       const { LOCK, MARKER, MAC } = process.env;
       const appearance = { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") };
-      await onScreen({ lock: LOCK, marker: MARKER, appearance, held: "light", owner: "stopped" }, stopSignals, () => {
+      await onScreen({ lock: LOCK, marker: MARKER, appearance, held: "light", owner: "stopped" }, stopSignals, async (held) => {
+        await held.session(async () => "a session", async (session) => writeFileSync(process.env.ENDED, session));
         console.log("switched");
         return new Promise(() => setInterval(() => {}, 1000));
       });`,
     ],
-    { env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac }), stdio: ["ignore", "pipe", "inherit"] },
+    {
+      env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac, ENDED: ended }),
+      stdio: ["ignore", "pipe", "inherit"],
+    },
   );
   // a run a failed assertion leaves running would hold the test run open
   context.after(() => run.kill("SIGKILL"));
@@ -217,6 +222,7 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
   assert.equal(free(lock), false, "the run did not hold the screen's lock");
   run.kill("SIGTERM");
   assert.equal(await exited, 1);
+  assert.ok(existsSync(ended), "the stopped run did not end its session");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
   assert.equal(existsSync(marker), false, "the stopped run left its marker");
   assert.ok(freed(lock), "the stopped run left the lock held");

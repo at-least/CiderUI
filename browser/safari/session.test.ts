@@ -10,6 +10,7 @@ import { connect } from "node:net";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { heldSessions } from "../../scripts/safari.ts";
 import { type Driver, WindowRefused } from "../harness/driver.ts";
 import { kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
@@ -19,6 +20,7 @@ import {
   type Browser,
   type CaseReading,
   commandBound,
+  endIfOpen,
   endSession,
   openWebDriver,
   readEachCase,
@@ -536,6 +538,47 @@ test("the next case's session is opened once the last one's safaridriver has end
   }));
   assert.deepEqual(await failuresOf(driver.open({ target: "ios" }, ample), "ios", cases), []);
   assert.deepEqual([driver.pids.length, driver.pids.filter(isRunning)], [3, []]);
+});
+
+test("a run asked to stop ends the session it has open, or is opening, and its safaridriver, and opens no other", async (t) => {
+  const driver = await standInDriver(t);
+  for (const when of ["open", "being opened"] as const) {
+    const { held, end } = heldSessions();
+    const opening = held.session(driver.open({ target: "mac" }, ample), endIfOpen);
+    if (when === "open") {
+      await opening;
+    }
+    await Promise.all([end(), opening]);
+    assert.deepEqual(driver.pids.filter(isRunning), [], `a safaridriver runs on, its session ${when} at the stop`);
+    await assert.rejects(
+      held.session(driver.open({ target: "mac" }, ample), endIfOpen),
+      /^Error: safari: no session is opened, as the run was asked to stop$/,
+    );
+  }
+  assert.deepEqual(
+    driver.log.map((line) => line.replace(/ \{.*/, "")),
+    ["new session", "end session", "new session", "end session"],
+  );
+});
+
+test("a run asked to stop with no session, or with its last one ended, has none to end, and one that hangs is given up", async (t) => {
+  await heldSessions().end();
+  const driver = await standInDriver(t);
+  const { held, end } = heldSessions();
+  await endSession(await held.session(driver.open({ target: "mac" }, ample), endIfOpen));
+  await end();
+  assert.equal(driver.log.filter((line) => line === "end session").length, 1, "the ends asked of one session");
+  const printed = t.mock.method(console, "error", () => {});
+  const hanging = heldSessions(50);
+  await hanging.held.session(
+    async () => Promise.resolve("a session"),
+    async () => new Promise(() => {}),
+  );
+  await hanging.end();
+  assert.match(
+    String(printed.mock.calls.at(-1)?.arguments[0]),
+    /^safari: the end of its session had not come after 0\.05s: safaridriver may run on/,
+  );
 });
 
 test("webdriver starts no second safaridriver while one runs, which is why each is waited for", async (t) => {

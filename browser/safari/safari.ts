@@ -381,9 +381,17 @@ export function safariCapabilities(session: Session): Browser["capabilities"] {
   return iPhone;
 }
 
-// _held is onScreen's, and only proves the call is inside it: safaridriver drives the one Safari
-export async function openSafari(_held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
-  return openWebDriver(bound, safariCapabilities(session));
+// held is onScreen's, by which the call is inside it, as safaridriver drives the one Safari, and a signal ends the session
+export async function openSafari(held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
+  return held.session(async () => openWebDriver(bound, safariCapabilities(session)), endIfOpen);
+}
+
+// a session ended already has no safaridriver to ask
+export async function endIfOpen(browser: Browser): Promise<void> {
+  const driver = browser.capabilities["wdio:driverPID"];
+  if (driver !== undefined && isRunning(driver)) {
+    await endSession(browser);
+  }
 }
 
 // webdriver kills the session's safaridriver once the session is deleted, or the deleting failed, and does not wait for

@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { refuseStale } from "../browser/harness/built.ts";
 import { root } from "../browser/harness/parts.ts";
 import type { PlannedLook } from "../browser/harness/plan.ts";
@@ -10,7 +11,7 @@ import { type Parts, readLookFiles, tables } from "../browser/harness/tables.ts"
 import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
 import { macRefusal } from "./mac.ts";
-import { endOf, outputOf } from "./programs.ts";
+import { endOf, messageOf, outputOf } from "./programs.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
@@ -157,6 +158,48 @@ export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 const heldScreen: unique symbol = Symbol("held screen");
 export interface HeldScreen {
   readonly [heldScreen]: true;
+  // the session `open` makes, which a signal to the run ends by `end`; refused once one came
+  session: <S>(open: () => Promise<S>, end: (session: S) => Promise<void>) => Promise<S>;
+}
+
+// ms a run asked to stop gives its session's end: a command under way is answered first, and safaridriver then ends
+const sessionEndBound = 15_000;
+
+// the screen as a run holds it, and what ends the session that is open on it, or being opened, once and for all
+export function heldSessions(bound = sessionEndBound): {
+  readonly held: HeldScreen;
+  readonly end: () => Promise<void>;
+} {
+  let ending: Promise<void> | undefined;
+  let endLast = async (): Promise<void> => Promise.resolve();
+  const held: HeldScreen = {
+    [heldScreen]: true,
+    session: async (open, end) => {
+      if (ending !== undefined) {
+        throw new Error("safari: no session is opened, as the run was asked to stop");
+      }
+      const opened = open();
+      endLast = async () => end(await opened);
+      return opened;
+    },
+  };
+  const endInTime = async (): Promise<void> => {
+    const late = new AbortController();
+    const ended = await Promise.race([
+      endLast().then(
+        () => "",
+        (error: unknown) => `failed: ${messageOf(error)}`,
+      ),
+      setTimeout(bound, `had not come after ${String(bound / 1000)}s`, { signal: late.signal }),
+    ]);
+    late.abort();
+    if (ended !== "") {
+      console.error(
+        `safari: the end of its session ${ended}: safaridriver may run on, and hold Safari from the next run: look with pgrep -l safaridriver`,
+      );
+    }
+  };
+  return { held, end: async () => (ending ??= endInTime()) };
 }
 
 export async function onScreen<T>(
@@ -168,10 +211,13 @@ export async function onScreen<T>(
     console.error(line);
   });
   let giveBack = (): void => undefined;
+  const { held, end } = heldSessions();
+  let stopped: Promise<never> | undefined;
   // exiting closes the pipe to the lock's holder, which releases it
-  const stop = (): void => {
+  const stop = (signal: NodeJS.Signals): void => {
+    console.error(`safari: ${signal}: ending its session, then the run`);
     giveBack();
-    process.exit(1);
+    stopped ??= end().then(() => process.exit(1));
   };
   for (const signal of exitOn) {
     process.once(signal, stop);
@@ -181,8 +227,10 @@ export async function onScreen<T>(
     if (screen.held === "light") {
       giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
     }
-    return await work({ [heldScreen]: true });
+    return await work(held);
   } finally {
+    // the work fails as its session ends; the exit is the stop's
+    await stopped;
     giveBack();
     for (const signal of exitOn) {
       process.off(signal, stop);
