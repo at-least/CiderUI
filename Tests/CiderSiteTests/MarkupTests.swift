@@ -60,18 +60,15 @@ private func markup(of set: String) throws -> [(path: String, tags: [StartTag])]
 }
 
 struct NoKitClass: Error, CustomStringConvertible {
-  let folder: String
-  var description: String { "no stylesheet under \(folder) names a cui- class: was it moved?" }
+  let path: String
+  var description: String { "\(path) names no cui- class: was it moved?" }
 }
 
-private func classesNamed(in folder: String) throws -> Set<String> {
-  var names: Set<String> = []
-  for path in try files(under: folder, suffix: ".css") {
-    let css = try repositoryFile(path).replacing(/\/\*[\s\S]*?\*\//, with: "")
-    names.formUnion(
-      css.matches(of: /(?:\.|@utility\s+)(cui-[a-zA-Z0-9-]+)/).map { String($0.output.1) })
-  }
-  guard !names.isEmpty else { throw NoKitClass(folder: folder) }
+/// Of a set, its built sheet: a .css that none imports defines no class a page is drawn by.
+private func classesNamed(in path: String) throws -> Set<String> {
+  let css = try repositoryFile(path).replacing(/\/\*[\s\S]*?\*\//, with: "")
+  let names = Set(css.matches(of: /\.(cui-[a-zA-Z0-9-]+)/).map { String($0.output.1) })
+  guard !names.isEmpty else { throw NoKitClass(path: path) }
   return names
 }
 
@@ -89,13 +86,9 @@ private func editDistance(_ a: String, _ b: String) -> Int {
   return row[b.count]
 }
 
-@Test(arguments: [("site", "console"), ("console", "site")])
-func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throws {
-  let classes = try classesNamed(in: "components/\(set)")
-    .union(
-      classesNamed(in: "styles").subtracting(
-        classesNamed(in: "components/\(other)"))
-    )
+@Test(arguments: ["site", "console"])
+func eachKitClassAnExampleWritesIsOneOfItsSets(set: String) throws {
+  let classes = try classesNamed(in: "dist/\(set).css")
   var refused: [String] = []
   for (path, tags) in try markup(of: set) {
     for tag in tags {
@@ -108,7 +101,7 @@ func eachKitClassAnExampleWritesIsOneOfItsSets(set: String, other: String) throw
   }
   #expect(
     refused == [],
-    "a class no stylesheet of the \(set) set names: write the set's Kit constant (Sources/Cider*/Kit.swift)"
+    "a class dist/\(set).css does not name: write the set's Kit constant (Sources/Cider*/Kit.swift)"
   )
 }
 
@@ -231,10 +224,12 @@ func dataValuesNoRuleSelects(css: String, markup: [(path: String, tags: [StartTa
 /// The data-* names a part writes for its look, each value of which draws through a rule of its own.
 let drawingNames: Set<String> = ["data-variant", "data-size", "data-color", "data-state"]
 
-/// `eachKitClassAnExampleWritesIsOneOfItsSets` reads a class's set off its folder.
+/// `eachKitClassAnExampleWritesIsOneOfItsSets` passes a class that both sheets name in either set's example.
 @Test func noClassIsNamedByBothSetsParts() throws {
-  let both = try classesNamed(in: "components/site")
-    .intersection(classesNamed(in: "components/console"))
+  let both = try classesNamed(in: "dist/site.css")
+    .intersection(classesNamed(in: "dist/console.css"))
+    .subtracting(classesNamed(in: "styles/base.css"))
   #expect(
-    both.sorted() == [], "a class is one set's: rename it, or move it to the root's stylesheets")
+    both.sorted() == [],
+    "a class is one set's: rename it, or move it to styles/base.css, which both sets import")
 }
