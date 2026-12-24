@@ -34,6 +34,8 @@ export function giftcard(): Page {
         select: ".rf-giftcard-selection-group",
         props: boxProps,
         box: true,
+        // the first group, the product's, holds the choices of the card's type and of its design
+        afterClickOf: ["choose.type", "choose.design"],
       },
       {
         name: "section.title",

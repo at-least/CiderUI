@@ -13,7 +13,9 @@ import {
 export const tvPlayerURL =
   "https://tv.apple.com/us/collection/trailers/uts.col.Trailers.umc.cmc.vtoh0mn0xn7t3c643xqonfzy";
 
-export function tvPlayerOpen(): Probe[] {
+// `inDialog` and `inScrim` name the probes after these two that click in the dialog and in its scrim, for a spec that
+// reads both at a width after those clicks
+export function tvPlayerOpen(inDialog: readonly string[] = [], inScrim: readonly string[] = []): Probe[] {
   return [
     {
       name: "dialog",
@@ -22,6 +24,7 @@ export function tvPlayerOpen(): Probe[] {
       select: "dialog.playback-view",
       props: ["background-color", "color", "padding-top", "padding-left"],
       box: true,
+      afterClickOf: inDialog,
     },
     {
       name: "scrim",
@@ -40,6 +43,7 @@ export function tvPlayerOpen(): Probe[] {
         ...motionProps,
       ],
       box: true,
+      afterClickOf: inScrim,
     },
   ];
 }
@@ -85,7 +89,7 @@ export function tvPlayer(): Page {
     waitMs: 2000,
     widths: [1600, 1200],
     probes: [
-      ...tvPlayerOpen(),
+      ...tvPlayerOpen(["scrim", "play"], ["play"]),
       {
         name: "play",
         click: "button.playback-play__pause",

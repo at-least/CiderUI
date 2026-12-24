@@ -9,7 +9,7 @@ export function tvPlayerPlaylist(): Page {
     waitMs: 2000,
     widths: [1600, 1200],
     probes: [
-      ...tvPlayerOpen(),
+      ...tvPlayerOpen(["scrim", "paused", "tab.chosen"], ["paused"]),
       {
         name: "tab",
         select: "#playlist-tab-trigger",
