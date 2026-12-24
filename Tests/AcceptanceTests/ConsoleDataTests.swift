@@ -33,6 +33,10 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     node: ConsoleCard(children: [P(children: ["1 job"])]),
     want: #"<div class="cui-console-card"><p>1 job</p></div>"#),
   ConsoleDataCase(
+    testDescription: "a card of a child that writes nothing, its box still drawn",
+    node: ConsoleCard(children: [ConsoleList(rows: [])]),
+    want: #"<div class="cui-console-card"></div>"#),
+  ConsoleDataCase(
     testDescription: "a dl of no items", node: ConsoleDescriptionList(items: []), want: ""),
   ConsoleDataCase(
     testDescription: "a dl item of no term",
