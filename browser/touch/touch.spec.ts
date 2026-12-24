@@ -28,9 +28,10 @@ function readTargets(controls: string): Reading[] {
       read.removeAttribute("data-cui-read");
     }
   }
-  // a control no one sees is drawn by a label of its own or, a checkbox, by the box after it
+  // a checkbox or a radio no one sees is drawn by a label of its own or by the box after it; a label beside any other
+  // control draws no field
   const isSeen = (e: HTMLElement): boolean =>
-    [e, ...labelsOf(e), ...(e instanceof HTMLInputElement ? [e.nextElementSibling] : [])].some(
+    [e, ...(e.matches("[type=checkbox], [type=radio]") ? [...labelsOf(e), e.nextElementSibling] : [])].some(
       (one) => one?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) === true,
     );
   return (
@@ -119,12 +120,23 @@ function readTargets(controls: string): Reading[] {
   );
 }
 
-// each control that no pass read, but a disabled one, which takes no press, and one HTML's hidden keeps out until a script
-// shows it
-function leftUnread(controls: string): string[] {
+interface Left {
+  readonly name: string;
+  // why it needs no reading, or nothing
+  readonly excuse: "" | "disabled" | "hidden";
+}
+
+// each control that no pass read: a disabled one takes no press, and one HTML's hidden keeps out waits for a script
+function leftUnread(controls: string): Left[] {
   return [...document.querySelectorAll(controls)]
-    .filter((e) => !e.hasAttribute("data-cui-read") && !e.matches(":disabled") && e.closest("[hidden]") === null)
-    .map((e) => [e.tagName.toLowerCase(), ...e.classList].join("."));
+    .filter((e) => !e.hasAttribute("data-cui-read"))
+    .map((e) => {
+      const hidden = e.closest("[hidden]") === null ? "" : "hidden";
+      return {
+        name: [e.tagName.toLowerCase(), ...e.classList].join("."),
+        excuse: e.matches(":disabled") ? "disabled" : hidden,
+      };
+    });
 }
 
 const pair = ([x, y]: readonly [number, number]): string => `${String(x)}x${String(y)}`;
@@ -140,6 +152,8 @@ interface ReadControl {
 interface Controls {
   readonly read: readonly ReadControl[];
   readonly unread: readonly string[];
+  // each control no pass read that needs none, with why
+  readonly excused: readonly string[];
 }
 
 // room round the example: a target at the window's edge reads short (a tap there lands nowhere)
@@ -161,12 +175,18 @@ async function controlsOf(browser: Browser, example: Example): Promise<Controls>
       });
     }
   });
-  const unread = (await page.evaluate(leftUnread, pressed)).map(
-    (control) =>
-      `${exampleName(example)} at 390px: ${control} takes no finger as the page comes nor with everything opened: draw it where one can press it (look at display, visibility, opacity and pointer-events), write a button or a field disabled, put HTML's hidden on what a script shows later, or have openEverything (browser/harness/passes.ts) open what it is in`,
-  );
+  const left = await page.evaluate(leftUnread, pressed);
+  const excused = left
+    .filter(({ excuse }) => excuse !== "")
+    .map(({ name, excuse }) => `${exampleName(example)} at 390px: ${name}, ${excuse}`);
+  const unread = left
+    .filter(({ excuse }) => excuse === "")
+    .map(
+      ({ name }) =>
+        `${exampleName(example)} at 390px: ${name} takes no finger as the page comes nor with everything opened: draw it where one can press it (look at display, visibility, opacity and pointer-events), write a button or a field disabled, put HTML's hidden on what a script shows later, or have openEverything (browser/harness/passes.ts) open what it is in`,
+    );
   await page.context().close();
-  return { read, unread };
+  return { read, unread, excused };
 }
 
 const examples = readExamples();
@@ -200,6 +220,18 @@ test("a control drawn is read, and one that no pass draws is said to be unread, 
     expect(undrawn.read, unseen).toEqual([]);
     expect(undrawn.unread.length, unseen).toBe(drawn.read.length);
     expect(undrawn.unread[0], unseen).toContain("pill-button/default at 390px: a.cui-pill-button takes no finger ");
+    expect(undrawn.excused, unseen).toEqual([
+      "pill-button/default at 390px: button, disabled",
+      "pill-button/default at 390px: button, hidden",
+    ]);
+  }
+  // its label is drawn beside it and draws no field
+  for (const [name, field] of [
+    ["text-field/field", "input.cui-text-field-input"],
+    ["console-field/fields", "input.cui-console-field-input"],
+  ] as const) {
+    const undrawn = await controlsWith(browser, name, `<style>${field}{opacity:0!important}</style>`);
+    expect(undrawn.unread.join("\n"), name).toContain(`${name} at 390px: ${field} takes no finger `);
   }
 });
 
@@ -268,8 +300,13 @@ for (const example of examples) {
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    const { read, unread } = await controlsOf(browser, example);
-    test.info().annotations.push(...read.map(({ line }) => ({ type: "control", description: line })));
+    const { read, unread, excused } = await controlsOf(browser, example);
+    test
+      .info()
+      .annotations.push(
+        ...read.map(({ line }) => ({ type: "control", description: line })),
+        ...excused.map((line) => ({ type: "control not read", description: line })),
+      );
     expect(read.filter((control) => control.fails).map(({ line }) => `${line}, want a target of 44x44`)).toEqual([]);
     expect(unread).toEqual([]);
   });
