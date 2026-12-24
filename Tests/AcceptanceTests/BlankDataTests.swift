@@ -29,7 +29,8 @@ private struct BlankPart {
 }
 
 /// Decision 131: every part of both sets, each of its values from the blank record the way a site writes run-time
-/// text (`Words(text) ?? "…"`, `URLValue(text)`, `"\(text)"` for an id, a form name, a language tag).
+/// text (`Words(text) ?? "…"`, `URLValue(text)`, `"\(text)"` for an id, a form name, a language tag). All stand in this one
+/// body, which `theBlankDataTestWritesEveryPublicType` reads.
 private func everyPart(of record: Record) -> [BlankPart] {
   let words = Words(record.name) ?? "Untitled"
   let href = URLValue(record.url)
@@ -38,7 +39,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
   let lang: LanguageTag = "\(record.lang)"
   let emptyURL = "is empty: give the URL it links to"
   let emptyID = "ID: an id is one token"
-  return [
+  let site: [BlankPart] = [
     BlankPart(part: Accordion(items: [Accordion.Item(title: words, children: [])]), refused: []),
     BlankPart(
       part: DescriptionList(
@@ -79,14 +80,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
     BlankPart(
       part: TextLink(href: href, id: id, children: [record.name]),
       refused: ["TextLink id: \(emptyID)"], pageRules: ["with no accessible name"]),
-  ] + everyConsolePart(of: record, words: words, href: href, id: id, name: name, lang: lang)
-}
-
-private func everyConsolePart(
-  of record: Record, words: Words, href: URLValue, id: ID, name: FormName, lang: LanguageTag
-) -> [BlankPart] {
-  let emptyURL = "is empty: give the URL it links to"
-  let emptyID = "ID: an id is one token"
+  ]
   let confirm = ConsoleConfirm(question: words, action: words, detail: words)
   let sidebar = ConsoleSidebar(
     wordmark: words, home: href,
@@ -98,7 +92,7 @@ private func everyConsolePart(
     column: ConsoleTableColumn(label: words) { (row: Record) in
       ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: Words(row.name))
     }, rows: [record], body: ConsoleTableBody(id: id))
-  return [
+  let console: [BlankPart] = [
     BlankPart(part: ConsoleBadge(label: record.name), refused: [], isWritten: false),
     BlankPart(
       part: ConsoleBanner(color: .info, title: Words(record.name), body: [record.name]),
@@ -184,6 +178,7 @@ private func everyConsolePart(
         ariaLabel: words, tab: ConsoleTabs.Tab(label: words, href: href), current: href),
       refused: ["ConsoleTabs.Tab href \(emptyURL)"]),
   ]
+  return site + console
 }
 
 @Test func everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal() {

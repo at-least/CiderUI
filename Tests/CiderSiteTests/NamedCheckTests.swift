@@ -420,6 +420,60 @@ func noPublicInitTakesAnOptionalStringForALineOfWords(module: String) throws {
     ) == true, "\(found)")
 }
 
+/// Whether the body of `everyPart(of:)` gives a `BlankPart` a value of the type, written in its parentheses or in a
+/// constant named there.
+private func isGivenToABlankPart(_ type: String, in source: String) -> Bool {
+  let body = body(ofFunction: "everyPart", in: lex(source))
+  let constants = constants(in: body)
+  var left = body.indices.dropLast().filter {
+    body[$0].code == "BlankPart" && body[$0 + 1].code == "("
+  }.map { Array(list(after: $0 + 1, in: body).joined()) }
+  var seen: Set<String> = []
+  while let given = left.popLast() {
+    if calls(type, in: given) { return true }
+    left += names(in: given).filter { seen.insert($0).inserted }.compactMap { constants[$0] }
+  }
+  return false
+}
+
+/// The words that may name a constant: no argument's label and no member.
+private func names(in tokens: [Token]) -> [String] {
+  tokens.indices.filter { place in
+    (place == 0 || ![".", "?."].contains(tokens[place - 1].code))
+      && (place + 1 == tokens.count || tokens[place + 1].code != ":")
+  }.compactMap { tokens[$0].code }
+}
+
+/// What each `let <name> = …` of the body is given, through the token before the next `let` or `return` that stands in no
+/// parenthesis or brace of its own.
+private func constants(in body: [Token]) -> [String: [Token]] {
+  var constants: [String: [Token]] = [:]
+  for place in body.indices.dropLast(2)
+  where body[place].code == "let" && body[place + 2].code == "=" {
+    var depth = 0
+    let value = body[(place + 3)...].prefix { token in
+      if ["(", "[", "{"].contains(token.code) { depth += 1 }
+      if [")", "]", "}"].contains(token.code) { depth -= 1 }
+      return depth > 0 || (depth == 0 && !["let", "return"].contains(token.code))
+    }
+    if let name = body[place + 1].code { constants[name] = Array(value) }
+  }
+  return constants
+}
+
+/// Whether the type's whole path is called there, `GlobalNav.Link(` or `ConsoleTable<Row>(`.
+private func calls(_ type: String, in tokens: [Token]) -> Bool {
+  let path = type.split(separator: ".").flatMap { [".", String($0)] }.dropFirst()
+  return tokens.indices.contains { place in
+    guard place == 0 || tokens[place - 1].code != ".",
+      tokens[place...].prefix(path.count).map(\.code) == path.map(Optional.some)
+    else { return false }
+    let after = tokens[place...].dropFirst(path.count)
+    let next = after.first?.code == "<" ? after.drop { $0.code != ">" }.dropFirst() : after
+    return next.first?.code == "("
+  }
+}
+
 /// Decision 131: `everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal` writes each type of both sets that has a
 /// public init, one declared inside another by its whole path (`ConsoleSidebar.Section`).
 @Test func theBlankDataTestWritesEveryPublicType() throws {
@@ -429,13 +483,41 @@ func noPublicInitTakesAnOptionalStringForALineOfWords(module: String) throws {
   for module in ["CiderSite", "CiderConsole"] {
     for file in try readPartFiles(of: module) {
       var types: Set<String> = []
-      for name in Set(try partInits(in: file, types: &types).map(\.type)).sorted() {
-        let written = NSRegularExpression.escapedPattern(for: name)
-        if test.firstMatch(of: try Regex("\\b\(written)(<\\w+>)?\\(")) == nil {
-          misses.append("\(file.path): \(path) writes no \(name): add it to everyPart(of:)")
-        }
+      for name in Set(try partInits(in: file, types: &types).map(\.type)).sorted()
+      where !isGivenToABlankPart(name, in: test) {
+        misses.append(
+          "\(file.path): the body of everyPart(of:) in \(path) gives no BlankPart a \(name): add one, written in its parentheses or in a constant named there"
+        )
       }
     }
   }
   #expect(misses == [], "\(misses.joined(separator: "\n"))")
+}
+
+@Test(arguments: [
+  ("Ribbon", true), ("GlobalNav", true), ("GlobalNav.Link", true), ("ConsoleTable", true),
+  ("ConsoleTableBody", true), ("Link", false), ("Prose", false), ("Message", false),
+  ("Accordion", false), ("TextLink", false), ("PillButton", false),
+  ("ConsoleConfirm", false),
+])
+func aTypeIsWrittenFromBlankDataOnlyWhereABlankPartIsGivenIt(type: String, isGiven: Bool) {
+  let source = """
+    private func everyPart(of record: Record) -> [BlankPart] {
+      // Prose(children: [])
+      let body = ConsoleTableBody(id: id)
+      let table = ConsoleTable<Record>(column: column, rows: [record], body: body)
+      let confirm = ConsoleConfirm(question: words)
+      let unused = Message(content: .line([record.name]))
+      return [
+        BlankPart(part: Ribbon(children: [record.name]), refused: ["Accordion(items:)"]),
+        BlankPart(part: GlobalNav(link: GlobalNav.Link(label: words)), refused: []),
+        BlankPart(part: table, refused: []),
+        BlankPart(part: ConsoleForm(confirm: nil, id: record.confirm), refused: []),
+        other(TextLink(href: href)),
+      ]
+    }
+
+    @Test func another() { BlankPart(part: PillButton(label: words), refused: []) }
+    """
+  #expect(isGivenToABlankPart(type, in: source) == isGiven)
 }
