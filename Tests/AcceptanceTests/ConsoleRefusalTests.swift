@@ -819,19 +819,22 @@ func aCheckboxLabelThatJoinsBlankWordsHasTypedHTMLsRefusalAlone(blank: Words) {
   #expect(got.html.contains(" - Acme</label>"), "got: \(got.html)")
 }
 
-/// The refusal that names the fix is read first, and is the one a server logs.
-@Test func aCheckboxOfABlankLabelAndNoNameIsRefusedNamingAriaLabelFirst() {
+/// TypedHTML's page check refuses a box of no name too, which is the same mistake.
+@Test(arguments: [nil, ARIA(describedby: ["note"])])
+func aCheckboxOfABlankLabelThatNothingNamesIsRefusedOnce(aria: ARIA?) {
   let line = #line + 1
-  let part = ConsoleCheckbox(label: " ", name: "issue")
-  let got = written(part)
-  let rule = "ConsoleCheckbox label is blank: a box whose words stand elsewhere"
-  #expect(got.checked.first?.isAt(#fileID, line, rule: rule) == true, "\(got.checked)")
-  #expect(
-    got.checked.dropFirst().map(\.rule).allSatisfy {
-      $0.contains("<input> with no accessible name")
-    }, "\(got.checked)")
-  #expect(got.rendered.count == 1, "\(got.rendered)")
-  #expect(got.rendered.first?.isAt(#fileID, line, rule: rule) == true, "\(got.rendered)")
+  let part = ConsoleCheckbox(label: " ", name: "issue", aria: aria)
+  let page = ConsolePage(
+    lang: "en",
+    content: ConsoleContent(title: "Issues", children: [P(id: "note", children: [part])]))
+  for got in [written(P(children: [part])), written(page.document)] {
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == 1, "\(refusals)")
+      #expect(
+        refusals.first?.isAt(#fileID, line, rule: "ConsoleCheckbox label is blank: ") == true,
+        "\(refusals)")
+    }
+  }
 }
 
 @Test(arguments: ["", " "] as [Words])

@@ -12,9 +12,8 @@ public struct ConsoleCheckbox: PhrasingPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     var refused: [KitRefusal] = []
-    // TypedHTML's refusal of blank Words cannot name the box of no label, so the kit's stands in its place. A box that
-    // aria: names nothing for is refused by check() for its name too, after the kit's: only a Raw in the label would
-    // stop that, and no library file has one (decision 92).
+    // TypedHTML's refusal of blank Words cannot name the box of no label, so the kit's stands in its place,
+    // and the box has "…" for its title: check() would refuse it again, as a box of no name.
     let isBlank = label.isBlank
     if isBlank {
       site.refuse(
@@ -53,8 +52,8 @@ public struct ConsoleCheckbox: PhrasingPart {
     let box: [any Phrasing] = [
       Input(
         checked: checked, disabled: disabled, name: name, required: required, type: .checkbox,
-        value: value, id: id, class: [Kit.checkboxInput] + `class`, aria: aria, hx: hx,
-        fileID: fileID, line: line),
+        value: value, id: id, class: [Kit.checkboxInput] + `class`,
+        title: refused.isEmpty ? nil : "…", aria: aria, hx: hx, fileID: fileID, line: line),
       Span(
         class: [Kit.checkboxBox], aria: ARIA(hidden: true, fileID: fileID, line: line),
         children: [
