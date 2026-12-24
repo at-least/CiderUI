@@ -43,8 +43,11 @@ export function endOf(who: string, command: string, args: readonly string[], sta
     ],
   });
   const called = `${who}: ${[command, ...args].join(" ")}`;
-  if (error !== undefined) {
-    const code = "code" in error ? error.code : undefined;
+  // node gives null for a stream that went to this process's own
+  const printed = { stdout: shows === "everything" ? "" : stdout, stderr: shows === undefined ? stderr : "" };
+  const code = error !== undefined && "code" in error ? error.code : undefined;
+  // EPIPE: it ended before it had read its whole input, and its end is told as any other's
+  if (error !== undefined && code !== "EPIPE") {
     if (code === "ENOBUFS") {
       throw new Error(
         `${called} printed more than ${String(keptAtMost / 1024 / 1024)} MiB and was ended: ask it for less, or raise keptAtMost in scripts/programs.ts`,
@@ -52,32 +55,42 @@ export function endOf(who: string, command: string, args: readonly string[], sta
       );
     }
     if (code === "ETIMEDOUT") {
-      throw new Error(`${called} had not ended after ${String((bound ?? 0) / 1000)}s and was ended`, { cause: error });
+      throw new Error(
+        `${called} had not ended after ${String((bound ?? 0) / 1000)}s and was ended${saidIn(printed, shows)}`,
+        {
+          cause: error,
+        },
+      );
     }
     throw new Error(
       `${called} could not be started: ${error.message}${toInstall === undefined ? "" : `: ${toInstall}`}`,
       { cause: error },
     );
   }
-  // node gives null for a stream that went to this process's own
-  const printed = { stdout: shows === "everything" ? "" : stdout, stderr: shows === undefined ? stderr : "" };
   if (status === null) {
-    throw new Error(`${called} was ended by ${String(signal)}${after(printed.stderr)}`);
+    throw new Error(`${called} was ended by ${String(signal)}${saidIn(printed, shows)}`);
   }
   return { status, ...printed };
 }
 
 // what the program printed, and an error where it failed
 export function outputOf(who: string, command: string, args: readonly string[], start: Start = {}): string {
-  const { status, stdout, stderr } = endOf(who, command, args, start);
+  const { status, ...printed } = endOf(who, command, args, start);
   if (status !== 0) {
-    const said = start.shows === undefined ? after(stderr.trim() === "" ? stdout : stderr) : ": its output is above";
-    throw new Error(`${who}: ${[command, ...args].join(" ")} ended with status ${String(status)}${said}`);
+    const called = [command, ...args].join(" ");
+    throw new Error(`${who}: ${called} ended with status ${String(status)}${saidIn(printed, start.shows)}`);
   }
-  return stdout;
+  return printed.stdout;
 }
 
-const after = (printed: string): string => (printed.trim() === "" ? ", saying nothing" : `: ${printed.trim()}`);
+// a failed program's words, which most write on stderr
+function saidIn({ stdout, stderr }: Pick<Ended, "stdout" | "stderr">, shows: Start["shows"]): string {
+  if (shows !== undefined) {
+    return ": its output is above";
+  }
+  const said = (stderr.trim() === "" ? stdout : stderr).trim();
+  return said === "" ? ", saying nothing" : `: ${said}`;
+}
 
 export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 

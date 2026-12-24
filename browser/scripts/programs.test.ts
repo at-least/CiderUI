@@ -37,9 +37,20 @@ test("a program that is not there, cannot be run or was killed is said to be so,
   });
 });
 
+test("a program that ends before it has read its input is told by its own end, whatever that is", () => {
+  const input = "x".repeat(8 * 1024 * 1024);
+  assert.throws(() => outputOf("test", "sh", ["-c", "echo why >&2; exit 3"], { input }), {
+    message: "test: sh -c echo why >&2; exit 3 ended with status 3: why",
+  });
+  assert.equal(outputOf("test", "sh", ["-c", "echo enough"], { input }), "enough\n");
+  assert.throws(() => outputOf("test", "sh", ["-c", "kill -KILL $$"], { input }), {
+    message: /was ended by SIGKILL, /,
+  });
+});
+
 test("a program that runs past its bound, or prints more than is kept, is ended and said to have", () => {
   assert.throws(() => endOf("test", "sleep", ["20"], { bound: 50 }), {
-    message: "test: sleep 20 had not ended after 0.05s and was ended",
+    message: "test: sleep 20 had not ended after 0.05s and was ended, saying nothing",
   });
   assert.throws(() => endOf("test", "head", ["-c", String(keptAtMost + 1), "/dev/zero"]), {
     message: /printed more than 64 MiB and was ended: ask it for less, or raise keptAtMost in scripts\/programs\.ts$/,
