@@ -62,6 +62,7 @@
 
 {% component cui_footer(copyright, href="", directory=[], directory_aria_label="") -%}
 {{- <cui_needs text={copyright} message="the footer needs label in [extra] copyright" /> -}}
+{%- if href %}{{ <cui_needs text={href} message=`[extra] copyright needs href, or href = "" for none` /> }}{% endif -%}
 {%- set directory_rule = "the footer needs [extra.words] directory when [extra] directory is set, and none without it" -%}
 {%- if directory %}{{ <cui_needs text={directory_aria_label} message={directory_rule} /> }}{% elif directory_aria_label %}{{ throw(message="ciderui-zola: " ~ directory_rule) }}{% endif -%}
 <footer class="cui-global-footer">

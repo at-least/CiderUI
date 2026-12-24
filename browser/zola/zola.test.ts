@@ -350,25 +350,33 @@ test("a component's throw names the word's key and the item's index", async () =
   }
 });
 
-test("the home page's title and a section's heading are none when empty, and refused when of blanks alone", async () => {
-  const home = "content/_index.md";
-  const news = "content/news/_index.md";
-  const empty = await built({
-    [home]: `+++\ntitle = ""\n+++\n`,
-    [news]: `+++\ntitle = "News"\n[extra]\nheading = ""\n+++\n`,
+test("the home page's title, a section's heading and the copyright's link are none when empty, and refused when of blanks alone", async () => {
+  const config = read("zola/test/site/config.toml");
+  const copyrightHref = (address: string): Record<string, string> => {
+    const updated = config.replace(`reserved.", href = "/writing/"`, `reserved.", href = "${address}"`);
+    assert.notEqual(updated, config, "zola/test/site/config.toml has no copyright with an href to replace");
+    return { "config.toml": updated };
+  };
+  const homeTitle = (text: string): Record<string, string> => ({
+    "content/_index.md": `+++\ntitle = "${text}"\n+++\n`,
   });
+  const heading = (text: string): Record<string, string> => ({
+    "content/news/_index.md": `+++\ntitle = "News"\n[extra]\nheading = "${text}"\n+++\n`,
+  });
+  const empty = await built({ ...homeTitle(""), ...heading(""), ...copyrightHref("") });
   assert.doesNotMatch(empty.get("index.html") ?? "", /<h1/);
   assert.doesNotMatch(empty.get("news/index.html") ?? "", /<h2/);
-  for (const [extra, want] of [
-    [{ [home]: `+++\ntitle = " "\n+++\n` }, `_index.md needs a title in its front matter, or title = "" for none`],
-    [
-      { [news]: `+++\ntitle = "News"\n[extra]\nheading = " "\n+++\n` },
-      `news/_index.md needs heading in its [extra], or heading = "" for none`,
-    ],
-  ] as const) {
-    const build = await buildSite(scratch, extra);
-    assert.ok(!build.ok, `${want}: zola build succeeded`);
-    assert.ok(build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`), build.log);
+  assert.match(empty.get("index.html") ?? "", /<p class="cui-global-footer-copyright">Copyright [^<]*<\/p>/);
+  for (const blank of [" ", "\u3000", "\u200B"]) {
+    for (const [extra, want] of [
+      [homeTitle(blank), `_index.md needs a title in its front matter, or title = "" for none`],
+      [heading(blank), `news/_index.md needs heading in its [extra], or heading = "" for none`],
+      [copyrightHref(blank), `[extra] copyright needs href, or href = "" for none`],
+    ] as const) {
+      const build = await buildSite(scratch, extra);
+      assert.ok(!build.ok, `${want}: zola build succeeded with ${JSON.stringify(blank)}`);
+      assert.ok(build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`), build.log);
+    }
   }
 });
 
