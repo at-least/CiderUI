@@ -29,10 +29,8 @@ test("a sheet's sources are what Tailwind reads for it: its imports and theirs, 
     "zola/css/ciderui-zola.css",
     "zola/css/list.css",
   ]);
-  assert.ok(
-    byOutput.get("node_modules/.cache/ciderui-sweeps/own.css")?.includes("styles/utilities.css") === true,
-    'not so: byOutput.get("node_modules/.cache/ciderui-sweeps/own.css")?.includes("styles/utilities.css") === true',
-  );
+  const own = byOutput.get("node_modules/.cache/ciderui-sweeps/own.css") ?? [];
+  assert.ok(own.includes("styles/utilities.css"), `own.css is built from ${own.join(", ")}`);
 });
 
 test("a built sheet is stale where its sheet or a source moved, a source came or went, or the manifest lacks it", () => {

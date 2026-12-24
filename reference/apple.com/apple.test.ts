@@ -93,7 +93,7 @@ test("a probe with neither an element to select nor markup to add does not compi
 
 async function recorded(file: string, id: string): Promise<unknown> {
   const module: unknown = await import(pathToFileURL(join(recordsDir, file)).href);
-  assert.ok(typeof module === "object" && module !== null, 'not so: typeof module === "object" && module !== null');
+  assert.ok(typeof module === "object" && module !== null, `records/${file} loads as no module`);
   return Object.entries(module).find(([key]) => key === id)?.[1];
 }
 
@@ -111,13 +111,13 @@ test("every record is what its readers read, of its spec's url and widths", asyn
     const page = await recorded(`${name}.ts`, id);
     assert.ok(
       typeof page === "object" && page !== null && "probes" in page && "url" in page,
-      'not so: typeof page === "object" && page !== null && "probes" in page && "url" in page',
+      `records/${name}.ts exports no ${id} with its probes and its url`,
     );
     const spec = specs[name]?.();
     assert.ok(spec !== undefined, `records/${name}.ts: pages.ts has no spec ${name}`);
     assert.equal(page.url, spec.url, `records/${name}.ts: read on another url than its spec's`);
     const probes = page.probes;
-    assert.ok(typeof probes === "object" && probes !== null, 'not so: typeof probes === "object" && probes !== null');
+    assert.ok(typeof probes === "object" && probes !== null, `records/${name}.ts: its probes are no object`);
     assert.deepEqual(
       new Set(Object.keys(probes)),
       reads.apple.get(id),

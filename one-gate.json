@@ -74,6 +74,12 @@
           "fix": "take a Driver (browser/harness/driver.ts), or move the code to browser/safari/safari.ts, which loads webdriver"
         },
         {
+          "check": "assertion-messages",
+          "why": "a failed assertion says what was found and what was wanted; the asserted expression written out again says neither",
+          "refuse-lines": { "pattern": "[\"'`]not so: ", "among": ["."], "endings": [".ts"] },
+          "fix": "compare the two values (assert.equal, assert.deepEqual, assert.match), or write a message that holds what was found"
+        },
+        {
           "check": "dist",
           "run": ["node", "scripts/dist.ts"],
           "leaves-unchanged": [

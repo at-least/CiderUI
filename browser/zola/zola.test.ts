@@ -471,22 +471,27 @@ test("a page with a description says its own in its head", async () => {
   }
 });
 
+const header = /<header class="cz-header">[\s\S]*?<\/header>/;
+
+// what `pattern` takes out of a page, so that a refusal shows it beside what is wanted
+function taken(found: ReadonlyMap<string, string>, path: string, pattern: RegExp): string {
+  const html = found.get(path);
+  if (html === undefined) {
+    return `no page ${path} built`;
+  }
+  return pattern.exec(html)?.[0] ?? `${path} holds nothing of the form ${String(pattern)}`;
+}
+
 test("a page's header is its title, its description and its date in the site's words", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">${storyTitle}</h1><p class="cz-description">${storyDescription}</p><time class="cz-date" datetime="2026-10-11">October 11, 2026</time>\n</header>`;
-  assert.ok(
-    (found.get("news/story-1/index.html") ?? "").includes(want),
-    'not so: (found.get("news/story-1/index.html") ?? "").includes(want)',
-  );
+  assert.equal(taken(found, "news/story-1/index.html", header), want);
 });
 
 test("a section's header is its title and its description", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">News</h1><p class="cz-description">What changed, newest first.</p>\n</header>`;
-  assert.ok(
-    (found.get("news/index.html") ?? "").includes(want),
-    'not so: (found.get("news/index.html") ?? "").includes(want)',
-  );
+  assert.equal(taken(found, "news/index.html", header), want);
 });
 
 test("a section lists its pages under its heading, each with its link, description and date", async () => {
@@ -517,7 +522,7 @@ test("a page's and a section's markdown is written as HTML in the kit's prose", 
 test("the 404 is the site's words as its title over a link home in its words", async () => {
   const found = await built();
   const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-text-link" href="https://check.test/">Go to the home page</a></p>`;
-  assert.ok((found.get("404.html") ?? "").includes(want), 'not so: (found.get("404.html") ?? "").includes(want)');
+  assert.equal(taken(found, "404.html", /<header class="cz-header">[\s\S]*?<\/header>\n<p>.*?<\/p>/), want);
 });
 
 test("the nav's wordmark links the home page, and the footer's line where the site says", async () => {
@@ -951,8 +956,8 @@ test("every href of the theme is written by cui_href, or is Zola's of base_url, 
   ]) {
     assert.equal(hrefProblems("planted.html", planted).length, 1, planted);
   }
-  for (const taken of [`{{ <cui_list_row href={p.permalink} /> }}`, `write href = "" for none`]) {
-    assert.deepEqual(hrefProblems("taken.html", taken), []);
+  for (const kept of [`{{ <cui_list_row href={p.permalink} /> }}`, `write href = "" for none`]) {
+    assert.deepEqual(hrefProblems("kept.html", kept), []);
   }
 });
 

@@ -169,7 +169,10 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   assert.equal(during, "light", "the next run holds the Mac light");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the dark the killed run took is not given back");
   writeFileSync(marker, "an iPhone run's start");
-  assert.ok(restoreLeft(marker, fileAppearance(mac)), "not so: restoreLeft(marker, fileAppearance(mac))");
+  assert.ok(
+    restoreLeft(marker, fileAppearance(mac)),
+    "restoreLeft took no marker of an iPhone run's start for one left",
+  );
   assert.equal(existsSync(marker), false);
 });
 

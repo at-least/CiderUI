@@ -76,11 +76,9 @@ function interResult(deltaEm: number, inter0DeltaEm: number): Result {
 
 test("derive takes the browsers' mean delta from apple.com's letter-spacing", () => {
   const got = deriveTable(measured("Safari", 0.004), measured("Chrome", 0.002));
-  assert.ok(Math.abs(got.maxGap - 0.002) < 1e-12, "not so: Math.abs(got.maxGap - 0.002) < 1e-12");
-  assert.ok(
-    Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12,
-    'not so: Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12',
-  );
+  const turned = deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004));
+  assert.equal(got.maxGap.toFixed(12), "0.002000000000");
+  assert.equal(turned.maxGap.toFixed(12), "0.002000000000");
   // apple.com's letter-spacing at each size less the 0.003em the two browsers average
   const want = [
     -0.013, -0.019, -0.025, 0.009, 0.008, 0.006, 0.004, 0.001, -0.003, -0.006, -0.008, -0.012, -0.018, -0.018,
@@ -89,10 +87,7 @@ test("derive takes the browsers' mean delta from apple.com's letter-spacing", ()
     got.rows,
     scale.map(({ size }, i) => ({ size, em: want[i] })),
   );
-  assert.ok(
-    tableText(got.rows).includes("  { size: 12, em: -0.013 },\n  { size: 14, em: -0.019 },\n"),
-    'not so: tableText(got.rows).includes(" { size: 12, em: -0.013 },\\n { size: 14, em: -0.019 },\\n")',
-  );
+  assert.match(tableText(got.rows), / {2}\{ size: 12, em: -0\.013 \},\n {2}\{ size: 14, em: -0\.019 \},\n/);
 });
 
 test("table.ts is what derive writes from the recorded Safari and Chrome measurements", () => {
@@ -457,7 +452,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   );
   assert.ok(
     got.pass && got.report.includes("PASS:") && got.report.includes(`the stack (${stack}): 0.0005em within 0.0015`),
-    'not so: got.pass && got.report.includes("PASS:") && got.report.includes(`the stack (${stack}): 0.0005em within 0.0015`)',
+    `within the bound, want a pass that names the stack: ${got.report}`,
   );
   got = analyzeVerify(
     "Safari",
@@ -467,7 +462,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   );
   assert.ok(
     !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
-    'not so: !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`)',
+    `outside the bound, want a failure that names the stack: ${got.report}`,
   );
   assert.ok(
     got.report.endsWith(
@@ -803,7 +798,7 @@ for (const { name } of recordNames(resultsDir)) {
 function objectOf(value: unknown): Record<string, unknown> {
   assert.ok(
     typeof value === "object" && value !== null && !Array.isArray(value),
-    'not so: typeof value === "object" && value !== null && !Array.isArray(value)',
+    `no object: ${JSON.stringify(value)}`,
   );
   return Object.fromEntries(Object.entries(value));
 }
