@@ -205,6 +205,20 @@ test("a class the kit does not hold is found, a name ending * any class it start
   );
 });
 
+test("decision 105 names every probe under reference/, a program there run by hand", () => {
+  const design = readFileSync(join(root, "DESIGN.md"), "utf8");
+  const decision = design.split("\n").find((line) => line.startsWith("105. ")) ?? "";
+  const probes = repositoryFiles("reference").filter(
+    (file) => /\.[jt]s$/.test(file) && readFileSync(join(root, file), "utf8").includes("import.meta.main"),
+  );
+  assert.ok(probes.length > 0, "no file under reference/ is a program");
+  assert.deepEqual(
+    probes.filter((file) => !decision.includes(`\`${file}\``)),
+    [],
+    "decision 105 in DESIGN.md names no such probe: say there whose records a check reads",
+  );
+});
+
 test("README.md is the one README: an agent's document takes another name", () => {
   assert.deepEqual(
     repositoryFiles().filter((file) => posix.basename(file) === "README.md" && file !== "README.md"),
