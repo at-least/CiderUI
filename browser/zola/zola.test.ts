@@ -209,7 +209,8 @@ test("a component's throw names the word's key and the item's index", async () =
   const account = `{ title = "Account", links = [{ label = "Writing", href = "/writing/" }] }`;
   const storeLinks = `links = [{ label = "Store", href = "/products/" }, { label = "News", href = "/news/" }]`;
   const copyright = `copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`;
-  const cases: [Record<string, string>, string][] = [
+  // each gives a text that is empty, written ""
+  const emptyTexts: [Record<string, string>, string][] = [
     [replaceConfig(`title = "Cider"`, `title = ""`), "the page's title needs the site's title (title in config.toml)"],
     [appendWords(`nav = ""`), "the global nav needs [extra.words] nav"],
     [appendWords(`skip = ""`), "the global nav needs [extra.words] skip"],
@@ -225,7 +226,6 @@ test("a component's throw names the word's key and the item's index", async () =
       replaceConfig(account, `{ title = "", links = [{ label = "Writing", href = "/writing/" }] }`),
       "directory[1] needs title",
     ],
-    [replaceConfig(account, `{ title = "Account", links = [] }`), "directory[1] needs links"],
     [
       replaceConfig(storeLinks, `links = [{ label = "Store", href = "/products/" }, { label = "", href = "/news/" }]`),
       "directory[0].links[1] needs label",
@@ -250,16 +250,7 @@ test("a component's throw names the word's key and the item's index", async () =
       templateCase(`{{ <cui_globalnav wordmark="Cider" home="" links={${nav}} ${words} /> }}`),
       "the global nav needs the site's base URL (base_url in config.toml)",
     ],
-    [
-      templateCase(`{{ <cui_globalnav wordmark="Cider" home="/" links={[]} ${words} /> }}`),
-      "the global nav needs a link in [extra] nav",
-    ],
     [templateCase(`{{ <cui_footer copyright="" /> }}`), "the footer needs label in [extra] copyright"],
-    [
-      templateCase(`{{ <cui_footer copyright="Example Inc." directory_aria_label="Directory" /> }}`),
-      "the footer needs [extra.words] directory when [extra] directory is set, and none without it",
-    ],
-    [templateCase(`{% <cui_list> %} {% </cui_list> %}`), "cui_list needs rows"],
     [appendWords(`date = ""`), "a page's date needs [extra.words] date"],
     [
       {
@@ -286,6 +277,27 @@ test("a component's throw names the word's key and the item's index", async () =
       replaceConfig(copyright, `copyright = { label = "", href = "" }`),
       "the footer's directory needs label in [extra] copyright",
     ],
+    [
+      { "content/untitled/_index.md": `+++\ntitle = ""\n+++\n\nA body.\n` },
+      "untitled/_index.md needs a title in its front matter",
+    ],
+    [{ "content/untitled.md": `+++\ntitle = ""\n+++\n` }, "untitled.md needs a title in its front matter"],
+    [
+      { ...quiet, "content/news/untitled.md": `+++\ntitle = ""\ndate = 2026-10-11\ntemplate = "quiet.html"\n+++\n` },
+      "news/untitled.md needs a title in its front matter",
+    ],
+  ];
+  const others: [Record<string, string>, string][] = [
+    [replaceConfig(account, `{ title = "Account", links = [] }`), "directory[1] needs links"],
+    [
+      templateCase(`{{ <cui_globalnav wordmark="Cider" home="/" links={[]} ${words} /> }}`),
+      "the global nav needs a link in [extra] nav",
+    ],
+    [
+      templateCase(`{{ <cui_footer copyright="Example Inc." directory_aria_label="Directory" /> }}`),
+      "the footer needs [extra.words] directory when [extra] directory is set, and none without it",
+    ],
+    [templateCase(`{% <cui_list> %} {% </cui_list> %}`), "cui_list needs rows"],
     [replaceConfig(navLink, `{ text = "Products", href = "/products/" }`), "nav[1] needs label, not text"],
     [
       replaceConfig(`{ label = "News", href = "/news/" }] },`, `{ text = "News", href = "/news/" }] },`),
@@ -314,15 +326,6 @@ test("a component's throw names the word's key and the item's index", async () =
     ],
     [{ "content/untitled/_index.md": `+++\n+++\n\nA body.\n` }, "untitled/_index.md needs a title in its front matter"],
     [
-      { "content/untitled/_index.md": `+++\ntitle = ""\n+++\n\nA body.\n` },
-      "untitled/_index.md needs a title in its front matter",
-    ],
-    [{ "content/untitled.md": `+++\ntitle = ""\n+++\n` }, "untitled.md needs a title in its front matter"],
-    [
-      { ...quiet, "content/news/untitled.md": `+++\ntitle = ""\ndate = 2026-10-11\ntemplate = "quiet.html"\n+++\n` },
-      "news/untitled.md needs a title in its front matter",
-    ],
-    [
       {
         "content/paged/_index.md": `+++\ntitle = "Paged"\npaginate_by = 1\n+++\n`,
         "content/paged/one.md": `+++\ntitle = "One"\n+++\n`,
@@ -332,14 +335,23 @@ test("a component's throw names the word's key and the item's index", async () =
     ],
   ];
   // a text of blanks alone, a space's and Unicode's, is refused in the words an empty one is
-  const blankCases = [" ", "\u3000\u200B"].flatMap((blank) =>
-    cases.flatMap(([extra, want]): typeof cases => {
+  const blankTexts = [" ", "\u3000\u200B"].flatMap((blank) =>
+    emptyTexts.map(([extra, want]): (typeof emptyTexts)[number] => {
       const files = Object.entries(extra).map(([path, text]) => [path, text.replaceAll(`""`, `"${blank}"`)] as const);
-      return files.some(([path, text]) => text !== extra[path]) ? [[Object.fromEntries(files), want]] : [];
+      assert.ok(
+        files.some(([path, text]) => text !== extra[path]),
+        `${want}: its case gives no text as "", which is given again as "${blank}": write "", or move the case to others`,
+      );
+      return [Object.fromEntries(files), want];
     }),
   );
-  assert.equal(blankCases.length, 2 * 25, "the cases that give an empty text");
-  for (const [extra, want] of [...cases, ...blankCases]) {
+  for (const [extra, want] of others) {
+    assert.ok(
+      !Object.values(extra).some((text) => text.includes(`""`)),
+      `${want}: its case gives a text as "": move it to emptyTexts, which gives it again as blanks`,
+    );
+  }
+  for (const [extra, want] of [...emptyTexts, ...blankTexts, ...others]) {
     const build = await buildSite(scratch, extra);
     assert.ok(!build.ok, `${want}: zola build succeeded`);
     // the whole message: one that only starts with the words names another setting
