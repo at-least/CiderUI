@@ -77,12 +77,12 @@
         },
         {
           "check": "program-starts",
-          "why": "node answers a program that could not start, was killed or printed more than its bound with no status and no output, which a caller that does not ask why reads as a failure that says nothing",
+          "why": "node answers a program that could not start, was killed or printed more than its bound with no status and no output, which a caller that does not ask why reads as a failure that says nothing: scripts/programs.ts asks, and starts every program that a script waits for; scripts/pw.ts starts the browsers' run, during which it hears signals, and scripts/safari.ts the holder of the screen's lock, which stands as long as its run",
           "refuse-lines": {
-            "pattern": "\\b(spawnSync|execSync|execFileSync|execFile)\\b",
+            "pattern": "[\"'](node:)?child_process[\"']",
             "among": ["scripts"],
             "endings": [".ts"],
-            "except": ["scripts/programs.ts"]
+            "except": ["scripts/programs.ts", "scripts/pw.ts", "scripts/safari.ts"]
           },
           "fix": "call outputOf (scripts/programs.ts), or endOf where the caller judges the program's status itself"
         },
