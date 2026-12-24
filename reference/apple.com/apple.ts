@@ -7,11 +7,12 @@ import {
   numberAt,
   objectAt,
   readByText,
+  saidOf,
   stylesText,
   textAt,
   tsKey,
 } from "../records.ts";
-import { defaultWidths, type Page, type Probe } from "./spec.ts";
+import { defaultWidths, type Page, type Probe, pageDefaults, probeDefaults } from "./spec.ts";
 
 export const recordsDir = join(import.meta.dirname, "records");
 
@@ -106,47 +107,64 @@ function texts(list: ReadonlyMap<string, Style>): [string, string][] {
   return [...list].filter((entry): entry is [string, string] => typeof entry[1] === "string");
 }
 
-// what a probe does to the page before it reads, which stays so for the probes after it and at each later width
-const doings = [
-  "frame",
-  "scroll",
-  "blur",
-  "set",
-  "hover",
-  "hoverAt",
-  "hoveredMs",
-  "pointer",
-  "tap",
-  "type",
-  "typedMs",
-  "click",
-  "clickAt",
-  "afterClickMs",
-] as const;
+// what each field of a probe is to a digest: "acts" does to the page what stays done for the probes after it and at each
+// later width; "how" is how or where that is done; "reads" is of the probe's own reading alone; and "apart" is in no
+// digest, as a probe's name is its record's key and afterClickOf says of a reading what it is, not how it is made
+const kinds: Readonly<Record<keyof Probe, "acts" | "how" | "reads" | "apart">> = {
+  name: "apart",
+  afterClickOf: "apart",
+  blur: "acts",
+  set: "acts",
+  hover: "acts",
+  hoverAt: "acts",
+  tap: "acts",
+  type: "acts",
+  click: "acts",
+  clickAt: "acts",
+  frame: "how",
+  scroll: "how",
+  hoveredMs: "how",
+  pointer: "how",
+  typedMs: "how",
+  afterClickMs: "how",
+  widths: "how",
+  select: "reads",
+  inject: "reads",
+  into: "reads",
+  stateOn: "reads",
+  pseudo: "reads",
+  props: "reads",
+  vars: "reads",
+  image: "reads",
+  keyframes: "reads",
+  sections: "reads",
+  matches: "reads",
+  box: "reads",
+  position: "reads",
+  states: "reads",
+  animations: "reads",
+};
+const kindOf: ReadonlyMap<string, string> = new Map(Object.entries(kinds));
 
-// a probe's fields as data, those unset left out, a point as it is at each width it is read at. Its name is the record's
-// key, and afterClickOf says of a reading what it is, not how it is made
-function fieldsOf(probe: Probe, widths: readonly number[], fields?: readonly string[]): Record<string, unknown> {
+// a probe's fields as data, a point as it is at each width it is read at
+function fieldsOf(probe: Probe, widths: readonly number[], wanted: readonly string[]): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries({ ...probe, widths })
-      .filter(([field]) => (fields === undefined ? !["name", "afterClickOf"].includes(field) : fields.includes(field)))
-      .filter(([, value]) => value !== false && value !== "" && !(Array.isArray(value) && value.length === 0))
+    Object.entries(saidOf({ ...probe, widths }, probeDefaults))
+      // text that is empty is none to the page (spec.ts's given)
+      .filter(([field, value]) => value !== "" && wanted.includes(kindOf.get(field) ?? ""))
       .map(([field, value]) => [field, typeof value === "function" ? widths.map((width) => value(width)) : value]),
   );
 }
 
 function acts(probe: Probe): boolean {
-  const { blur, set, hover, hoverAt, tap, type, click, clickAt } = probe;
-  return blur === true || (set ?? hover ?? hoverAt ?? tap ?? type ?? click ?? clickAt) !== undefined;
+  return Object.keys(fieldsOf(probe, [], ["acts"])).length > 0;
 }
 
 // the digest of what each probe is read by: how its page is opened, its own fields, and what the probes that act before
 // its last reading do, those after it too where they act at an earlier width
 export function readBy(page: Page): Record<string, string> {
   const { browser, colorScheme, touch, waitMs, settleMs } = page;
-  const opened = Object.entries({ browser, colorScheme, touch, waitMs, settleMs }).filter(
-    ([, value]) => value !== undefined,
-  );
+  const opened = saidOf({ browser, colorScheme, touch, waitMs, settleMs }, pageDefaults);
   const pageWidths = page.widths ?? defaultWidths;
   const widthsRead = (probe: Probe): readonly number[] =>
     pageWidths.filter((width) => probe.widths?.includes(width) ?? true);
@@ -157,13 +175,13 @@ export function readBy(page: Page): Record<string, string> {
       const done = (others: readonly Probe[], upTo: number): object[] =>
         others.filter(acts).flatMap((other) => {
           const widths = widthsRead(other).filter((width) => pageWidths.indexOf(width) <= upTo);
-          return widths.length === 0 ? [] : [fieldsOf(other, widths, [...doings, "widths"])];
+          return widths.length === 0 ? [] : [fieldsOf(other, widths, ["acts", "how"])];
         });
       const digest = digestOf({
-        opened: Object.fromEntries(opened),
+        opened,
         before: done(page.probes.slice(0, at), last),
         after: done(page.probes.slice(at + 1), last - 1),
-        read: fieldsOf(probe, own),
+        read: fieldsOf(probe, own, ["acts", "how", "reads"]),
       });
       return [probe.name, digest];
     }),

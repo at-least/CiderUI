@@ -13,7 +13,7 @@ import { type Ended, ident, isObject, type Reads, readsIn, tell, writeRecord } f
 import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
-import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
+import { defaultWidths, given, type Page, type Point, type Probe, pageDefaults, probeDefaults } from "./spec.ts";
 
 type InPage = keyof ReturnType<typeof inPage>;
 
@@ -267,7 +267,7 @@ class Reading {
 
   async atWidth(width: number): Promise<Record<string, unknown>> {
     await this.session.window.setViewportSize({ width, height: 900 });
-    await this.settle(this.page.settleMs ?? 800);
+    await this.settle(this.page.settleMs ?? pageDefaults.settleMs);
     const got: Record<string, unknown> = {};
     for (const probe of this.page.probes) {
       if (probe.widths !== undefined && !probe.widths.includes(width)) {
@@ -356,7 +356,7 @@ class Reading {
     switch (action.kind) {
       case "hover": {
         // scrolled first, so what it hovers is in the window
-        await call(frame, "scrolledTo", probe.scroll ?? 0);
+        await call(frame, "scrolledTo", probe.scroll ?? probeDefaults.scroll);
         let to: readonly [number, number];
         if (action.at !== undefined) {
           to = action.at(width);
@@ -372,7 +372,7 @@ class Reading {
         }
         // in steps, as a hand moves: apple.com's script opens a flyout on its own mouseover, 120ms on
         await mouse.move(to[0], to[1], { steps: 12 });
-        await this.session.window.waitForTimeout(probe.hoveredMs ?? 1500);
+        await this.session.window.waitForTimeout(probe.hoveredMs ?? probeDefaults.hoveredMs);
         if (probe.pointer !== undefined) {
           const [x, y] = probe.pointer(width);
           await mouse.move(x, y, { steps: 6 });
@@ -403,7 +403,7 @@ class Reading {
           await this.session.window.keyboard.press(key);
           await this.session.window.waitForTimeout(150);
         }
-        await this.session.window.waitForTimeout(probe.typedMs ?? 2500);
+        await this.session.window.waitForTimeout(probe.typedMs ?? probeDefaults.typedMs);
         return;
       case "click": {
         // a point: for a layer over the element that takes its click
@@ -504,7 +504,7 @@ async function open(window: Window, page: Page): Promise<{ session: Session; sta
     await reload();
   }
   const devTools = await window.context().newCDPSession(window);
-  const touch = page.touch === true;
+  const touch = page.touch ?? pageDefaults.touch;
   if (touch) {
     // (hover: none) matches on the touch screen the DevTools protocol emulates, which an emulated hover media feature
     // does not make in Chromium
@@ -542,7 +542,7 @@ export async function measure(
   // told each step before it is taken, so a run the page ends names where it was
   say: (step: string) => void = () => undefined,
 ): Promise<Measured> {
-  const browserName = page.browser ?? "chromium";
+  const browserName = page.browser ?? pageDefaults.browser;
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
@@ -550,9 +550,7 @@ export async function measure(
     const { session, status } = await open(window, page);
     const date = new Date().toISOString();
     const reading = new Reading(name, page, session);
-    if (page.waitMs !== undefined && page.waitMs > 0) {
-      await window.waitForTimeout(page.waitMs);
-    }
+    await window.waitForTimeout(page.waitMs ?? pageDefaults.waitMs);
     // before its address is asked, so that no page comes between the one asked and the one marked
     await window.evaluate((mark) => Reflect.set(globalThis, mark, true), openedMark);
     const answer = { status, url: window.url() };

@@ -396,6 +396,14 @@ test("every record is what its readers read, of its spec's path and width, and r
   }
 });
 
+test("a default written out, the first of the elements shown and none of those around it, leaves a probe's digest", () => {
+  const probe = { name: "title", select: "h1", props: ["color"] };
+  assert.deepEqual(readBy([{ ...probe, nth: 0, up: 0 }]), readBy([probe]));
+  for (const more of [{ nth: 1 }, { up: 1 }, { text: "" }, { select: "h2" }]) {
+    assert.notDeepEqual(readBy([{ ...probe, ...more }]), readBy([probe]), Object.keys(more)[0]);
+  }
+});
+
 async function recorded(file: string): Promise<Record<string, unknown>> {
   const module: unknown = await import(pathToFileURL(join(recordsDir, file)).href);
   const page = isObject(module) ? module[ident(file.replace(/\.ts$/, ""))] : undefined;

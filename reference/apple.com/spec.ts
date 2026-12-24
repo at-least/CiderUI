@@ -97,6 +97,10 @@ export interface Page {
   readonly probes: readonly Probe[];
 }
 
+// what a page or a probe that does not say is read by: a record's digest is the same whether a spec writes one out or not
+export const pageDefaults = { browser: "chromium", touch: false, waitMs: 0, settleMs: 800 } as const;
+export const probeDefaults = { scroll: 0, hoveredMs: 1500, typedMs: 2500 } as const;
+
 // one inside each of apple.com's width bands
 export const defaultWidths: readonly number[] = [1600, 1200, 900, 390];
 

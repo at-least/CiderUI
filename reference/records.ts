@@ -194,6 +194,22 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
+// a spec's fields that say something: one left out, one written as its default and one that asks for nothing are the same
+export function saidOf<V>(
+  fields: Readonly<Record<string, V>>,
+  defaults: Readonly<Record<string, unknown>>,
+): Record<string, V> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      ([field, value]) =>
+        value !== undefined &&
+        value !== false &&
+        value !== defaults[field] &&
+        !(Array.isArray(value) && value.length === 0),
+    ),
+  );
+}
+
 // what a probe is read by, in short: a record holds it beside what was read, so that a spec changed since is told
 export function digestOf(value: unknown): string {
   return createHash("sha256").update(canonical(value), "utf8").digest("hex").slice(0, 16);

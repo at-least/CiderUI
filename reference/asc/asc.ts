@@ -12,6 +12,7 @@ import {
   objectAt,
   type Reads,
   readByText,
+  saidOf,
   stylesText,
   textAt,
   tsKey,
@@ -328,9 +329,12 @@ export function readingOf(name: string, file: Readonly<Record<string, unknown>>)
   };
 }
 
+// what reader.js takes for a field that a probe does not have
+const probeDefaults = { nth: 0, up: 0 };
+
 // the digest of what each probe is read by, its fields but its name; the path and the window's width are in the record
 export function readBy(probes: readonly Probe[]): Record<string, string> {
-  return Object.fromEntries(probes.map(({ name, ...fields }) => [name, digestOf(fields)]));
+  return Object.fromEntries(probes.map(({ name, ...fields }) => [name, digestOf(saidOf(fields, probeDefaults))]));
 }
 
 export function pageRecord(

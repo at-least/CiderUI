@@ -272,6 +272,9 @@ test("a probe's digest changes with its own fields and with what acts before it 
   };
   assert.deepEqual(changed(1, {}), []);
   assert.deepEqual(changed(1, { afterClickOf: ["late"], box: false, vars: [] }), []);
+  // written out, a default is what is read where it is left out
+  assert.deepEqual(changed(1, { scroll: 0, hoveredMs: 1500, typedMs: 2500, blur: false, type: [], set: [] }), []);
+  assert.deepEqual(changed(1, {}, { browser: "chromium", touch: false, waitMs: 0, settleMs: 800 }), []);
   assert.deepEqual(changed(1, { select: "nav.bar" }), ["nav"]);
   assert.deepEqual(changed(1, { states: ["hover"] }), ["nav"]);
   assert.deepEqual(changed(1, { widths: [390] }), ["nav"]);
@@ -281,10 +284,25 @@ test("a probe's digest changes with its own fields and with what acts before it 
   assert.deepEqual(changed(3, { click: "p" }), ["nav", "late"]);
   assert.deepEqual(changed(1, { scroll: 40 }), ["nav"]);
   assert.deepEqual(changed(1, {}, { colorScheme: "dark" }), ["opener", "nav", "wide", "late"]);
-  const pointed = (x: number): Record<string, string> =>
-    readBy({ ...base, probes: [{ name: "p", select: "p", clickAt: at(x, 1) }] });
-  assert.deepEqual(pointed(1), pointed(1));
-  assert.notDeepEqual(pointed(1), pointed(2));
+  // each thing a probe does to the page is before what the probes after it read
+  for (const does of [
+    { blur: true },
+    { set: [attr("p", "hidden", "")] },
+    { hover: "p" },
+    { hoverAt: at(1, 1) },
+    { tap: "p" },
+    { type: ["a"] },
+    { click: "p" },
+    { clickAt: at(1, 1) },
+  ] satisfies Partial<Probe>[]) {
+    assert.deepEqual(changed(1, does), ["nav", "wide", "late"], Object.keys(does)[0]);
+  }
+  const pointed = (field: "clickAt" | "hoverAt" | "pointer", x: number): Record<string, string> =>
+    readBy({ ...base, probes: [{ name: "p", select: "p", [field]: at(x, 1) }] });
+  for (const field of ["clickAt", "hoverAt", "pointer"] as const) {
+    assert.deepEqual(pointed(field, 1), pointed(field, 1));
+    assert.notDeepEqual(pointed(field, 1), pointed(field, 2), field);
+  }
   assert.deepEqual(readByOther({ nav: "0a", gone: "0b", same: "0c" }, { nav: "1a", same: "0c" }), [
     "nav was read by 0a, and is read by 1a now",
     "gone was read by 0b, and is read by no probe now",
