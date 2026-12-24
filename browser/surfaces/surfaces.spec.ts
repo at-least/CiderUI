@@ -77,6 +77,12 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
       found: ["on the page at 1200px as the page comes: color-contrast "],
     },
     {
+      // the empty plot's <svg>, which draws nothing, given a ground that covers the words behind it
+      example: "console-chart/empty",
+      planted: ".cui-console-chart-svg{background:#fff}",
+      found: ["on the page at 1200px as the page comes: color-contrast (undecided: "],
+    },
+    {
       example: "pill-button/default",
       planted: ".cui-pill-button{font-size:0;padding:20px}",
       found: [],

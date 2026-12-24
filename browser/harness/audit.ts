@@ -90,10 +90,18 @@ function textsBeside({ answered, markup, within }: Texts): { held: number; leftO
 // axe cuts what is opened at each element round it of overflow: hidden, a card or the root, where the browser's top layer
 // is cut by nothing: of the global nav's opened menu it read one link, and of a card's opened dialog none. And it asks
 // that a ground hold its text's whole content box, which stands out of a line lower than the face. An <svg> that draws
-// nothing (a chart's with no bar) is to axe a ground it cannot see through, over the words behind it; a ground of its own,
-// which no part gives one, would go unread
+// nothing (a chart's with no bar) is to axe a ground it cannot see through, over the words behind it, so one that
+// markEmpty marked is hidden
 const readable =
-  ":has(:popover-open){overflow:visible!important}*{line-height:normal!important}svg:empty{visibility:hidden!important}";
+  ":has(:popover-open){overflow:visible!important}*{line-height:normal!important}[data-cui-empty]{visibility:hidden!important}";
+
+// each <svg> that holds nothing and has no ground of its own, which would cover the words
+function markEmpty(): void {
+  for (const svg of document.querySelectorAll("svg:empty")) {
+    const { backgroundColor, backgroundImage } = getComputedStyle(svg);
+    svg.toggleAttribute("data-cui-empty", backgroundColor === "rgba(0, 0, 0, 0)" && backgroundImage === "none");
+  }
+}
 
 // axe answers nothing for a text of marks alone ("—", "↩") and leaves a faint one of one character undecided, so each is
 // read as two letters in its place, drawn in its color
@@ -145,6 +153,7 @@ export async function auditTexts(
     await page.evaluate((shown) => {
       document.body.innerHTML = shown;
     }, markup);
+    await page.evaluate(markEmpty);
     await page.evaluate(spellMarks);
     await page.evaluate(spellPlaceholders);
     await eachPass(driver, sweepWidths, async (pass) => {
