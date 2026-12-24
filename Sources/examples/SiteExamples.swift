@@ -216,7 +216,7 @@ let siteExamples: [Example] = [
         items: [
           DescriptionList.Item(term: "Order", details: ["W123456789"]),
           DescriptionList.Item(term: "Placed", details: ["12 November 2026"]),
-          DescriptionList.Item(term: "Paid With", details: ["Visa ending in 4242"]),
+          DescriptionList.Item(term: "Paid With", details: ["Card ending in 4242"]),
           DescriptionList.Item(term: "Receipt", details: ["receipts@example.com"]),
         ], class: ["max-w-[692px]"])
     ]
@@ -278,7 +278,7 @@ let siteExamples: [Example] = [
       Div(
         class: ["w-[200px]"],
         children: prose(
-          "<p>https://totality-of-life.com/very/long/unspaced/article/path/that/would/overflow/a/phone</p>"
+          "<p>https://example.com/a-sample/very/long/unspaced/article/path/that/would/overflow/a/phone</p>"
         ))
     ]
   },

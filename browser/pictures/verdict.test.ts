@@ -18,7 +18,7 @@ import {
 } from "./verdict.ts";
 
 const message = (pictures: string): string =>
-  `components/site/pill-button: a lighter border.\n\nThe body.\n\n${pictures}\nGate: one-gate test (gate: passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
+  `components/site/pill-button: a lighter border.\n\nThe body.\n\n${pictures}\nGate: one-gate test (gate: passed)\nUntested: none\n\nCo-Authored-By: Acme <noreply@example.com>\n`;
 
 const commit = (id: string, pictures: string): Commit => ({ id, message: message(pictures) });
 

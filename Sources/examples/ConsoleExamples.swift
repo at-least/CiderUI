@@ -22,8 +22,8 @@ private func sidebar(
   otherSections: [ConsoleSidebar.Section] = []
 ) -> ConsoleSidebar {
   ConsoleSidebar(
-    wordmark: "CrashCart", home: "#home", section: section, otherSections: otherSections,
-    ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+    wordmark: "Acme", home: "#home", section: section, otherSections: otherSections,
+    ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
     closeAriaLabel: "Close", footer: footer, current: current)
 }
 
@@ -31,7 +31,7 @@ private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
   ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), isError: isError)
 }
 
-private func crashCartSidebar() -> ConsoleSidebar {
+private func acmeSidebar() -> ConsoleSidebar {
   sidebar(
     current: "#issues",
     footer: [
@@ -191,8 +191,8 @@ let consoleExamples: [Example] = [
             },
             otherColumns: [ConsoleTableColumn(label: "Crashes", isFigure: true) { $0.crashes }],
             rows: [
-              Version(href: "#v1", name: "2025.10.16 (iOS)", crashes: "86"),
-              Version(href: "#v2", name: "2026.04.24 (iOS)", crashes: "18"),
+              Version(href: "#v1", name: "2025.10.16 (Acme OS)", crashes: "86"),
+              Version(href: "#v2", name: "2026.04.24 (Acme OS)", crashes: "18"),
             ])
         ])
     ]
@@ -294,7 +294,7 @@ let consoleExamples: [Example] = [
         children: [
           P(children: ["Type ", ConsoleCode(children: ["shop"]), " to confirm."]),
           P(children: [
-            ConsoleCode(class: ["break-all"], children: ["cc_pub_7f3a9e2b41d0c8e6"])
+            ConsoleCode(class: ["break-all"], children: ["acme_pub_7f3a9e2b41d0c8e6"])
           ]),
         ])
     ]
@@ -383,7 +383,7 @@ let consoleExamples: [Example] = [
       ConsoleDescriptionList(items: [
         ConsoleDescriptionList.Item(term: "Release", details: ["2.4.1"]),
         ConsoleDescriptionList.Item(term: "Environment", details: ["production"]),
-        ConsoleDescriptionList.Item(term: "Device", details: ["iPhone 16 Pro"]),
+        ConsoleDescriptionList.Item(term: "Device", details: ["Acme Phone 3"]),
         ConsoleDescriptionList.Item(
           term: "Event ID", details: ["9f3c2a1e6b7d4c8fa0e5d1b2c3a49f87"]),
       ])
@@ -414,7 +414,7 @@ let consoleExamples: [Example] = [
             label: "Webhook URL", error: "Enter a URL that starts with https://.", id: "url",
             control: .input(value: "htp:/example")),
           ConsoleField(
-            label: "DSN", id: "dsn", control: .input(value: "https://key@crashcart.test/1"),
+            label: "DSN", id: "dsn", control: .input(value: "https://key@example.com/1"),
             disabled: true),
           ConsoleField(
             label: "Note", id: "note",
@@ -551,7 +551,7 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "sidebar", id: "menu") {
-    [Div(class: [Kit.sidebarMenu], children: crashCartSidebar().menu)]
+    [Div(class: [Kit.sidebarMenu], children: acmeSidebar().menu)]
   },
   Example(console: "sidebar", id: "long") {
     [
@@ -561,11 +561,11 @@ let consoleExamples: [Example] = [
           Div(
             class: [Kit.sidebarMenu],
             children: ConsoleSidebar(
-              wordmark: "CrashCart", home: "#home",
+              wordmark: "Acme", home: "#home",
               section: ConsoleSidebar.Section(
                 item: ConsoleSidebar.Item(
-                  label: "App Store Product Page Optimization", href: "#a")),
-              ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+                  label: "Acme App Product Page Optimization", href: "#a")),
+              ariaLabel: "Acme", skipLabel: "Skip to Content", openAriaLabel: "Menu",
               closeAriaLabel: "Close"
             ).menu)
         ])
@@ -623,7 +623,7 @@ let consoleExamples: [Example] = [
             Raw(
               reason: "a markdown renderer's HTML",
               html:
-                "<ul><li>claude: at com.example.store.backup.BackupScheduler$RetryingUploader.uploadSnapshotToColdStorage(BackupScheduler.kt:412)</li></ul>"
+                "<ul><li>backup: at com.example.store.backup.BackupScheduler$RetryingUploader.uploadSnapshotToColdStorage(BackupScheduler.kt:412)</li></ul>"
             )
           ])
         ])
@@ -658,7 +658,7 @@ let consoleExamples: [Example] = [
       <p>Compared with the previous release 2.3.2 over the hour before the deploy.</p>
       <h2>Verdict</h2>
       <p>The crash in <code>Cart.total()</code> started with this release.</p>
-      <ul><li>412 users met it.</li><li>iOS 18.2 holds most of it.</li></ul>
+      <ul><li>412 users met it.</li><li>Acme OS 18.2 holds most of it.</li></ul>
       <h3>Operations judged together</h3>
       <ol><li>Open the cart.</li><li>Check out.</li></ol>
       <table><thead><tr><th>Operation</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>GET /cart</td><td>120 ms</td><td>480 ms</td></tr><tr><td>POST /checkout</td><td>210 ms</td><td>230 ms</td></tr></tbody></table>
@@ -688,15 +688,15 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "sidebar", id: "open") {
-    let sidebar = crashCartSidebar()
+    let sidebar = acmeSidebar()
     return [Div(class: [Kit.page], children: [sidebar.openButton] + sidebar.markup)]
   },
   Example(console: "sidebar", id: "sidebar") {
-    [Div(class: [Kit.page], children: crashCartSidebar().markup)]
+    [Div(class: [Kit.page], children: acmeSidebar().markup)]
   },
   Example(console: "sidebar", id: "skip") {
     [
-      crashCartSidebar().skipLink,
+      acmeSidebar().skipLink,
       Div(
         class: [Kit.page],
         children: [Main(id: MainLandmark.id, tabindex: -1, children: ["The page"])]),
@@ -843,10 +843,13 @@ let consoleExamples: [Example] = [
         ],
         rows: [
           Release(
-            href: "#v1", version: "2025.10.16", platform: "iOS", released: "Oct 16", crashes: "86"),
+            href: "#v1", version: "2025.10.16", platform: "Acme OS", released: "Oct 16",
+            crashes: "86"),
           Release(
-            href: "#v2", version: "2026.04.24", platform: "iOS", released: "Apr 24", crashes: "18"),
-          Release(href: nil, version: "2.12", platform: "iOS", released: "Jan 3", crashes: "11"),
+            href: "#v2", version: "2026.04.24", platform: "Acme OS", released: "Apr 24",
+            crashes: "18"),
+          Release(
+            href: nil, version: "2.12", platform: "Acme OS", released: "Jan 3", crashes: "11"),
         ])
     ]
   },

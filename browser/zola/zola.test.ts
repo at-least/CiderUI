@@ -561,7 +561,7 @@ const markupCases: readonly (readonly [string, string])[] = [
   [
     "browser/zola/list/examples/list.html",
     `{% <cui_list> %}\n${[
-      `  {{ <cui_list_row title="Software keyboard fails to appear in a playground app" href="#keyboard" detail="The on-screen keyboard does not appear when editing a text field in an app made and run in Swift Playgrounds. It happens in a new, empty app too, with no code of its own." aside="3 replies · 8m" /> }}`,
+      `  {{ <cui_list_row title="Software keyboard fails to appear in a playground app" href="#keyboard" detail="The on-screen keyboard does not appear when editing a text field in an app made and run in Acme Playgrounds. It happens in a new, empty app too, with no code of its own." aside="3 replies · 8m" /> }}`,
       `  {{ <cui_list_row title="Enrollment still pending after ten days" href="#enrollment" detail="Payment went through and the ID was sent the same day." aside="12 replies · 2h" /> }}`,
       `  {{ <cui_list_row title="Widgets stop refreshing after an update" href="#widgets" /> }}`,
     ].join("\n")}\n{% </cui_list> %}`,
