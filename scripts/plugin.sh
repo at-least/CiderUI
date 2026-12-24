@@ -2,9 +2,9 @@
 # Decision 104: a site's target taking CiderLint fails its build on a cui- name and on a theme slot's utility, each
 # line naming what to write, and on nothing else. TypedHTML decision 60: a target building with CiderSite that applies
 # TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. Run by the gate's
-# plugin step on each system. A target taking CiderLint fails on a cui- name in a target that takes TypedHTML and not
-# the kit and that it depends on, directly or not, at that file and line, and its lint runs again when that file alone
-# changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
+# plugin step on each system. A target taking CiderLint fails on a cui- name in a target that takes TypedHTML, directly
+# or through another target alone, and not the kit, and that it depends on, directly or not, at that file and line, and
+# its lint runs again when that file alone changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
 # own files alone. A test target applying both builds with a cui- class the kit writes and a planted one on a marked
 # line; one naming a class the kit renamed fails at it. A class of the kit's is refused in each way Spelt writes one
 # out, by CiderLint, and Made makes one from text, by TypedHTMLLint, as no part looks for one. A program that takes the kit's
@@ -30,6 +30,7 @@ want=(
   "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer (0.10.0) and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
   "$fixture/Sources/Shared/Skip.swift:6: error: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of Shared and use GlobalNav in a target that depends on CiderSite or CiderConsole, as Shared does not (Shop depends on Shared, directly or through another target)"
   "$fixture/Cards/Sources/Names/Headline.swift:5: error: \"cui-headline\": ciderui's class: take it out of Names and write TypeStyle.headline.class in a target that depends on CiderSite or CiderConsole, as Names does not (Shop depends on Names, directly or through another target)"
+  "$fixture/Sources/Badges/Badges.swift:6: error: \"cui-ribbon\": ciderui's class or id, written by its parts alone: take it out of Badges and use Ribbon in a target that depends on CiderSite or CiderConsole, as Badges does not (Shop depends on Badges, directly or through another target)"
   "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins: (or, where the manifest gives that dependency a name: of its own, that name as the package:)"
   "$fixture/Sources/Spelt/Tones.swift:4: error: \"cui-prose\": $parts: use Prose"
   "$fixture/Sources/Spelt/Tones.swift:5: error: \"cui-ribbon\": $parts: use Ribbon"
@@ -131,4 +132,4 @@ if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<
   echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared, Names and Badges, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"

@@ -33,7 +33,7 @@ let package = Package(
     .target(
       name: "Shop",
       dependencies: [
-        "Mail", "Shared",
+        "Badges", "Mail", "Shared",
         .product(name: "Cards", package: "cards"),
         .product(name: "CiderSite", package: "cider-ui"),
         .product(name: "TypedHTML", package: "typed-html"),
@@ -82,6 +82,10 @@ let package = Package(
       ]),
     .target(
       name: "Later", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
+      swiftSettings: strict,
+      plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    .target(
+      name: "Badges", dependencies: ["Later"],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
     .target(name: "Mail", swiftSettings: strict),
