@@ -23,6 +23,7 @@ import {
 } from "../browser/harness/environment.ts";
 import { root } from "../browser/harness/parts.ts";
 import { type Report, readReport, refusal, reportLines, shellWord } from "../browser/harness/report.ts";
+import { isRunning } from "../browser/harness/scratch.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
@@ -275,11 +276,13 @@ export function openHere(checkout: string, ending = endingBound): Container {
       });
     },
     remove(...paths) {
-      return failureOf(() => {
-        for (const path of paths) {
-          rmSync(path, { recursive: true, force: true });
-        }
-      });
+      const failed = paths.flatMap(
+        (path) =>
+          failureOf(() => {
+            rmSync(path, { recursive: true, force: true });
+          }) ?? [],
+      );
+      return failed.length === 0 ? undefined : failed.join("; ");
     },
     temporaries: () => readdirSync(tmpdir()),
     write(path, text) {
@@ -351,10 +354,13 @@ export function runFolder(kind: string, started: Date): string {
   return `${kind}-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
 }
 
-// removes the folders runFolder named for this kind of run, but the newest
+// removes the folders runFolder named for this kind of run, but the newest and those of runs that still go
 export function removeOlderRuns(box: Container, kind: string): void {
-  const startOf = (name: string): string | undefined =>
-    name.startsWith(`${kind}-`) ? /^\d+-(\d{4}-\d\d-\d\dT[\d-]+Z)$/.exec(name.slice(kind.length + 1))?.[1] : undefined;
+  const startOf = (name: string): string | undefined => {
+    const own = name.startsWith(`${kind}-`) ? name.slice(kind.length + 1) : "";
+    const [, pid, start] = /^(\d+)-(\d{4}-\d\d-\d\dT[\d-]+Z)$/.exec(own) ?? [];
+    return isRunning(Number(pid)) ? undefined : start;
+  };
   const older = box
     .temporaries()
     .flatMap((name) => {
@@ -366,9 +372,16 @@ export function removeOlderRuns(box: Container, kind: string): void {
   if (older.length === 0) {
     return;
   }
-  const kept = box.remove(...older.map(({ name }) => `${box.temporary}/${name}`));
-  const what = `${String(older.length)} folders of earlier runs, ${box.place}${box.temporary}/${kind}-*, all but the newest ${String(runsKept)}`;
-  console.log(kept === undefined ? `pw: removed ${what}` : `pw: could not remove ${what}: ${kept}`);
+  const unremoved = box.remove(...older.map(({ name }) => `${box.temporary}/${name}`));
+  const there = new Set(box.temporaries());
+  const left = older.filter(({ name }) => there.has(name)).length;
+  const place = `${box.place}${box.temporary}/${kind}-*`;
+  console.log(
+    `pw: removed ${String(older.length - left)} folders of earlier runs, ${place}, all but the newest ${String(runsKept)}`,
+  );
+  if (left > 0) {
+    console.error(`pw: ${String(left)} more could not be removed: ${unremoved ?? "no reason was given"}`);
+  }
 }
 
 interface Run {

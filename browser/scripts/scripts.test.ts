@@ -22,6 +22,7 @@ import {
   openHere,
   playwrightArgs,
   readCheckout,
+  removeOlderRuns,
   runArguments,
   runRecord,
   statusOfRun,
@@ -391,11 +392,15 @@ const noPid = 99_999_900;
 testOfARun(
   "a run removes the folders of earlier ones but the newest ten, by when each started, and says how many",
   async (start) => {
-    // the newest have the lowest pids, and another kind's and one no run named stay
+    // the newest have the lowest pids, and the folder of a run that still goes, another kind's and one no run named stay
     const day = (pid: number, n: number): string =>
       `ciderui-run-${String(pid)}-2026-12-${String(n).padStart(2, "0")}T00-00-00-000Z`;
     const ended = Array.from({ length: 12 }, (_, i) => day(noPid - i, i + 2));
-    const others = ["ciderui-run-by-hand", `ciderui-pictures-${String(noPid)}-2026-01-01T00-00-00-000Z`];
+    const others = [
+      day(process.pid, 1),
+      "ciderui-run-by-hand",
+      `ciderui-pictures-${String(noPid)}-2026-01-01T00-00-00-000Z`,
+    ];
     const { temporary, watched } = start({ npx: "exit 1", planted: [...ended, ...others] });
     await watched.ends();
     const [made = "no folder", ...rest] = readdirSync(temporary).filter(
@@ -409,6 +414,38 @@ testOfARun(
     );
   },
 );
+
+test("a folder that cannot be removed keeps no other from being removed, and each is counted as what became of it", (context) => {
+  const temporary = scratchDirectory(context, "ciderui-older-");
+  const names = Array.from(
+    { length: 13 },
+    (_, i) => `ciderui-run-${String(noPid)}-2026-12-${String(i + 10)}T00-00-00-000Z`,
+  );
+  for (const name of names) {
+    mkdirSync(join(temporary, name));
+  }
+  const here = openHere(root);
+  const [, stays = ""] = names;
+  const box = {
+    ...here,
+    temporary,
+    temporaries: () => readdirSync(temporary),
+    // node takes no path with a NUL in it, whoever asks
+    remove: (...paths: readonly string[]) =>
+      here.remove(...paths.map((path) => (path.endsWith(stays) ? `${path}\0` : path))),
+  };
+  const printed: unknown[] = [];
+  const say = (line: unknown): void => {
+    printed.push(line);
+  };
+  context.mock.method(console, "log", say);
+  context.mock.method(console, "error", say);
+  removeOlderRuns(box, "ciderui-run");
+  assert.deepEqual(readdirSync(temporary).toSorted(), [stays, ...names.slice(3)]);
+  assert.match(String(printed[0]), /^pw: removed 2 folders of earlier runs, /);
+  assert.match(String(printed[1]), /^pw: 1 more could not be removed: .*null bytes/);
+  assert.equal(printed.length, 2);
+});
 
 testOfARun("run.json is there while the run goes, with no end, and holds its end after", async (start) => {
   const { temporary, watched } = start({
