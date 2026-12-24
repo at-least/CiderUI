@@ -1,7 +1,7 @@
 {#- Zola takes any base_url that is not empty, and writes each path of the site after it. It documents an address with
     its scheme, and / for a site that names no host. get_url marks what it gives safe, so each is escaped where it is
-    written. -#}
-{%- if config.base_url is not matching(pat="^((?i-u:https?)://[^/?#\\s\\x00-\\x1f\\x7f]|/)[^?#\\s\\x00-\\x1f\\x7f]*$") %}{{ throw(message="ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than " ~ config.base_url | json_encode ~ ": write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character") }}{% endif -%}
+    written. The refusal writes U+007F as config.toml does, since json_encode leaves it bare and Zola's log drops it. -#}
+{%- if config.base_url is not matching(pat="^((?i-u:https?)://[^/?#\\s\\x00-\\x1f\\x7f]|/)[^?#\\s\\x00-\\x1f\\x7f]*$") %}{{ throw(message="ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than " ~ config.base_url | json_encode | regex_replace(pattern="\\x7f", rep="\\u007F") ~ ": write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character") }}{% endif -%}
 {%- set own_description = page.description if page is defined else (section.description if section is defined else "") -%}
 {%- set description = own_description if <cui_given text={own_description} /> else config.description -%}
 <!doctype html>

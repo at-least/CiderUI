@@ -803,11 +803,15 @@ test("an address of a scheme the theme does not know is refused with its page, i
   }
 });
 
+// TOML's basic string and JSON's have one spelling, but for U+007F, which TOML takes escaped alone
+function tomlString(text: string): string {
+  return JSON.stringify(text).replaceAll("\u007F", "\\u007F");
+}
+
 test("a base_url begins with http:// or https:// and a host, or with /, and another is refused as config.toml has it", async () => {
   const base = read("zola/test/site/config.toml");
   const baseURL = (address: string): Record<string, string> => ({
-    // TOML's basic string and JSON's have one spelling
-    "config.toml": base.replace(`base_url = "https://check.test"`, `base_url = ${JSON.stringify(address)}`),
+    "config.toml": base.replace(`base_url = "https://check.test"`, `base_url = ${tomlString(address)}`),
   });
   for (const [address, home] of [
     ["http://check.test", "http://check.test/"],
@@ -832,8 +836,15 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
     " https://check.test",
     "https://check.test\n",
     "https://check\t.test",
+    "https://check.test/\u0001",
+    "https://check.test/\u007F",
     "https://",
     "https:///docs",
+    "https://?x",
+    "https://#x",
+    "https:// check.test",
+    "https://\u0001check.test",
+    "https://\u007Fcheck.test",
     "https://check.test ",
     "https://check.test/a b",
     "/ docs",
@@ -842,7 +853,7 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
   ]) {
     const build = await buildSite(scratch, baseURL(address));
     assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
-    const want = `ERROR Reason: error: ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than ${JSON.stringify(address)}: write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character\n`;
+    const want = `ERROR Reason: error: ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than ${tomlString(address)}: write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character\n`;
     assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
   }
 });
@@ -850,8 +861,7 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
 test("the theme takes an address with no scheme and four schemes in either case, and no other as a browser reads it", async () => {
   const base = read("zola/test/site/config.toml");
   const navOf = (address: string): Record<string, string> => ({
-    // TOML's basic string and JSON's have one spelling
-    "config.toml": base.replace(`label = "News", href = "/news/"`, `label = "News", href = ${JSON.stringify(address)}`),
+    "config.toml": base.replace(`label = "News", href = "/news/"`, `label = "News", href = ${tomlString(address)}`),
   });
   for (const address of [
     "/x",
@@ -896,13 +906,14 @@ test("the theme takes an address with no scheme and four schemes in either case,
     "\u0001/x",
     "/x\ty",
     "/x\n",
+    "/x\u007F",
     "\u00A0javascript:x",
     "http\u017F://check.test/",
   ]) {
     const build = await buildSite(scratch, navOf(address));
     assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
     assert.ok(
-      build.log.includes(`ciderui-zola: nav[0] needs another href than ${JSON.stringify(address)}: `),
+      build.log.includes(`ciderui-zola: nav[0] needs another href than ${tomlString(address)}: `),
       `${JSON.stringify(address)}: ${build.log}`,
     );
   }
