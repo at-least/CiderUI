@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { playwrightDriver } from "./page.ts";
 import { eachPass, openedParts, passName } from "./passes.ts";
 
-test("a box is kept checked where it shows words or a control at a width, its label marked with them, and any other is left as it was", async ({
+test("a box is kept checked where it shows words or a control at a width, one that fades them in too, its label marked with them, and any other is left as it was", async ({
   browser,
 }) => {
   const page = await browser.newPage();
@@ -12,7 +12,7 @@ test("a box is kept checked where it shows words or a control at a width, its la
     @media (width < 834px) { :checked + label + .shown + .narrow { display: block } }
     #mark { visibility: hidden }
     :checked ~ #mark { visibility: visible }
-    #lit { opacity: 0 }
+    #lit { opacity: 0; transition: opacity 0.24s }
     :checked ~ #lit { opacity: 1 }
   </style>
   <div><input type="checkbox" id="words"><label for="words" id="words-label">A</label><p class="shown" id="wide">Words</p><p class="narrow" id="narrow">More</p></div>

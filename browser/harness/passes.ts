@@ -41,12 +41,21 @@ export function openEverything(): void {
   for (const marked of document.querySelectorAll("[data-cui-opened]")) {
     marked.removeAttribute("data-cui-opened");
   }
+  // what it changes is drawn at once, where a transition would draw it a while later
+  const check = (box: HTMLInputElement, checked: boolean): void => {
+    box.checked = checked;
+    for (const running of document.getAnimations()) {
+      if (running instanceof CSSTransition) {
+        running.finish();
+      }
+    }
+  };
   const asked = "input[type=checkbox]:not(:checked, :disabled), [data-cui-opener]";
   for (const box of document.querySelectorAll<HTMLInputElement>(asked)) {
-    box.checked = false;
+    check(box, false);
     box.removeAttribute("data-cui-opener");
     const closed = [...document.body.querySelectorAll("*")].filter((e) => !isDrawn(e));
-    box.checked = true;
+    check(box, true);
     const shown = new Set(closed.filter(isDrawn));
     const holding = [...shown].filter(
       (e) =>
@@ -54,7 +63,7 @@ export function openEverything(): void {
         (/\S/.test(e.textContent) || e.matches("a, button, input") || e.querySelector("a, button, input") !== null),
     );
     if (holding.length === 0) {
-      box.checked = false;
+      check(box, false);
       continue;
     }
     box.setAttribute("data-cui-opener", "");
