@@ -65,7 +65,9 @@ is written for agents.
   `Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
   `docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
   it); `scripts/linux.sh`, on Linux, the products cross-compiled with
-  the Static Linux SDK of the machine's Swift, whose sha256 it pins (decision 91); `swift run generate` rewrites
+  the Static Linux SDK of the machine's Swift, whose sha256 it pins (decision 91); `scripts/oldest-swift.sh`, where
+  Docker is, a site on the last commit built and run with the oldest Swift the kit takes, which GitHub runs at each push
+  to main (decision 91); `swift run generate` rewrites
   `Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
   `Sources/*/*Stylesheet.generated.swift` from `dist/`,
   `Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,

@@ -1,0 +1,16 @@
+# A site that takes the kit, built and run with the oldest Swift the kit takes, which Package.swift's first line names and
+# the script reads. The gate does it in no step, as its container has no Docker and its Swift is a later one (DESIGN.md
+# decision 91). By hand it is the same script.
+name: oldest-swift
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  oldest-swift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/oldest-swift.sh

@@ -541,6 +541,20 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   )
 }
 
+/// Decision 91: scripts/oldest-swift.sh builds a site with the version of the manifest's first line.
+@Test func readmePromisesTheOldestSwiftThatPackageSwiftNames() throws {
+  let first = try repositoryFile("Package.swift").prefix { $0 != "\n" }
+  let named = try #require(
+    first.wholeMatch(of: #/\/\/ swift-tools-version: ([0-9]+\.[0-9]+)/#), "\(first)"
+  ).output.1
+  let promised = try repositoryFile("README.md")
+    .matches(of: #/with Swift ([0-9]+\.[0-9]+)/#).map(\.output.1)
+  #expect(
+    promised == [named],
+    "README.md is to say once \"with Swift \(named)\", the oldest that Package.swift's first line takes"
+  )
+}
+
 func takesTypedHTMLToItsNextMinor(manifest: String) -> Bool {
   let asked = requirements(ofPackageAt: "/typed-html.git", in: manifest)
   return !asked.isEmpty
