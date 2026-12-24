@@ -132,7 +132,11 @@ export function look(dir: string, cases: readonly Case[]): PlannedLook {
         width,
         testCase.checks.map((check) => {
           try {
-            return { check, wants: check.want.at(width) };
+            const wants = check.want.at(width);
+            if (wants.size === 0) {
+              throw new Error("the check names no property: write what it wants, or take the check out");
+            }
+            return { check, wants };
           } catch (error) {
             throw new Error(
               `${part} ${testCase.name}: ${check.target}: ${error instanceof Error ? error.message : String(error)}`,

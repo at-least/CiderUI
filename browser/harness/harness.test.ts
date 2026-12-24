@@ -959,6 +959,18 @@ test("a first frame needs an input to start it", () => {
   );
 });
 
+test("a check that wants nothing is refused as its table loads, whichever call wrote its want", () => {
+  for (const want of [kit("why", {}), record(page, "button", []), asc(ascPage, "button", []), tb(ascTokens, {})]) {
+    assert.throws(
+      () =>
+        look(pillButton, [
+          { name: "a", example: "default", widths: [1200], checks: [{ target: ".cui-pill-button", want }] },
+        ]),
+      /^Error: pill-button a: \.cui-pill-button: the check names no property: write what it wants, or take the check out$/,
+    );
+  }
+});
+
 test("a check that names where its state goes needs a state", () => {
   assert.throws(
     () =>
