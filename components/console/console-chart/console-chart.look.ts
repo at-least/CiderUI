@@ -179,4 +179,24 @@ export const table = look(import.meta.dirname, [
       { target: `${chart}-mark`, want: kit(derived, { fill: "oklch(0.512 0.203 260.5)" }) },
     ],
   },
+  {
+    name: "chart of a small count beside a large one, dark",
+    example: "low",
+    dark: true,
+    widths: [1200, 390],
+    checks: [
+      {
+        target: `${chart}-bar:last-of-type ${chart}-mark`,
+        want: kit("one unit high, and no line of the ground round it, as in light", {
+          "box-height": "1px",
+          stroke: "none",
+          fill: "oklch(0.512 0.203 260.5)",
+        }),
+      },
+      {
+        target: `${chart}-bar:first-of-type ${chart}-mark`,
+        want: kit("the large one's line stays, the dark ground's", { "box-height": "136px", stroke: "oklch(0 0 0)" }),
+      },
+    ],
+  },
 ]);
