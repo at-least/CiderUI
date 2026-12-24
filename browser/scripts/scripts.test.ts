@@ -17,6 +17,7 @@ import {
   container,
   containerPathOf,
   git,
+  image,
   keepWhileTheCheckoutExists,
   openHere,
   playwrightArgs,
@@ -168,6 +169,10 @@ const reports = 'cp "${0%/*}/report.json" "$CIDERUI_RUN_DIR/report.json"';
 interface StandIns {
   // a shell's lines in the place of npx, which runs Playwright
   readonly npx: string;
+  // a stand-in for docker, for a run that is not in Playwright's image; without it the run is in the image
+  readonly docker?: "begins once told" | "never answers what ends a run";
+  // s that a run asked to end is given
+  readonly ending?: number;
   // what stands in the temporary directory before the run, each a folder that holds a file
   readonly planted?: readonly string[];
 }
@@ -176,7 +181,43 @@ interface StandInRun {
   readonly temporary: string;
   readonly run: ChildProcess;
   readonly watched: Watched;
+  // lets a docker that "begins once told" begin
+  readonly begin: () => void;
 }
+
+// docker's part for the one container of a run: what it is asked to run there runs here, its /tmp a folder of the test's
+const dockerStandIn = (temporary: string, begun: string, docker: string): string => `
+const { existsSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const there = (word) => word.replaceAll("/tmp/", ${JSON.stringify(`${temporary}/`)}).replace(/^\\/tmp$/, ${JSON.stringify(temporary)});
+const wait = (until) => { while (!until()) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10); };
+const [verb, ...words] = process.argv.slice(2);
+const run = (program, args, env = {}) => {
+  const { status, signal } = spawnSync(program, args.map(there), { env: { ...process.env, ...env }, stdio: "inherit" });
+  process.exit(signal === null ? status : 128 + require("node:os").constants.signals[signal]);
+};
+if (verb === "inspect") {
+  console.log(${JSON.stringify(`true ${image} ${JSON.stringify(keepWhileTheCheckoutExists("/src/ciderui", 60))}`)});
+} else if (verb === "cp") {
+  run("cp", [words[0].slice(words[0].indexOf(":") + 1), words[1]]);
+} else if (verb === "exec") {
+  const env = {};
+  while (words[0].startsWith("-")) {
+    if (words.shift() === "--env") {
+      const [name, ...value] = words.shift().split("=");
+      env[name] = there(value.join("="));
+    }
+  }
+  words.shift();
+  if (words[0] === "test") process.exit(0);
+  if (words.includes("pw-end-run") && ${JSON.stringify(docker)}.startsWith("never")) wait(() => false);
+  if (words.includes("pw-run") && ${JSON.stringify(docker)}.startsWith("begins")) {
+    console.log("docker: asked to begin the run");
+    wait(() => existsSync(${JSON.stringify(begun)}));
+  }
+  run(words[0], words.slice(1), env);
+}
+`;
 
 // A test of npm run pw's run with stand-ins for the programs it starts, which it is handed here alone, so that none of
 // them runs where the browsers never do
@@ -186,10 +227,11 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
       ? false
       : "the browsers run in Playwright's image alone, which is Linux: what ends them reads /proc, and has GNU's grep";
   test(name, { skip }, async (context) =>
-    body(({ npx, planted = [] }) => {
+    body(({ npx, docker, ending, planted = [] }) => {
       const scratch = scratchDirectory(context, "ciderui-standin-");
       const programs = join(scratch, "programs");
       const temporary = join(scratch, "temporary");
+      const begun = join(scratch, "begun");
       mkdirSync(programs);
       mkdirSync(temporary);
       const put = (program: string, text: string): void => {
@@ -201,6 +243,10 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
         mkdirSync(join(temporary, folder));
         writeFileSync(join(temporary, folder, "trace.zip"), "a trace");
       }
+      if (docker !== undefined) {
+        writeFileSync(join(programs, "docker.cjs"), dockerStandIn(temporary, begun, docker));
+        put("docker", `exec "${process.execPath}" "${programs}/docker.cjs" "$@"`);
+      }
       const run = spawn(
         process.execPath,
         [
@@ -208,11 +254,11 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
           "-e",
           `import { playwright } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
           const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
-          process.exit((await playwright(run, { head: "c0ffee" }, new Date())).status);`,
+          process.exit((await playwright(run, { head: "c0ffee" }, new Date(), ${String(ending)})).status);`,
         ],
         {
           env: {
-            CIDERUI_IN_IMAGE: "1",
+            ...(docker === undefined ? { CIDERUI_IN_IMAGE: "1" } : {}),
             TMPDIR: temporary,
             PATH: `${programs}:/usr/bin:/bin`,
           },
@@ -225,6 +271,9 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
         temporary,
         run,
         watched: watch(run),
+        begin: () => {
+          writeFileSync(begun, "");
+        },
       };
     }),
   );
@@ -255,6 +304,67 @@ for i in $(seq 400); do sleep 0.05; done`,
     const browser = Number(read("browser"));
     assert.equal(isRunning(browser), false, `the browser, pid ${String(browser)}, still runs`);
     assert.match(read("run.json"), /"status": 130/);
+  },
+);
+
+testOfARun("a stopped run that ends as one that passed is said to have failed", async (start) => {
+  const { temporary, run, watched } = start({
+    npx: `trap '${reports}; exit 0' INT
+echo "npx: started"
+for i in $(seq 400); do sleep 0.05; done`,
+  });
+  await watched.says("npx: started");
+  run.kill("SIGTERM");
+  assert.equal(await watched.ends(), 1, watched.printed());
+  assert.match(watched.printed(), /^pw: 1 passed, 0 failed/m);
+  assert.match(madeIn(temporary).read("run.json"), /"status": 1,/);
+});
+
+testOfARun("what of a run does not end when it is asked to is killed at the bound", async (start) => {
+  const { run, watched } = start({
+    npx: `trap '' INT
+echo "npx: started"
+exec sleep 20`,
+    ending: 1,
+  });
+  await watched.says("npx: started");
+  run.kill("SIGTERM");
+  assert.equal(await watched.ends(), 1, watched.printed());
+  assert.match(watched.printed(), /^pw: SIGTERM: what still ran after 1s was killed$/m);
+  assert.match(watched.printed(), /^pw: Playwright's run was ended by SIGKILL$/m);
+});
+
+testOfARun("a run asked to end before docker has begun it does not begin", async (start) => {
+  const { temporary, run, watched, begin } = start({
+    npx: `echo "it ran"`,
+    docker: "begins once told",
+  });
+  await watched.says("docker: asked to begin the run");
+  run.kill("SIGTERM");
+  await watched.says("pw: SIGTERM: nothing of it runs, and none of it begins from now on");
+  begin();
+  assert.equal(await watched.ends(), 130, watched.printed());
+  assert.match(watched.printed(), /^pw: the run was ended before it began$/m);
+  assert.doesNotMatch(watched.printed(), /it ran/);
+  assert.match(madeIn(temporary).read("run.json"), /"status": 130/);
+});
+
+testOfARun(
+  "a run that docker does not end in time is no longer waited for, and said to go on, with what ends it",
+  async (start) => {
+    const { run, watched } = start({
+      npx: `echo "npx: started"
+exec sleep 20 > /dev/null 2>&1`,
+      docker: "never answers what ends a run",
+      ending: 1,
+    });
+    await watched.says("npx: started");
+    run.kill("SIGTERM");
+    assert.equal(await watched.ends(), 1, watched.printed());
+    assert.match(
+      watched.printed(),
+      /^pw: SIGTERM: the run may go on, and is no longer waited for: docker rm -f ciderui-pw-[0-9a-f]{12} ends it, with every run's output there: [^]* had not ended after 2s and was ended, saying nothing$/m,
+    );
   },
 );
 

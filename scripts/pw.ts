@@ -163,13 +163,24 @@ function mountsTheCheckout(): boolean {
 // s that a run asked to end is given for its report, before what is left of it is killed
 const endingBound = 10;
 
+// written into the run's directory by what ends the run, so one that had not begun yet does not
+const stopped = "stopped";
+
+// the program and its words that run Playwright in the run's directory
+function startCommand(args: readonly string[]): readonly [string, ...string[]] {
+  const script = `[ -e "$${environment.runDir}/${stopped}" ] && { echo "pw: the run was ended before it began"; exit 130; }; exec "$@"`;
+  return ["sh", "-c", script, "pw-run", "npx", "playwright", "test", ...args];
+}
+
 // a program that ends a run: every process that carries its directory in its environment, a browser's in a group of its
-// own too, asked by SIGINT, by which Playwright writes its report, and killed past the bound
-function endCommand(runDir: string): string[] {
+// own too, asked by SIGINT, by which Playwright writes its report, and killed past the bound, in s. It runs where the
+// browsers do, on Linux
+function endCommand(runDir: string, bound: number): readonly [string, ...string[]] {
   const script = `
 of_the_run() { grep -lszxF "$1" /proc/[0-9]*/environ | cut -d/ -f3; }
+mkdir -p "$3" && : > "$3/${stopped}" || exit 1
 running=$(of_the_run "$1")
-[ -z "$running" ] && { echo "nothing of it ran any more"; exit 0; }
+[ -z "$running" ] && { echo "nothing of it runs, and none of it begins from now on"; exit 0; }
 kill -INT $running
 tenths=0
 while [ -n "$(of_the_run "$1")" ] && [ "$tenths" -lt "$(($2 * 10))" ]; do sleep 0.1; tenths=$((tenths + 1)); done
@@ -177,35 +188,38 @@ left=$(of_the_run "$1")
 [ -z "$left" ] && { echo "it ended"; exit 0; }
 kill -KILL $left
 echo "what still ran after $2s was killed"`;
-  return ["sh", "-c", script, "pw-end-run", `${environment.runDir}=${runDir}`, String(endingBound)];
+  return ["sh", "-c", script, "pw-end-run", `${environment.runDir}=${runDir}`, String(bound), runDir];
 }
+
+// ms: twice what the program that ends a run gives it, as one that Docker does not answer would never end
+const endCommandBound = (ending: number): number => 2 * ending * 1000;
 
 // SIGHUP: the terminal or the ssh connection a run was started from is gone
 const endSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
 
 // the status of a run, which a signal to this process ends too, whoever else hears it: docker exec hands none on to what
-// it started. The signals are listened for before it starts, as one that came between would leave it running
-async function statusOrEnded(start: () => ChildProcess, endRun: () => string): Promise<number> {
+// it started. The signals are listened for before it starts, as one that came between would leave it running, and each
+// one asks again. A run that could not be ended is no longer waited for, and `otherwise` says what ends it
+async function statusOrEnded(start: () => ChildProcess, endRun: () => string, otherwise: string): Promise<number> {
   const asked = new Set<NodeJS.Signals>();
+  let child: ChildProcess | undefined;
   const end = (signal: NodeJS.Signals): void => {
-    const first = asked.size === 0;
     asked.add(signal);
-    if (!first) {
-      return;
-    }
     console.error(`pw: ${signal}: ending the run`);
     const failed = failureOf(() => {
       console.error(`pw: ${signal}: ${endRun().trim()}`);
     });
     if (failed !== undefined) {
-      console.error(`pw: ${signal}: the run may go on: ${failed}`);
+      console.error(`pw: ${signal}: the run may go on, and is no longer waited for: ${otherwise}: ${failed}`);
+      child?.kill("SIGKILL");
     }
   };
   for (const signal of endSignals) {
     process.on(signal, end);
   }
   try {
-    const status = await statusOf(start());
+    child = start();
+    const status = await statusOf(child);
     return asked.size > 0 && status === 0 ? 1 : status;
   } finally {
     for (const signal of endSignals) {
@@ -236,21 +250,23 @@ async function statusOf(child: ChildProcess): Promise<number> {
 
 // this machine as the container, where the script runs in Playwright's image already: the gate's whole run is in a
 // container made from it (one-gate.Dockerfile), which has no Docker to start another with
-export function openHere(checkout: string): Container {
+export function openHere(checkout: string, ending = endingBound): Container {
   return {
     name: "this machine, which is Playwright's image",
     place: "",
     temporary: tmpdir(),
     async playwright(args, runDir, env) {
-      const [program = "", ...words] = endCommand(runDir);
+      const [program, ...words] = startCommand(args);
+      const [endProgram, ...endWords] = endCommand(runDir, ending);
       return statusOrEnded(
         () =>
-          spawn("npx", ["playwright", "test", ...args], {
+          spawn(program, words, {
             cwd: checkout,
             env: inheritedEnvironment({ ...env, [environment.runDir]: runDir }),
             stdio: "inherit",
           }),
-        () => outputOf("pw", program, words),
+        () => outputOf("pw", endProgram, endWords, { bound: endCommandBound(ending) }),
+        `look for what carries ${environment.runDir}=${runDir} in /proc/*/environ`,
       );
     },
     copyFrom(path, to) {
@@ -275,7 +291,7 @@ export function openHere(checkout: string): Container {
   };
 }
 
-export function openContainer(): Container {
+export function openContainer(ending = endingBound): Container {
   // a container started by an older pw, with another command, is replaced
   const wanted = `true ${image} ${JSON.stringify(containerCommand)}`;
   const state = "{{.State.Running}} {{.Config.Image}} {{json .Config.Cmd}}";
@@ -303,9 +319,12 @@ export function openContainer(): Container {
       const variables = Object.entries({ ...env, [environment.runDir]: runDir });
       const envArgs = variables.flatMap(([key, value]) => ["--env", `${key}=${value}`]);
       return statusOrEnded(
+        () => spawn("docker", ["exec", ...envArgs, container, ...startCommand(args)], { stdio: "inherit" }),
         () =>
-          spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], { stdio: "inherit" }),
-        () => outputOf("pw", "docker", ["exec", container, ...endCommand(runDir)]),
+          outputOf("pw", "docker", ["exec", container, ...endCommand(runDir, ending)], {
+            bound: endCommandBound(ending),
+          }),
+        `docker rm -f ${container} ends it, with every run's output there`,
       );
     },
     copyFrom(path, to) {
@@ -415,9 +434,9 @@ interface Ran {
 
 // run.json beside the run's output, so a trace there is read without rerunning; written before the run too, so one that
 // is killed says whose it was
-export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
+export async function playwright(run: Run, checkout: RunCheckout, started: Date, ending = endingBound): Promise<Ran> {
   const inImage = switchOn(environment.inImage, readEnvironment("inImage"), "in Playwright's image");
-  const box = inImage ? openHere(root) : openContainer();
+  const box = inImage ? openHere(root, ending) : openContainer(ending);
   removeOlderRuns(box, "ciderui-run");
   const runDir = `${box.temporary}/${runFolder("ciderui-run", started)}`;
   const output = `${box.place}${runDir}`;
