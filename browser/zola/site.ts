@@ -52,6 +52,10 @@ export function readTestSitePublicDir(value: string | undefined = readEnvironmen
   return join(root, value);
 }
 
+// the pages of zola/test/site: every template (index, section with a heading, page, 404) and the footer's directory, so
+// that fewer means one went
+export const sitePages = 12;
+
 const redirect = /<meta http-equiv="refresh"/i;
 
 // Zola's redirect page for an alias is no page

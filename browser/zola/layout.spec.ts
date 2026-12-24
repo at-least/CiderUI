@@ -7,7 +7,7 @@ import { newsroomArticle } from "../../reference/apple.com/records/newsroom-arti
 import { same } from "../harness/normalize.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { record, type Width } from "../harness/want.ts";
-import { pages, readSiteOrigin, readTestSitePublicDir } from "./site.ts";
+import { pages, readSiteOrigin, readTestSitePublicDir, sitePages } from "./site.ts";
 
 const types: Readonly<Record<string, string>> = {
   ".html": "text/html",
@@ -42,35 +42,48 @@ async function openSite(browser: Browser, width: number): Promise<Page> {
 
 const paths = [...pages(readTestSitePublicDir()).keys()].map((path) => path.replace(/index\.html$/, ""));
 
+// each page's stylesheets that could be read, its scroll width, and the left edges of its band and its footer's text
+function readEdges(): { sheets: number; scroll: number; band: number; footer: number } {
+  const element = (selector: string): Element => {
+    const found = document.querySelector(selector);
+    if (found === null) {
+      throw new Error(`${location.pathname} has no ${selector}: the theme's templates write it on every page`);
+    }
+    return found;
+  };
+  const read = (sheet: CSSStyleSheet): boolean => {
+    try {
+      return sheet.cssRules.length > 0;
+    } catch {
+      return false;
+    }
+  };
+  const main = element("main");
+  return {
+    sheets: [...document.styleSheets].filter(read).length,
+    scroll: document.documentElement.scrollWidth,
+    // the band's edge: an article's column stands centered in it
+    band: Math.round(main.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(main).paddingLeft)),
+    footer: Math.round(element(".cui-global-footer-copyright").getBoundingClientRect().left),
+  };
+}
+
+test("a page with no main or no footer's text is refused by the element's name", async ({ page }) => {
+  await page.setContent("<p>x</p>");
+  await expect(page.evaluate(readEdges)).rejects.toThrow(/ has no main: /);
+  await page.setContent("<main>x</main>");
+  await expect(page.evaluate(readEdges)).rejects.toThrow(/ has no \.cui-global-footer-copyright: /);
+});
+
 for (const width of [320, 390, 834, 1600]) {
   test(`no page scrolls sideways at ${String(width)}px, its band starting where the footer's text does`, async ({
     browser,
   }) => {
+    expect(paths.length, "the test site's pages").toBe(sitePages);
     const page = await openSite(browser, width);
     for (const path of paths) {
       await page.goto(readSiteOrigin() + path);
-      const got = await page.evaluate(() => {
-        const left = (el: Element | null): number | null => (el ? Math.round(el.getBoundingClientRect().left) : null);
-        const read = (sheet: CSSStyleSheet): boolean => {
-          try {
-            return sheet.cssRules.length > 0;
-          } catch {
-            return false;
-          }
-        };
-        return {
-          sheets: [...document.styleSheets].filter(read).length,
-          scroll: document.documentElement.scrollWidth,
-          // the band's edge: an article's column stands centered in it
-          band: (() => {
-            const main = document.querySelector("main");
-            return main
-              ? Math.round(main.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(main).paddingLeft))
-              : null;
-          })(),
-          footer: left(document.querySelector(".cui-global-footer-copyright")),
-        };
-      });
+      const got = await page.evaluate(readEdges);
       expect(got.sheets, `/${path}: dist/site.css and the theme's read`).toBe(2);
       expect(got.scroll, `/${path} scrolls no wider than the window`).toBeLessThanOrEqual(width);
       expect(got.band, `/${path}: its band starts where the footer's text does`).toBe(got.footer);

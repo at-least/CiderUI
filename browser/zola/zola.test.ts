@@ -6,7 +6,7 @@ import { fetchZola, verified, zolaAsset, zolaAssets, zolaVersion } from "../../s
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
-import { buildSite, buildTestSite, pages, readTestSitePublicDir } from "./site.ts";
+import { buildSite, buildTestSite, pages, readTestSitePublicDir, sitePages } from "./site.ts";
 
 const scratch = scratchDirectory({ after }, "ciderui-zola-test-");
 
@@ -29,9 +29,6 @@ const tag = /<[^>]+>/g;
 const tera = /\{\{|\{%|\{#|%\}|#\}/;
 const markdown = /\[\^[^\]]*\]|\]\([^)]*\)|\*\*[^*]+\*\*/;
 const htmlTag = /<html[^>]*>/;
-
-// every template (index, section with a heading, page, 404) and the footer's directory: fewer means one went
-const sitePages = 12;
 
 test("every page of the test site is whole", async () => {
   const found = await built();
