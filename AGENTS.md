@@ -13,7 +13,7 @@ is written for agents.
   `one-gate format` rewrites the layout and sorts the imports.
 - `one-gate test --all`, every step of the system it runs on, runs at a push to main: Linux's on GitHub's machine
   (`.github/workflows/gate.yml`), in the container `one-gate.Dockerfile` makes, and macOS's on the mini, by its
-  `one-gate test-main`; by hand only before a release. `one-gate passed` reads the notes those runs leave. A change made
+  `one-gate test-main`; by hand only for a version (Tagging a version). `one-gate passed` reads the notes those runs leave. A change made
   on the Mac that touches what a step left to Linux reads (the browsers, the cross-compile, the compile-fail fixtures,
   CiderLint's whole fixture) is pushed to a branch `mac/<subject>` first, which GitHub runs too, and main fast-forwards
   to it once Linux passed.
@@ -89,6 +89,23 @@ is written for agents.
 - A commit is one change. Its subject says what now holds, as a sentence ("ConsoleButton: a nil confirm
   asks nothing", "Decision 135: the kit ships the confirm dialog's script"); its body says why and what
   was weighed, not which files were edited.
+
+## Tagging a version
+
+- A commit on main first writes the version into README.md's package line, which `browser/docs/readme.test.ts` holds to
+  the newest tag, so a tag without it fails main's unit step; and into step 1 of its "From the old addresses" where the
+  version takes another minor version of TypedHTML.
+- GitHub's gate (`gh run list -R at-least/cider-ui --branch main`) notes Linux on that commit, and
+  `on-mini one-gate test --all --note` macOS; `one-gate passed <commit>` then names both. Two runs on it are read by
+  themselves: `oldest-swift`'s (decision 91), and CodeQL's, whose log (`gh run view <run> -R at-least/cider-ui --log`)
+  is searched for `error:`, as its Swift job builds with the runner's default Xcode and may end green though a build
+  failed (`expect-error:` is a setting it prints).
+- The tag is annotated, in the form of the last one (`git cat-file -p "$(git describe --tags --abbrev=0)"`): what the
+  version is; what a site writes to take it; each call that changes, old and new; what is refused, drawn and written
+  otherwise, by the input that changes and not the one that showed the fault; what a Zola site changes; then `Gate:`
+  and `Untested:`.
+- The kit takes one minor version of TypedHTML alone, so a site moves to both in one change, and the tag says so where
+  the minor version changed.
 
 ## On macOS
 
