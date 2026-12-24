@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { recordText } from "./press/ios.ts";
 import { iosPress } from "./press/ios-records.ts";
 import { recordsText } from "./press/probe.ts";
 import { homePress, storePress } from "./press/records.ts";
@@ -121,10 +122,6 @@ test("a press probe writes its record again line for line, so a page read again 
     readFileSync(join(import.meta.dirname, "press/records.ts"), "utf8"),
     recordsText(Object.entries(pages).map(([ident, page]) => ({ ident, page }))),
   );
-  const ios = readFileSync(join(import.meta.dirname, "press/ios-records.ts"), "utf8");
-  assert.ok(
-    ios.endsWith(`export const iosPress = ${tsLiteral(iosPress, "", "export const iosPress = ".length)} as const;\n`),
-    ios,
-  );
+  assert.equal(readFileSync(join(import.meta.dirname, "press/ios-records.ts"), "utf8"), recordText(iosPress));
   assert.equal(tsLiteral({ a: ["x", 1], "b-c": {}, d: [] }, "", 0), '{\n  a: ["x", 1],\n  "b-c": {},\n  d: [],\n}');
 });

@@ -1,0 +1,36 @@
+// reference/press/records.ts, held to what probe.ts reads.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { ApplePage } from "../../browser/harness/record.ts";
+import { props, specs, widths } from "./probe.ts";
+import { homePress, storePress } from "./records.ts";
+
+const records: Readonly<Record<string, ApplePage>> = { homePress, storePress };
+
+test("the mouse press's record holds the pages, buttons, widths, states and properties that its probe reads", () => {
+  assert.deepEqual(Object.keys(records).toSorted(), specs.map(({ ident }) => ident).toSorted());
+  const again = "node reference/press/probe.ts reads it again";
+  const each = [...widths].toSorted((a, b) => a - b).map(String);
+  for (const { ident, name, url, targets } of specs) {
+    const record = records[ident];
+    assert.ok(record !== undefined, `records.ts has no ${ident}: ${again}`);
+    assert.deepEqual([record.name, record.url], [name, url], `${ident} is of another page: ${again}`);
+    assert.match(record.browser, /^chromium [\d.]+ on linux$/, ident);
+    assert.deepEqual(
+      Object.keys(record.probes),
+      targets.map(({ probe }) => probe),
+      `${ident}: ${again}`,
+    );
+    for (const [probe, held] of Object.entries(record.probes)) {
+      assert.deepEqual(Object.keys(held), each, `${ident} ${probe}: ${again}`);
+      for (const [width, read] of Object.entries(held)) {
+        const { styles, states } = read ?? {};
+        const at = `${ident} ${probe} at ${width}px: ${again}`;
+        assert.deepEqual(Object.keys(states ?? {}), ["hover", "press"], at);
+        for (const drawn of [styles, ...Object.values(states ?? {})]) {
+          assert.deepEqual(Object.keys(drawn ?? {}), props, at);
+        }
+      }
+    }
+  }
+});

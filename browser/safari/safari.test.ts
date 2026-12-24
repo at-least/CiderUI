@@ -408,14 +408,14 @@ test("a target whose record cannot be written is refused naming the file, the er
   );
 });
 
-test("a touch press is judged within the longest span apple.com's pills were held drawing no :active, and a record without spans gives none", () => {
+test("a touch press is judged within the longest span apple.com's pills were held drawing no :active, and a record of none drawn so gives none", () => {
   const state = (active: boolean): Reading["held"] => ({ styles: {}, active, hover: false });
-  const reading = (heldMs: number | undefined, active = false): Reading => ({
+  const reading = (heldMs: number, active = false): Reading => ({
     html: "a",
     hit: true,
     rest: state(false),
     held: state(active),
-    ...(heldMs === undefined ? {} : { heldMs }),
+    heldMs,
     lifted: state(false),
   });
   const page = (probes: Record<string, (Reading | null)[]>): PageReading => ({ url: "u", handlers: [], probes });
@@ -427,7 +427,7 @@ test("a touch press is judged within the longest span apple.com's pills were hel
     { ms: 450 },
   );
   assert.match(
-    JSON.stringify(recordedPressBound({ store: page({ button: [reading(undefined)] }) })),
+    JSON.stringify(recordedPressBound({ store: page({ button: [reading(900, true), null] }) })),
     /holds no span a finger was down before its read/,
   );
   assert.ok(

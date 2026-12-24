@@ -101,9 +101,7 @@ export function recordedPressBound(pages: Readonly<Record<string, PageReading>>)
   const spans = Object.entries(pages)
     .filter(([name]) => !name.startsWith("control-"))
     .flatMap(([, page]) => Object.values(page.probes).flat())
-    .flatMap((reading) =>
-      reading === null || reading.held.active || reading.heldMs === undefined ? [] : [reading.heldMs],
-    );
+    .flatMap((reading) => (reading === null || reading.held.active ? [] : [reading.heldMs]));
   return spans.length === 0
     ? {
         missing:

@@ -3,7 +3,18 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
-import { commandOf, type PageReading, type Reading } from "./ios.ts";
+import {
+  commandOf,
+  type PageReading,
+  type PressReading,
+  props,
+  type Reading,
+  recordedUrl,
+  type State,
+  specs,
+  tries,
+  unread,
+} from "./ios.ts";
 import { iosPress } from "./ios-records.ts";
 
 const pages: Readonly<Record<string, PageReading>> = iosPress.pages;
@@ -46,6 +57,55 @@ test("the iPhone's probe takes --write and its iPhone, and refuses any other wor
       message: `"${words.join(" ")}" is no command: usage: node reference/press/ios.ts [--write]`,
     });
   }
+});
+
+test("the iPhone's record holds the pages, addresses, buttons and tries that its probe reads", () => {
+  const read = Object.entries(pages).map(([name, { url, probes }]) => ({
+    name,
+    url,
+    probes: Object.fromEntries(Object.entries(probes).map(([probe, all]) => [probe, all.length])),
+  }));
+  assert.deepEqual(
+    read,
+    specs(1).map(({ name, url, targets }) => ({
+      name,
+      url: recordedUrl(url),
+      probes: Object.fromEntries(targets.map(({ probe }) => [probe, tries])),
+    })),
+    "the record is of other pages, buttons or tries than ios.ts reads: on the Mac, node reference/press/ios.ts --write",
+  );
+  for (const [name, { probes }] of Object.entries(pages)) {
+    for (const probe of Object.keys(probes)) {
+      for (const { rest, held, lifted } of readings(page(name), probe)) {
+        for (const { styles } of [rest, held, lifted]) {
+          assert.deepEqual(Object.keys(styles).toSorted(), props.toSorted(), `${name} ${probe}`);
+        }
+      }
+    }
+  }
+});
+
+test("a try that found no button, put its finger on another element or left the page is told, and is no record", () => {
+  const state: State = { styles: {}, active: false, hover: false };
+  const good: Reading = { html: "a", hit: true, rest: state, held: state, heldMs: 400, lifted: state };
+  const spec = [{ name: "home", url: "https://a.test/", targets: [{ probe: "tile.dark-button", select: ".dark a" }] }];
+  const told = (...all: (Reading | null)[]): string[] => {
+    const reading: PressReading = {
+      browser: "Safari",
+      date: "",
+      pages: { home: { url: "https://a.test/", handlers: [], probes: { "tile.dark-button": all } } },
+    };
+    return unread(reading, spec);
+  };
+  assert.deepEqual(told(good, good), []);
+  assert.deepEqual(
+    told(good, null, { ...good, hit: false }, { ...good, lifted: { ...state, gone: "https://a.test/b" } }),
+    [
+      "NULL home tile.dark-button try 2: no element matches .dark a",
+      "NULL home tile.dark-button try 3: the finger went down on another element than .dark a",
+      "NULL home tile.dark-button try 4: .dark a left the page, or the page was left, before it was read",
+    ],
+  );
 });
 
 test("the control draws :active under a held finger on its page with ontouchstart every time, on its page with none never", () => {
