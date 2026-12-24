@@ -21,7 +21,7 @@ public struct ConsoleConfirmDialog: Sendable {
       otherActions: [
         ConsoleButton(scriptNamedSubmit: Self.confirmed, site: site)
       ], class: [], hx: nil,
-      dataset: [DataAttribute(name: Self.mark, value: "true", fileID: fileID, line: line)],
+      dataset: [DataAttribute(name: Self.mark, value: "", fileID: fileID, line: line)],
       site: site)
   }
 

@@ -23,7 +23,7 @@ import TypedHTML
   let selected: [(selector: String, written: Regex<Substring>)] = [
     (
       "dialog[data-\(ConsoleConfirmDialog.mark)]",
-      Regex(verbatim: #" data-\#(ConsoleConfirmDialog.mark)="true""#)
+      Regex(verbatim: #" data-\#(ConsoleConfirmDialog.mark)="""#)
     ),
     (
       ConsoleConfirmDialog.titleSelector, Regex(verbatim: #" class="\#(Kit.dialogTitle.name)""#)
