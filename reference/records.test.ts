@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { iosPress } from "./press/ios-records.ts";
+import { recordsText } from "./press/probe.ts";
 import { homePress, storePress } from "./press/records.ts";
 import { readsOf, tsLiteral } from "./records.ts";
 
@@ -115,14 +116,11 @@ look(import.meta.dirname, [
 });
 
 test("a press probe writes its record again line for line, so a page read again changes the lines it changed alone", () => {
-  const press = readFileSync(join(import.meta.dirname, "press/records.ts"), "utf8");
-  for (const [name, page] of [
-    ["storePress", storePress],
-    ["homePress", homePress],
-  ] as const) {
-    const head = `export const ${name} = `;
-    assert.ok(press.includes(`${head}${tsLiteral(page, "", head.length)} as const satisfies ApplePage;\n`), name);
-  }
+  const pages = { storePress, homePress };
+  assert.equal(
+    readFileSync(join(import.meta.dirname, "press/records.ts"), "utf8"),
+    recordsText(Object.entries(pages).map(([ident, page]) => ({ ident, page }))),
+  );
   const ios = readFileSync(join(import.meta.dirname, "press/ios-records.ts"), "utf8");
   assert.ok(
     ios.endsWith(`export const iosPress = ${tsLiteral(iosPress, "", "export const iosPress = ".length)} as const;\n`),

@@ -52,11 +52,13 @@ is written for agents.
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
   Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
   refusal or the error that ended it.
-- `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
-  `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
+- `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in Playwright's
+  image, by the command a run outside it is refused with: writes `reference/apple.com/records/<page>.ts`, the
   probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
   A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and `one-gate test`'s tsc: run
   the page again, or write the value `kit(reason)`.
+- `node reference/press/probe.ts` — the same pages' buttons under a real mouse, read live, run by hand in that image:
+  writes `reference/press/records.ts`.
 - `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
   signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
   the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
