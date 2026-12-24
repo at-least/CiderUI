@@ -175,6 +175,26 @@ async function endOfRun(run: ChildProcess): Promise<{ readonly status: number | 
   return { status: run.exitCode, printed: printed.join("") };
 }
 
+test("a run removes the folders of earlier ones but the newest ten, by when each started, and says how many", async (context) => {
+  const { temporary, run } = runWith(context, "exit 1");
+  // the newest have the lowest pids, and another kind's folder and one no run named stay
+  const day = (n: number): string =>
+    `ciderui-run-${String(900 - n)}-2026-12-${String(n).padStart(2, "0")}T00-00-00-000Z`;
+  const planted = Array.from({ length: 12 }, (_, i) => day(i + 1));
+  const others = ["ciderui-run-by-hand", "ciderui-pictures-7-2026-01-01T00-00-00-000Z"];
+  for (const name of [...planted, ...others]) {
+    mkdirSync(join(temporary, name));
+    writeFileSync(join(temporary, name, "trace.zip"), "a trace");
+  }
+  const { printed } = await endOfRun(run);
+  const [made = "no folder", ...rest] = readdirSync(temporary).filter(
+    (name) => ![...planted, ...others].includes(name),
+  );
+  assert.deepEqual(rest, []);
+  assert.deepEqual(readdirSync(temporary).toSorted(), [...planted.slice(2), ...others, made].toSorted());
+  assert.match(printed, /^pw: removed 2 folders of earlier runs, .*\/ciderui-run-\*, all but the newest 10$/m);
+});
+
 const noReport = `{ "suites": [], "errors": [], "stats": { "duration": 1 } }`;
 
 test("run.json is there while the run goes, with no end, and holds its end after", async (context) => {

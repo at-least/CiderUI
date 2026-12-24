@@ -20,7 +20,7 @@ import {
   verdict,
 } from "../browser/pictures/verdict.ts";
 import { outputOf } from "./programs.ts";
-import { containerPathOf, git, image, openContainer } from "./pw.ts";
+import { containerPathOf, git, image, openContainer, openHere, removeOlderRuns, runFolder } from "./pw.ts";
 import { refuseWords } from "./words.ts";
 
 function isManifest(value: unknown): value is Manifest {
@@ -82,15 +82,18 @@ function readDrawnByHash(): string {
 }
 
 async function takePictures(base: string, renames: ReadonlyMap<string, string>): Promise<Kept | undefined> {
-  // two runs may start in one millisecond
-  const run = `${String(process.pid)}-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
+  const kind = "ciderui-pictures";
+  const folder = runFolder(kind, new Date());
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
   removeLeftBehind(cache);
-  const trees = join(cache, run);
-  const out = join(tmpdir(), `ciderui-pictures-${run}`);
-  const inContainer = `/tmp/ciderui-pictures-${run}`;
+  // under its pid, which removeLeftBehind reads
+  const trees = join(cache, folder.slice(kind.length + 1));
   const box = openContainer();
+  const [out, inContainer] = [join(tmpdir(), folder), `${box.temporary}/${folder}`];
+  // what a run copied out stays here, and what one that was killed had drawn, in the container
+  removeOlderRuns(openHere(root), kind);
+  removeOlderRuns(box, kind);
   const started = performance.now();
   const step = (what: string): void => {
     console.log(`pictures: ${((performance.now() - started) / 1000).toFixed(1)}s: ${what}`);

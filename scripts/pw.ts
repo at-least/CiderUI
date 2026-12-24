@@ -2,7 +2,7 @@
 // checkout exists, so a run after the first starts in a second
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import {
@@ -117,7 +117,9 @@ export interface Container {
   // why it did not copy, or undefined where it did
   copyFrom: (path: string, to: string) => string | undefined;
   // why it did not remove, or undefined where it did
-  remove: (path: string) => string | undefined;
+  remove: (...paths: readonly string[]) => string | undefined;
+  // the names in its temporary directory
+  temporaries: () => string[];
   // why it did not write, or undefined where it did
   write: (path: string, text: string) => string | undefined;
 }
@@ -180,11 +182,14 @@ export function openHere(checkout: string): Container {
         copyFileSync(path, to);
       });
     },
-    remove(path) {
+    remove(...paths) {
       return failureOf(() => {
-        rmSync(path, { recursive: true, force: true });
+        for (const path of paths) {
+          rmSync(path, { recursive: true, force: true });
+        }
       });
     },
+    temporaries: () => readdirSync(tmpdir()),
     write(path, text) {
       return failureOf(() => {
         mkdirSync(dirname(path), { recursive: true });
@@ -227,15 +232,45 @@ export function openContainer(): Container {
     copyFrom(path, to) {
       return failureOf(() => outputOf("pw", "docker", ["cp", `${container}:${path}`, to]));
     },
-    remove(path) {
-      return failureOf(() => outputOf("pw", "docker", ["exec", container, "rm", "-rf", path]));
+    remove(...paths) {
+      return failureOf(() => outputOf("pw", "docker", ["exec", container, "rm", "-rf", ...paths]));
     },
+    temporaries: () => outputOf("pw", "docker", ["exec", container, "ls", "/tmp"]).split("\n"),
     write(path, text) {
       const dir = path.slice(0, path.lastIndexOf("/"));
       const program = ["sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path];
       return failureOf(() => outputOf("pw", "docker", ["exec", "-i", container, ...program], { input: text }));
     },
   };
+}
+
+// how many earlier runs' folders of a kind are kept, to be read without rerunning: one of a whole run that failed holds
+// tens of MB of traces, and the container and the machine's temporary directory stand for weeks
+const runsKept = 10;
+
+// the folder of a run that starts at `started`: its pid too, as two may start in one millisecond
+export function runFolder(kind: string, started: Date): string {
+  return `${kind}-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
+}
+
+// removes the folders runFolder named for this kind of run, but the newest
+export function removeOlderRuns(box: Container, kind: string): void {
+  const startOf = (name: string): string | undefined =>
+    name.startsWith(`${kind}-`) ? /^\d+-(\d{4}-\d\d-\d\dT[\d-]+Z)$/.exec(name.slice(kind.length + 1))?.[1] : undefined;
+  const older = box
+    .temporaries()
+    .flatMap((name) => {
+      const start = startOf(name);
+      return start === undefined ? [] : [{ name, start }];
+    })
+    .toSorted((a, b) => Number(a.start < b.start) - Number(a.start > b.start))
+    .slice(runsKept);
+  if (older.length === 0) {
+    return;
+  }
+  const kept = box.remove(...older.map(({ name }) => `${box.temporary}/${name}`));
+  const what = `${String(older.length)} folders of earlier runs, ${box.place}${box.temporary}/${kind}-*, all but the newest ${String(runsKept)}`;
+  console.log(kept === undefined ? `pw: removed ${what}` : `pw: could not remove ${what}: ${kept}`);
 }
 
 interface Run {
@@ -300,7 +335,8 @@ interface Ran {
 export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
   const inImage = switchOn(environment.inImage, readEnvironment("inImage"), "in Playwright's image");
   const box = inImage ? openHere(root) : openContainer();
-  const runDir = `${box.temporary}/ciderui-run-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
+  removeOlderRuns(box, "ciderui-run");
+  const runDir = `${box.temporary}/${runFolder("ciderui-run", started)}`;
   const output = `${box.place}${runDir}`;
   const writeRecord = (end?: RunEnd): string | undefined =>
     box.write(`${runDir}/run.json`, `${JSON.stringify(runRecord(run, checkout, started, end), null, 1)}\n`);
