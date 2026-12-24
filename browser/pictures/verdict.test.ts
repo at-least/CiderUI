@@ -159,7 +159,7 @@ test("a commit that changes what a picture is drawn from and has no line is refu
     ),
     `each commit after main that changes a stylesheet, an example or a font names the pictures it changed, and these have no Pictures-changed: line:
   c2 "components/site/pill-button: a lighter border." changes components/console/console-button/console-button.css and 1 more
-run npm run pictures, and write in the message of each the pictures it changed, or Pictures-changed: none, by git commit --amend, or by git rebase where it is not the last`,
+run npm run pictures, and write in the message of each the pictures it changed, or Pictures-changed: none, by git commit --amend, or by git rebase where it is not the last. A pushed commit keeps its message, and no later one gives it its line: go on in a new branch, git switch --create <branch> main, onto which each commit is picked, git cherry-pick <commit>, and given its line there`,
   );
   assert.equal(lineless([{ ...commit("c1", line(new Set([btn390]))), paths }], "main"), "");
   assert.equal(lineless([], "main"), "");

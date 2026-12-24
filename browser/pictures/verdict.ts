@@ -39,7 +39,7 @@ export function lineless(commits: readonly Drawing[], base: string): string {
   });
   return silent.length === 0
     ? ""
-    : `each commit after ${base} that changes a stylesheet, an example or a font names the pictures it changed, and these have no ${trailer}: line:${told.join("")}\nrun npm run pictures, and write in the message of each the pictures it changed, or ${line(new Set())}, by git commit --amend, or by git rebase where it is not the last`;
+    : `each commit after ${base} that changes a stylesheet, an example or a font names the pictures it changed, and these have no ${trailer}: line:${told.join("")}\nrun npm run pictures, and write in the message of each the pictures it changed, or ${line(new Set())}, by git commit --amend, or by git rebase where it is not the last. A pushed commit keeps its message, and no later one gives it its line: go on in a new branch, git switch --create <branch> ${base}, onto which each commit is picked, git cherry-pick <commit>, and given its line there`;
 }
 
 const renamedTrailer = "Pictures-renamed";

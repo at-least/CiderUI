@@ -37,7 +37,8 @@ is written for agents.
   name between them, in `Pictures-changed:` lines, exactly the pictures changed (it prints the line to write): each
   commit names its own, and one that draws a picture as it was at the base names it too. A commit that changes a
   stylesheet, an example or a font without such a line is refused once a later run of the gate reads it, and a pushed one
-  keeps its message, so `node scripts/pictures-lines.ts` is run after the commit. A name that is a picture on
+  keeps its message, so `node scripts/pictures-lines.ts` is run after the commit; one pushed without it goes on in a new
+  branch from `origin/main`, onto which its commits are picked and given the line. A name that is a picture on
   neither side is refused, as that of one the branch added and took away again is. A part a commit renames is
   its `Pictures-renamed: <base part> -> <head part>` line's, and a later commit may rename it again. It names the
   directory of each changed picture's before, after and diff: look at them.

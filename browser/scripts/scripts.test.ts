@@ -10,7 +10,7 @@ import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { installLocked } from "../../scripts/packages.ts";
 import { readLines } from "../../scripts/pictures-lines.ts";
-import { outputOf } from "../../scripts/programs.ts";
+import { failureOf, outputOf } from "../../scripts/programs.ts";
 import {
   beginning,
   callerOf,
@@ -365,10 +365,6 @@ test("the commits a push to main would publish are read for their lines, and non
     [...readLines(repository).refused.matchAll(/^ {2}(\S+) "/gm)].map(([, id = ""]) => id);
   own("init", "--quiet", "--initial-branch", "main");
   commit("dist/site.css", "Published with no line");
-  assert.throws(
-    () => readLines(repository),
-    /^Error: pictures: this clone has no origin\/main, .*: run git fetch origin$/,
-  );
   own("update-ref", "refs/remotes/origin/main", "HEAD");
   assert.deepEqual(readLines(repository), { count: 0, held: "origin/main", refused: "" });
   // as one-gate test-main has a clone: main's tip in a ref of its own, and origin/main where it was
@@ -412,6 +408,47 @@ test("the commits a push to main would publish are read for their lines, and non
   assert.throws(() => own("merge", "--quiet", "side"), /ended with status 1/);
   assert.deepEqual(refused(), lacking);
   assert.deepEqual([...lacking, commit("dist/site.css", "Both sides in one")], refused());
+});
+
+test("a clone that cannot tell which commits are new is refused with the command that makes it, which does", (context) => {
+  const scratch = scratchDirectory(context, "ciderui-clones-");
+  const [origin, clone] = [join(scratch, "origin"), join(scratch, "clone")];
+  mkdirSync(join(origin, "dist"), { recursive: true });
+  const at =
+    (checkoutOf: string) =>
+    (...args: readonly string[]): string =>
+      git(["-c", "user.name=test", "-c", "user.email=test@localhost", ...args], "test", { checkout: checkoutOf });
+  const published = at(origin);
+  published("init", "--quiet", "--initial-branch", "main");
+  for (const branch of ["main", "work"]) {
+    if (branch !== "main") {
+      published("switch", "--quiet", "--create", branch);
+    }
+    writeFileSync(join(origin, "dist", `${branch}.css`), "a sheet");
+    published("add", "--all");
+    published("commit", "--quiet", "--message", `${branch}\n\nPictures-changed: none`);
+  }
+  // a clone by a path is never shallow
+  at(scratch)("clone", "--quiet", "--depth", "1", "--branch", "work", `file://${origin}`, clone);
+  const mended = (why: RegExp): void => {
+    assert.throws(
+      () => readLines(clone),
+      (error) => {
+        const [, reason = "", command = ""] =
+          /^pictures: (.*): run git (.*)$/.exec(
+            failureOf(() => {
+              throw error;
+            }) ?? "",
+          ) ?? [];
+        assert.match(reason, why);
+        at(clone)(...command.split(" "));
+        return true;
+      },
+    );
+  };
+  mended(/^this clone is shallow, /);
+  mended(/^this clone has no origin\/main, /);
+  assert.deepEqual(readLines(clone), { count: 1, held: "origin/main", refused: "" });
 });
 
 test("a scratch directory is removed when its test ends", () => {

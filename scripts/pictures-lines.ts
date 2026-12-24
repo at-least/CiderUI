@@ -33,8 +33,16 @@ export function readLines(checkout?: string): Read {
     ask(...args)
       .split("\n")
       .filter((one) => one !== "");
+  if (ask("rev-parse", "--is-shallow-repository") === "true") {
+    throw new Error(
+      "pictures: this clone is shallow, and the commit at its edge has no parent to be compared with: run git fetch --unshallow origin",
+    );
+  }
   if (listed("for-each-ref", `refs/remotes/${main}`).length === 0) {
-    throw new Error(`pictures: this clone has no ${main}, by which a commit is known to be new: run git fetch origin`);
+    // spelled out, as a clone of one branch fetches that one alone
+    throw new Error(
+      `pictures: this clone has no ${main}, by which a commit is known to be new: run git fetch origin +refs/heads/main:refs/remotes/${main}`,
+    );
   }
   const held = [main, ...listed("for-each-ref", "--format=%(refname)", gated)];
   const commits = listed("rev-list", "--reverse", "--topo-order", "HEAD", "--not", ...held);
