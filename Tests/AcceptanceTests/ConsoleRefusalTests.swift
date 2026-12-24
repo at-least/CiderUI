@@ -282,6 +282,23 @@ func aDialogOfABlankTitleIsRefusedNamingTheScriptsSpelling(title: Words) {
   #expect(!got.html.isEmpty)
 }
 
+/// Decision 108: a title that joins blank words to others is not blank, so it is no confirm dialog's, and TypedHTML's own
+/// refusal stands alone, with its own fix.
+@Test(arguments: blankWords)
+func aDialogTitleThatJoinsBlankWordsHasTypedHTMLsRefusalAlone(blank: Words) {
+  let line = #line + 1
+  let part = ConsoleDialog(
+    id: "d", title: "\(blank) - Acme", action: ConsoleButton(label: "OK", action: .submit()))
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 1, "\(refusals)")
+    #expect(
+      refusals.first?.description.contains("ConsoleDialog title: Words") == true, "\(refusals)")
+    #expect(refusals.first?.line == UInt(line), "\(refusals)")
+  }
+  #expect(got.html.contains(" - Acme</h2>"), "got: \(got.html)")
+}
+
 @Test func aConfirmOfEmptyWordsIsRefusedNamingItsParameter() {
   let line = #line + 1
   let part = owner(of: ConsoleConfirm(question: "Delete job 12?", action: "Delete", detail: " "))
@@ -714,6 +731,21 @@ func aCheckboxOfABlankLabelIsRefusedNamingAriaLabel(label: Words) {
     #expect(refusals.first?.isAt(#fileID, line, rule: rule) == true, "\(refusals)")
   }
   #expect(got.html.contains(#"aria-label="Select SIGABRT""#), "got: \(got.html)")
+}
+
+/// Decision 108: words stand beside the box all the same, so ConsoleCheckbox(ariaLabel:name:) is not what was meant.
+@Test(arguments: blankWords)
+func aCheckboxLabelThatJoinsBlankWordsHasTypedHTMLsRefusalAlone(blank: Words) {
+  let line = #line + 1
+  let part = ConsoleCheckbox(label: "\(blank) - Acme", name: "issue")
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 1, "\(refusals)")
+    #expect(
+      refusals.first?.description.contains("ConsoleCheckbox label: Words") == true, "\(refusals)")
+    #expect(refusals.first?.line == UInt(line), "\(refusals)")
+  }
+  #expect(got.html.contains(" - Acme</label>"), "got: \(got.html)")
 }
 
 /// The refusal that names the fix is read first, and is the one a server logs.
