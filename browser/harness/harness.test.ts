@@ -10,6 +10,7 @@ import { image } from "../../scripts/pw.ts";
 import { fontsOrigin, html, readSheet, readShipped, sweepDocument } from "./document.ts";
 import { environment, runDirOf, switchOn } from "./environment.ts";
 import { verdict } from "./judge.ts";
+import { refuseUnknownExamples } from "./letoff.ts";
 import { same } from "./normalize.ts";
 import { chromiumArgs, engineProjects, staleProject } from "./page.ts";
 import { framed, ignoredDirs, on, readExamples, readParts, readThemeParts, root, surfaces } from "./parts.ts";
@@ -20,6 +21,7 @@ import { alone, type Report, readReport, refusal, reportLines, rerun, summary, t
 import { checkLabel } from "./run.ts";
 import { scratchDirectory } from "./scratch.ts";
 import { caseTitle, partsPattern, readLookFiles, tableOf, tables } from "./tables.ts";
+import { undecidedVerdict } from "./undecided.ts";
 import { asc, kit, record, tb } from "./want.ts";
 
 const page = {
@@ -664,6 +666,36 @@ test("a test every engine's project skipped is refused by its place, its title a
   );
   // a run of fewer engines, as npm run pw's without Firefox, may leave out the one that reads it
   assert.equal(refusal(report({ chromium: "read in Firefox", webkit: "read in Firefox" })), undefined);
+});
+
+test("a sweep's exception lets off the fault it names in its example alone, and is refused once it lets none off", () => {
+  const finding = { rule: "color-contrast", undecided: "bgOverlap", target: "p", said: "overlapped" };
+  const letOff = [{ example: "a/b", rule: "color-contrast", target: "p", undecided: "bgOverlap", reason: "why" }];
+  const found = [{ at: "page at 390px", finding }];
+  assert.deepEqual(undecidedVerdict("a/b", found, letOff), []);
+  assert.deepEqual(undecidedVerdict("a/c", found, letOff), [
+    "on the page at 390px: color-contrast (undecided: bgOverlap) p: overlapped",
+  ]);
+  const colors = { fg: "#ffffff", bg: "#ffffff" };
+  assert.deepEqual(
+    undecidedVerdict("a/b", [{ at: "card", finding: { ...finding, undecided: "equalRatio", colors } }], letOff),
+    [
+      "on the card: color-contrast (undecided: equalRatio) p: overlapped (#ffffff on #ffffff)",
+      "p of a/b is let off and has no such fault now: take its entry out",
+    ],
+  );
+  const { undecided, ...broken } = finding;
+  assert.equal(undecided, "bgOverlap");
+  assert.deepEqual(undecidedVerdict("a/b", [...found, { at: "card", finding: broken }], letOff), [
+    "on the card: color-contrast p: overlapped",
+  ]);
+  assert.deepEqual(
+    undecidedVerdict("a/b", [...found, { at: "card", finding: { ...finding, rule: "link-in-text-block" } }], letOff),
+    ["on the card: link-in-text-block (undecided: bgOverlap) p: overlapped"],
+  );
+  assert.throws(() => {
+    refuseUnknownExamples(letOff, [{ part: "a", id: "c" }]);
+  }, /^Error: p of a\/b is let off, and there is no such example: name one, or take the entry out$/);
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {

@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
+import { auditTexts, type TextAudit } from "../harness/audit.ts";
 import { withoutComments } from "../harness/css.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
+import { exampleName } from "../harness/letoff.ts";
 import { openDocument } from "../harness/page.ts";
-import { root, type Set, sets } from "../harness/parts.ts";
+import { type Example, framed, root, type Set, sets } from "../harness/parts.ts";
 import { one } from "../harness/sweep.ts";
-import { chromiumAlone, colorOf, desktop, examples, setPage, show } from "./settings.ts";
+import { findingLine, undecidedVerdict } from "../harness/undecided.ts";
+import { chromiumAlone, colorOf, desktop, examples, setPage } from "./settings.ts";
 
 // Increase Contrast
 const contrast: Readonly<Record<Set, readonly { strong: string; names: readonly string[] }[]>> = {
@@ -75,30 +77,58 @@ function hue(hex: string): boolean {
   return Math.max(...channels) - Math.min(...channels) > 16;
 }
 
-// no neutral text is under AAA's 7:1 in any example; axe's color-contrast-enhanced reports the text that passes AA and
-// is short of AAA
+// axe's color-contrast-enhanced passes a text under AA's 4.5:1, which its color-contrast finds, so both are read: together
+// they find what is short of AAA, which a neutral text is held to: 7:1, and 4.5:1 for a large one (24px, or 18.7px bold)
+const rules = ["color-contrast", "color-contrast-enhanced"];
+
+// opened under Increase Contrast, so the example starts no contrast-change transition
+async function shortOf7(browser: Browser, example: Example, planted = ""): Promise<TextAudit> {
+  const page = await setPage(browser, example.set, { systemDark: false, moreContrast: true });
+  if (planted !== "") {
+    await page.addStyleTag({ content: planted });
+  }
+  const { found, unread } = await auditTexts(page, example, [{ name: "page", markup: framed(example) }], rules);
+  await page.context().close();
+  return {
+    found: found.filter(
+      ({ finding: { rule, colors } }) =>
+        rule !== "color-contrast-enhanced" || colors === undefined || !(hue(colors.fg) || hue(colors.bg)),
+    ),
+    unread,
+  };
+}
+
+test("a neutral text short of AAA's contrast under Increase Contrast is found, under 4.5:1 and in its ground's own color too, and a hue's is not", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  const example = examples.find((each) => exampleName(each) === "accordion/accordion");
+  if (example === undefined) {
+    throw new Error("no example accordion/accordion: name another of neutral text on white");
+  }
+  for (const [color, want] of [
+    ["#666", "color-contrast-enhanced "],
+    ["#999", "color-contrast "],
+    ["#fff", "color-contrast (undecided: equalRatio) "],
+    ["#0066cc", ""],
+  ] as const) {
+    const { found } = await shortOf7(browser, example, `.cui-accordion-title,.cui-accordion-item *{color:${color}}`);
+    const lines = found.map(({ finding }) => findingLine(finding));
+    expect(lines.length > 0, `${color} on white is found: ${lines.join("\n")}`).toBe(want !== "");
+    expect(lines.filter((line) => !line.startsWith(want))).toEqual([]);
+  }
+});
+
 for (const example of examples) {
-  test(`${example.part}/${example.id}: its neutral text stands 7:1 under Increase Contrast`, async ({
+  test(`${exampleName(example)}: its neutral text stands AAA's contrast under Increase Contrast, at a desktop's width and a phone's, with what is closed opened too`, async ({
     browser,
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    // opened under Increase Contrast, so the example starts no contrast-change transition
-    const page = await setPage(browser, example.set, { systemDark: false, moreContrast: true });
-    await show(page, example);
-    const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast-enhanced"]).analyze();
-    await page.context().close();
-    const neutral = violations.flatMap((violation) =>
-      violation.nodes.flatMap((node) => {
-        const data: unknown = node.any[0]?.data;
-        const { fgColor, bgColor } =
-          typeof data === "object" && data !== null && "fgColor" in data && "bgColor" in data
-            ? { fgColor: String(data.fgColor), bgColor: String(data.bgColor) }
-            : { fgColor: "", bgColor: "" };
-        return hue(fgColor) || hue(bgColor) ? [] : [`${node.target.join(" ")} ${fgColor} on ${bgColor}`];
-      }),
-    );
-    expect(neutral).toEqual([]);
+    const { found, unread } = await shortOf7(browser, example);
+    expect(undecidedVerdict(exampleName(example), found)).toEqual([]);
+    expect(unread).toEqual([]);
   });
 }
 

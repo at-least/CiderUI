@@ -1,51 +1,112 @@
 // every example on every surface, not listed cases: six times a site built on ciderui found a failing pair the cases
 // had not listed (decision 64)
-import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test } from "@playwright/test";
+import { auditTexts, type TextAudit } from "../harness/audit.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
-import { settle } from "../harness/input.ts";
-import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { on, readExamples, surfaces } from "../harness/parts.ts";
+import { exampleName, refuseUnknownExamples } from "../harness/letoff.ts";
+import { openDocument } from "../harness/page.ts";
+import { type Example, on, readExamples, surfaces } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
+import { findingLine, undecidable, undecidedVerdict } from "../harness/undecided.ts";
 
 const chromiumAlone = "the rules layout answers: one engine reads every example once";
 
-// axe puts 1:1 contrast in incomplete rather than violations
-const rules = ["color-contrast", "link-in-text-block"];
+const examples = readExamples();
+refuseUnknownExamples(undecidable, examples);
 
-for (const example of readExamples()) {
-  test(`${example.part}/${example.id}: its text stands its contrast and its links stand out on each surface of its set`, async ({
+// `planted` is a control's: a rule over the shipped sheet's
+async function contrastOf(browser: Browser, example: Example, planted = ""): Promise<TextAudit> {
+  const page = await openDocument(browser, sweepDocument(readShipped(example.set) + planted, ""), {
+    width: 1200,
+    height: defaultHeight,
+    touch: false,
+    forcedColors: false,
+    reducedMotion: false,
+  });
+  const audited = await auditTexts(
+    page,
+    example,
+    surfaces[example.set].map((surface) => ({ name: surface.name, markup: on(surface, example) })),
+    ["color-contrast", "link-in-text-block"],
+  );
+  await page.context().close();
+  return audited;
+}
+
+test("a text too faint is found on the surface and in the pass that draw it so, one in its ground's own color, of a mark alone, in a closed dialog on a card or in the phone's menu too, and one not drawn is said to be unread", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  for (const { example: name, planted, found, unread } of [
+    {
+      example: "console-description-list/dl",
+      planted: ".cui-console-description-list dt{color:var(--cui-c-console-card)}",
+      found: ["on the card at 1200px as the page comes: color-contrast (undecided: equalRatio) "],
+    },
+    {
+      example: "console-table/stack",
+      planted:
+        ".cui-console-table td{color:color-mix(in srgb,var(--cui-c-console-neutral-label-primary) 20%,transparent)}",
+      found: ["on the page at 1200px as the page comes: color-contrast tr:nth-child(1) > td["],
+    },
+    {
+      example: "console-dialog/dialog",
+      planted: ".cui-console-dialog-title{color:var(--cui-c-console-neutral-background-primary)}",
+      found: ["on the card at 390px with everything opened: color-contrast (undecided: equalRatio) "],
+    },
+    {
+      example: "global-nav/globalnav",
+      planted: ".cui-global-nav-list:popover-open .cui-global-nav-link{color:#ddd}",
+      found: ['on the page at 390px with everything opened: color-contrast a[href$="support"]: '],
+    },
+    {
+      example: "console-field/fields",
+      planted: ".cui-console-field-input::placeholder{color:#eee}",
+      found: ["on the page at 1200px as the page comes: color-contrast "],
+    },
+    {
+      example: "pill-button/default",
+      planted: ".cui-pill-button{font-size:0;padding:20px}",
+      found: [],
+      unread: "on the page at 1200px as the page comes: axe answered nothing for a.cui-pill-button",
+    },
+    {
+      example: "text-field/field",
+      planted: "body{visibility:hidden}",
+      found: [],
+      unread: "on the page: axe answered for none of the example's ",
+    },
+    {
+      example: "pill-button/default",
+      planted: "body{visibility:hidden}",
+      found: [],
+      unread: "on the page: axe answered for none of the example's ",
+    },
+  ]) {
+    const example = examples.find((one) => exampleName(one) === name);
+    if (example === undefined) {
+      throw new Error(`no example ${name}: name another that ${planted} draws faint`);
+    }
+    const read = await contrastOf(browser, example, planted);
+    const lines = read.found.map(({ at, finding }) => `on the ${at}: ${findingLine(finding)}`).join("\n");
+    for (const want of found) {
+      expect(lines, `${name} under ${planted}`).toContain(want);
+    }
+    if (unread !== undefined) {
+      expect(read.unread.join("\n"), `${name} under ${planted}`).toContain(unread);
+    }
+  }
+});
+
+for (const example of examples) {
+  test(`${exampleName(example)}: its text stands its contrast and its links stand out on each surface of its set, at a desktop's width and a phone's, with what is closed opened too`, async ({
     browser,
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    const page = await openDocument(browser, sweepDocument(readShipped(example.set), ""), {
-      width: 1200,
-      height: defaultHeight,
-      touch: false,
-      forcedColors: false,
-      reducedMotion: false,
-    });
-    const found: string[] = [];
-    for (const surface of surfaces[example.set]) {
-      await page.evaluate(
-        (markup) => {
-          document.body.innerHTML = markup;
-        },
-        on(surface, example),
-      );
-      await settle(playwrightDriver(page));
-      const { violations } = await new AxeBuilder({ page }).withRules(rules).analyze();
-      found.push(
-        ...violations.flatMap((violation) =>
-          violation.nodes.map(
-            (node) =>
-              `on the ${surface.name}: ${violation.id} ${node.target.join(" ")}: ${(node.failureSummary ?? "").replaceAll(/\s+/g, " ")}`,
-          ),
-        ),
-      );
-    }
-    await page.context().close();
-    expect(found).toEqual([]);
+    const { found, unread } = await contrastOf(browser, example);
+    expect(undecidedVerdict(exampleName(example), found)).toEqual([]);
+    expect(unread).toEqual([]);
   });
 }

@@ -1,8 +1,10 @@
 // decision 64
-import { AxeBuilder } from "@axe-core/playwright";
 import { type Browser, expect, test } from "@playwright/test";
+import { audit } from "../harness/audit.ts";
+import { exampleName } from "../harness/letoff.ts";
 import { readExamples } from "../harness/parts.ts";
 import { openEverything } from "../harness/passes.ts";
+import { findingLine } from "../harness/undecided.ts";
 
 const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 
@@ -19,12 +21,7 @@ async function found(browser: Browser, markup: string): Promise<string[]> {
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>audit</title></head><body>${markup}</body></html>`,
     );
     await page.evaluate(openEverything);
-    const { violations } = await new AxeBuilder({ page }).withRules(rules).analyze();
-    return violations.flatMap((violation) =>
-      violation.nodes.map(
-        (node) => `${violation.id} ${node.target.join(" ")}: ${(node.failureSummary ?? "").replaceAll(/\s+/g, " ")}`,
-      ),
-    );
+    return (await audit(page, rules)).findings.map(findingLine);
   } finally {
     await context.close();
   }
@@ -55,8 +52,18 @@ test("axe finds a button with no name", async ({ browser, browserName }) => {
   expect((await found(browser, `<button type="button"></button>`)).join(" | ")).toMatch(/^button-name button: /);
 });
 
+test("axe's doubt of an ARIA reference that names no element is a finding", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  for (const attribute of ["aria-describedby", "aria-labelledby"]) {
+    expect(
+      (await found(browser, `<button type="button" ${attribute}="gone">Send</button>`)).join(" | "),
+      attribute,
+    ).toMatch(/^aria-valid-attr-value \(undecided: noId\) button: .*="gone"/);
+  }
+});
+
 for (const example of readExamples()) {
-  test(`${example.part}/${example.id}: its buttons and links have names and its ARIA values are valid`, async ({
+  test(`${exampleName(example)}: its buttons and links have names and its ARIA values are valid`, async ({
     browser,
     browserName,
   }) => {
