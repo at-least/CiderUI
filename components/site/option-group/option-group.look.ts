@@ -142,15 +142,10 @@ export const table = look(import.meta.dirname, [
     checks: [
       {
         target: label,
-        want: kit(
-          "disabled, dimmed to 0.42 with its rest edge: apple.com's buy page, read 2026-10-31 (its disabled tiles 0.42, the base rule; a whole disabled step keeps 1, the page's choice)",
-          { opacity: "0.42", "border-top-color": "rgb(134, 134, 139)" },
-        ),
+        want: record(buy, "option.disabled", ["opacity", "border-top-color"]),
       },
-      {
-        target: input,
-        want: kit("disabled, the arrow (apple.com's disabled tiles' labels default)", { cursor: "default" }),
-      },
+      // the radio lies over the tile and takes the pointer (the pointer case)
+      { target: input, want: record(buy, "option.disabled", ["cursor"]) },
     ],
   },
   {
@@ -177,11 +172,9 @@ export const table = look(import.meta.dirname, [
         want: kit("relative: the ground its input is placed against", { position: "relative" }),
       },
       {
+        // the radio lies over the tile and takes the pointer
         target: input,
-        want: kit(
-          "the pointer over a tile, apple.com's (its enabled tiles' labels and inputs pointer, read 2026-10-31); the input over the tile takes it",
-          { cursor: "pointer" },
-        ),
+        want: record(buy, "option", ["cursor"]),
       },
       {
         target: label,

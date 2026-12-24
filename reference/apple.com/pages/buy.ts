@@ -1,8 +1,8 @@
 import { boxProps, flexProps, focusProps, motionProps, type Page, pageProps, typeProps } from "../spec.ts";
 
 export function buy(): Page {
-  const option =
-    '<div class="rc-dimension-selector-row form-selector"><input class="form-selector-input" id="cui-option-group" type="radio" name="cui-option-group" checked><label for="cui-option-group" class="form-selector-label"><span class="row"><span class="column form-selector-left-col rf-bfe-selector-left-col"><span class="form-selector-title">iPhone 18 Pro <span class="form-label-small">6.3-inch display</span></span></span></span></label></div>';
+  const option = (state: "checked" | "disabled"): string =>
+    `<div class="rc-dimension-selector-row form-selector"><input class="form-selector-input" id="cui-option-${state}" type="radio" name="cui-option-${state}" ${state}><label for="cui-option-${state}" class="form-selector-label"><span class="row"><span class="column form-selector-left-col rf-bfe-selector-left-col"><span class="form-selector-title">iPhone 18 Pro <span class="form-label-small">6.3-inch display</span></span></span></span></label></div>`;
   const swatch =
     '<li class="colornav-item"><input type="radio" class="colornav-value rc-dimension-colornav-input rf-bfe-product-dimension-colornav-input" id="cui-swatch" name="cui-swatch" checked><label for="cui-swatch" class="colornav-link rc-dimension-colornav-link rf-bfe-product-dimension-colornav-label"><img alt="" class="colornav-swatch" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span class="colornav-label">Burgundy</span></label></li>';
   return {
@@ -14,7 +14,7 @@ export function buy(): Page {
       {
         name: "option",
         select: ".form-selector:not([data-cui-injected]) .form-selector-label",
-        props: [...typeProps, ...boxProps, ...motionProps],
+        props: [...typeProps, ...boxProps, ...motionProps, "cursor"],
         box: true,
         states: ["hover"],
       },
@@ -73,11 +73,19 @@ export function buy(): Page {
       },
       {
         name: "option.checked",
-        inject: option,
+        inject: option("checked"),
         into: ".rc-dimension-selector-group",
         select: ".form-selector-label",
         props: [...typeProps, ...boxProps],
         box: true,
+      },
+      {
+        // in a step that is open: the page keeps a whole step that waits for the one before it at an opacity of 1
+        name: "option.disabled",
+        inject: option("disabled"),
+        into: ".rc-dimension-selector-group",
+        select: ".form-selector-label",
+        props: [...boxProps, "opacity", "cursor"],
       },
       {
         name: "swatch",

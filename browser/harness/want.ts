@@ -125,6 +125,17 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   if (reason.trim() === "") {
     throw new Error("kit: a value of the kit's own needs its reason");
   }
+  // a value read off a page once and copied here says nothing when the page changes; a probe's record does
+  const reading = /\bread (?:on )?\d{4}-\d\d-\d\d/.exec(reason)?.[0];
+  if (reading !== undefined) {
+    throw new Error(
+      `kit("${reason}"): "${reading}" is a page's value: add its element and property to that page's probe under reference/, run the probe, and write record(<page>, "<probe>", [${Object.keys(
+        values,
+      )
+        .map((prop) => JSON.stringify(prop))
+        .join(", ")}])`,
+    );
+  }
   const props = Object.keys(values);
   return {
     [sourced]: true,

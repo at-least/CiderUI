@@ -176,6 +176,15 @@ test("a kit value needs its reason, and a value at each width the case reads", (
   );
 });
 
+test("a kit value whose reason dates a reading is refused, as a page's value is a record's", () => {
+  assert.throws(
+    () => kit("dimmed, the page's, read 2026-01-02", { opacity: "0.42", cursor: "default" }),
+    /"read 2026-01-02" is a page's value: .*write record\(<page>, "<probe>", \["opacity", "cursor"\]\)$/,
+  );
+  assert.throws(() => kit("the page's (read on 2026-01-02)", { opacity: "0.42" }), /"read on 2026-01-02"/);
+  assert.doesNotThrow(() => kit("this engine draws it so (measured 2026-01-02)", { opacity: "0.42" }));
+});
+
 test("a verdict prints the properties not their want in one table, each with its source, and the stylesheet to mend", () => {
   const wants = record(page, "button", ["color", "line-height"]).at(1200);
   const checked = {
