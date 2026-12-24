@@ -646,21 +646,25 @@ test("an address of a scheme the theme does not know is refused with its page, i
     return { "config.toml": updated };
   };
   const row = `{% <cui_list> %}{{ <cui_list_row title="A \\"row\\"" href="javascript:alert(1)" /> }}{% </cui_list> %}\n`;
+  const products = replaced(
+    `label = "Products", href = "/products/"`,
+    `label = "Products", href = "javascript:alert(1)"`,
+  );
+  // every page writes the setting; Zola renders them side by side and names one: the 404, or a page that failed before
+  // the 404 was begun
+  const anyPage = /Failed to render (?:404\.html|(?:page|section) '[^']*')\n/;
   const cases: [Record<string, string>, string, RegExp][] = [
-    [
-      replaced(`label = "Products", href = "/products/"`, `label = "Products", href = "javascript:alert(1)"`),
-      "nav[1]",
-      /Failed to render 404\.html\n/,
-    ],
+    [products, "nav[1]", anyPage],
+    [{ ...products, "templates/404.html": "A 404 of the site's own, with no nav.\n" }, "nav[1]", anyPage],
     [
       replaced(`label = "News", href = "/news/" }] }`, `label = "News", href = "javascript:alert(1)" }] }`),
       "directory[0].links[1]",
-      /Failed to render 404\.html\n/,
+      anyPage,
     ],
     [
       replaced(`reserved.", href = "/writing/"`, `reserved.", href = "javascript:alert(1)"`),
       "[extra] copyright",
-      /Failed to render 404\.html\n/,
+      anyPage,
     ],
     [
       { "content/rows.md": `+++\ntitle = "Rows"\n+++\n\n${row}` },
