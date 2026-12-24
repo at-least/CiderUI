@@ -12,8 +12,7 @@ public struct OptionGroup: FlowPart {
     let site = CallSite(fileID: fileID, line: line)
     let name = name.named("OptionGroup name", at: site)
     let formName = FormName(name).named("OptionGroup name", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "OptionGroup class", refusing: &refused)
+    let `class` = `class`.map { $0.named("OptionGroup class", at: site) }
     // Decision 74: a value no option has checks none; of two options of one value, the first.
     let checked = value.flatMap { value in options.firstIndex { $0.value == value } }
     let radios: [any Flow] = options.enumerated().map { place, option in
@@ -46,7 +45,7 @@ public struct OptionGroup: FlowPart {
         + `class`.map { KitRefusal(refusing: $0) }
         + (hx.map { [KitRefusal(refusing: $0, fileID: fileID, line: line)] } ?? [])
       : []
-    content = radios + [refused] + unused
+    content = radios + unused
   }
 
   public struct Option: Sendable {

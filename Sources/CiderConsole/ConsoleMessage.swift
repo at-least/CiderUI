@@ -28,8 +28,7 @@ public struct ConsoleMessage: FlowPart {
   private static func content(
     _ message: Content, isError: Bool, id: ID?, preserve: Bool, class: [Class], site: CallSite
   ) -> [any Flow] {
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "ConsoleMessage class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleMessage class", at: site) }
     let (fileID, line) = (site.fileID, site.line)
     let state =
       isError ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
@@ -43,15 +42,13 @@ public struct ConsoleMessage: FlowPart {
       return [
         P(
           id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line),
-        refused,
+          children: children, fileID: fileID, line: line)
       ]
     case .blocks(let children):
       return [
         Div(
           id: id, class: classes, role: role, dataset: state, attributes: attributes,
-          children: children, fileID: fileID, line: line),
-        refused,
+          children: children, fileID: fileID, line: line)
       ]
     }
   }

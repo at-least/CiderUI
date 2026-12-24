@@ -18,6 +18,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 |---|---|---|
 | accordion-item-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | aria-state-from-string | same | no → no: TypedHTML's `ARIA`, whose states take no `String` refusal: TypedHTML's to name |
+| class-interpolated | same | no → no: `Class` is TypedHTML's, which only a literal makes (its decision 50): the error names both types, and that a class is written out, `["card"]`, is TypedHTML's to say |
 | console-back-href-first | compiled: the back's order before decision 129 | no → yes |
 | console-back-without-label | same | yes → yes |
 | console-badge-neutral | type 'ConsoleColor?' has no member 'neutral' | no → yes |
@@ -281,7 +282,7 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 |---|---|---|
 | site-part-in-console-page | `ConsoleContent(title: "Jobs", children: [PillButton(label: "Buy", action: .button())])` | nothing: both sets' parts are TypedHTML's `Flow`, and no site made it (decision 101) |
 | kit-class-literal | `Div(class: ["cui-pill-button"], children: [])` | CiderLint at the site's build, naming the part that writes the class (decision 104) |
-| kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])` | CiderLint at the site's build; a class made at run time is refused where the part is written and left out of its markup (decisions 85 and 131) |
+| kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])` | CiderLint at the site's build, or TypedHTML's lint where the class is made from text, `Class(stringLiteral: "\(set)-skip")`; the part writes one that passes both (decision 104 lists them) |
 | assets-not-routed | a site serving `Page`s and no route for `SiteStylesheet.servedFiles` and `Font.servedFiles` | nothing in the kit: the page links the stylesheet's path, which the site routes (decision 90); its absence is the browser's 404; a console page given `confirmDialog:` loads `ConsoleConfirmScript.servedFiles`' path the same way, and without it the page asks through the browser's own confirm (decision 135). A route that sends a file's response cannot leave out a header, send the gzip without Content-Encoding or misread Accept-Encoding, as the response is all of it (decision 130); a route that drops a header of the response it was given is not refused |
 | empty-words | `PillButton(label: "", action: .button())` | TypedHTML's `Words` refusal at the part's line, naming its parameter (decisions 94 and 131) |
 | checkbox-of-an-empty-label | `ConsoleCheckbox(label: "", name: "issue", aria: ARIA(label: "Select SIGABRT"))` | the kit's refusal at the checkbox's line, naming `ConsoleCheckbox(ariaLabel:name:)` (decisions 108 and 131) |

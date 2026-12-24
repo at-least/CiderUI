@@ -11,8 +11,7 @@ public struct DescriptionList: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let id = id?.named("DescriptionList id", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "DescriptionList class", refusing: &refused)
+    let `class` = `class`.map { $0.named("DescriptionList class", at: site) }
     let rows = items.map { item in
       DlDiv(
         group: DlGroup(
@@ -23,8 +22,7 @@ public struct DescriptionList: FlowPart {
     content = [
       Dl(
         id: id, class: [Kit.descriptionList] + `class`, groups: .divs(rows), fileID: fileID,
-        line: line),
-      refused,
+        line: line)
     ]
   }
 

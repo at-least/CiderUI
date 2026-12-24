@@ -21,11 +21,13 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
         "\\b\(parameter.label) (\\w+): \(NSRegularExpression.escapedPattern(for: parameter.type))"))
     let name = signature.flatMap { $0.output[1].substring.map(String.init) } ?? parameter.label
     let written = name == "class" ? "`class`" : name
-    // the parameter's name, as `.named(_:at:)` and `pageClasses(_:named:refusing:)` take it
+    // the parameter's name, as `.named(_:at:)` and `ConsoleButton(label:named:action:site:)` take it
+    let isList = parameter.type == "[Class]"
     let isNamed =
-      names(givenTo: written, in: initTokens).contains("\(partInit.type) \(parameter.label)")
+      names(givenTo: written, in: initTokens, isList: isList)
+      .contains("\(partInit.type) \(parameter.label)")
       || helperCalls(taking: written, in: initTokens, of: fileTokens).contains {
-        names(givenTo: $0.value, in: $0.body, constants: $0.constants)
+        names(givenTo: $0.value, in: $0.body, isList: isList, constants: $0.constants)
           .contains("\(partInit.type) \(parameter.label)")
       }
     return isNamed ? nil : (parameter.label, written, parameter.type)
@@ -33,14 +35,15 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
 }
 
 /// Each string the tokens name the value `name` by: `name.named("…"`, `name?.named("…"`, `FormName(name).named("…"`,
-/// `name.map { …$0.named("…"` and `(name, named: "…"`. A name given by a word is what `constants` holds for it.
+/// `name.map { …$0.named("…"` and, of a value that is no list, `(name, named: "…"`. A name given by a word is what
+/// `constants` holds for it.
 private func names(
-  givenTo name: String, in tokens: [Token], constants: [String: String] = [:]
+  givenTo name: String, in tokens: [Token], isList: Bool, constants: [String: String] = [:]
 ) -> Set<String> {
   var names: Set<String> = []
   for index in tokens.indices.dropFirst().dropLast(2) where tokens[index].code == "named" {
     let isMethod = [".", "?."].contains(tokens[index - 1].code) && tokens[index + 1].code == "("
-    let isArgument = tokens[index - 1].code == "," && tokens[index + 1].code == ":"
+    let isArgument = !isList && tokens[index - 1].code == "," && tokens[index + 1].code == ":"
     guard isMethod || isArgument, isValue(name, before: index - 1, in: tokens) else { continue }
     let given = tokens[index + 2]
     let text = given.kind == .string ? given.literal : given.code.flatMap { constants[$0] }
@@ -158,10 +161,7 @@ private func namedForms(of value: String, type: String, as name: String) -> [Str
   let call = "named(\"\(name)\", at: site)"
   switch type {
   case "[Class]":
-    return [
-      "let \(value) = site.pageClasses(\(value), named: \"\(name)\", refusing: &refused)",
-      "\(value).map { $0.\(call) }",
-    ]
+    return ["\(value).map { $0.\(call) }"]
   case "ID": return ["\(value).\(call)", "FormName(\(value)).\(call)"]
   case _ where type.hasSuffix("?"): return ["\(value)?.\(call)", "\(value).map { $0.\(call) }"]
   default: return ["\(value).\(call)"]
@@ -213,7 +213,7 @@ private func unchecked(_ text: String) throws -> [String] {
     public struct Part: FlowPart {
       public init(content message: Words, id: ID?, class: [Class] = []) {
         let message = message.named("Part content", at: site)
-        let `class` = site.pageClasses(`class`, named: "Part class", refusing: &refused)
+        let `class` = `class`.map { $0.named("Part class", at: site) }
         Self.namedID(id)
       }
 
@@ -232,8 +232,8 @@ private func unchecked(_ text: String) throws -> [String] {
       public init(title: Words, detail: Words?, class: [Class] = [], mainClass: [Class] = []) {
         let title = title.named("Part detail", at: site)
         let detail = detail?.named("Part title", at: site)
-        let `class` = site.pageClasses(`class`, named: "Part mainClass", refusing: &refused)
-        let mainClass = site.pageClasses(mainClass, named: "Part class", refusing: &refused)
+        let `class` = `class`.map { $0.named("Part mainClass", at: site) }
+        let mainClass = mainClass.map { $0.named("Part class", at: site) }
       }
     }
     """)
@@ -286,11 +286,27 @@ private func unchecked(_ text: String) throws -> [String] {
         _ words: Words?, class: [Class], site: CallSite, parameter: StaticString = "Part label"
       ) -> [any Flow] {
         words?.named(parameter, at: site)
-        site.pageClasses(`class`, named: "Part class", refusing: &refused)
+        `class`.map { $0.named("Part class", at: site) }
       }
     }
     """)
   #expect(got == [])
+}
+
+/// A list is named class by class: a helper given the list and a name is another place that may write its classes.
+@Test func wordsNamedAsAnArgumentAreNotFoundAndAListOfClassesIs() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(cancel: Words, class: [Class] = []) {
+        content = [
+          ConsoleButton(label: cancel, named: "Part cancel", action: .submit(), site: site),
+          site.classes(`class`, named: "Part class"),
+        ]
+      }
+    }
+    """)
+  #expect(got == ["class"])
 }
 
 @Test func aStringThatIsABraceOrAKeywordHidesNoHelper() throws {

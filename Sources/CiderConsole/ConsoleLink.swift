@@ -10,14 +10,12 @@ public struct ConsoleLink: PhrasingPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let id = id?.named("ConsoleLink id", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "ConsoleLink class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleLink class", at: site) }
     content = [
       A(
         href: href, download: download, id: id, class: [Kit.link] + `class`, children: children,
         fileID: fileID,
-        line: line),
-      refused,
+        line: line)
     ]
   }
 }

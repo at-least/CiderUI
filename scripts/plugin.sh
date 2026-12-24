@@ -6,8 +6,9 @@
 # the kit and that it depends on, directly or not, at that file and line, and its lint runs again when that file alone
 # changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
 # own files alone. A test target applying both builds with a cui- class the kit writes and a planted one on a marked
-# line; one naming a class the kit renamed fails at it. A program that takes the kit's four products and imports no
-# Foundation links, as nothing but the kit asks the linker for what the kit calls.
+# line; one naming a class the kit renamed fails at it. A class of the kit's is refused in each way Spelt writes one
+# out, by CiderLint, and Made makes one from text, by TypedHTMLLint, as no part looks for one. A program that takes the kit's
+# four products and imports no Foundation links, as nothing but the kit asks the linker for what the kit calls.
 set -euo pipefail
 if (($# > 0)); then
   echo "plugin: no word $1 is known: call scripts/plugin.sh with none, and it builds every target of Tests/LintFixture" >&2
@@ -20,6 +21,9 @@ page=$(grep -n 'name: "Page"' "$fixture/Package.swift" | cut -d: -f1)
 # The refusal gives the kit by SwiftPM's id, which of a package reached by its path is its folder, lowercased: a worktree's
 # own folder name, not cider-ui, which is the kit's name in its manifest and the name: the fixture gives the dependency.
 kit=$(basename "$PWD" | tr '[:upper:]' '[:lower:]')
+# TypedHTML's words for a class whose name it does not read.
+unread="takes any text, and one put together or chosen at run time no lint can read in the source: write each class as a literal alone where the declared type is Class or [Class], as class: [\"card\"], let tone: Class = \"card\" or let tones: [Class] = [\"card\", \"wide\"]; a class chosen at run time is a switch over literals"
+parts="ciderui's class or id, written by its parts alone"
 want=(
   "$fixture/Sources/Site/Planted.swift:2: error: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
   "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"
@@ -27,6 +31,18 @@ want=(
   "$fixture/Sources/Shared/Skip.swift:6: error: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of Shared and use GlobalNav in a target that depends on CiderSite or CiderConsole, as Shared does not (Shop depends on Shared, directly or through another target)"
   "$fixture/Cards/Sources/Names/Headline.swift:5: error: \"cui-headline\": ciderui's class: take it out of Names and write TypeStyle.headline.class in a target that depends on CiderSite or CiderConsole, as Names does not (Shop depends on Names, directly or through another target)"
   "$fixture/Package.swift:$page: error: target Page depends on $kit, whose kit is checked by its CiderLint plugin: add .plugin(name: \"CiderLint\", package: \"$kit\") to its plugins: (or, where the manifest gives that dependency a name: of its own, that name as the package:)"
+  "$fixture/Sources/Spelt/Tones.swift:4: error: \"cui-prose\": $parts: use Prose"
+  "$fixture/Sources/Spelt/Tones.swift:5: error: \"cui-ribbon\": $parts: use Ribbon"
+  "$fixture/Sources/Spelt/Spelt.swift:14: error: \"cui-pill-button-full-width\": $parts: use PillButton"
+  "$fixture/Sources/Spelt/Spelt.swift:15: error: \"cui-skip\": $parts: use GlobalNav"
+  "$fixture/Sources/Spelt/Spelt.swift:16: error: \"cui-message\": $parts: use Message"
+  "$fixture/Sources/Spelt/Spelt.swift:17: error: \"cui-accordion\": $parts: use Accordion"
+  "$fixture/Sources/Spelt/Spelt.swift:18: error: \"cui-text-link\": $parts: use TextLink"
+  "$fixture/Sources/Spelt/Spelt.swift:24: error: \"cui-global-footer\": $parts: use GlobalFooter"
+  "$fixture/Sources/Made/Made.swift:12: error: Class(stringLiteral:) $unread"
+  "$fixture/Sources/Made/Made.swift:13: error: .init(stringLiteral:) $unread; where the value is of another type than Class, write that type's name before .init, as Status.init(stringLiteral:)"
+  "$fixture/Sources/Made/Made.swift:14: error: Class.init $unread"
+  "$fixture/Sources/Made/Made.swift:16: error: Class: a literal in \"\"\" may carry a name over the end of a line, so its name is not read: write it on one line, as \"card\""
 )
 if ! built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target SiteTests 2>&1); then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
@@ -57,13 +73,16 @@ if [[ "$kit" != "$fixtures" ]]; then
   exit 1
 fi
 # One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
+# SwiftPM writes the refusals and its progress to a stream each, which read as one would cut a line of many in two.
 out=
-for target in Site Page Shop StaleTests; do
-  if built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target "$target" 2>&1); then
+errors=$(mktemp)
+trap 'rm -f "$errors"' EXIT
+for target in Site Page Shop StaleTests Spelt Made; do
+  if built=$(swift build --package-path "$fixture" --scratch-path .build/lint-fixture --target "$target" 2>"$errors"); then
     echo "plugin: the fixture's $target built, where it holds a refusal" >&2
     exit 1
   fi
-  out+=$built$'\n'
+  out+=$built$'\n'$(<"$errors")$'\n'
 done
 for line in "${want[@]}"; do
   grep -qxF "$PWD/$line" <<<"$out" || {
@@ -75,7 +94,7 @@ done
 others=$(grep -F ': error: ' <<<"$out" | grep -vxF -f <(for line in "${want[@]}"; do printf '%s/%s\n' "$PWD" "$line"; done) | grep -v '^error: ' || true)
 if [[ -n "$others" ]]; then
   echo "$others" >&2
-  echo "plugin: the fixture's build failed on more than Planted.swift's two lines, Skip.swift's, Headline.swift's, Absent.swift's and Page's missing CiderLint" >&2
+  echo "plugin: the fixture's build failed on more than the lines this script wants, the ones above" >&2
   exit 1
 fi
 # --tests is the first word or none, so no file is read by the rule for a test's beside one read by a site's.
@@ -112,4 +131,4 @@ if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<
   echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Shop depends on, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone"

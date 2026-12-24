@@ -13,8 +13,7 @@ public struct Page: Sendable {
     let site = CallSite(fileID: fileID, line: line)
     let lang = lang.named("Page lang", at: site)
     let title = title.named("Page title", at: site)
-    var refused: [KitRefusal] = []
-    let mainClass = site.pageClasses(mainClass, named: "Page mainClass", refusing: &refused)
+    let mainClass = mainClass.map { $0.named("Page mainClass", at: site) }
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line
@@ -22,7 +21,7 @@ public struct Page: Sendable {
       Link(href: URLValue(SiteStylesheet.path), rel: "stylesheet", fileID: fileID, line: line),
     ]
     let written = Main(
-      id: MainLandmark.id, class: mainClass, tabindex: -1, children: main + [refused],
+      id: MainLandmark.id, class: mainClass, tabindex: -1, children: main,
       fileID: fileID,
       line: line)
     document = Document(

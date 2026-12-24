@@ -54,31 +54,6 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aButtonGivenAKitClassIsRefused() {
-  let line = #line + 1
-  let part = ConsoleButton(label: "Save", action: .submit(), class: ["cui-console-button-icon"])
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
-        value: "cui-console-button-icon"
-      )
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleButton class: the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's",
-        value: "cui-console-button-icon"
-      )
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
 @Test func aButtonsScriptDataOfTheButtonsOwnNameIsRefused() {
   let line = #line + 1
   let part = owner(of: ConsoleButton.ScriptData(name: "variant", value: "x"))
@@ -191,14 +166,12 @@ import TypedHTML
   }
 }
 
-/// Decision 124: a value TypedHTML refuses, a class of the kit's and a swap the page gave already.
+/// Decision 124: a value TypedHTML refuses and a swap the page gave already.
 @Test func whatATablesBodyIsRefusedForItsSwapIsRefusedForToo() {
   let line = #line + 1
-  let body = ConsoleTableBody(
-    id: "two words", class: ["cui-console-table"], hx: Hx(swapOOB: .replace))
+  let body = ConsoleTableBody(id: "two words", hx: Hx(swapOOB: .replace))
   let got = written(owner(of: body).bodySwap)
   let table = written(owner(of: body))
-  let kits = "ConsoleTableBody class: the class is the kit's, written by its parts"
   for refusals in [got.checked, got.rendered] {
     #expect(
       refusals.contains {
@@ -206,16 +179,13 @@ import TypedHTML
           #fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "two words")
       }, "\(refusals)")
     #expect(
-      refusals.contains { $0.isAt(#fileID, line, rule: kits, value: "cui-console-table") },
-      "\(refusals)")
-    #expect(
       refusals.contains {
         $0.isAt(
           #fileID, line, rule: "Hx swappingOOB: this Hx already gives a swap out of band")
       }, "\(refusals)")
-    #expect(refusals.count == 3, "\(refusals)")
+    #expect(refusals.count == 2, "\(refusals)")
   }
-  #expect(table.rendered.count == 2, "\(table.rendered)")
+  #expect(table.rendered.count == 1, "\(table.rendered)")
   #expect(!got.html.isEmpty)
 }
 
@@ -225,7 +195,7 @@ import TypedHTML
 func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnce(slug: String?) {
   let bodyLine = #line + 1
   let body = ConsoleTableBody(
-    id: slug.map { "\($0)" }, class: ["cui-console-table", "\u{20}"], hx: Hx(swapOOB: .replace))
+    id: slug.map { "\($0)" }, class: ["\u{20}"], hx: Hx(swapOOB: .replace))
   let tableLine = #line + 1
   let table = ConsoleTable(
     column: ConsoleTableColumn(label: "Job") { $0 }, rows: ["backup"], body: body)
@@ -234,7 +204,6 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
     slug == nil
       ? (tableLine, "ConsoleTable bodySwap: the table's body has no id")
       : (bodyLine, "ConsoleTableBody id: ID: an id is one token"),
-    (bodyLine, "ConsoleTableBody class: the class is the kit's, written by its parts"),
     (bodyLine, "ConsoleTableBody class: Class"),
     (bodyLine, "Hx swappingOOB: this Hx already gives a swap out of band"),
   ]
@@ -616,57 +585,6 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(
     got.rendered.contains {
       $0.isAt(#fileID, line, rule: "ConsoleTableBody id: ID: an id is one token", value: "")
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
-@Test func aTablesBodyGivenAKitClassIsRefused() {
-  let line = #line + 1
-  let part = owner(of: ConsoleTableBody(class: ["cui-console-table"]))
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleTableBody class: the class is the kit's, written by its parts",
-        value: "cui-console-table"
-      )
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleTableBody class: the class is the kit's, written by its parts",
-        value: "cui-console-table"
-      )
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
-@Test func aConsoleFormOfAKitClassIsRefused() {
-  let line = #line + 1
-  let part = ConsoleForm(
-    hx: Hx(request: .post("/jobs/12/delete")),
-    confirm: ConsoleConfirm(question: "Delete job 12?", action: "Delete"),
-    class: [ConsoleTypeStyle.body.class, "cui-console-card"], children: [])
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleForm class: the class is the kit's, written by its parts",
-        value: "cui-console-card")
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "ConsoleForm class: the class is the kit's, written by its parts",
-        value: "cui-console-card")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }

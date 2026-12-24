@@ -35,8 +35,7 @@ public struct ConsoleDialog: FlowPart {
     otherActions: [ConsoleButton], class: [Class], hx: Hx?, dataset: [DataAttribute], site: CallSite
   ) -> [any Flow] {
     let (fileID, line) = (site.fileID, site.line)
-    var refused = refused
-    let `class` = site.pageClasses(`class`, named: "ConsoleDialog class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleDialog class", at: site) }
     let titleID = id.extended(by: "\(titleSuffix)", fileID: fileID, line: line)
     let bodyID = id.extended(by: "-body", fileID: fileID, line: line)
     var inside: [any Flow] = [

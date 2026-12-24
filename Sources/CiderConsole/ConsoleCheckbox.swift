@@ -48,8 +48,7 @@ public struct ConsoleCheckbox: PhrasingPart {
     let (fileID, line) = (site.fileID, site.line)
     let name = name.named("ConsoleCheckbox name", at: site)
     let id = id?.named("ConsoleCheckbox id", at: site)
-    var refused = refused
-    let `class` = site.pageClasses(`class`, named: "ConsoleCheckbox class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleCheckbox class", at: site) }
     let box: [any Phrasing] = [
       Input(
         checked: checked, disabled: disabled, name: name, required: required, type: .checkbox,

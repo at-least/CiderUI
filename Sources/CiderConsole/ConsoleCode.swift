@@ -10,13 +10,11 @@ public struct ConsoleCode: PhrasingPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let id = id?.named("ConsoleCode id", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "ConsoleCode class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleCode class", at: site) }
     content = [
       Code(
         id: id, class: [Kit.code] + `class`, dataset: scriptData.map(\.attribute),
-        children: children, fileID: fileID, line: line),
-      refused,
+        children: children, fileID: fileID, line: line)
     ]
   }
 

@@ -10,13 +10,11 @@ public struct TextLink: PhrasingPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let id = id?.named("TextLink id", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "TextLink class", refusing: &refused)
+    let `class` = `class`.map { $0.named("TextLink class", at: site) }
     content = [
       A(
         href: href, id: id, class: [Kit.textLink] + `class`, children: children, fileID: fileID,
-        line: line),
-      refused,
+        line: line)
     ]
   }
 }

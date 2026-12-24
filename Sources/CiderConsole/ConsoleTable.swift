@@ -31,8 +31,7 @@ public struct ConsoleTable<Row>: FlowPart {
         class: [Kit.table],
         dataset: [DataAttribute(name: "stack", value: "", fileID: fileID, line: line)],
         head: head, rows: .bodies([body.tbody(rows: rows, hx: body.hx)]), fileID: fileID, line: line
-      ),
-      body.refused,
+      )
     ]
     bodySwap = ConsoleTableBodySwap(body, rows: rows, tableSite: site)
     self.columns = columns
@@ -87,20 +86,16 @@ public struct ConsoleTableBody: Sendable {
   let `class`: [Class]
   let hx: Hx?
   let site: CallSite
-  /// Decision 131: the table and its body's swap write them in their content.
-  let refused: [KitRefusal]
 
   public init(
     id: ID? = nil, class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    var refused: [KitRefusal] = []
     self.id = id?.named("ConsoleTableBody id", at: site)
-    self.class = site.pageClasses(`class`, named: "ConsoleTableBody class", refusing: &refused)
+    self.class = `class`.map { $0.named("ConsoleTableBody class", at: site) }
     self.hx = hx
     self.site = site
-    self.refused = refused
   }
 
   func tbody(rows: [Tr], hx: Hx?) -> Tbody {
@@ -119,7 +114,7 @@ public struct ConsoleTableBodySwap: FlowPart {
       ?? Hx(swapOOB: .replace)
     guard let id = body.id else {
       // at the table's line, as a body the page gave none of has the kit's
-      var refused = body.refused
+      var refused: [KitRefusal] = []
       tableSite.refuse(
         "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply",
         into: &refused)
@@ -128,14 +123,13 @@ public struct ConsoleTableBodySwap: FlowPart {
     }
     // htmx makes the selector # of an empty id, which throws before it writes what else the reply holds
     guard id != "" else {
-      content = [KitRefusal(refusing: id), body.refused, Self.refusals(of: body, swap: swap)]
+      content = [KitRefusal(refusing: id), Self.refusals(of: body, swap: swap)]
       return
     }
     content = [
       Template(
         children: [body.tbody(rows: rows, hx: swap)], fileID: tableSite.fileID,
-        line: tableSite.line),
-      body.refused,
+        line: tableSite.line)
     ]
   }
 

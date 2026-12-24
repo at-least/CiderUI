@@ -92,19 +92,19 @@ import TypedHTML
   #expect(!got.html.isEmpty)
 }
 
-@Test func aPagesMainClassOfTheKitsIsRefused() {
+@Test func aPagesMainClassOfTwoNamesIsRefused() {
   let line = #line + 1
-  let part = owner(of: Page(lang: "en", title: "Store", main: [], mainClass: ["cui-pill-button"]))
+  let part = owner(of: Page(lang: "en", title: "Store", main: [], mainClass: ["a b"]))
   let got = written(part)
   #expect(
     got.checked.contains {
       $0.isAt(
-        #fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-pill-button")
+        #fileID, line, rule: "Page mainClass: Class: a Class is one class name", value: "a b")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
       $0.isAt(
-        #fileID, line, rule: "Page mainClass: the class is the kit's", value: "cui-pill-button")
+        #fileID, line, rule: "Page mainClass: Class: a Class is one class name", value: "a b")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -220,29 +220,6 @@ func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   #expect(
     got.rendered.contains {
       $0.isAt(#fileID, line, rule: "Page lang: LanguageTag: a language tag is BCP 47's", value: "")
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
-}
-
-@Test func aPartGivenAKitClassIsRefused() {
-  let line = #line + 1
-  let part = PillButton(label: "Buy", action: .button(), class: ["cui-pill-button-full-width"])
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "PillButton class: the class is the kit's, written by its parts",
-        value: "cui-pill-button-full-width")
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(
-        #fileID, line,
-        rule:
-          "PillButton class: the class is the kit's, written by its parts",
-        value: "cui-pill-button-full-width")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -429,14 +406,6 @@ private func owner(of page: Page) -> Document {
   #expect(!got.contains("<form"), "got: \(got)")
 }
 
-@Test func aClassOfTheKitsIsLeftOutAndThePagesKept() {
-  let got = PillButton(
-    label: "Buy", action: .button(), class: ["cui-pill-button-full-width", "buy"]
-  )
-  .render().html
-  #expect(got == #"<button type="button" class="cui-pill-button buy">Buy</button>"#, "got: \(got)")
-}
-
 @Test func scriptDataOfThePartsOwnNameIsLeftOut() {
   let got = PillButton(
     label: "Buy", action: .button(), variant: .secondary,
@@ -480,18 +449,19 @@ private func owner(of page: Page) -> Document {
   }
 }
 
-/// TypedHTML decision 61: a value refused under a part's parameter, by TypedHTML's rule (an id from a row of data) or
-/// by the kit's (a class of the kit's), is the refusal's value and not in its description, which a server logs.
+/// TypedHTML decision 61: a value refused under a part's parameter (an id from a row of data, a class) is the refusal's
+/// value and not in its description, which a server logs.
 @Test func aRefusedValueIsKeptOutOfTheLoggedText() {
   let email = "ana@example.com"
   let id: ID = "\(email) x"
   let line = #line + 1
-  let part = PillButton(label: "Buy", action: .button(), id: id, class: ["cui-ana"])
+  let part = PillButton(label: "Buy", action: .button(), id: id, class: ["ana b"])
   let got = written(part)
   for refusals in [got.checked, got.rendered] {
     #expect(
       refusals.contains {
-        $0.isAt(#fileID, line, rule: "PillButton class: the class is the kit's", value: "cui-ana")
+        $0.isAt(
+          #fileID, line, rule: "PillButton class: Class: a Class is one class name", value: "ana b")
       }, "\(refusals.map(\.withValue))")
     #expect(
       refusals.contains {
@@ -499,7 +469,7 @@ private func owner(of page: Page) -> Document {
       }, "\(refusals.map(\.withValue))")
     #expect(
       refusals.allSatisfy {
-        !$0.description.contains(email) && !$0.description.contains("cui-ana")
+        !$0.description.contains(email) && !$0.description.contains("ana b")
       },
       "\(refusals)")
     #expect(refusals.count == 2, "\(refusals.map(\.withValue))")

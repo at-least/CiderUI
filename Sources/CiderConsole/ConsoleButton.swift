@@ -58,7 +58,7 @@ public struct ConsoleButton: PhrasingPart {
     let label = label?.named(labelParameter, at: site)
     let id = id?.named("ConsoleButton id", at: site)
     var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "ConsoleButton class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleButton class", at: site) }
     let (fileID, line) = (site.fileID, site.line)
     let children = ([icon, label] as [(any Phrasing)?]).compactMap { $0 }
     var dataset: [DataAttribute] = []

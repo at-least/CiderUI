@@ -1,4 +1,3 @@
-import CiderKit
 public import TypedHTML
 
 package enum Kit {
@@ -100,20 +99,6 @@ package enum Kit {
   static let sidebarID: ID = "cui-console-sidebar"
   /// Decision 135: the page's one confirm dialog, whose title's and body's ids extend it.
   package static let confirm = "cui-console-confirm"
-
-  static func isKits(_ name: Class) -> Bool {
-    name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.contains { $0.class == name }
-  }
-}
-
-extension CallSite {
-  func pageClasses(
-    _ classes: [Class], named parameter: StaticString, refusing refused: inout [KitRefusal]
-  ) -> [Class] {
-    pageClasses(
-      classes, named: parameter, isKits: Kit.isKits, vocabulary: "ConsoleTypeStyle",
-      refusing: &refused)
-  }
 }
 
 public enum ConsoleTypeStyle: CaseIterable, Sendable {

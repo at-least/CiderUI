@@ -104,6 +104,10 @@ import Testing
       "1: \"cui-pill-button\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
+      "let c = Class(stringLiteral: \"cui-skip\")",
+      "1: \"cui-skip\": ciderui's class or id, written by its parts alone: use GlobalNav"
+    ),
+    (
       "let c = \"cui-dark\"",
       "1: \"cui-dark\": ciderui's class: write Scheme.dark.class"
     ),

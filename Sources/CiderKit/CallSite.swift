@@ -15,14 +15,6 @@ package struct CallSite: Sendable {
     refused.append(KitRefusal(message, fileID: fileID, line: line))
   }
 
-  /// TypedHTML decision 61: a rule refusing a value a page's data may give (a class), which the refusal holds apart
-  /// from its words, as a server logs its description.
-  package func refuse(
-    _ subject: String, value: String, rule: String, into refused: inout [KitRefusal]
-  ) {
-    refused.append(KitRefusal(subject, value: value, rule: rule, fileID: fileID, line: line))
-  }
-
   /// Decision 131: nil where the URL is empty, so the part writes no link to the page it is on.
   package func linkTarget(
     _ url: URLValue, named parameter: StaticString, refusing refused: inout [KitRefusal]
@@ -46,23 +38,6 @@ package struct CallSite: Sendable {
       return nil
     }
     return DataAttribute(name: name, value: value, fileID: fileID, line: line)
-  }
-
-  /// Decision 80: the page's classes, each named for TypedHTML's refusal, without the kit's, which are refused.
-  package func pageClasses(
-    _ classes: [Class], named parameter: StaticString, isKits: (Class) -> Bool,
-    vocabulary: StaticString,
-    refusing refused: inout [KitRefusal]
-  ) -> [Class] {
-    classes.compactMap { name in
-      guard isKits(name) else { return name.named(parameter, at: self) }
-      refuse(
-        parameter.description, value: name.name,
-        rule:
-          "the class is the kit's, written by its parts: give a class of the page's own, or \(vocabulary)'s",
-        into: &refused)
-      return nil
-    }
   }
 }
 

@@ -13,8 +13,7 @@ public struct ConsoleField: FlowPart {
     let site = CallSite(fileID: fileID, line: line)
     let label = label.named("ConsoleField label", at: site)
     let id = id.named("ConsoleField id", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "ConsoleField class", refusing: &refused)
+    let `class` = `class`.map { $0.named("ConsoleField class", at: site) }
     // decision 86: the id spells the name, as TextField's
     let name =
       name?.named("ConsoleField name", at: site) ?? FormName(id).named("ConsoleField id", at: site)
@@ -63,7 +62,7 @@ public struct ConsoleField: FlowPart {
           id: error.id, class: [Kit.fieldError], children: [error.words], fileID: fileID,
           line: line))
     }
-    content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line), refused]
+    content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line)]
   }
 
   public struct Control: Sendable {

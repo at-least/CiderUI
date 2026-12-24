@@ -18,8 +18,7 @@ public struct TextField: FlowPart {
     let id = id.named("TextField id", at: site)
     let name = FormName(id).named("TextField id", at: site)
     let label = label.named("TextField label", at: site)
-    var refused: [KitRefusal] = []
-    let `class` = site.pageClasses(`class`, named: "TextField class", refusing: &refused)
+    let `class` = `class`.map { $0.named("TextField class", at: site) }
     let prefix = prefix.map {
       (
         words: $0.named("TextField prefix", at: site),
@@ -76,7 +75,7 @@ public struct TextField: FlowPart {
           id: error.id, class: [Kit.textFieldError], children: [Glyph.alert(site), error.words],
           fileID: fileID, line: line))
     }
-    content = pieces + [refused]
+    content = pieces
   }
 
   /// The text fields apple.com draws but text, which is `type` left out.

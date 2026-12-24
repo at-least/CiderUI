@@ -14,7 +14,7 @@ public struct PillButton: PhrasingPart {
     var refused: [KitRefusal] = []
     let label = label.named("PillButton label", at: site)
     let id = id?.named("PillButton id", at: site)
-    let `class` = site.pageClasses(`class`, named: "PillButton class", refusing: &refused)
+    let `class` = `class`.map { $0.named("PillButton class", at: site) }
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {

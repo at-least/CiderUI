@@ -44,6 +44,28 @@ let package = Package(
         .plugin(name: "CiderLint", package: "cider-ui"),
       ]),
     .target(
+      name: "Spelt",
+      dependencies: [
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
+      swiftSettings: strict,
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
+      ]),
+    .target(
+      name: "Made",
+      dependencies: [
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
+      swiftSettings: strict,
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
+      ]),
+    .target(
       name: "Shared",
       dependencies: [
         .product(name: "Names", package: "cards"),

@@ -1,4 +1,3 @@
-import CiderKit
 public import TypedHTML
 
 enum Kit {
@@ -51,25 +50,10 @@ enum Kit {
     ribbonContent, skip,
   ]
 
-  static func isKits(_ name: Class) -> Bool {
-    name.name.hasPrefix("cui-") && !TypeStyle.allCases.contains { $0.class == name }
-      && !Scheme.allCases.contains { $0.class == name }
-  }
-
   static let globalNavMenu: ID = "cui-global-nav-menu"
 
   static func globalNavPostForm(number place: Int) -> ID {
     "cui-global-nav-post-\(place)"
-  }
-}
-
-extension CallSite {
-  func pageClasses(
-    _ classes: [Class], named parameter: StaticString, refusing refused: inout [KitRefusal]
-  ) -> [Class] {
-    pageClasses(
-      classes, named: parameter, isKits: Kit.isKits, vocabulary: "TypeStyle's or Scheme",
-      refusing: &refused)
   }
 }
 
