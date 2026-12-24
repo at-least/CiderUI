@@ -42,12 +42,14 @@ import {
   load,
   type Mode,
   modeOf,
+  type Reading,
   type RecordName,
+  readAgain,
   recordedTables,
   recordNameOfRun,
-  recordText,
   refuseSpacing,
   resultsDir,
+  runRecord,
   sample,
   scale,
   scaleArgument,
@@ -170,28 +172,39 @@ function readFontOf(mode: Mode): { stack: string; families: string[] } {
 
 async function run(reader: Reader, mode: Mode): Promise<boolean> {
   const { name } = reader;
+  const record = recordNameOfRun(name, mode);
   const expr = readExpression(mode);
+  const began = performance.now();
+  // what a run says of itself is on stderr, its analysis on stdout
+  console.error(`tracking: ${name} ${mode}: opening ${page}, to read the widths of ${String(scale.length)} sizes`);
   const read =
     reader.name === "safari" || reader.name === "ios"
       ? await viaSafari(reader, expr)
       : await viaPlaywright(reader.name, expr);
   const got: unknown = JSON.parse(read.json);
-  if (typeof got !== "object" || got === null || Array.isArray(got)) {
-    throw new Error(`${mode}() gave no object`);
-  }
-  writeFileSync(join(resultsDir, `${name}-${mode}.json`), recordText(read.label, new Date().toISOString(), got));
-  return reanalyze(name, mode);
+  const { text, measured } = runRecord(record, read.label, new Date().toISOString(), got, tracking);
+  const file = join(resultsDir, `${record.name}.json`);
+  writeFileSync(file, text);
+  const seconds = ((performance.now() - began) / 1000).toFixed(1);
+  console.error(
+    `tracking: ${name} ${mode}: wrote ${file}, ${String(measured.rows.length)} rows read by ${read.label} in ${seconds}s`,
+  );
+  return analyzed(mode, measured);
+}
+
+function analyzed(mode: Mode, measured: Reading): boolean {
+  const { pass, report } = analysis(mode, measured.browser, measured, readFontOf(mode));
+  process.stdout.write(report);
+  return pass;
 }
 
 function reanalyze(name: BrowserName, mode: Mode): boolean {
   const record = recordNameOfRun(name, mode);
   const measured = load(resultsDir, record.name);
   if (mode === "inter") {
-    refuseSpacing(measured, record, tracking);
+    refuseSpacing(measured, record, tracking, readAgain(record));
   }
-  const { pass, report } = analysis(mode, measured.browser, measured, readFontOf(mode));
-  process.stdout.write(report);
-  return pass;
+  return analyzed(mode, measured);
 }
 
 function derive(): boolean {

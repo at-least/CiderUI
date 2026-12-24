@@ -108,10 +108,10 @@ function placeText({ size, weight }: Pick<Row, "size" | "weight">): string {
   return `${String(size)}px and ${String(weight)}`;
 }
 
-export function parseReading(json: unknown, record: RecordName): Reading {
+export function parseReading(json: unknown, record: RecordName, mend: string): Reading {
   const at = `reference/tracking/results/${record.name}.json`;
   if (!isObject(json) || !Array.isArray(json["rows"])) {
-    throw new Error(`${at}: no object with rows: ${againText(record)}`);
+    throw new Error(`${at}: no object with rows: ${mend}`);
   }
   // a width not read, taken as 0, would be a letter-spacing to derive and no distance at all to an analysis
   const unread: string[] = [];
@@ -119,7 +119,7 @@ export function parseReading(json: unknown, record: RecordName): Reading {
     const { size, weight, fams: given } = isObject(row) ? row : {};
     if (!isObject(row) || typeof size !== "number" || typeof weight !== "number") {
       throw new Error(
-        `${at}: rows[${String(i)}]'s size is ${valueText(size)} and its weight ${valueText(weight)}, where each is a number: ${againText(record)}`,
+        `${at}: rows[${String(i)}]'s size is ${valueText(size)} and its weight ${valueText(weight)}, where each is a number: ${mend}`,
       );
     }
     const refuse = (field: string, value: unknown, wanted: string): void => {
@@ -157,7 +157,7 @@ export function parseReading(json: unknown, record: RecordName): Reading {
     };
   });
   if (unread.length > 0) {
-    throw new Error(`${at}: ${unread.join("; ")}: ${againText(record)}`);
+    throw new Error(`${at}: ${unread.join("; ")}: ${mend}`);
   }
   const text = (key: string): string => {
     const value = json[key];
@@ -178,8 +178,12 @@ export interface Recorded extends Reading {
 // a date as recordText is given it, by toISOString: its first ten characters are the day in UTC on every machine
 const writtenDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-function againText({ name, browser, mode }: RecordName): string {
-  return `git checkout reference/tracking/results/${name}.json, or read it again (node reference/tracking/probe.ts run ${browser} ${mode})`;
+export function readAgain({ browser, mode }: RecordName): string {
+  return `read it again (node reference/tracking/probe.ts run ${browser} ${mode})`;
+}
+
+function againText(record: RecordName): string {
+  return `git checkout reference/tracking/results/${record.name}.json, or ${readAgain(record)}`;
 }
 
 // the order is said there alone, and tracking.test.ts holds it
@@ -188,7 +192,7 @@ const runningIt =
 
 // derive takes the first row at a place and an analysis' worst is of the rows there are: each is every size's only with
 // one row at each
-function refusePlaces(measured: Reading, record: RecordName): void {
+function refusePlaces(measured: Reading, record: RecordName, mend: string): void {
   const wanted = scale.flatMap(({ size }) => weights.map((weight) => placeText({ size, weight })));
   const found = measured.rows.map(placeText);
   const twice = wanted.filter((place) => found.indexOf(place) !== found.lastIndexOf(place));
@@ -201,34 +205,56 @@ function refusePlaces(measured: Reading, record: RecordName): void {
   if (faults.length > 0) {
     const file = `reference/tracking/results/${record.name}.json`;
     throw new Error(
-      `${file} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults.map(({ fault, places }) => `${fault} ${places.join(", ")}`).join("; ")}: where scale or weights changed since it was read, run ${runningIt}; where they did not, the record is damaged: ${againText(record)}`,
+      `${file} is to have one row at each size of tracking.ts's scale and each of its weights, and has ${faults.map(({ fault, places }) => `${fault} ${places.join(", ")}`).join("; ")}: where scale or weights changed since it was read, run ${runningIt}; where they did not, the record is damaged: ${mend}`,
     );
   }
 }
 
-function parseJSON(text: string, record: RecordName): unknown {
+// a record's text, its every width and place there: mend is said at the end of each refusal
+function recordOf(text: string, record: RecordName, mend: string): Recorded {
+  const at = `reference/tracking/results/${record.name}.json`;
+  let json: unknown;
   try {
-    return JSON.parse(text);
+    json = JSON.parse(text);
   } catch (error) {
+    throw new Error(`${at} is not whole JSON (${error instanceof Error ? error.message : String(error)}): ${mend}`, {
+      cause: error,
+    });
+  }
+  const date = isObject(json) ? json["date"] : undefined;
+  if (typeof date !== "string" || !writtenDate.test(date)) {
     throw new Error(
-      `reference/tracking/results/${record.name}.json is not whole JSON (${error instanceof Error ? error.message : String(error)}): ${againText(record)}`,
-      { cause: error },
+      `${at}: its "date" is ${valueText(date)}, where a run writes one as 2026-12-22T16:12:50.703Z: ${mend}`,
     );
   }
+  const measured = parseReading(json, record, mend);
+  refusePlaces(measured, record, mend);
+  return { ...measured, name: record.name, date };
 }
 
 export function load(dir: string, name: string): Recorded {
   const record = recordNameOfFile(`${name}.json`);
-  const json = parseJSON(readFileSync(join(dir, `${name}.json`), "utf8"), record);
-  const date = isObject(json) ? json["date"] : undefined;
-  if (typeof date !== "string" || !writtenDate.test(date)) {
-    throw new Error(
-      `reference/tracking/results/${name}.json: its "date" is ${valueText(date)}, where a run writes one as 2026-12-22T16:12:50.703Z: ${againText(record)}`,
-    );
+  return recordOf(readFileSync(join(dir, `${name}.json`), "utf8"), record, againText(record));
+}
+
+// a run's record, checked as load checks it, before it is written over the one there is
+export function runRecord(
+  record: RecordName,
+  browser: string,
+  date: string,
+  got: unknown,
+  tracking: readonly Tracking[],
+): { text: string; measured: Recorded } {
+  const mend = "nothing is written, and the record there was stands";
+  if (!isObject(got)) {
+    throw new Error(`tracking: ${record.browser} ${record.mode}: the page gave ${valueText(got)}, no object: ${mend}`);
   }
-  const measured = parseReading(json, record);
-  refusePlaces(measured, record);
-  return { ...measured, name, date };
+  const text = recordText(browser, date, got);
+  const measured = recordOf(text, record, mend);
+  if (record.mode === "inter") {
+    refuseSpacing(measured, record, tracking, mend);
+  }
+  return { text, measured };
 }
 
 export function find(result: Reading, size: number, weight: number): Row {
@@ -455,7 +481,12 @@ function emAt(tracking: readonly Tracking[], size: number): number {
 
 // an inter record holds each text with its letter-spacing and with none, so it tells what it was read at: a record older
 // than table.ts, or than the scale, says nothing of the letter-spacing there is now
-export function refuseSpacing(measured: Reading, record: RecordName, tracking: readonly Tracking[]): void {
+export function refuseSpacing(
+  measured: Reading,
+  record: RecordName,
+  tracking: readonly Tracking[],
+  mend: string,
+): void {
   // the records' own rounding: Firefox lays each character out at a sixtieth of a pixel, half of which is 0.0007em at 12px
   const rounding = record.browser === "firefox" ? 0.001 : 0.00005;
   const faults = measured.rows.flatMap((row) =>
@@ -474,9 +505,7 @@ export function refuseSpacing(measured: Reading, record: RecordName, tracking: r
     ),
   );
   if (faults.length > 0) {
-    throw new Error(
-      `reference/tracking/results/${record.name}.json was read with ${faults.join("; ")}: read it again (node reference/tracking/probe.ts run ${record.browser} ${record.mode})`,
-    );
+    throw new Error(`reference/tracking/results/${record.name}.json was read with ${faults.join("; ")}: ${mend}`);
   }
 }
 
@@ -586,7 +615,8 @@ export function recordedTables(
     ios: load(dir, tablesReads.ios),
     inter: load(dir, tablesReads.inter),
   };
-  refuseSpacing(runs.inter, recordNameOfFile(`${tablesReads.inter}.json`), tracking);
+  const inter = recordNameOfFile(`${tablesReads.inter}.json`);
+  refuseSpacing(runs.inter, inter, tracking, readAgain(inter));
   return `${formatTables(runs, tracking)}\n${verifyTable(verifyRecords(dir), font)}`;
 }
 
