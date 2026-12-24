@@ -281,7 +281,7 @@ test("a reading keeps its widths ascending, a probe that matched nothing null, a
   assert.equal(entry.box, undefined);
 });
 
-test("a record names where a value was read, not what the page says", () => {
+test("a reading tells an element by its markup, with none of the text the page says", () => {
   assert.equal(strip(`<nav id="g" aria-label="Global">x</nav>`), `<nav id="g" aria-label="…"></nav>`);
   assert.equal(
     strip(`<a title="Hi there" alt="A">b</a><img placeholder="cut`),

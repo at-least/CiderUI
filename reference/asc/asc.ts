@@ -184,6 +184,9 @@ function shown(value: unknown): string {
   return JSON.stringify(value);
 }
 
+// as hand-back.js writes the browser: its full version, and the system by its name in Node
+export const fullBrowser = /^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/;
+
 export type Verdict = { readonly ok: string } | { readonly fails: readonly string[] };
 
 export function verify(name: string, spec: Spec, file: Readonly<Record<string, unknown>>): Verdict {
@@ -202,7 +205,7 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   if (!same(result["readerDigest"], digest((tokens ? tokensReader : probeReader) + handBack))) {
     fails.push(`the page ran another reader than ${tokens ? "tokens.js" : "reader.js"} with hand-back.js`);
   }
-  if (!/^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/.test(shown(result["browser"]))) {
+  if (!fullBrowser.test(shown(result["browser"]))) {
     fails.push(
       `browser ${shown(result["browser"])} is not "chrome <full version> on <os>": run the reader as it is now`,
     );

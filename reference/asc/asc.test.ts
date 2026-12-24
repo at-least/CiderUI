@@ -13,6 +13,7 @@ import {
   canonical,
   digest,
   fillPath,
+  fullBrowser,
   handBack,
   holdsIDOrAddress,
   idsOf,
@@ -454,7 +455,47 @@ test("a kept cookie's null partitionKey is dropped, a string one kept, and one w
   assert.throws(() => cookieOf({ value: "b", domain: ".apple.com", path: "/" }), /sign in again/);
 });
 
-test("a result whose browser names no full version and OS is refused, so a record says what read it", () => {
+// read before the reader asked for a full version: a page read again leaves the list, and none is added to it
+const versionless = [
+  "analytics",
+  "analytics-page",
+  "button",
+  "hover-button",
+  "hover-link",
+  "hover-row",
+  "overview-1023",
+  "overview-1024",
+  "overview-1025",
+  "overview-1068",
+  "overview-1069",
+  "overview-640",
+  "overview-641",
+  "overview-735",
+  "overview-736",
+  "testflight",
+  "testflight-735",
+  "testflight-736",
+  "testflight-narrow",
+  "tokens",
+  "version",
+];
+
+test("a record names the full version of the Chrome that read it and its system, but for those read before one was asked for", async () => {
+  const without: string[] = [];
+  for (const file of readdirSync(recordsDir)) {
+    const { browser } = await recorded(file);
+    if (typeof browser !== "string" || !fullBrowser.test(browser)) {
+      without.push(file.replace(/\.ts$/, ""));
+    }
+  }
+  assert.deepEqual(
+    without.toSorted(),
+    versionless,
+    "a record beside the list is not read by the reader as it is now: read its page again; one of the list that names its version now is taken off it",
+  );
+});
+
+test("a result whose browser names no full version and OS is refused", () => {
   const result = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
   delete result["sha256"];
   const verified = (browser: string): ReturnType<typeof verify> => {
