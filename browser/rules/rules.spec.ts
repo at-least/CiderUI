@@ -25,8 +25,20 @@ const ringOf = (read: (prop: string) => string | undefined): Ring => ({
 });
 const ring = ringOf((prop) => appleRing.get(prop)?.value);
 
+// what the kit moves as the page comes, a closed part's among it: a place, a turn and a label's size. No color, nor a
+// shorthand that holds one (border, box-shadow). What an opened menu moves as it opens is its look table's.
+const moving = ["transform", "top", "font-size", "line-height", "letter-spacing"];
+
 // every function it calls is inside it: page.evaluate sends its source alone
-function readTextAndMotion({ set, fitted }: { set: string; fitted: Record<string, number> }): {
+function readTextAndMotion({
+  set,
+  fitted,
+  moves,
+}: {
+  set: string;
+  fitted: Record<string, number>;
+  moves: readonly string[];
+}): {
   motion: string[];
   spacing: string[];
   texts: number;
@@ -38,16 +50,16 @@ function readTextAndMotion({ set, fitted }: { set: string; fitted: Record<string
   const spacing: string[] = [];
   let texts = 0;
   for (const e of document.body.querySelectorAll("*")) {
+    for (const pseudo of [null, "::before", "::after", "::placeholder"]) {
+      const { transitionDuration, transitionProperty } = getComputedStyle(e, pseudo);
+      const durations = transitionDuration.split(", ");
+      transitionProperty.split(", ").forEach((prop, i) => {
+        if (Number.parseFloat(durations[i % durations.length] ?? "0") > 0 && !moves.includes(prop)) {
+          motion.push(`${label(e)}${pseudo ?? ""}: ${prop}`);
+        }
+      });
+    }
     const cs = getComputedStyle(e);
-    const durations = cs.transitionDuration.split(", ");
-    cs.transitionProperty.split(", ").forEach((prop, i) => {
-      if (
-        Number.parseFloat(durations[i % durations.length] ?? "0") > 0 &&
-        /(^|-)color$|^background$|^all$|^fill$|^stroke$/.test(prop)
-      ) {
-        motion.push(`${label(e)}: ${prop}`);
-      }
-    });
     if (
       !e.matches("input:not([type=checkbox], [type=radio]), textarea, select") &&
       ![...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "")
@@ -99,10 +111,15 @@ async function readExample(browser: Browser, example: Example, planted = ""): Pr
   let texts = 0;
   for (const width of widths) {
     await page.setViewportSize({ width, height: defaultHeight });
-    const found = await page.evaluate(readTextAndMotion, { set: example.set, fitted });
+    const found = await page.evaluate(readTextAndMotion, { set: example.set, fitted, moves: moving });
     texts += found.texts;
     const at = `at ${String(width)}px`;
-    off.push(...found.motion.map((line) => `${at}: a color moves (rule 10): ${line}`));
+    off.push(
+      ...found.motion.map(
+        (line) =>
+          `${at}: what rule 10 keeps still moves, a color or what may hold one (what moves by design is in rules.spec.ts's \`moving\`): ${line}`,
+      ),
+    );
     const what =
       example.set === "console" ? "the font tracks itself" : "each size its fitted letter-spacing (tokens.css)";
     off.push(...found.spacing.map((line) => `${at}: ${what}: ${line}`));
@@ -144,6 +161,30 @@ test("the rules read a button's text and its stop", async ({ browser, browserNam
     const read = await readExample(browser, button);
     expect(read.texts).toBeGreaterThan(0);
     expect(read.stops).toBeGreaterThan(0);
+  }
+});
+
+test("a color that moves by itself, in a shorthand or on a pseudo-element is found", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  const button = examples.find((example) => example.part === "pill-button" && example.id === "default");
+  if (button === undefined) {
+    throw new Error("no example pill-button/default: name another with a button");
+  }
+  for (const { selector, moves, found } of [
+    { selector: ".cui-pill-button", moves: "color", found: "a.cui-pill-button: color" },
+    { selector: ".cui-pill-button", moves: "border", found: "a.cui-pill-button: border" },
+    { selector: ".cui-pill-button", moves: "box-shadow", found: "a.cui-pill-button: box-shadow" },
+    {
+      selector: ".cui-pill-button::after",
+      moves: "background-color",
+      found: "a.cui-pill-button::after: background-color",
+    },
+  ]) {
+    const { off } = await readExample(browser, button, `${selector}{transition:${moves} .2s}`);
+    expect(off.join("\n"), `${selector} moving its ${moves}`).toContain(`: ${found}`);
   }
 });
 
@@ -202,7 +243,7 @@ test("a ring taken away at a phone's width alone, of a disclosure closed or open
 });
 
 for (const example of examples) {
-  test(`${example.part}/${example.id}: no color moves, its text tracks as fitted and its stops draw the one ring`, async ({
+  test(`${example.part}/${example.id}: as the page comes no transition moves but the kit's own, its text tracks as fitted and its stops draw the one ring`, async ({
     browser,
     browserName,
   }) => {
