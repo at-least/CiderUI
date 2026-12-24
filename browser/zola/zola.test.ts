@@ -248,7 +248,7 @@ test("a component's throw names the word's key and the item's index", async () =
     ],
     [
       templateCase(`{{ <cui_globalnav wordmark="Cider" home="" links={${nav}} ${words} /> }}`),
-      "the global nav needs the site's base URL (base_url in config.toml)",
+      "cui_globalnav needs home",
     ],
     [templateCase(`{{ <cui_footer copyright="" /> }}`), "the footer needs label in [extra] copyright"],
     [appendWords(`date = ""`), "a page's date needs [extra.words] date"],

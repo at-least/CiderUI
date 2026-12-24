@@ -1,5 +1,7 @@
-{#- A throw names the setting a site's author wrote, never the component's
-    argument: the theme's own templates pass those. -#}
+{#- A throw names the setting a site's author wrote, and not the component's
+    argument that the theme's own templates pass it by. cui_globalnav's home and
+    a row's arguments are named themselves: no setting gives them, or a site
+    writes them in a call of its own. -#}
 
 {#- Every value a component is given is written by this one: a component
     escapes its values itself, whatever calls it, and leaves one marked safe as
@@ -48,7 +50,7 @@
 
 {#- cui_globalnav: the Swift kit's GlobalNav without its POST links. -#}
 {% component cui_globalnav(wordmark, home, links, aria_label, skip_label, open_aria_label, close_aria_label) -%}
-{{- <cui_needs text={home} message="the global nav needs the site's base URL (base_url in config.toml)" /> -}}
+{{- <cui_needs text={home} message="cui_globalnav needs home" /> -}}
 {{- <cui_needs text={wordmark} message="the global nav needs the site's title (title in config.toml)" /> -}}
 {%- if not links %}{{ throw(message="ciderui-zola: the global nav needs a link in [extra] nav") }}{% endif -%}
 {{- <cui_needs text={aria_label} message="the global nav needs [extra.words] nav" /> -}}
