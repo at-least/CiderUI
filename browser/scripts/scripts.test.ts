@@ -38,21 +38,27 @@ import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
 import { type Watched, watch } from "../harness/watched.ts";
 
+const fieldOf = (from: unknown, key: string): unknown =>
+  typeof from === "object" && from !== null ? Reflect.get(from, key) : undefined;
+
+const listOf = (from: unknown, key: string): unknown[] => {
+  const value = fieldOf(from, key);
+  return Array.isArray(value) ? value : [];
+};
+
+const pathsOf = (from: unknown, key: string): string[] => listOf(from, key).filter((path) => typeof path === "string");
+
 // each check of one-gate.json's parts, with what it leaves unchanged
-function checksOf(gate: unknown): { readonly name: unknown; readonly unchanged: readonly string[] }[] {
-  const held = (from: unknown, key: string): unknown =>
-    typeof from === "object" && from !== null ? Reflect.get(from, key) : undefined;
-  const list = (from: unknown, key: string): unknown[] => {
-    const value = held(from, key);
-    return Array.isArray(value) ? value : [];
-  };
-  return list(gate, "parts")
-    .flatMap((part) => list(part, "checks"))
-    .map((check) => ({
-      name: held(check, "check"),
-      unchanged: list(check, "leaves-unchanged").filter((path) => typeof path === "string"),
-    }));
-}
+const checksOf = (gate: unknown): { readonly name: unknown; readonly unchanged: readonly string[] }[] =>
+  listOf(gate, "parts")
+    .flatMap((part) => listOf(part, "checks"))
+    .map((check) => ({ name: fieldOf(check, "check"), unchanged: pathsOf(check, "leaves-unchanged") }));
+
+const stepReads = (gate: unknown, name: string): string[] =>
+  listOf(gate, "parts")
+    .flatMap((part) => listOf(part, "steps"))
+    .filter((step) => fieldOf(step, "step") === name)
+    .flatMap((step) => pathsOf(step, "reads"));
 
 // before any test reads the checkout
 const indexAtStart = git(["write-tree"], "test");
@@ -945,6 +951,31 @@ test("a script given a word it does not know refuses it, saying how it is called
     });
     assert.deepEqual([ran.status, ran.stderr], [1, `${said}\n`], script);
   }
+});
+
+// the scripts that one starts with, its own and those that what it imports imports
+function scriptsOf(script: string, found = new Set<string>()): Set<string> {
+  if (!found.has(script)) {
+    found.add(script);
+    for (const [, from = ""] of readFileSync(join(root, script), "utf8").matchAll(
+      /^(?:import|\}) .*from "(\..*)";$/gm,
+    )) {
+      scriptsOf(join(dirname(script), from), found);
+    }
+  }
+  return found;
+}
+
+test("the gate's browsers step reads every script that npm run pw is made of", () => {
+  const gate: unknown = JSON.parse(readFileSync(join(root, "one-gate.json"), "utf8"));
+  const reads = stepReads(gate, "browsers");
+  const opened = [...scriptsOf("scripts/pw.ts")];
+  assert.ok(opened.includes("scripts/words.ts"), `scripts/pw.ts is made of no scripts/words.ts: ${opened.join(" ")}`);
+  assert.deepEqual(
+    opened.filter((path) => !reads.some((place) => path === place || path.startsWith(`${place}/`))),
+    [],
+    'a change of one would not run the browsers: add each to "reads" of the step browsers in one-gate.json',
+  );
 });
 
 test("the gate's dist check holds every file of git's that npm run dist writes", () => {

@@ -300,6 +300,7 @@
             "Sources/CiderLintRules/SlotUtilities.generated.swift",
             "scripts/generate.ts",
             "scripts/pictures.ts",
+            "scripts/programs.ts",
             "scripts/pw.ts",
             "scripts/records.ts",
             "scripts/safari.ts",
