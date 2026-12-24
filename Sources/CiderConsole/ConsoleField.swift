@@ -27,20 +27,16 @@ public struct ConsoleField: FlowPart {
       ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)
     }
     let classes = [Kit.fieldInput] + `class`
-    var refused: [KitRefusal] = []
-    if case .input(let type, _, _, _, _, let autocomplete, _) = control.kind {
-      site.refuse(
-        autocomplete, on: type, named: "ConsoleField autocomplete",
-        spelling:
-          "what that calls type .text is .input() with type: left out, which a code of digits takes too, another type is .input(type:)'s, no control takes inputmode:, .textarea() takes no autocomplete:, and .field(.addressLine1) is the first line of a street address",
-        into: &refused)
-    }
     let written: any Flow =
       switch control.kind {
       case .input(
         let type, let min, let max, let value, let placeholder, let autocomplete, let pattern):
         Input(
-          autocomplete: autocomplete, disabled: disabled, max: max.map(String.init),
+          autocomplete: autocomplete?.named(
+            "ConsoleField autocomplete", at: site, forInputOf: type,
+            spelling:
+              "type .text is .input() with type: left out here, which a code of digits takes too, another type is .input(type:)'s, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:"
+          ), disabled: disabled, max: max.map(String.init),
           min: min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
           required: required, type: type, value: value, id: id, class: classes,
           autofocus: autofocus, aria: aria, hx: hx, fileID: fileID, line: line)
@@ -70,7 +66,7 @@ public struct ConsoleField: FlowPart {
           id: error.id, class: [Kit.fieldError], children: [error.words], fileID: fileID,
           line: line))
     }
-    content = [refused, Div(class: [Kit.field], children: inside, fileID: fileID, line: line)]
+    content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line)]
   }
 
   public struct Control: Sendable {

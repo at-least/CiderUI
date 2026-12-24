@@ -25,20 +25,6 @@ package struct CallSite: Sendable {
     return nil
   }
 
-  /// Decision 114: TypedHTML refuses an `Autocomplete` under the name of its `Input`, which the page did not write, and what
-  /// that says to write is an `Input`'s. The part's input keeps it, written as given (decision 131), and its refusal; this
-  /// one, beside it, names the part's parameter and says how the part spells the fix. An input of that type alone is asked,
-  /// as the part's own may be refused for more.
-  package func refuse(
-    _ autocomplete: Autocomplete?, on type: InputType?, named parameter: StaticString,
-    spelling: StaticString, into refused: inout [KitRefusal]
-  ) {
-    guard !Input(autocomplete: autocomplete, type: type).render().refusals.isEmpty else { return }
-    refuse(
-      "\(parameter) is refused, as the refusal of its Input's at this line says why: \(spelling)",
-      into: &refused)
-  }
-
   /// Decision 96: a name the part writes is refused even where it does not write it this time, as its stylesheet would
   /// draw it; the refusal names its setter (decision 115). Nil where refused, so the part's own attribute stands alone.
   package func scriptData(
@@ -86,6 +72,19 @@ extension LanguageTag {
 extension URLValue {
   package func named(_ parameter: StaticString, at site: CallSite) -> URLValue {
     named(parameter.description, fileID: site.fileID, line: site.line)
+  }
+}
+
+extension Autocomplete {
+  /// Decision 114: where HTML does not have the field for the control's type, what TypedHTML's refusal says to write is an
+  /// `Input`'s, so the name that begins it says how the part spells that. The refusal stays TypedHTML's, one for each
+  /// mistake, as the part's `Input` is given the value, which it writes (decision 131), and an `Input` refuses it itself.
+  package func named(
+    _ parameter: StaticString, at site: CallSite, forInputOf type: InputType?,
+    spelling: StaticString
+  ) -> Autocomplete {
+    let name = isAppropriate(forInputOf: type) ? "\(parameter)" : "\(parameter) (\(spelling))"
+    return named(name, fileID: site.fileID, line: site.line)
   }
 }
 

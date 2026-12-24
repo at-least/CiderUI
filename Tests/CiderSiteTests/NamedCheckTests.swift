@@ -8,7 +8,7 @@ import Testing
 /// Decision 94: each value a page gives a part is named for the element that takes it.
 private let checkedTypes: Set<String> = [
   "Words", "Words?", "ID", "ID?", "FormName", "FormName?", "LanguageTag", "[Class]", "URLValue",
-  "URLValue?",
+  "URLValue?", "Autocomplete?",
 ]
 
 /// The labels whose URL is compared with the others and given to no element, so none refuses it.
@@ -171,6 +171,8 @@ private func namedForms(of value: String, type: String, as name: String) -> [Str
   case "[Class]":
     return ["\(value).map { $0.\(call) }"]
   case "ID": return ["\(value).\(call)", "FormName(\(value)).\(call)"]
+  case "Autocomplete?":
+    return ["\(value)?.named(\"\(name)\", at: site, forInputOf: type, spelling: \"…\")"]
   case _ where type.hasSuffix("?"): return ["\(value)?.\(call)", "\(value).map { $0.\(call) }"]
   default: return ["\(value).\(call)"]
   }
