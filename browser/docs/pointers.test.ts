@@ -71,6 +71,28 @@ function stalePaths(file: string, text: string, names: ReadonlySet<string>, exis
   return stale;
 }
 
+interface Clause {
+  readonly text: string;
+  readonly withdrawn: boolean;
+}
+
+// what stands between two of a sentence's marks or parentheses, withdrawn where it says so itself: a decision in force is
+// one line, however long, and one of its clauses may say what another decision was. A decision that opens **Withdrawn is
+// withdrawn whole, up to a blank line, a heading or the next
+function clausesOf(text: string): Clause[] {
+  let withdrawnItem = false;
+  return text.split("\n").flatMap((line) => {
+    if (line.trim() === "" || line.startsWith("#")) {
+      withdrawnItem = false;
+    } else if (/^\d+\. /.test(line)) {
+      withdrawnItem = /^\d+\. \*\*Withdrawn/.test(line);
+    }
+    return line
+      .split(/[();:]|\.(?=\s|$)/)
+      .map((clause) => ({ text: clause, withdrawn: withdrawnItem || /withdrawn/i.test(clause) }));
+  });
+}
+
 interface DesignCounts {
   readonly decisions: ReadonlySet<number>;
   readonly rules: number;
@@ -79,9 +101,8 @@ interface DesignCounts {
 
 function staleCites(text: string, counts: DesignCounts): string[] {
   const stale: string[] = [];
-  for (const line of text.split("\n")) {
-    const saysWithdrawn = line.toLowerCase().includes("withdrawn");
-    for (const [whole, typedHTML, kind = "", numbers = ""] of line.matchAll(designCite)) {
+  for (const clause of clausesOf(text)) {
+    for (const [whole, typedHTML, kind = "", numbers = ""] of clause.text.matchAll(designCite)) {
       // TypedHTML's DESIGN.md, not this one, cited in one form so that none is read as this one's
       if (typedHTML === "TypedHTML's ") {
         stale.push(`${whole} (write "TypedHTML decision")`);
@@ -93,7 +114,7 @@ function staleCites(text: string, counts: DesignCounts): string[] {
       for (const [digits] of numbers.matchAll(/\d+/g)) {
         const n = Number(digits);
         const held = isDecision ? counts.decisions.has(n) : n >= 1 && n <= counts.rules;
-        if (!held || (isDecision && counts.withdrawn.includes(n) && !saysWithdrawn)) {
+        if (!held || (isDecision && counts.withdrawn.includes(n) && !clause.withdrawn)) {
           stale.push(whole);
         }
       }
@@ -104,11 +125,11 @@ function staleCites(text: string, counts: DesignCounts): string[] {
 
 function staleClasses(text: string, classes: ReadonlySet<string>): string[] {
   const stale: string[] = [];
-  for (const line of text.split("\n")) {
-    if (line.toLowerCase().includes("withdrawn")) {
+  for (const clause of clausesOf(text)) {
+    if (clause.withdrawn) {
       continue;
     }
-    for (const [, name = "", star = ""] of line.matchAll(namedClass)) {
+    for (const [, name = "", star = ""] of clause.text.matchAll(namedClass)) {
       const held = star === "" ? classes.has(name) : [...classes].some((each) => each.startsWith(name));
       if (!held) {
         stale.push(name + star);
@@ -146,7 +167,7 @@ test("a stale path is found once, a glob's star within one directory, and what i
   );
 });
 
-test("a cite of a decision or rule DESIGN.md does not hold, or of one withdrawn on a line not saying so, is found", () => {
+test("a cite of a decision or rule DESIGN.md does not hold, or of one withdrawn in a clause not saying so, is found", () => {
   assert.deepEqual(
     staleCites(
       "decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nrule 0\nsee decision 7\ndecisions 7 and 8 withdrawn\nTypedHTML decision 40\ndecision 100\nTypedHTML's decision 3\n",
@@ -156,7 +177,25 @@ test("a cite of a decision or rule DESIGN.md does not hold, or of one withdrawn 
   );
 });
 
-test("a class the kit does not hold is found, a name ending * any class it starts, a line saying withdrawn passed", () => {
+test("a decision in force that says another is withdrawn is read, but for the clause that says it, and one withdrawn is not", () => {
+  const design = [
+    "6. **In force** (decision 7 withdrawn, and half of decision 7): `cui-gone`, as decision 7 says. The `cui-old` withdrawn; `cui-tile`.",
+    "   Its second line names `cui-docs`.",
+    "7. **Withdrawn by decision 6**: `cui-gone`; as decision 7 said.",
+    "   Its second line names `cui-gone`, of decision 7.",
+    "",
+    "Prose after it names `cui-late`.",
+  ].join("\n");
+  assert.deepEqual(staleClasses(design, new Set(["cui-pill-button"])), [
+    "cui-gone",
+    "cui-tile",
+    "cui-docs",
+    "cui-late",
+  ]);
+  assert.deepEqual(staleCites(design, { decisions: new Set([6, 7]), rules: 1, withdrawn: [7] }), ["decision 7"]);
+});
+
+test("a class the kit does not hold is found, a name ending * any class it starts, a clause saying withdrawn passed", () => {
   assert.deepEqual(
     staleClasses(
       "`cui-pill-button` `cui-pill-button-*` `--cui-gone` `cui-tile` `cui-docs-*`\n`cui-gone` withdrawn\n",
