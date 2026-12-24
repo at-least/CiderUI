@@ -29,6 +29,7 @@ import {
   idsOf,
   type Kept,
   loginEnd,
+  maskAddresses,
   notCome,
   origin,
   pageCall,
@@ -300,7 +301,7 @@ if (import.meta.main) {
   try {
     process.exit((await main(process.argv.slice(2))) ? 0 : 1);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(maskAddresses(error instanceof Error ? error.message : String(error)));
     process.exit(1);
   }
 }

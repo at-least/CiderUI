@@ -66,6 +66,11 @@ export function maskPathIDs(path: string): string {
     .replace(/\d{6,}/g, "<app>");
 }
 
+// a program's words with each address in them masked: a load that fails is told by the browser with the whole address
+export function maskAddresses(text: string): string {
+  return text.replace(/https?:\/\/\S+/g, maskPathIDs);
+}
+
 export const origin = "https://appstoreconnect.apple.com";
 
 // the spec's page, its path filled, as answer.ts asks after it: signed out, a page is sent to the sign-in's

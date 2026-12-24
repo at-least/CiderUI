@@ -18,6 +18,7 @@ import {
   idsOf,
   lacked,
   loginEnd,
+  maskAddresses,
   maskPathIDs,
   notCome,
   pageCall,
@@ -244,6 +245,10 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
   }
   assert.equal(maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/1234567/x"), "/teams/<team>/apps/<app>/x");
   assert.equal(maskPathIDs("/teams/ABCDEFAB-2222-3333-4444-55555555555F/x"), "/teams/<team>/x");
+  assert.equal(
+    maskAddresses("Timeout 120000ms exceeded: navigating to https://appstoreconnect.apple.com/apps/1234567/x, waiting"),
+    "Timeout 120000ms exceeded: navigating to https://appstoreconnect.apple.com/apps/<app>/x, waiting",
+  );
   assert.equal(fillPath("/teams/<team>/apps/<app>", { app: "1", team: "t" }, "ids.json"), "/teams/t/apps/1");
   assert.throws(() => fillPath("/apps/<app>", {}, "ids.json"), {
     message: `ids.json has no asc.app for /apps/<app>: ${idsForm}`,
