@@ -14,7 +14,7 @@ import { type Driver, WindowRefused } from "../harness/driver.ts";
 import { kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
 import { type Case, look, type PlannedLook } from "../harness/plan.ts";
-import { scratchDirectory } from "../harness/scratch.ts";
+import { isRunning, scratchDirectory } from "../harness/scratch.ts";
 import {
   type Browser,
   type CaseReading,
@@ -104,15 +104,6 @@ interface StandIn {
   open: (session: Session, timeout: number) => () => Promise<Browser>;
   // openWebDriver on the program, whatever runs
   start: (session: Session, timeout: number) => Promise<Browser>;
-}
-
-function runs(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 // the request undici's "undici:request:create" names
@@ -274,10 +265,14 @@ createServer((from) => {
     );
   };
   const open = (session: Session, timeout: number) => async (): Promise<Browser> => {
-    assert.deepEqual(pids.filter(runs), [], "a session is opened while the safaridriver of the one before still runs");
+    assert.deepEqual(
+      pids.filter(isRunning),
+      [],
+      "a session is opened while the safaridriver of the one before still runs",
+    );
     const browser = await start(session, timeout);
     const pid = browser.capabilities["wdio:driverPID"];
-    assert.ok(pid !== undefined && runs(pid), `webdriver names no safaridriver that runs: ${String(pid)}`);
+    assert.ok(pid !== undefined && isRunning(pid), `webdriver names no safaridriver that runs: ${String(pid)}`);
     pids.push(pid);
     return browser;
   };
@@ -540,7 +535,7 @@ test("the next case's session is opened once the last one's safaridriver has end
     },
   }));
   assert.deepEqual(await failuresOf(driver.open({ target: "ios" }, ample), "ios", cases), []);
-  assert.deepEqual([driver.pids.length, driver.pids.filter(runs)], [3, []]);
+  assert.deepEqual([driver.pids.length, driver.pids.filter(isRunning)], [3, []]);
 });
 
 test("webdriver starts no second safaridriver while one runs, which is why each is waited for", async (t) => {

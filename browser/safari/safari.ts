@@ -25,6 +25,7 @@ import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
 import { openCase, ready, runCase } from "../harness/run.ts";
+import { isRunning } from "../harness/scratch.ts";
 import { type Selection, type Target as SelectTarget, select } from "../harness/select.ts";
 
 export type Target = Extract<SelectTarget, "mac" | "ios">;
@@ -394,7 +395,7 @@ export async function endSession(browser: Browser): Promise<void> {
   await browser.deleteSession().catch((error: unknown) => {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
-  if (driver !== undefined && !(await endedInTime(() => runs(driver)))) {
+  if (driver !== undefined && !(await endedInTime(() => isRunning(driver)))) {
     console.error(
       `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
     );
@@ -415,15 +416,6 @@ async function endedInTime(running: () => boolean): Promise<boolean> {
 
 // ms given to a killed safaridriver, whose end is the system's to make
 const driverEndBound = 10_000;
-
-function runs(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

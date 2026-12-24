@@ -14,7 +14,7 @@ export function scratchDirectory(of: Ending, prefix: string): string {
   return dir;
 }
 
-function isRunning(pid: number): boolean {
+export function isRunning(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
