@@ -219,6 +219,43 @@ func aTablesSwapOfNoIDOrAnEmptyOneWritesNoBodyAndTellsWhatTheBodyIsRefusedForOnc
   #expect(got.html == "")
 }
 
+private struct Reply: FlowPart {
+  let content: [any Flow]
+}
+
+/// Decision 124: the second table's rows would take the first's place, and the second table keep its old ones.
+@Test func twoTablesSwapsOfOneIDInOneReplyAreRefusedAtTheSecondsBody() {
+  let line = #line + 2
+  let first = owner(of: ConsoleTableBody(id: "jobs"))
+  let second = owner(of: ConsoleTableBody(id: "jobs"))
+  let refusals = written(Reply(content: [first.bodySwap, second.bodySwap])).checked
+  #expect(refusals.count == 1, "\(refusals)")
+  #expect(
+    refusals.first?.isAt(#fileID, line, rule: "is swapped again in one reply", value: "jobs")
+      == true, "\(refusals)")
+  let ofAnIDEach = owner(of: ConsoleTableBody(id: "runs"))
+  #expect(written(Reply(content: [first.bodySwap, ofAnIDEach.bodySwap])).checked == [])
+}
+
+/// Decision 124: an id that a table's swap has and another element of the reply too, by what that element does.
+@Test(
+  arguments: [
+    (Hx(swapOOB: .replace), "is swapped again in one reply"),
+    (Hx(swapOOB: .byID(.beforeend)), "is swapped again in one reply"),
+    (Hx(swapOOB: .byID(.delete)), "deleted the element"),
+    (nil, nil),
+  ] as [(Hx?, String?)])
+func anIDOfATablesSwapElsewhereInTheReplyIsRefusedWhereASwapGoesByItToo(hx: Hx?, rule: String?) {
+  let table = owner(of: ConsoleTableBody(id: "jobs"))
+  let line = #line + 1
+  let refusals = written(
+    Reply(content: [table.bodySwap, Div(id: "jobs", hx: hx, children: ["None."])])
+  ).checked
+  #expect(refusals.count == (rule == nil ? 0 : 1), "\(refusals)")
+  #expect(rule.map { refusals.first?.description.contains($0) == true } ?? true, "\(refusals)")
+}
+
+  #expect(refusals.allSatisfy { Int($0.line) == line }, "at the bodySwap: \(refusals)")
 @Test(arguments: blankWords)
 func aDialogOfABlankTitleIsRefusedNamingTheScriptsSpelling(title: Words) {
   let line = #line + 1
