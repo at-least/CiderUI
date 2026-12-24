@@ -24,7 +24,7 @@ public struct ConsoleDialog: FlowPart {
     content = Self.content(
       id: id, title: title == "" ? nil : title.named("ConsoleDialog title", at: site),
       refused: refused, children: children, action: action, otherActions: otherActions,
-      class: `class`, hx: hx, site: site)
+      class: `class`, hx: hx, dataset: [], site: site)
   }
 
   /// The heading's id is the dialog's extended by it (`aria-labelledby`).
@@ -32,7 +32,7 @@ public struct ConsoleDialog: FlowPart {
 
   static func content(
     id: ID, title: Words?, refused: [KitRefusal], children: [any Flow], action: ConsoleButton,
-    otherActions: [ConsoleButton], class: [Class], hx: Hx?, site: CallSite
+    otherActions: [ConsoleButton], class: [Class], hx: Hx?, dataset: [DataAttribute], site: CallSite
   ) -> [any Flow] {
     let (fileID, line) = (site.fileID, site.line)
     var refused = refused
@@ -56,7 +56,7 @@ public struct ConsoleDialog: FlowPart {
         id: id, class: [Kit.dialog] + `class`,
         aria: ARIA(
           describedby: children.isEmpty ? [] : [bodyID], labelledby: [titleID], fileID: fileID,
-          line: line), hx: hx, children: inside, fileID: fileID, line: line),
+          line: line), hx: hx, dataset: dataset, children: inside, fileID: fileID, line: line),
       refused,
     ]
   }

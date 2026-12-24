@@ -18,14 +18,18 @@ import TypedHTML
 /// Decision 135: the script finds what the dialog writes by the names the dialog writes them with.
 @Test func theConfirmScriptReadsEachNameTheDialogAndTheConfirmWrite() {
   let html = ConsoleConfirmDialog(cancel: "Cancel").markup.map { $0.render().html }.joined()
-  let names = [
-    Kit.confirm, Kit.confirm + ConsoleDialog.titleSuffix, Kit.confirmDetail, Kit.confirmAction,
-  ]
-  for name in names {
-    #expect(html.contains(#"id="\#(name)""#), "the dialog writes no \(name)")
-    #expect(ConsoleConfirmDialog.script.contains(#""\#(name)""#), "the script reads no \(name)")
+  let script = ConsoleConfirmDialog.script
+  // each selector's element, once in the dialog's markup, so the script finds it and no other
+  for (selector, written) in [
+    ("dialog[data-\(ConsoleConfirmDialog.mark)]", #" data-\#(ConsoleConfirmDialog.mark)="true""#),
+    (ConsoleConfirmDialog.titleSelector, #" class="\#(Kit.dialogTitle.name)""#),
+    (ConsoleConfirmDialog.detailSelector, "<p "),
+    (ConsoleConfirmDialog.actionSelector, #" value="\#(ConsoleConfirmDialog.confirmed)""#),
+  ] {
+    #expect(script.contains(#".querySelector("\#(selector)")"#), "the script reads no \(selector)")
+    #expect(html.components(separatedBy: written).count == 2, "the dialog writes\(written) once")
   }
-  #expect(html.contains(#"value="\#(ConsoleConfirmDialog.confirmed)""#))
+  #expect(!script.contains("getElementById"), "an id is the page's too, made at run time")
   let asking = ConsoleButton(
     label: "Delete", action: .button(), hx: Hx(request: .post("/d")),
     confirm: ConsoleConfirm(
@@ -33,6 +37,6 @@ import TypedHTML
   ).render().html
   for name in [ConsoleConfirm.action, ConsoleConfirm.detail, ConsoleConfirm.color] {
     #expect(asking.contains("data-\(name)="), "the button writes no data-\(name)")
-    #expect(ConsoleConfirmDialog.script.contains(#""data-\#(name)""#))
+    #expect(script.contains(#""data-\#(name)""#))
   }
 }
