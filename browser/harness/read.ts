@@ -137,18 +137,22 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
 // a type, not an interface: an interface is no Json (driver.ts), having no index signature
 interface ComputeArgs {
   readonly selector: string;
-  readonly pairs: readonly (readonly [prop: string, value: string])[];
+  readonly tokens: readonly { readonly prop: string; readonly value: string; readonly source: string }[];
 }
 
 // a custom element, which no part's `> div` rule selects, beside the target, so an em is the target's parent's
-export function computeTokens({ selector, pairs }: ComputeArgs): string[] {
+export function computeTokens({ selector, tokens }: ComputeArgs): string[] {
   const parent = document.querySelector(selector)?.parentElement ?? null;
   if (parent === null) {
     throw new Error(`no element with a parent for ${selector}`);
   }
   // a block for each token: Safari 27.2 read a block restyled in place at its first style (15px read 16px), WebKit on
   // Linux does not, so npm run safari is its test (console-table's "table phone")
-  return pairs.map(([prop, value]) => {
+  return tokens.map(({ prop, value, source }) => {
+    // a style drops, unsaid, a value its property does not take, and reads as the property's initial one
+    if (!CSS.supports(prop, value)) {
+      throw new Error(`${selector}: ${prop} takes no ${value} (${source}): name a token of the property's kind`);
+    }
     const probe = document.createElement("cui-tb-probe");
     probe.style.cssText = "display: block";
     probe.style.setProperty(prop, value);

@@ -62,12 +62,14 @@ export async function judge(driver: Driver, look: Look): Promise<Verdict> {
     props: [...look.wants.keys()],
   });
   const tokens = [...look.wants].flatMap(([prop, want]) =>
-    want.computed === undefined ? [] : [{ prop, want, pair: [want.computed, want.value] as const }],
+    want.computed === undefined
+      ? []
+      : [{ prop, want, token: { prop: want.computed, value: want.value, source: want.source } }],
   );
   const computed =
     tokens.length === 0
       ? []
-      : await driver.evaluate(computeTokens, { selector: look.target, pairs: tokens.map((token) => token.pair) });
+      : await driver.evaluate(computeTokens, { selector: look.target, tokens: tokens.map(({ token }) => token) });
   const wants = new Map(look.wants);
   tokens.forEach(({ prop, want }, i) => {
     wants.set(prop, { value: computed[i] ?? "", source: want.source });

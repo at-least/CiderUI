@@ -74,7 +74,7 @@ class LoggedDriver implements Driver {
     this.standIn(bareCorner, () => [0, 0]);
     this.standIn(hoveredParts, () => []);
     this.standIn(readValues, ({ props }) => Object.fromEntries(props.map((prop) => [prop, "table"])));
-    this.standIn(computeTokens, ({ pairs }) => pairs.map(([prop]) => `${prop} computed`));
+    this.standIn(computeTokens, ({ tokens }) => tokens.map(({ prop }) => `${prop} computed`));
   }
 
   standIn<A, R>(fn: PageFunction<A, R>, by: PageFunction<A, R>): void {
@@ -251,7 +251,7 @@ test("a token's want is the value the page computes for it beside the target, it
   assert.deepEqual(await judge(driver, checked), { pass: true, message: "x: every property is its want" });
   assert.deepEqual(driver.log, [
     'readValues {"selector":".cui-pill-button","pseudo":"::before","props":["color","padding-top"]}',
-    'computeTokens {"selector":".cui-pill-button","pairs":[["padding-top","1rem"]]}',
+    'computeTokens {"selector":".cui-pill-button","tokens":[{"prop":"padding-top","value":"1rem","source":"tokens.ts --tb-space: 1rem"}]}',
   ]);
   driver.standIn(computeTokens, () => ["15px"]);
   const failed = await judge(driver, checked);

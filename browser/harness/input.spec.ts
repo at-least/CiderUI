@@ -62,11 +62,25 @@ test("a token is computed beside the target, an em its parent's", async ({ brows
   });
   const [width, color] = await page.evaluate(computeTokens, {
     selector: '[href="#issues"]',
-    pairs: [["width", "2em"] as const, ["color", "oklch(0% 0 0 / 0.85)"] as const],
+    tokens: [
+      { prop: "width", value: "2em", source: "a length" },
+      { prop: "color", value: "oklch(0% 0 0 / 0.85)", source: "a color" },
+    ],
   });
   expect(width).toBe("80px");
   expect(color).toBe("oklch(0 0 0 / 0.85)");
   expect(await page.evaluate(() => document.querySelector("cui-tb-probe"))).toBeNull();
+  await page.context().close();
+});
+
+test("a token its property does not take is refused, naming the property, the value and the token's source", async ({
+  browser,
+}) => {
+  const page = await example(browser, "console", "console-tabs", "tabs");
+  const tokens = [{ prop: "padding-top", value: "oklch(0 0 0 / 0.1)", source: "tokens.ts --tb-color-border" }];
+  await expect(page.evaluate(computeTokens, { selector: '[href="#issues"]', tokens })).rejects.toThrow(
+    `[href="#issues"]: padding-top takes no oklch(0 0 0 / 0.1) (tokens.ts --tb-color-border): name a token of the property's kind`,
+  );
   await page.context().close();
 });
 
