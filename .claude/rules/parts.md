@@ -18,9 +18,7 @@ that writes it (`PillButton`: `pill-button`, `cui-pill-button`, `pill-button.loo
   (rule 7); what is inside sits behind `:where()` (rule 4); hover inside
   `@media (hover: hover)` (rule 5).
 - `examples/<id>.html` — the **one copy** of the markup, written by `swift run examples` from the
-  fixtures in `Sources/examples` (decision 78); never edited by hand.
-  `swift run examples` writes `dist/console-confirm.js` beside them, from
-  `ConsoleConfirmDialog.script` (decision 135).
+  fixtures in `Sources/examples` (decision 78; and the confirm dialog's script, decision 135); never edited by hand.
 - `<name>.look.ts` — `export const table = look(import.meta.dirname, [...])`: the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`, or a
   live TypeScript probe's, `reference/<probe>/records.ts`), an `asc` (App Store Connect's,
   `reference/asc/records/`), a `tb` (its toolkit's tokens, `reference/asc/records/tokens.ts`) or a `kit`

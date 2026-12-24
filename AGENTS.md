@@ -30,40 +30,25 @@ is written for agents.
   prints its failures and its tally from Playwright's JSON report (`browser/harness/report.ts`), and fails where no
   engine's test passed.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
-  HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
-  changes CSS or examples, on a tree whose `dist/`, `fonts/` and `components/` are committed (it
-  refuses one that is not, naming the paths) and whose HEAD holds the base's every commit (it refuses one that does not:
-  merge the base first); it fails unless the messages of the commits from the base to HEAD
-  name between them, in `Pictures-changed:` lines, exactly the pictures changed (it prints the line to write): each
-  commit names its own, and one that draws a picture as it was at the base names it too. A commit that changes a
-  stylesheet, an example or a font without such a line is refused once a later run of the gate reads it, and a pushed one
-  keeps its message, so `node scripts/pictures-lines.ts` is run after the commit; one pushed without it goes on in a new
-  branch from `origin/main`, onto which its commits are picked and given the line. A name that is a picture on
-  neither side is refused, as that of one the branch added and took away again is. A part a commit renames is
-  its `Pictures-renamed: <base part> -> <head part>` line's, and a later commit may rename it again. It names the
-  directory of each changed picture's before, after and diff: look at them.
-- `npm run generate` — every generated file, after changing a part: `dist/`, the Zola theme's sheet and CiderLint's
-  tables of slots and kit names (`npm run dist`, decision 104), as the Swift build refuses a class `dist/` does not have
-  (decision 99); then `swift run examples`, `dist/` again from the examples it wrote, and `swift run generate`; read
-  the diff of what it wrote.
+  HEAD, each from its commit, compared pixel for pixel (decision 102): run at integration before a push that
+  changes CSS or examples, once they are committed. It names the directory of each changed picture's before, after and
+  diff: look at them. A commit that changes a stylesheet, an example or a font names the pictures it changed in a
+  `Pictures-changed:` line of its message; both this and `node scripts/pictures-lines.ts`, which is run after such a
+  commit, say in their refusals what to write.
+- `npm run generate` — every generated file, after changing a part: `scripts/generate.ts` says its steps and why they
+  stand in that order. Read the diff of what it wrote.
 - `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on the mini's
   host, then on an iOS simulator's iPhone that `one-gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
   Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
   refusal or the error that ended it.
-- `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in Playwright's
-  image, by the command a run outside it is refused with: writes `reference/apple.com/records/<page>.ts`, the
-  probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
-  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and `one-gate test`'s tsc: run
-  the page again, or write the value `kit(reason)`.
-- `node reference/press/probe.ts` — the same pages' buttons under a real mouse, read live, run by hand in that image:
-  writes `reference/press/records.ts`.
-- `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
-  signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
-  the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
-- `node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables` — the tracking probe
-  (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
+- The probes, each run by hand and writing the records a check reads (decision 105); a probe's header has its commands,
+  what each writes and where it runs: `reference/apple.com/probe.ts` (apple.com's pages, read live),
+  `reference/press/probe.ts` and `reference/press/ios.ts` (their buttons under a mouse, and under a finger on an iPhone),
+  `reference/asc/probe.ts` (App Store Connect, in the owner's signed-in Chrome) and `reference/tracking/probe.ts` (the
+  letter-spacing of the kit's type, `reference/tracking/MEASURED.md`). A reader naming a probe that no record holds fails
+  that probe's unit test and `one-gate test`'s tsc: run the page again, or write the value `kit(reason)`.
 - The Swift kit (`Sources/`, `Plugins/` and `Tests/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`;
   `swift test --filter AcceptanceTests`, the tests through what a site calls, decision 121);
   `scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
@@ -72,15 +57,10 @@ is written for agents.
   it); `scripts/linux.sh`, on Linux, the products cross-compiled with
   the Static Linux SDK of the machine's Swift, whose sha256 it pins (decision 91); `scripts/oldest-swift.sh`, where
   Docker is, a site on the last commit built and run with the oldest Swift the kit takes, which GitHub runs at each push
-  to main (decision 91); `swift run generate` rewrites
-  `Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
-  `Sources/*/*Stylesheet.generated.swift` from `dist/`,
-  `Sources/CiderConsole/ConsoleConfirmScript.generated.swift` from `dist/console-confirm.js`,
-  `Sources/CiderFonts/Font.generated.swift` from `fonts/`, and each set's
-  `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
-  `components/*/*/examples/*.html` from `Sources/examples` (decision 78) and `dist/console-confirm.js`
-  from `ConsoleConfirmDialog.script` (decision 135), `swift run examples <directory>`
-  the same paths under the directory.
+  to main (decision 91); `swift run generate` and
+  `swift run examples [<directory>]` are the Swift steps of `npm run generate`, each run alone: `generatedFiles`
+  (`Sources/generate/Generate.swift`) and `Sources/examples/Examples.swift` say what they write, and none of it is edited
+  by hand.
 
 ## Working here
 
@@ -111,6 +91,10 @@ is written for agents.
   version): what the version is; what a site writes to take it; each call that changes, old and new; what is refused,
   drawn and written otherwise, by the input that changes and not the one that showed the fault; what a Zola site
   changes; then `Gate:` and `Untested:`.
+- The tag's message tells a rule that changes for one parameter for each parameter that follows the same rule. For a
+  site's test that compares bytes, it names each served path that has another hash (the two stylesheets and each script)
+  and each new class with what it sets, one of a shape that the site may style too among them. For which lints a target
+  takes, it names README.md's "Use it", whose one sentence has every kind of target, and does not say it again.
 - The kit takes one minor version of TypedHTML alone, so a site moves to both in one change, and the tag says so where
   the minor version changed.
 
