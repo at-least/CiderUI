@@ -28,7 +28,7 @@ let package = Package(
   ],
   dependencies: [
     // Decision 77: its next minor version may refuse what this one takes, so a site gets it with the kit made for it.
-    .package(url: "https://github.com/at-least/typed-html.git", .upToNextMinor(from: "0.19.0"))
+    .package(url: "https://github.com/at-least/typed-html.git", .upToNextMinor(from: "0.20.0"))
   ],
   targets: [
     .target(

@@ -125,11 +125,6 @@ test("each version README names is the one the repository takes", () => {
       from: "Package.swift",
       at: /swift-tools-version: ([\d.]+)/,
     },
-    {
-      inReadme: /typed-html\.git`, at ([\d.]+) or a later patch of it/,
-      from: "Package.swift",
-      at: /typed-html\.git", \.upToNextMinor\(from: "([\d.]+)"\)/,
-    },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"tailwindcss": "([\d.]+)"/ },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"@tailwindcss\/cli": "([\d.]+)"/ },
     { inReadme: /\(([\d.]+) or later\) in the same look/, from: "zola/theme.toml", at: /^min_version = "([\d.]+)"$/m },
@@ -144,4 +139,34 @@ test("each version README names is the one the repository takes", () => {
       `README.md's version at ${String(inReadme)} is not ${from}'s: write ${taken}`,
     );
   }
+});
+
+// A site writes the kit's version of that step and TypedHTML's beside it, so both are of one manifest: that of the
+// version's tag; before it is tagged, that of the commit that wrote the version here, as AGENTS.md's "Tagging a version"
+// has it; and before that is committed, the tree's.
+test("README's step 1 pairs the kit's version with the TypedHTML that this version of the kit takes", () => {
+  const step = read("README.md").match(
+    /, from ([\d.]+), and TypedHTML's, .*typed-html\.git`, at ([\d.]+) or a later patch of it/,
+  );
+  const [kit, paired] = [step?.[1], step?.[2]];
+  assert.ok(
+    kit !== undefined && paired !== undefined,
+    'README.md\'s step 1 of "From the old addresses" pairs no version of the kit with one of TypedHTML: mend the pattern of this test',
+  );
+  const isTagged = git(["tag", "--list", kit], "readme").trim() === kit;
+  const written = git(
+    ["log", "--reverse", "--format=%H", `-Scider-ui.git", from: "${kit}"`, "--", "README.md"],
+    "readme",
+  );
+  const commit = isTagged ? kit : written.trim().split("\n")[0];
+  const isCommitted = commit !== undefined && commit !== "";
+  const from = isCommitted ? `Package.swift at ${commit}` : "the tree's Package.swift";
+  const manifest = isCommitted ? git(["show", `${commit}:Package.swift`], "readme") : read("Package.swift");
+  const taken = manifest.match(/typed-html\.git", \.upToNextMinor\(from: "([\d.]+)"\)/)?.[1];
+  assert.ok(taken !== undefined, `${from} takes no TypedHTML .upToNextMinor: mend the pattern of this test`);
+  assert.equal(
+    paired,
+    taken,
+    `README.md's step 1 of "From the old addresses" pairs the kit's ${kit} with TypedHTML ${paired}, and ${from} takes ${taken}: write ${taken}`,
+  );
 });
