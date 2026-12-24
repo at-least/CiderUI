@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { environment } from "../browser/harness/environment.ts";
 import { readExamples, root } from "../browser/harness/parts.ts";
-import { removeLeftBehind } from "../browser/harness/scratch.ts";
+import { keepNewest, removeLeftBehind } from "../browser/harness/scratch.ts";
 import { widths } from "../browser/harness/want.ts";
 import {
   aheadOfHead,
@@ -64,6 +64,8 @@ function isKept(value: unknown): value is Kept {
 
 // outside the trees' cache, which each run empties
 const keptDir = join(root, "node_modules", ".cache", "ciderui-pictures-kept");
+// one of an older pair of trees is compared again
+const comparisonsKept = 20;
 
 function readDrawnByHash(): string {
   const files = [
@@ -196,6 +198,7 @@ async function main(base: string): Promise<number> {
     }
     mkdirSync(keptDir, { recursive: true });
     writeFileSync(keptPath, JSON.stringify(result));
+    keepNewest(keptDir, comparisonsKept);
   }
   const changed = new Set(result.changed);
   console.log(

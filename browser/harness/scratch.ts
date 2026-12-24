@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -32,5 +32,17 @@ export function removeLeftBehind(cache: string): void {
     if (pid === undefined || !isRunning(Number(pid))) {
       rmSync(join(cache, entry), { recursive: true, force: true });
     }
+  }
+}
+
+// removes the files of a folder but the newest, by when each was written
+export function keepNewest(folder: string, count: number): void {
+  const older = readdirSync(folder)
+    .map((name) => join(folder, name))
+    .map((path) => ({ path, written: statSync(path).mtimeMs }))
+    .toSorted((a, b) => b.written - a.written)
+    .slice(count);
+  for (const { path } of older) {
+    rmSync(path);
   }
 }

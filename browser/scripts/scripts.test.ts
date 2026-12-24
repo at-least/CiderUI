@@ -33,7 +33,7 @@ import { inheritedEnvironment } from "../harness/environment.ts";
 import { kitNamesPath } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
 import type { Report } from "../harness/report.ts";
-import { isRunning, removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
+import { isRunning, keepNewest, removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
 import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
 import { type Watched, watch } from "../harness/watched.ts";
@@ -909,6 +909,21 @@ test("what npm prints that is no JSON is shown with the command that printed it"
       }),
     /: packages: npm install --dry-run --prefer-offline --json --no-audit --no-fund printed what is no JSON: npm is not itself$/,
   );
+});
+
+test("of a folder's files the newest written stay", (context) => {
+  const folder = scratchDirectory(context, "ciderui-newest-");
+  for (const [name, second] of [
+    ["a", 3],
+    ["b", 1],
+    ["c", 2],
+    ["d", 4],
+  ] as const) {
+    writeFileSync(join(folder, name), "");
+    utimesSync(join(folder, name), second, second);
+  }
+  keepNewest(folder, 2);
+  assert.deepEqual(readdirSync(folder).toSorted(), ["a", "d"]);
 });
 
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
