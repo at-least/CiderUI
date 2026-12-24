@@ -86,7 +86,7 @@ export interface Row {
   readonly web0: number;
 }
 
-export interface Result {
+export interface Reading {
   readonly browser: string;
   readonly ua: string;
   readonly rows: readonly Row[];
@@ -107,7 +107,7 @@ function placeText({ size, weight }: Pick<Row, "size" | "weight">): string {
   return `${String(size)}px and ${String(weight)}`;
 }
 
-export function parseResult(json: unknown, record: RecordName): Result {
+export function parseReading(json: unknown, record: RecordName): Reading {
   const at = `reference/tracking/results/${record.name}.json`;
   if (!isObject(json) || !Array.isArray(json["rows"])) {
     throw new Error(`${at}: no object with rows: ${againText(record)}`);
@@ -169,7 +169,7 @@ export function recordText(browser: string, date: string, got: object): string {
   return JSON.stringify({ browser, date, ...got }, null, 1);
 }
 
-export interface Recorded extends Result {
+export interface Recorded extends Reading {
   readonly name: string;
   readonly date: string;
 }
@@ -187,7 +187,7 @@ const runningIt =
 
 // derive takes the first row at a place and an analysis' worst is of the rows there are: each is every size's only with
 // one row at each
-function refusePlaces(measured: Result, record: RecordName): void {
+function refusePlaces(measured: Reading, record: RecordName): void {
   const wanted = scale.flatMap(({ size }) => weights.map((weight) => placeText({ size, weight })));
   const found = measured.rows.map(placeText);
   const twice = wanted.filter((place) => found.indexOf(place) !== found.lastIndexOf(place));
@@ -225,12 +225,12 @@ export function load(dir: string, name: string): Recorded {
       `reference/tracking/results/${name}.json: its "date" is ${valueText(date)}, where a run writes one as 2026-12-22T16:12:50.703Z: ${againText(record)}`,
     );
   }
-  const measured = parseResult(json, record);
+  const measured = parseReading(json, record);
   refusePlaces(measured, record);
   return { ...measured, name, date };
 }
 
-export function find(result: Result, size: number, weight: number): Row {
+export function find(result: Reading, size: number, weight: number): Row {
   const row = result.rows.find((one) => one.size === size && one.weight === weight);
   if (row === undefined) {
     throw new Error(`tracking: ${result.browser} has no row at ${String(size)}px and ${String(weight)}`);
@@ -265,7 +265,7 @@ interface Analysis {
   readonly report: string;
 }
 
-export function analyze(label: string, measured: Result): Analysis {
+export function analyze(label: string, measured: Reading): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "size weight cut      apple-ls  Δ(sys−cut)em  Δ(sys−Text)  Δ(sys−Display)  ok\n";
   let pass = true;
@@ -302,7 +302,7 @@ function verifyDelta(label: string, row: Row, family: string): number {
   return emDelta(width - row.web, row.size);
 }
 
-export function worstVerifyDelta(label: string, measured: Result, family: string): number {
+export function worstVerifyDelta(label: string, measured: Reading, family: string): number {
   return Math.max(...measured.rows.map((row) => Math.abs(verifyDelta(label, row, family))));
 }
 
@@ -310,7 +310,7 @@ const verifyFix = `to mend it, run ${runningIt}: a record holds the widths of th
 where it fails after that too, no command mends it: derive fits one table to system-ui in Safari and Chrome, the mean of both at ${weights.join(" and ")}; node reference/tracking/probe.ts analyze <browser> verify, of ${verifyBrowsers.join(", ")} each, shows which of them is off, and whether system-ui is off with the stack
 `;
 
-export function analyzeVerify(label: string, measured: Result, stack: string, families: readonly string[]): Analysis {
+export function analyzeVerify(label: string, measured: Reading, stack: string, families: readonly string[]): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "Δ(name at ciderui ls − apple.com cut at apple.com ls), em per character\n";
   out += "size weight";
@@ -335,7 +335,7 @@ export function analyzeVerify(label: string, measured: Result, stack: string, fa
 }
 
 // no pass mark for the distance, which is what is being measured
-export function analyzeInter(label: string, measured: Result): Analysis {
+export function analyzeInter(label: string, measured: Reading): Analysis {
   let out = `\n${label}\n${measured.ua}\n`;
   out += "size weight  Δ(Inter at ciderui ls − apple.com)  Inter alone: ls to land on apple.com\n";
   let worst = -Infinity;
@@ -423,7 +423,7 @@ export function recordNames(dir: string): RecordName[] {
 export function analysis(
   mode: Mode,
   label: string,
-  measured: Result,
+  measured: Reading,
   font: { stack: string; families: readonly string[] },
 ): Analysis {
   switch (mode) {
@@ -446,7 +446,7 @@ interface Derived {
   readonly maxGap: number;
 }
 
-export function deriveTable(safari: Result, chrome: Result): Derived {
+export function deriveTable(safari: Reading, chrome: Reading): Derived {
   let maxGap = 0;
   const rows = scale.map(({ size, cut, letterSpacing }) => {
     const deltas: number[] = [];
@@ -478,10 +478,10 @@ export const deriveReads = { safari: "safari-measure", chrome: "chrome-measure" 
 export const tablesReads = { ...deriveReads, ios: "ios-measure", inter: "safari-inter" } as const;
 
 interface TableRuns {
-  readonly safari: Result;
-  readonly chrome: Result;
-  readonly ios: Result;
-  readonly inter: Result;
+  readonly safari: Reading;
+  readonly chrome: Reading;
+  readonly ios: Reading;
+  readonly inter: Reading;
 }
 
 function signedEm(value: number): string {

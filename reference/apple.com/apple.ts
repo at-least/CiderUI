@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { block, ident, isObject, tsKey, valueLine } from "../records.ts";
+import { block, ident, isObject, numberAt, objectAt, stylesText, textAt, tsKey } from "../records.ts";
 
 export const recordsDir = join(import.meta.dirname, "records");
 
@@ -19,24 +19,9 @@ export interface Reading {
   readonly widths: ReadonlyMap<number, ReadonlyMap<string, Entry | null>>;
 }
 
-function fail(at: string, what: string): never {
-  throw new Error(`${at}: ${what}`);
-}
-
-function textAt(value: unknown, at: string): string {
-  return typeof value === "string" ? value : fail(at, "not a string");
-}
-
-function numberAt(value: unknown, at: string): number {
-  return typeof value === "number" ? value : fail(at, "not a number");
-}
-
 function stylesOf(value: unknown, at: string): Map<string, Style> {
-  if (!isObject(value)) {
-    return fail(at, "styles are not an object");
-  }
   return new Map(
-    Object.entries(value).map(([property, style]): [string, Style] => {
+    Object.entries(objectAt(value, `${at}: styles`)).map(([property, style]): [string, Style] => {
       if (typeof style === "string") {
         return [property, style];
       }
@@ -44,7 +29,7 @@ function stylesOf(value: unknown, at: string): Map<string, Style> {
         const viewBox = style["viewBox"];
         return [property, { viewBox: typeof viewBox === "string" ? viewBox : null, shapes: style["shapes"] }];
       }
-      return fail(`${at}: ${property}`, "neither a string nor a picture");
+      throw new Error(`${at}: ${property} is neither a string nor a picture`);
     }),
   );
 }
@@ -53,23 +38,18 @@ function entryOf(value: unknown, at: string): Entry | null {
   if (value === null) {
     return null;
   }
-  if (!isObject(value)) {
-    return fail(at, "not an object");
-  }
+  const fields = objectAt(value, at);
   const states = new Map(
-    Object.entries(isObject(value["states"]) ? value["states"] : {}).map(([state, stateStyles]) => [
+    Object.entries(isObject(fields["states"]) ? fields["states"] : {}).map(([state, stateStyles]) => [
       state,
       stylesOf(stateStyles, `${at}: ${state}`),
     ]),
   );
-  const box = value["box"];
-  const entry = { styles: stylesOf(value["styles"], at), states };
-  if (box === undefined) {
+  const entry = { styles: stylesOf(fields["styles"], at), states };
+  if (fields["box"] === undefined) {
     return entry;
   }
-  if (!isObject(box)) {
-    return fail(at, "box is not an object");
-  }
+  const box = objectAt(fields["box"], `${at}: box`);
   const size = {
     width: numberAt(box["width"], `${at}: box's width`),
     height: numberAt(box["height"], `${at}: box's height`),
@@ -85,18 +65,17 @@ function entryOf(value: unknown, at: string): Entry | null {
 
 export function readingOf(name: string, raw: unknown): Reading {
   if (!isObject(raw) || !isObject(raw["widths"])) {
-    return fail(name, "no reading with widths");
+    throw new Error(`${name}: no reading with widths`);
   }
   const widths = new Map(
     Object.entries(raw["widths"])
       .map(([width, probes]): [number, Map<string, Entry | null>] => {
         const at = `${name} at ${width}px`;
-        if (!isObject(probes)) {
-          return fail(at, "not an object");
-        }
         return [
           Number(width),
-          new Map(Object.entries(probes).map(([probe, entry]) => [probe, entryOf(entry, `${at}, ${probe}`)])),
+          new Map(
+            Object.entries(objectAt(probes, at)).map(([probe, entry]) => [probe, entryOf(entry, `${at}, ${probe}`)]),
+          ),
         ];
       })
       .toSorted(([a], [b]) => a - b),
@@ -110,12 +89,9 @@ export function readingOf(name: string, raw: unknown): Reading {
   };
 }
 
-function styles(indent: string, list: ReadonlyMap<string, Style>): string {
-  // a picture (an icon's shapes) is no text a check compares
-  const lines = [...list]
-    .filter((entry): entry is [string, string] => typeof entry[1] === "string")
-    .map(([property, value]) => valueLine(`${indent}  `, property, value));
-  return block(indent, lines);
+// a picture (an icon's shapes) is no text a check compares
+function texts(list: ReadonlyMap<string, Style>): [string, string][] {
+  return [...list].filter((entry): entry is [string, string] => typeof entry[1] === "string");
 }
 
 export function pageRecord(reading: Reading, probes: ReadonlySet<string>): string {
@@ -141,11 +117,11 @@ export function pageRecord(reading: Reading, probes: ReadonlySet<string>): strin
       }
       found = true;
       const states = [...entry.states].map(
-        ([state, list]) => `          ${tsKey(state)}: ${styles("          ", list)},`,
+        ([state, list]) => `          ${tsKey(state)}: ${stylesText("          ", texts(list))},`,
       );
       lines.push(
         `      ${String(width)}: {`,
-        `        styles: ${styles("        ", entry.styles)},`,
+        `        styles: ${stylesText("        ", texts(entry.styles))},`,
         `        states: ${block("        ", states)},`,
       );
       const box = entry.box;

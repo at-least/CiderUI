@@ -21,7 +21,7 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
-import { isObject, tsLiteral, writeRecord } from "../records.ts";
+import { booleanAt, numberAt, objectAt, textAt, tsLiteral, writeRecord } from "../records.ts";
 import { darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
@@ -102,44 +102,19 @@ async function evaluate(browser: Browser, source: string): Promise<unknown> {
   return browser.executeScript(`return (${source})`, []);
 }
 
-function fields(value: unknown, what: string): Readonly<Record<string, unknown>> {
-  if (!isObject(value)) {
-    throw new Error(`ios: the page handed back no ${what}`);
-  }
-  return value;
-}
-
-function stringOf(value: unknown, what: string): string {
-  if (typeof value !== "string") {
-    throw new Error(`ios: the page handed back no ${what}`);
-  }
-  return value;
-}
-
-function numberOf(value: unknown, what: string): number {
-  if (typeof value !== "number") {
-    throw new Error(`ios: the page handed back no ${what}`);
-  }
-  return value;
-}
-
-function booleanOf(value: unknown, what: string): boolean {
-  if (typeof value !== "boolean") {
-    throw new Error(`ios: the page handed back no ${what}`);
-  }
-  return value;
-}
-
 function stateFrom(value: unknown): State {
-  const state = fields(value, "state");
+  const state = objectAt(value, "ios: the state");
   const styles = Object.fromEntries(
-    Object.entries(fields(state["styles"], "styles")).map(([prop, read]) => [prop, stringOf(read, prop)]),
+    Object.entries(objectAt(state["styles"], "ios: the state's styles")).map(([prop, read]) => [
+      prop,
+      textAt(read, `ios: ${prop}`),
+    ]),
   );
   const gone = state["gone"];
   return {
     styles,
-    active: booleanOf(state["active"], ":active"),
-    hover: booleanOf(state["hover"], ":hover"),
+    active: booleanAt(state["active"], "ios: :active"),
+    hover: booleanAt(state["hover"], "ios: :hover"),
     ...(typeof gone === "string" ? { gone } : {}),
   };
 }
@@ -190,10 +165,10 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
   if (found === null) {
     return null;
   }
-  const html = stringOf(found, "target");
+  const html = textAt(found, "ios: the target");
   // the page settled where it scrolled (Safari's bars too) before the target's middle is taken
   await setTimeout(1000);
-  const place = fields(
+  const place = objectAt(
     await evaluate(
       browser,
       `(() => {
@@ -206,15 +181,15 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
       return { x: Math.round(cx - v.offsetLeft), y: Math.round(cy - v.offsetTop), hit: top !== null && (top === el || el.contains(top)) };
     })()`,
     ),
-    "place",
+    "ios: the place",
   );
   const rest = await stateOf(browser, target.select);
   const at = {
     type: "pointerMove",
     duration: 0,
     origin: "viewport",
-    x: numberOf(place["x"], "x"),
-    y: numberOf(place["y"], "y"),
+    x: numberAt(place["x"], "ios: x"),
+    y: numberAt(place["y"], "ios: y"),
   };
   // timed as the kit's touch press times its own (browser/harness/run.ts's heldPress), which is judged within it
   const from = performance.now();
@@ -227,7 +202,7 @@ async function readTarget(browser: Browser, target: Target): Promise<Reading | n
   await browser.releaseActions();
   await setTimeout(1000);
   const lifted = await stateOf(browser, target.select);
-  return { html, hit: booleanOf(place["hit"], "hit"), rest, held: down, heldMs, lifted };
+  return { html, hit: booleanAt(place["hit"], "ios: hit"), rest, held: down, heldMs, lifted };
 }
 
 async function load(browser: Browser, spec: Spec): Promise<void> {
@@ -269,7 +244,7 @@ async function readPage(browser: Browser, spec: Spec): Promise<PageReading> {
   return {
     // the control's own address, its port the run's, by its path alone
     url: url.hostname === "127.0.0.1" ? url.pathname : spec.url,
-    handlers: handlers.map((one: unknown) => stringOf(one, "handler")),
+    handlers: handlers.map((one: unknown) => textAt(one, "ios: a handler")),
     probes,
   };
 }

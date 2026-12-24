@@ -20,8 +20,8 @@ import {
   load,
   type Mode,
   modeOf,
-  parseResult,
-  type Result,
+  parseReading,
+  type Reading,
   type Row,
   recordedTables,
   recordNameOfFile,
@@ -48,7 +48,7 @@ function row(values: Partial<Row> & Pick<Row, "size" | "weight">): Row {
   return { text: 0, display: 0, sys: 0, fams: {}, web: 0, inter: 0, inter0: 0, web0: 0, ...values };
 }
 
-function measured(browser: string, deltaEm: number): Result {
+function measured(browser: string, deltaEm: number): Reading {
   const rows = scale.flatMap(({ size, cut }) =>
     weights.map((weight) => {
       const offset = deltaEm * characters * size;
@@ -58,7 +58,7 @@ function measured(browser: string, deltaEm: number): Result {
   return { browser, ua: `${browser}/1.0`, rows };
 }
 
-function interResult(deltaEm: number, inter0DeltaEm: number): Result {
+function interResult(deltaEm: number, inter0DeltaEm: number): Reading {
   const rows = scale.flatMap(({ size }) =>
     weights.map((weight) =>
       row({
@@ -400,7 +400,7 @@ test("a record of any mode without one row at each size and weight is refused wh
   ];
   for (const mode of ["measure", "verify", "inter"] as const) {
     const { name } = recordNameOfRun("safari", mode);
-    const written = (rows: readonly unknown[]): Result => {
+    const written = (rows: readonly unknown[]): Reading => {
       writeFileSync(join(dir, `${name}.json`), recordText("Safari", "2026-12-22T16:12:50.703Z", { ua: "", rows }));
       return load(dir, name);
     };
@@ -434,7 +434,7 @@ test("verify holds the stack within its tolerance and fails a name not read", ()
   const families = ["system-ui", "-apple-system", "BlinkMacSystemFont", stack];
   const within = 0.0005 * characters * 17;
   const outside = 0.0025 * characters * 17;
-  const one = (fams: Record<string, number>): Result => ({
+  const one = (fams: Record<string, number>): Reading => ({
     browser: "Safari",
     ua: "Safari/1.0",
     rows: [row({ size: 17, weight: 400, web: 500, fams })],
@@ -552,7 +552,7 @@ test("an iPhone's run is refused where its flag names no iPhone, and what is no 
 
 test("each mode gives its verdict and report", () => {
   const font = { stack, families: ["system-ui", stack] };
-  const verified: Result = {
+  const verified: Reading = {
     browser: "Safari",
     ua: "Safari/1.0",
     rows: [row({ size: 17, weight: 400, web: 500, fams: { "system-ui": 500.5, [stack]: 500.5 } })],
@@ -726,8 +726,8 @@ test("a record's widths are its mode's own, and one the page did not read is ref
     verify: { size: 17, weight: 400, web: 500, fams: { "system-ui": 500, [stack]: 501 } },
     inter: { size: 17, weight: 400, web: 500, web0: 510, inter: 501, inter0: 511 },
   };
-  const parsed = (mode: keyof typeof records, ...rows: readonly unknown[]): Result =>
-    parseResult({ browser: "Safari", ua: "Safari/1.0", rows }, recordNameOfRun("safari", mode));
+  const parsed = (mode: keyof typeof records, ...rows: readonly unknown[]): Reading =>
+    parseReading({ browser: "Safari", ua: "Safari/1.0", rows }, recordNameOfRun("safari", mode));
   const again = (mode: string): string =>
     `git checkout reference/tracking/results/safari-${mode}.json, or read it again (node reference/tracking/probe.ts run safari ${mode})`;
   for (const mode of ["measure", "verify", "inter"] as const) {
@@ -770,7 +770,7 @@ test("a record's widths are its mode's own, and one the page did not read is ref
   assert.throws(() => parsed("measure", { size: "17" }), {
     message: `reference/tracking/results/safari-measure.json: rows[0]'s size is "17" and its weight not there, where each is a number: ${again("measure")}`,
   });
-  assert.throws(() => parseResult({ browser: "Safari" }, recordNameOfRun("safari", "measure")), {
+  assert.throws(() => parseReading({ browser: "Safari" }, recordNameOfRun("safari", "measure")), {
     message: `reference/tracking/results/safari-measure.json: no object with rows: ${again("measure")}`,
   });
 });

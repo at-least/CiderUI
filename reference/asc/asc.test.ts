@@ -16,7 +16,7 @@ import {
   pageCall,
   pageRecord,
   probeReader,
-  readOf,
+  readingOf,
   recordOf,
   recordsDir,
   save,
@@ -145,7 +145,7 @@ test("the page is given the spec's probes or tokens with the reader's own text",
 });
 
 test("a record holds the probes its readers read, and refuses one the result lacks", () => {
-  const read = readOf("hover-row", handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader));
+  const read = readingOf("hover-row", handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader));
   const text = pageRecord(read, new Set(["title"]));
   assert.ok(text.includes(`export const hoverRow = {`), text);
   assert.ok(
@@ -160,7 +160,7 @@ test("a record holds the probes its readers read, and refuses one the result lac
   assert.equal(ident("testflight-narrow"), "testflightNarrow");
 });
 
-test("a result of another shape than verify passes is refused by readOf, naming where it is wrong", () => {
+test("a result of another shape than verify passes is refused by readingOf, naming where it is wrong", () => {
   const head = { path: "/apps/1", browser: "chrome", date: "d", window: [1920, 1080, 1] };
   const cases: [Record<string, unknown>, string][] = [
     [{ ...head, window: [1920, 1080] }, "p: window is not its three values"],
@@ -178,9 +178,9 @@ test("a result of another shape than verify passes is refused by readOf, naming 
     [{ ...head, window: ["1920", 1080, 1] }, "p: window's width is not a number"],
   ];
   for (const [file, message] of cases) {
-    assert.throws(() => readOf("p", file), { message }, message);
+    assert.throws(() => readingOf("p", file), { message }, message);
   }
-  const read = readOf("p", { ...head, probes: { a: { styles: { color: "red" } } }, tokens: "none" });
+  const read = readingOf("p", { ...head, probes: { a: { styles: { color: "red" } } }, tokens: "none" });
   assert.deepEqual(
     [read.width, read.probes.get("a"), read.tokens.size],
     [1920, { styles: new Map([["color", "red"]]) }, 0],
@@ -188,7 +188,7 @@ test("a result of another shape than verify passes is refused by readOf, naming 
 });
 
 test("the tokens record holds the tokens named and every one a literal ending in - starts, in the result's order", () => {
-  const read = readOf(
+  const read = readingOf(
     "tokens",
     handed(probeSpec, "/a", "tokens", { "--tb-a-2": "2", "--tb-b": "b", "--tb-a-1": "1", "--tb-c": "c" }, tokensReader),
   );
@@ -232,7 +232,7 @@ test("a record is, to the character, what the probe writes of its values, so a p
     const { probes = {}, tokens = {} } = record;
     assert.ok(isObject(probes) && isObject(tokens), `records/${file}: its probes or its tokens`);
     // a record of tokens keeps neither the page they were read on nor its width
-    const read = readOf(name, { path: "", ...record, window: [record["width"] ?? 0, 0, 1] });
+    const read = readingOf(name, { path: "", ...record, window: [record["width"] ?? 0, 0, 1] });
     const text =
       "tokens" in record
         ? tokensRecord(read, new Set(Object.keys(tokens)))

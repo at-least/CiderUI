@@ -109,6 +109,35 @@ export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// what a page handed back, by the type its reader takes it for, or an error that says what is wrong at which place
+export function textAt(value: unknown, at: string): string {
+  if (typeof value !== "string") {
+    throw new Error(`${at} is not a string`);
+  }
+  return value;
+}
+
+export function numberAt(value: unknown, at: string): number {
+  if (typeof value !== "number") {
+    throw new Error(`${at} is not a number`);
+  }
+  return value;
+}
+
+export function booleanAt(value: unknown, at: string): boolean {
+  if (typeof value !== "boolean") {
+    throw new Error(`${at} is not true or false`);
+  }
+  return value;
+}
+
+export function objectAt(value: unknown, at: string): Record<string, unknown> {
+  if (!isObject(value)) {
+    throw new Error(`${at} is not an object`);
+  }
+  return value;
+}
+
 // the name a page's record is exported by
 export function ident(name: string): string {
   return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
@@ -138,6 +167,14 @@ export function valueLine(indent: string, key: string, value: string): string {
 // an object of lines already written, its closing brace at the indent
 export function block(indent: string, lines: readonly string[]): string {
   return lines.length === 0 ? "{}" : ["{", ...lines, `${indent}}`].join("\n");
+}
+
+// each property's value, one a line
+export function stylesText(indent: string, list: Iterable<readonly [property: string, value: string]>): string {
+  return block(
+    indent,
+    [...list].map(([property, value]) => valueLine(`${indent}  `, property, value)),
+  );
 }
 
 // a value read from a page as the records lay it out: each object over lines, an array of names on one line where
