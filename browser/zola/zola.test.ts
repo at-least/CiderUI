@@ -578,7 +578,7 @@ test("each setting and each text of a front matter is written escaped, on every 
   const link = (name: string): string => `{ label = ${text(`${name}-label`)}, href = ${text(`${name}-href`)} }`;
   const wordNames = ["skip", "nav", "open", "close", "directory", "date", "not_found", "not_found_link"];
   const found = await built({
-    "config.toml": `base_url = "https://check.test"
+    "config.toml": `base_url = ${text("https://check.test/site-base")}
 title = ${text("site-title")}
 description = ${text("site-description")}
 theme = "ciderui/zola"
@@ -597,6 +597,10 @@ ${wordNames.map((word) => `${word} = ${text(`${word}-word`)}`).join("\n")}
   for (const [path, html] of found) {
     assert.doesNotMatch(html, oddRaw, path);
     assert.deepEqual(markupProblems(html, classes), [], path);
+    const base = `href="https://check.test/site-base${oddEscaped}/`;
+    for (const made of ["ciderui.css?h=", "ciderui-zola.css?h=", `atom.xml"`, `" class="cui-global-nav-wordmark"`]) {
+      assert.ok(html.includes(`${base}${made}`), `${path} has no ${base}${made}`);
+    }
   }
   const everyPage = [...found.values()].join("");
   const wordsTable = read("zola/theme.toml").split("[extra.words]\n")[1] ?? "";
@@ -699,6 +703,14 @@ test("an address of a scheme the theme does not know is refused with its page, i
       `cui_list_row "A \\"row\\""`,
       /Failed to render section content of '[^']*\/content\/rows\/_index\.md'\n/,
     ],
+    [
+      {
+        "content/own.md": `+++\ntitle = "Own"\ntemplate = "own.html"\n+++\n`,
+        "templates/own.html": `{{ <cui_globalnav wordmark="Cider" home="javascript:alert(1)" links={${nav}} ${words} /> }}\n`,
+      },
+      "cui_globalnav home",
+      /Failed to render page '[^']*\/content\/own\.md'\n/,
+    ],
   ];
   for (const [extra, item, page] of cases) {
     const build = await buildSite(scratch, extra);
@@ -707,11 +719,48 @@ test("an address of a scheme the theme does not know is refused with its page, i
     assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
     assert.match(build.log, page);
   }
-  const elsewhere = await buildSite(
-    scratch,
-    replaced(`base_url = "https://check.test"`, `base_url = "ftp://check.test"`),
-  );
-  assert.match(elsewhere.log, /ciderui-zola: base_url in config\.toml needs another href than "ftp:\/\/check\.test/);
+});
+
+test("a base_url begins with http:// or https:// and a host, or with /, and another is refused as config.toml has it", async () => {
+  const base = read("zola/test/site/config.toml");
+  const baseURL = (address: string): Record<string, string> => ({
+    // TOML's basic string and JSON's have one spelling
+    "config.toml": base.replace(`base_url = "https://check.test"`, `base_url = ${JSON.stringify(address)}`),
+  });
+  for (const [address, home] of [
+    ["http://check.test", "http://check.test/"],
+    ["HTTPS://check.test/docs/", "HTTPS://check.test/docs/"],
+    ["/", "/"],
+    ["/docs", "/docs/"],
+    ["//check.test", "//check.test/"],
+  ] as const) {
+    const found = await built(baseURL(address));
+    const want = `<li><a href="${home}" class="cui-global-nav-wordmark">Cider</a></li>`;
+    assert.ok((found.get("index.html") ?? "").includes(want), `index.html has no ${want}`);
+  }
+  for (const address of [
+    "ftp://check.test",
+    "javascript:x//",
+    "mailto:a@check.test",
+    "check.test",
+    "https:check.test",
+    "http\u017F://check.test",
+    " https://check.test",
+    "https://check.test\n",
+    "https://check\t.test",
+    "https://",
+    "https:///docs",
+    "https://check.test ",
+    "https://check.test/a b",
+    "/ docs",
+    "https://check.test?x=1",
+    "https://check.test#x",
+  ]) {
+    const build = await buildSite(scratch, baseURL(address));
+    assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
+    const want = `ERROR Reason: error: ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than ${JSON.stringify(address)}: write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character\n`;
+    assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
+  }
 });
 
 test("the theme takes an address with no scheme and four schemes in either case, and no other as a browser reads it", async () => {
@@ -785,13 +834,17 @@ test("an address is escaped where a site marks it safe too", async () => {
 // href={…}, of one brace, and href="" are a component's argument and its default, which the component's own markup
 // writes; two braces, or a brace before % or #, are Tera's inside an attribute with no quotes
 function hrefProblems(path: string, template: string): string[] {
-  return [...template.matchAll(/\bhref\s*=(?!\s*(?:\{(?![{%#])|""|"#main"|"\{\{ <cui_href ))/g)].map(
+  return [
+    ...template.matchAll(
+      /\bhref\s*=(?!\s*(?:\{(?![{%#])|""|"#main"|"\{\{ <cui_href |"\{\{ get_url\([^)]*\) \| str \| escape \}\}"))/g,
+    ),
+  ].map(
     ({ index }) =>
-      `${path}:${String(template.slice(0, index).split("\n").length)}: an href goes by no cui_href: write href="{{ <cui_href href={…} of="…" /> }}"`,
+      `${path}:${String(template.slice(0, index).split("\n").length)}: an href goes by no cui_href: write href="{{ <cui_href href={…} of="…" /> }}", or href="{{ get_url(…) | str | escape }}" for an address that Zola makes of base_url`,
   );
 }
 
-test("every href of the theme is written by cui_href", () => {
+test("every href of the theme is written by cui_href, or is Zola's of base_url, escaped", () => {
   for (const name of readdirSync(join(root, "zola", "templates"))) {
     assert.deepEqual(hrefProblems(name, read(`zola/templates/${name}`)), []);
   }
@@ -799,6 +852,7 @@ test("every href of the theme is written by cui_href", () => {
     `<a href="{{ page.permalink }}">`,
     `<a\nhref = '/x'>`,
     "<a href={{ section.permalink }}>",
+    `<a href="{{ get_url(path='/') }}">`,
     "<a href = {% if page %}/x{% endif %}>",
     "<a href={# a comment #}{{ page.permalink }}>",
   ]) {

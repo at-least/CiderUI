@@ -1,3 +1,7 @@
+{#- Zola takes any base_url that is not empty, and writes each path of the site after it. It documents an address with
+    its scheme, and / for a site that names no host. get_url marks what it gives safe, so each is escaped where it is
+    written. -#}
+{%- if config.base_url is not matching(pat="^((?i-u:https?)://[^/?#\\s\\x00-\\x1f\\x7f]|/)[^?#\\s\\x00-\\x1f\\x7f]*$") %}{{ throw(message="ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than " ~ config.base_url | json_encode ~ ": write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character") }}{% endif -%}
 {%- set description = (page.description if page is defined and page.description else (section.description if section is defined and section.description else config.description)) -%}
 <!doctype html>
 <html lang="{{ lang }}">
@@ -10,11 +14,11 @@
 <meta name="description" content="{{ description }}">
 {%- endif %}
 {%- endblock description %}
-<link rel="stylesheet" href="{{ <cui_href href={get_url(path='ciderui.css', cachebust=true)} of="base_url in config.toml" /> }}">
-<link rel="stylesheet" href="{{ <cui_href href={get_url(path='ciderui-zola.css', cachebust=true)} of="base_url in config.toml" /> }}">
+<link rel="stylesheet" href="{{ get_url(path='ciderui.css', cachebust=true) | str | escape }}">
+<link rel="stylesheet" href="{{ get_url(path='ciderui-zola.css', cachebust=true) | str | escape }}">
 {%- if config.generate_feeds %}
 {%- for feed in config.feed_filenames %}
-<link rel="alternate" type="{% if feed == 'atom.xml' %}application/atom+xml{% elif feed == 'rss.xml' %}application/rss+xml{% else %}{{ throw(message="ciderui-zola: feed_filenames in config.toml holds " ~ feed | json_encode ~ ", whose type the theme does not know: write atom.xml or rss.xml") }}{% endif %}" title="{{ config.title }}" href="{{ <cui_href href={get_url(path=feed)} of="base_url in config.toml" /> }}">
+<link rel="alternate" type="{% if feed == 'atom.xml' %}application/atom+xml{% elif feed == 'rss.xml' %}application/rss+xml{% else %}{{ throw(message="ciderui-zola: feed_filenames in config.toml holds " ~ feed | json_encode ~ ", whose type the theme does not know: write atom.xml or rss.xml") }}{% endif %}" title="{{ config.title }}" href="{{ get_url(path=feed) | str | escape }}">
 {%- endfor %}
 {%- endif %}
 {% block head %}{% endblock head -%}

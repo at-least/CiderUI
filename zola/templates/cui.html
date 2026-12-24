@@ -16,11 +16,14 @@
 {%- endif -%}
 {%- endcomponent cui_needs %}
 
-{#- Every href of the theme is written by this one, the pages' too. `of` is what
-    gave the address, as its author finds it: a setting, or a row by its title;
-    Zola's error names the page. The second pattern reads the scheme, as the URL
-    standard's parser does once it has taken out what the first one refuses. An
-    address is no markup, so one marked safe is escaped too. -#}
+{#- Every address that a component is given is written by this one. One that a
+    template makes with get_url and writes itself is not, as base.html looks at
+    base_url, which get_url makes it of. `of` is
+    what gave the address, as its author finds it: a setting, or a component by
+    its argument or its title; Zola's error names the page. The second pattern
+    reads the scheme, as the URL standard's parser does once it has taken out
+    what the first one refuses. An address is no markup, so one marked safe is
+    escaped too. -#}
 {% component cui_href(href, of) -%}
 {%- set address = href | str -%}
 {%- if address is matching(pat="^ |[\\x00-\\x1f\\x7f]") or address is not matching(pat="^((?i:https?|mailto|tel):|[^:/?#]*([/?#]|$))") -%}
@@ -46,7 +49,7 @@
 <nav class="cui-global-nav" aria-label="{{ <cui_text text={aria_label} /> }}">
 <div class="cui-global-nav-content">
 <ul id="cui-global-nav-menu" class="cui-global-nav-list" popover="auto">
-<li><a href="{{ <cui_href href={home} of="base_url in config.toml" /> }}" class="cui-global-nav-wordmark">{{ <cui_text text={wordmark} /> }}</a></li>
+<li><a href="{{ <cui_href href={home} of="cui_globalnav home" /> }}" class="cui-global-nav-wordmark">{{ <cui_text text={wordmark} /> }}</a></li>
 <li><button popovertarget="cui-global-nav-menu" popovertargetaction="hide" class="cui-global-nav-close" autofocus aria-label="{{ <cui_text text={close_aria_label} /> }}">{{ <cui_menu_glyph /> }}</button></li>
 {%- for link in links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}

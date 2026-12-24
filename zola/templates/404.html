@@ -7,5 +7,5 @@
 </header>
 {%- if config.extra.words.home is defined %}{{ throw(message="ciderui-zola: [extra.words] needs not_found_link, not home") }}{% endif -%}
 {{- <cui_needs text={config.extra.words.not_found_link} message="the 404 needs [extra.words] not_found_link" /> }}
-<p><a class="cui-text-link" href="{{ <cui_href href={get_url(path='/')} of="base_url in config.toml" /> }}">{{ config.extra.words.not_found_link }}</a></p>
+<p><a class="cui-text-link" href="{{ get_url(path='/') | str | escape }}">{{ config.extra.words.not_found_link }}</a></p>
 {%- endblock content %}
