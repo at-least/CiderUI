@@ -113,7 +113,8 @@ export interface Container {
   readonly place: string;
   // where a run's own directory is made
   readonly temporary: string;
-  playwright: (args: readonly string[], env: Readonly<Record<string, string>>) => Promise<number>;
+  // playwright test with these arguments, its run's directory and its variables
+  playwright: (args: readonly string[], runDir: string, env: Readonly<Record<string, string>>) => Promise<number>;
   // why it did not copy, or undefined where it did
   copyFrom: (path: string, to: string) => string | undefined;
   // why it did not remove, or undefined where it did
@@ -149,6 +150,60 @@ function mountsTheCheckout(): boolean {
   return endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
 }
 
+// s that a run asked to end is given for its report, before what is left of it is killed
+const endingBound = 10;
+
+// a program that ends a run: every process that carries its directory in its environment, a browser's in a group of its
+// own too, asked by SIGINT, by which Playwright writes its report, and killed past the bound
+function endCommand(runDir: string): string[] {
+  const script = `
+of_the_run() { grep -lszxF "$1" /proc/[0-9]*/environ | cut -d/ -f3; }
+running=$(of_the_run "$1")
+[ -z "$running" ] && { echo "nothing of it ran any more"; exit 0; }
+kill -INT $running
+tenths=0
+while [ -n "$(of_the_run "$1")" ] && [ "$tenths" -lt "$(($2 * 10))" ]; do sleep 0.1; tenths=$((tenths + 1)); done
+left=$(of_the_run "$1")
+[ -z "$left" ] && { echo "it ended"; exit 0; }
+kill -KILL $left
+echo "what still ran after $2s was killed"`;
+  return ["sh", "-c", script, "pw-end-run", `${environment.runDir}=${runDir}`, String(endingBound)];
+}
+
+// SIGHUP: the terminal or the ssh connection a run was started from is gone
+const endSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
+
+// the status of a run, which a signal to this process ends too, whoever else hears it: docker exec hands none on to what
+// it started. The signals are listened for before it starts, as one that came between would leave it running
+async function statusOrEnded(start: () => ChildProcess, endRun: () => string): Promise<number> {
+  const asked = new Set<NodeJS.Signals>();
+  const end = (signal: NodeJS.Signals): void => {
+    const first = asked.size === 0;
+    asked.add(signal);
+    if (!first) {
+      return;
+    }
+    console.error(`pw: ${signal}: ending the run`);
+    const failed = failureOf(() => {
+      console.error(`pw: ${signal}: ${endRun().trim()}`);
+    });
+    if (failed !== undefined) {
+      console.error(`pw: ${signal}: the run may go on: ${failed}`);
+    }
+  };
+  for (const signal of endSignals) {
+    process.on(signal, end);
+  }
+  try {
+    const status = await statusOf(start());
+    return asked.size > 0 && status === 0 ? 1 : status;
+  } finally {
+    for (const signal of endSignals) {
+      process.off(signal, end);
+    }
+  }
+}
+
 async function statusOf(child: ChildProcess): Promise<number> {
   return new Promise((resolve) => {
     child.on("error", (error) => {
@@ -168,13 +223,16 @@ export function openHere(checkout: string): Container {
     name: "this machine, which is Playwright's image",
     place: "",
     temporary: tmpdir(),
-    async playwright(args, env) {
-      return statusOf(
-        spawn("npx", ["playwright", "test", ...args], {
-          cwd: checkout,
-          env: inheritedEnvironment(env),
-          stdio: "inherit",
-        }),
+    async playwright(args, runDir, env) {
+      const [program = "", ...words] = endCommand(runDir);
+      return statusOrEnded(
+        () =>
+          spawn("npx", ["playwright", "test", ...args], {
+            cwd: checkout,
+            env: inheritedEnvironment({ ...env, [environment.runDir]: runDir }),
+            stdio: "inherit",
+          }),
+        () => outputOf("pw", program, words),
       );
     },
     copyFrom(path, to) {
@@ -223,10 +281,13 @@ export function openContainer(): Container {
     name: container,
     place: `${container}:`,
     temporary: "/tmp",
-    async playwright(args, env) {
-      const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
-      return statusOf(
-        spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], { stdio: "inherit" }),
+    async playwright(args, runDir, env) {
+      const variables = Object.entries({ ...env, [environment.runDir]: runDir });
+      const envArgs = variables.flatMap(([key, value]) => ["--env", `${key}=${value}`]);
+      return statusOrEnded(
+        () =>
+          spawn("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], { stdio: "inherit" }),
+        () => outputOf("pw", "docker", ["exec", container, ...endCommand(runDir)]),
       );
     },
     copyFrom(path, to) {
@@ -345,9 +406,8 @@ export async function playwright(run: Run, checkout: RunCheckout, started: Date)
     throw new Error(`pw: the run's directory ${output} was not made: ${unbegun}`);
   }
   console.log(`pw: begins: ${beginning(run, checkout)}, in ${box.name}; its output is ${output}`);
-  const ended = await box.playwright(run.args, {
+  const ended = await box.playwright(run.args, runDir, {
     [environment.firefox]: run.firefox ? "1" : "",
-    [environment.runDir]: runDir,
     [environment.testSite]: run.testSite,
   });
   const report = takeReport(box, `${runDir}/${reportFile}`);

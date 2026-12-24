@@ -112,11 +112,11 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
     step(
       `${drawn.join(", ")} of both unpacked: drawing the base's ${String(examples.base)} examples and HEAD's ${String(examples.head)} at ${widths.join(", ")}px in ${box.name}`,
     );
-    const status = await box.playwright(["browser/pictures/pictures.spec.ts", "--project=chromium"], {
+    const args = ["browser/pictures/pictures.spec.ts", "--project=chromium"];
+    const status = await box.playwright(args, `${inContainer}/run`, {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
       [environment.picturesRenamed]: JSON.stringify(Object.fromEntries(renames)),
-      [environment.runDir]: `${inContainer}/run`,
     });
     if (status !== 0) {
       const uncopied = box.copyFrom(inContainer, out);

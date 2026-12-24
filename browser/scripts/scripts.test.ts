@@ -26,7 +26,7 @@ import { readBuilds } from "../harness/built.ts";
 import { kitNamesPath } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
 import type { Report } from "../harness/report.ts";
-import { removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
+import { isRunning, removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
 import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
 
@@ -174,6 +174,37 @@ async function endOfRun(run: ChildProcess): Promise<{ readonly status: number | 
   await once(run, "close");
   return { status: run.exitCode, printed: printed.join("") };
 }
+
+test("a run stopped by a signal ends its browsers, one in a session of its own too, and writes its end", async (context) => {
+  // a browser in a session of its own, as Playwright starts one, then a run that writes its report when it is asked to end
+  const { temporary, run } = runWith(
+    context,
+    `setsid -f sh -c 'echo $$ > "$CIDERUI_RUN_DIR/browser"; exec sleep 20'
+while [ ! -s "$CIDERUI_RUN_DIR/browser" ]; do sleep 0.05; done
+trap 'echo "{ \\"suites\\": [], \\"errors\\": [], \\"stats\\": { \\"duration\\": 1 } }" > "$CIDERUI_RUN_DIR/report.json"; exit 130' INT
+echo ready
+for i in $(seq 400); do sleep 0.05; done`,
+  );
+  const ended = endOfRun(run);
+  await new Promise<void>((resolve) => {
+    run.stdout?.on("data", (chunk: Buffer) => {
+      if (chunk.toString().includes("ready")) {
+        resolve();
+      }
+    });
+    void ended.then(() => {
+      resolve();
+    });
+  });
+  run.kill("SIGTERM");
+  const { status, printed } = await ended;
+  assert.equal(status, 130, printed);
+  assert.match(printed, /^pw: SIGTERM: ending the run\npw: SIGTERM: it ended$/m);
+  const [folder = "no folder"] = readdirSync(temporary);
+  const browser = Number(readFileSync(join(temporary, folder, "browser"), "utf8"));
+  assert.equal(isRunning(browser), false, `the browser, pid ${String(browser)}, still runs`);
+  assert.match(readFileSync(join(temporary, folder, "run.json"), "utf8"), /"status": 130/);
+});
 
 test("a run removes the folders of earlier ones but the newest ten, by when each started, and says how many", async (context) => {
   const { temporary, run } = runWith(context, "exit 1");
