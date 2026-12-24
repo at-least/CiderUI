@@ -82,6 +82,11 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
       found: ["on the page at 1200px as the page comes: color-contrast "],
     },
     {
+      example: "console-field/fields",
+      planted: "@media (width < 834px){.cui-console-field-input::placeholder{color:#eee}}",
+      found: ["on the page at 390px as the page comes: color-contrast "],
+    },
+    {
       // the empty plot's <svg>, which draws nothing, given a ground that covers the words behind it
       example: "console-chart/empty",
       planted: ".cui-console-chart-svg{background:#fff}",

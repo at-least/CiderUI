@@ -117,13 +117,18 @@ function spellMarks(): void {
 }
 
 // axe reads a field's own color and none of its placeholder's, so a placeholder drawn is written as the field's value in
-// its color
+// its color: at each width, which may give it another
 function spellPlaceholders(): void {
   for (const field of document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
+    if (field.hasAttribute("data-cui-spelt")) {
+      field.value = "";
+      field.style.removeProperty("color");
+    }
     if (field.value === "" && field.placeholder.trim() !== "") {
       const { color } = getComputedStyle(field, "::placeholder");
       field.value = field.placeholder;
       field.style.color = color;
+      field.setAttribute("data-cui-spelt", "");
     }
   }
 }
@@ -154,10 +159,10 @@ export async function auditTexts(
       document.body.innerHTML = shown;
     }, markup);
     await page.evaluate(spellMarks);
-    await page.evaluate(spellPlaceholders);
     await eachPass(driver, sweepWidths, async (pass) => {
       const at = `${name} at ${passName(pass)}`;
       const within = pass.opened ? openedParts : "body";
+      await page.evaluate(spellPlaceholders);
       // at each width, which may give it a ground or take it
       await page.evaluate(markEmpty);
       const { findings, contrastOf } = await audit(page, rules, within);
