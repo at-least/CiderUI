@@ -95,6 +95,9 @@ test("a page's own elements of the dialog's ids leave the question to the dialog
   const dialog = await ask(page);
   await expect(dialog.getByRole("heading")).toHaveText("Delete job 12?");
   await expect(dialog.locator("p")).toHaveText("Its runs go too.");
+  await expect(dialog, "aria-labelledby goes by id, to the first element that has it").toHaveAccessibleName(
+    "Own cui-console-confirm-title",
+  );
   for (const id of sameIDs) {
     await expect(page.locator(`div[id="${id}"]`).first(), "the page's own element is left as it was").toHaveText(
       `Own ${id}`,
