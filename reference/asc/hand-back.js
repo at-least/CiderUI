@@ -15,13 +15,18 @@ globalThis.handBack = async function handBack(kind, read, given, reader) {
     return JSON.stringify(x);
   };
   const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))];
-  const ua = await navigator.userAgentData.getHighEntropyValues(["fullVersionList"]);
-  const chrome = ua.fullVersionList.find((b) => b.brand === "Google Chrome");
+  const ua = await navigator.userAgentData?.getHighEntropyValues(["fullVersionList"]);
+  const chrome = ua?.fullVersionList.find((b) => b.brand === "Google Chrome");
+  if (chrome === undefined) {
+    throw new Error(
+      "the records are read in Google Chrome, and this browser is another: open the page in Google Chrome",
+    );
+  }
   const os = { macOS: "darwin", Linux: "linux", Windows: "win32" }[ua.platform] ?? ua.platform;
   const result = {
     // the team's id first: the app's mask would take a part of it
     path: location.pathname
-      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<team>")
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
       .replace(/\d{6,}/g, "<app>"),
     window: [innerWidth, innerHeight, devicePixelRatio],
     browser: `chrome ${chrome.version} on ${os}`,

@@ -11,10 +11,33 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
+import { macRefusal } from "../../scripts/mac.ts";
+import {
+  type HeldScreen,
+  lockedScreen,
+  macScreen,
+  macScreenLocked,
+  onScreen,
+  stopSignals,
+} from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
 import { isObject, readsIn } from "../records.ts";
-import { askedOf, fillPath, origin, pageCall, recordsDir, save } from "./asc.ts";
+import {
+  askedOf,
+  fillPath,
+  idsOf,
+  type Kept,
+  loginEnd,
+  notCome,
+  origin,
+  pageCall,
+  privateJSON,
+  recordsDir,
+  save,
+  signedInAt,
+  waitLine,
+} from "./asc.ts";
 import { type Spec, specs } from "./pages.ts";
 
 type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
@@ -25,6 +48,9 @@ const idsFile = join(profile, "ids.json");
 // a desktop's window, where the sign-in page fits
 const loginWidth = 1920;
 const textSettlesMs = 3000;
+const keepsEveryMs = 5000;
+// what the page draws last, or a hand puts there
+const probesWaitMs = 60_000;
 
 export function specOf(name: string): Spec {
   const spec = Object.hasOwn(specs, name) ? specs[name] : undefined;
@@ -34,23 +60,15 @@ export function specOf(name: string): Spec {
   return spec;
 }
 
-function readJSON(path: string): unknown {
+function textOf(path: string): string | undefined {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    return readFileSync(path, "utf8");
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return undefined;
     }
     throw error;
   }
-}
-
-function readIds(): Record<string, string> {
-  const all = readJSON(idsFile);
-  const asc = isObject(all) ? all["asc"] : undefined;
-  return isObject(asc)
-    ? Object.fromEntries(Object.entries(asc).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
-    : {};
 }
 
 async function chrome(width: number): Promise<BrowserContext> {
@@ -65,7 +83,8 @@ async function chrome(width: number): Promise<BrowserContext> {
 // Apple's session cookies have no expiry and Chrome drops them on quit, so --login keeps them and each launch restores
 // them
 async function restoreCookies(context: BrowserContext): Promise<void> {
-  const cookies = readJSON(cookiesFile);
+  const text = textOf(cookiesFile);
+  const cookies = text === undefined ? undefined : privateJSON(text, cookiesFile);
   if (Array.isArray(cookies)) {
     await context.addCookies(cookies.map(cookieOf));
   }
@@ -99,40 +118,53 @@ export function cookieOf(entry: unknown): Cookie {
   };
 }
 
-async function login(): Promise<void> {
+async function login(): Promise<boolean> {
   const context = await chrome(loginWidth);
   await restoreCookies(context);
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(origin);
-  console.log(`sign in to ${origin} in the window, then quit Chrome`);
+  console.log(`asc: sign in to ${origin} in the window, then quit Chrome`);
   const closed = new Promise<void>((resolve) => {
     context.once("close", () => {
       resolve();
     });
   });
-  // every 5 s while the window is open: closing a macOS Chrome window leaves the process alive, closing nothing
+  let last: Kept | undefined;
+  // while the window is open: closing a macOS Chrome window leaves the process alive, closing nothing
   const keep = setInterval(() => {
     context.cookies().then(
       (cookies) => {
         writeFileSync(cookiesFile, JSON.stringify(cookies), { mode: 0o600 });
+        last = {
+          cookies: cookies.length,
+          domains: new Set(cookies.map(({ domain }) => domain)).size,
+          at: new Date().toISOString(),
+          signedIn: context.pages().some((one) => signedInAt(one.url())),
+        };
       },
       (error: unknown) => {
-        console.error("keep cookies:", error);
+        console.error(`asc: the cookies were not kept: ${error instanceof Error ? error.message : String(error)}`);
       },
     );
-  }, 5000);
+  }, keepsEveryMs);
   await closed;
   clearInterval(keep);
+  const { pass, line } = loginEnd(last, cookiesFile, keepsEveryMs);
+  console.log(line);
+  return pass;
 }
 
-async function run(name: string, spec: Spec): Promise<unknown> {
+async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown> {
   // said before each step, so a run the page ends names where it was; the path as the spec has it, without the account's ids
   const say = (step: string): void => {
     console.log(`asc: ${name}: ${step}`);
   };
-  const path = fillPath(spec.path, readIds(), idsFile);
+  const path = fillPath(spec.path, idsOf(textOf(idsFile), idsFile), idsFile);
   say("opening the signed-in Chrome");
-  const context = await chrome(spec.width);
+  const context = await held.session(
+    async () => chrome(spec.width),
+    async (opened) => opened.close(),
+  );
   try {
     await restoreCookies(context);
     const page = context.pages()[0] ?? (await context.newPage());
@@ -144,6 +176,7 @@ async function run(name: string, spec: Spec): Promise<unknown> {
     // a part the page fetches after its text (the analytics page's crash list); one still missing fails the check
     if ("probes" in spec) {
       const shown = spec.probes.filter((probe) => probe.shadow === undefined && probe.unseen !== true);
+      say(waitLine(name, spec, probesWaitMs));
       await page
         .waitForFunction(
           (selects) =>
@@ -151,12 +184,13 @@ async function run(name: string, spec: Spec): Promise<unknown> {
               [...document.querySelectorAll(select)].some((el) => el.getClientRects().length > 0),
             ),
           shown.map((probe) => probe.select),
-          { timeout: 60_000 },
+          { timeout: probesWaitMs },
         )
         .catch((error: unknown) => {
           if (!(error instanceof Error && error.name === "TimeoutError")) {
             throw error;
           }
+          say(notCome(name, spec, probesWaitMs));
         });
     }
     // after the load and what is waited for, as the sign-in's redirect can come after it
@@ -207,22 +241,44 @@ export function commandOf(args: readonly string[]): Command {
   throw noCommand(args, usage);
 }
 
+function refuseOffMac(words: string): void {
+  const refusal = macRefusal(
+    "asc: App Store Connect is read on macOS alone, in the Chrome that its owner signed in to",
+    `node reference/asc/probe.ts ${words}`,
+    process.platform,
+  );
+  if (refusal !== undefined) {
+    throw new Error(refusal);
+  }
+}
+
 async function main(args: readonly string[]): Promise<boolean> {
   const command = commandOf(args);
   switch (command.kind) {
-    case "login":
-      await login();
-      return true;
+    case "login": {
+      refuseOffMac("--login");
+      return login();
+    }
     case "run": {
-      const spec = specOf(command.name);
-      return report(save(command.name, spec, await run(command.name, spec), readsIn(root), recordsDir));
+      const { name } = command;
+      const spec = specOf(name);
+      refuseOffMac(`--run ${name}`);
+      // the window takes the Mac's screen, as Safari's does, and the pointer is a hand's
+      const screen = macScreen(`node reference/asc/probe.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+      const read = await onScreen(screen, stopSignals, async (held) => {
+        if (macScreenLocked()) {
+          throw new Error(`asc: ${lockedScreen}`);
+        }
+        return run(held, name, spec);
+      });
+      return report(save(name, spec, read, readsIn(root), recordsDir));
     }
     case "save":
       return report(
         save(
           command.name,
           specOf(command.name),
-          JSON.parse(readFileSync(command.file, "utf8")),
+          privateJSON(readFileSync(command.file, "utf8"), command.file),
           readsIn(root),
           recordsDir,
         ),

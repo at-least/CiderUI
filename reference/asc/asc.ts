@@ -66,12 +66,12 @@ export function pageCall(name: string, spec: Spec): string {
 
 // an id is six digits or more, not a fraction's
 export function holdsIDOrAddress(text: string): boolean {
-  return /(?<![\d.])\d{6,}/.test(text) || /[0-9a-f]{8}-[0-9a-f]{4}-|@/.test(text);
+  return /(?<![\d.])\d{6,}/.test(text) || /[0-9a-f]{8}-[0-9a-f]{4}-|@/i.test(text);
 }
 
 export function maskPathIDs(path: string): string {
   return path
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<team>")
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
     .replace(/\d{6,}/g, "<app>");
 }
 
@@ -86,11 +86,86 @@ export function askedOf(filled: string): Asked {
   };
 }
 
+const idsForm = 'write it as { "asc": { "app": "<digits>", "team": "<uuid>" } }';
+
+// a file of the account's, whose text no error quotes, as JSON.parse's own does
+export function privateJSON(text: string, file: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${file} is not whole JSON; what it holds is the account's and is not said here`);
+  }
+}
+
+// ids.json's ids, its text undefined where there is no file
+export function idsOf(text: string | undefined, idsFile: string): Readonly<Record<string, string>> {
+  if (text === undefined) {
+    throw new Error(`${idsFile} is not there: ${idsForm}`);
+  }
+  const all = privateJSON(text, idsFile);
+  const asc = isObject(all) ? all["asc"] : undefined;
+  if (!isObject(asc)) {
+    throw new Error(`${idsFile} has no "asc" object: ${idsForm}`);
+  }
+  return Object.fromEntries(
+    Object.entries(asc).map(([key, id]) => {
+      if (typeof id !== "string") {
+        const kind = typeof id === "number" ? "a number" : "no text";
+        throw new Error(`${idsFile}: asc.${key} is ${kind}: write it as text, between quotes: ${idsForm}`);
+      }
+      return [key, id];
+    }),
+  );
+}
+
+// what a sign-in keeps every few seconds while its window is open
+export interface Kept {
+  readonly cookies: number;
+  readonly domains: number;
+  readonly at: string;
+  readonly signedIn: boolean;
+}
+
+// signed out, App Store Connect sends each of its pages to /login or to another host, and its bare address stands
+// between
+export function signedInAt(address: string): boolean {
+  const url = URL.parse(address);
+  return url?.origin === origin && url.pathname !== "/" && !/^\/login(\/|$)/.test(url.pathname);
+}
+
+export function loginEnd(kept: Kept | undefined, file: string, everyMs: number): { pass: boolean; line: string } {
+  const every = `${String(everyMs / 1000)}s`;
+  const again = "sign in again (node reference/asc/probe.ts --login)";
+  if (kept === undefined || kept.cookies === 0) {
+    return {
+      pass: false,
+      line: `asc: no cookie was kept: they are kept every ${every} while the window is open, and it closed before there was one: ${again}`,
+    };
+  }
+  const what = `asc: kept ${String(kept.cookies)} cookies of ${String(kept.domains)} domains, last at ${kept.at}, in ${file}`;
+  return kept.signedIn
+    ? { pass: true, line: `${what}; what changed after that, in the window's last ${every}, is not kept` }
+    : { pass: false, line: `${what}, but no page signed in to App Store Connect was open then: ${again}` };
+}
+
+// what a run says as it begins to wait for the spec's elements, and where they did not come
+export function waitLine(name: string, spec: Spec, waitMs: number): string {
+  const wait = `waiting up to ${String(waitMs / 1000)}s for what ${name} reads`;
+  return spec.byHand === undefined ? wait : `${wait}, which a hand puts there: ${spec.byHand}`;
+}
+
+export function notCome(name: string, spec: Spec, waitMs: number): string {
+  const late = `not all that ${name} reads came in ${String(waitMs / 1000)}s`;
+  return spec.byHand === undefined
+    ? late
+    : `${late}: ${spec.byHand} while it waits, or read it in a console: node reference/asc/probe.ts ${name} prints the script to paste, and node reference/asc/probe.ts --save ${name} <file> writes the record of what the script gave`;
+}
+
 export function fillPath(path: string, ids: Readonly<Record<string, string>>, idsFile: string): string {
   return path.replace(/<(app|team)>/g, (_, key: string) => {
     const id = ids[key];
     if (id === undefined || id === "") {
-      throw new Error(`${idsFile} has no asc.${key} for ${path}`);
+      throw new Error(`${idsFile} has no asc.${key} for ${path}: ${idsForm}`);
     }
     return id;
   });

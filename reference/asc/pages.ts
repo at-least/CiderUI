@@ -25,6 +25,8 @@ interface Tokens {
 
 export type Spec = {
   readonly path: string;
+  // what a hand does in the window before the page is read, as an instruction: nothing else puts it so
+  readonly byHand?: string;
   readonly width: 1920 | 1069 | 1068 | 1025 | 1024 | 1023 | 736 | 735 | 641 | 640 | 390;
 } & (
   | { readonly probes: readonly [Probe, ...Probe[]]; readonly tokens?: never }
@@ -550,9 +552,9 @@ const head = ((): Spec => {
   };
 })();
 
-// each read with the pointer resting on what the probe names, put there by hand before the reader runs
 const hoverButton: Spec = {
   path: sources,
+  byHand: "rest the pointer on a gray button",
   width: 1920,
   probes: [
     {
@@ -566,6 +568,7 @@ const hoverButton: Spec = {
 
 const hoverDate: Spec = {
   path: overview,
+  byHand: "rest the pointer on the date control",
   width: 1920,
   probes: [
     {
@@ -579,6 +582,7 @@ const hoverDate: Spec = {
 
 const hoverLink: Spec = {
   path: overview,
+  byHand: "rest the pointer on a section's See All link",
   width: 1920,
   probes: [
     {
@@ -590,9 +594,9 @@ const hoverLink: Spec = {
   ],
 };
 
-// read with the pointer resting by hand on a menu item that is not the current one
 const hoverMenu: Spec = {
   path: overview,
+  byHand: "rest the pointer on an item of the side menu that is not the current one",
   width: 1920,
   probes: [
     {
@@ -620,6 +624,7 @@ const hoverMenu: Spec = {
 
 const hoverRow: Spec = {
   path: overview,
+  byHand: "rest the pointer on a row of the table",
   width: 1920,
   probes: [
     {
@@ -649,6 +654,7 @@ const media = ((): Spec => {
   ];
   return {
     path: inflight,
+    byHand: "click the App Previews and Screenshots tab",
     width: 1920,
     probes: [
       { name: "thumb.img", select: `img[class*="Img-sc"]`, props: thumb, box: true },
@@ -1053,3 +1059,9 @@ export const specs: Readonly<Record<string, Spec>> = {
   tokens,
   version,
 };
+
+// the command that reads a spec's page again, with what a hand does meanwhile
+export function ascReadAgain(name: string): string {
+  const byHand = specs[name]?.byHand;
+  return `node reference/asc/probe.ts --run ${name}${byHand === undefined ? "" : ` (while it waits, ${byHand})`}`;
+}

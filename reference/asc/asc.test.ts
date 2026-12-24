@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -14,8 +15,11 @@ import {
   fillPath,
   handBack,
   holdsIDOrAddress,
+  idsOf,
   lacked,
+  loginEnd,
   maskPathIDs,
+  notCome,
   pageCall,
   pageRecord,
   probeReader,
@@ -23,12 +27,14 @@ import {
   recordOf,
   recordsDir,
   save,
+  signedInAt,
   specGiven,
   tokensReader,
   tokensRecord,
   verify,
+  waitLine,
 } from "./asc.ts";
-import { type Spec, specs } from "./pages.ts";
+import { ascReadAgain, type Spec, specs } from "./pages.ts";
 import { commandOf, cookieOf, specOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 
@@ -115,6 +121,95 @@ test("a result is refused for each thing wrong with it", () => {
   });
 });
 
+const idsForm = 'write it as { "asc": { "app": "<digits>", "team": "<uuid>" } }';
+
+test("ids.json gives each id as text, and one that is missing, damaged or no text is refused with the form, no id said", () => {
+  const read = (text: string | undefined): ReturnType<typeof idsOf> => idsOf(text, "ids.json");
+  assert.deepEqual(read('{ "asc": { "app": "1234567", "team": "t" } }'), { app: "1234567", team: "t" });
+  const cases: [string | undefined, string][] = [
+    [undefined, `ids.json is not there: ${idsForm}`],
+    ["{}", `ids.json has no "asc" object: ${idsForm}`],
+    ['{ "asc": ["1234567"] }', `ids.json has no "asc" object: ${idsForm}`],
+    [
+      '{ "asc": { "app": 1234567, "team": "t" } }',
+      `ids.json: asc.app is a number: write it as text, between quotes: ${idsForm}`,
+    ],
+    ['{ "asc": { "app": null } }', `ids.json: asc.app is no text: write it as text, between quotes: ${idsForm}`],
+    ['{ "asc": { "app": 1234567x', "ids.json is not whole JSON; what it holds is the account's and is not said here"],
+  ];
+  for (const [text, message] of cases) {
+    assert.throws(() => read(text), { message }, message);
+  }
+});
+
+test("a sign-in ends well where its cookies were kept with a page of App Store Connect's open, and else says to do it again", () => {
+  for (const [address, signedIn] of [
+    ["https://appstoreconnect.apple.com/apps", true],
+    ["https://appstoreconnect.apple.com/", false],
+    ["https://appstoreconnect.apple.com/login?targetUrl=%2Fapps", false],
+    ["https://idmsa.apple.com/apps", false],
+    ["about:blank", false],
+    ["", false],
+  ] as const) {
+    assert.equal(signedInAt(address), signedIn, address);
+  }
+  const kept = { cookies: 14, domains: 3, at: "2026-12-24T10:42:05.000Z", signedIn: true };
+  const what = "asc: kept 14 cookies of 3 domains, last at 2026-12-24T10:42:05.000Z, in cookies.json";
+  const again = "sign in again (node reference/asc/probe.ts --login)";
+  assert.deepEqual(loginEnd(kept, "cookies.json", 5000), {
+    pass: true,
+    line: `${what}; what changed after that, in the window's last 5s, is not kept`,
+  });
+  assert.deepEqual(loginEnd({ ...kept, signedIn: false }, "cookies.json", 5000), {
+    pass: false,
+    line: `${what}, but no page signed in to App Store Connect was open then: ${again}`,
+  });
+  const none = {
+    pass: false,
+    line: `asc: no cookie was kept: they are kept every 5s while the window is open, and it closed before there was one: ${again}`,
+  };
+  assert.deepEqual(loginEnd(undefined, "cookies.json", 5000), none);
+  assert.deepEqual(loginEnd({ ...kept, cookies: 0, domains: 0 }, "cookies.json", 5000), none);
+});
+
+test("a page that a hand puts in its state says what the hand does: as the run waits, where nothing came, and in the command that reads it again", () => {
+  const unsaid = Object.entries(specs)
+    .filter(([, { probes = [], byHand }]) => byHand === undefined && probes.some(({ select }) => /hover/.test(select)))
+    .map(([name]) => name);
+  assert.deepEqual(unsaid, [], "each reads what the pointer is on: say in its byHand where the pointer rests");
+  const row = specOf("hover-row");
+  const hand = "rest the pointer on a row of the table";
+  assert.equal(
+    waitLine("hover-row", row, 60_000),
+    `waiting up to 60s for what hover-row reads, which a hand puts there: ${hand}`,
+  );
+  assert.equal(
+    notCome("hover-row", row, 60_000),
+    `not all that hover-row reads came in 60s: ${hand} while it waits, or read it in a console: node reference/asc/probe.ts hover-row prints the script to paste, and node reference/asc/probe.ts --save hover-row <file> writes the record of what the script gave`,
+  );
+  assert.equal(ascReadAgain("hover-row"), `node reference/asc/probe.ts --run hover-row (while it waits, ${hand})`);
+  assert.equal(waitLine("apps", specOf("apps"), 60_000), "waiting up to 60s for what apps reads");
+  assert.equal(notCome("apps", specOf("apps"), 60_000), "not all that apps reads came in 60s");
+  assert.equal(ascReadAgain("apps"), "node reference/asc/probe.ts --run apps");
+});
+
+// on a Mac the program would open the signed-in Chrome
+const onMac = process.platform === "darwin" && "the program is refused on another system than macOS alone";
+
+test("signing in and reading a page are refused off the Mac, before a Chrome is opened", { skip: onMac }, () => {
+  for (const words of [["--login"], ["--run", "apps"]]) {
+    const ran = spawnSync(process.execPath, [join(import.meta.dirname, "probe.ts"), ...words], { encoding: "utf8" });
+    assert.deepEqual(
+      [ran.status, ran.stdout, ran.stderr],
+      [
+        1,
+        "",
+        `asc: App Store Connect is read on macOS alone, in the Chrome that its owner signed in to, and this is ${process.platform}: on the Mac, node reference/asc/probe.ts ${words.join(" ")}\n`,
+      ],
+    );
+  }
+});
+
 test("nothing of the account: no id of six digits but a fraction's, no UUID, no address", () => {
   const cases: [string, boolean][] = [
     [`/apps/<app>{"font-size":"14px","line-height":"1.428571"}`, false],
@@ -123,13 +218,17 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
     ["abcdefab-cdef-abcd-efab-cdefabcdefab", true],
     ["line-height: 1.428571", false],
     ["owner@example.com", true],
+    ["ABCDEFAB-CDEF-ABCD-EFAB-CDEFABCDEFAB", true],
   ];
   for (const [text, want] of cases) {
     assert.equal(holdsIDOrAddress(text), want, text);
   }
   assert.equal(maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/1234567/x"), "/teams/<team>/apps/<app>/x");
+  assert.equal(maskPathIDs("/teams/ABCDEFAB-2222-3333-4444-55555555555F/x"), "/teams/<team>/x");
   assert.equal(fillPath("/teams/<team>/apps/<app>", { app: "1", team: "t" }, "ids.json"), "/teams/t/apps/1");
-  assert.throws(() => fillPath("/apps/<app>", {}, "ids.json"), { message: "ids.json has no asc.app for /apps/<app>" });
+  assert.throws(() => fillPath("/apps/<app>", {}, "ids.json"), {
+    message: `ids.json has no asc.app for /apps/<app>: ${idsForm}`,
+  });
 });
 
 test("the page is given the spec's probes or tokens with the reader's own text", () => {
@@ -219,7 +318,7 @@ test("every record is what its readers read: each page a reader imports, each pr
     assert.deepEqual(
       new Set(Object.keys(probes)),
       reads.asc.get(id),
-      `${file}: node reference/asc/probe.ts --run ${file.replace(/\.ts$/, "")}`,
+      `${file}: ${ascReadAgain(file.replace(/\.ts$/, ""))}`,
     );
   }
 });

@@ -1,3 +1,4 @@
+import { ascReadAgain } from "../../reference/asc/pages.ts";
 import type { ApplePage, AscPage, AscTokens, ProbeAt } from "./record.ts";
 
 export interface Want {
@@ -179,7 +180,7 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
       const probed = page.probes[probe];
       if (probed === undefined) {
         throw new Error(
-          `${page.file} has no ${probe}: name a probe it holds (${held(Object.keys(page.probes))}), read the page again with ${probe} among its spec's probes (reference/asc/pages.ts, then node reference/asc/probe.ts --run ${page.name}), or write the value ${ownValue}`,
+          `${page.file} has no ${probe}: name a probe it holds (${held(Object.keys(page.probes))}), read the page again with ${probe} among its spec's probes (reference/asc/pages.ts, then ${ascReadAgain(page.name)}), or write the value ${ownValue}`,
         );
       }
       const wants = new Map<string, Want>();
@@ -188,7 +189,7 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
         const value = box === undefined ? probed.styles[prop] : `${String(box)}px`;
         if (value === undefined) {
           throw new Error(
-            `${page.file} has no ${prop} in ${page.name}:${probe}: name a property it holds, read the page again with ${prop} among the probe's (reference/asc/pages.ts, then node reference/asc/probe.ts --run ${page.name}), or write the value ${ownValue}`,
+            `${page.file} has no ${prop} in ${page.name}:${probe}: name a property it holds, read the page again with ${prop} among the probe's (reference/asc/pages.ts, then ${ascReadAgain(page.name)}), or write the value ${ownValue}`,
           );
         }
         const source = `${page.file} ${page.name}:${probe} ${prop} at ${String(page.width)}px (${page.browser}, ${page.date.slice(0, 10)})`;
