@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{% if not page.title %}{{ throw(message="ciderui-zola: " ~ page.relative_path ~ " needs a title in its front matter") }}{% endif %}{{ page.title }} - {{ config.title }}{% endblock title %}
+{% block title %}{{ <cui_needs text={page.title} message={page.relative_path ~ " needs a title in its front matter"} /> }}{{ page.title }} - {{ config.title }}{% endblock title %}
 {% block content -%}
 <article class="cz-article">
 <header class="cz-header">
 <h1 class="cz-title">{{ page.title }}</h1>
 {%- if page.description %}<p class="cz-description">{{ page.description }}</p>{% endif %}
-{%- if page.date %}{% if not config.extra.words.date %}{{ throw(message="ciderui-zola: a page's date needs [extra.words] date") }}{% endif %}<time class="cz-date" datetime="{{ page.date }}">{{ page.date | date(format=config.extra.words.date) }}</time>{% endif %}
+{%- if page.date %}{{ <cui_needs text={config.extra.words.date} message="a page's date needs [extra.words] date" /> }}<time class="cz-date" datetime="{{ page.date }}">{{ page.date | date(format=config.extra.words.date) }}</time>{% endif %}
 </header>
 {%- if page.content %}
 <div class="cui-prose cz-prose">{{ page.content | safe }}</div>

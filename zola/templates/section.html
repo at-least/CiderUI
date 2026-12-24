@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{% if not section.title %}{{ throw(message="ciderui-zola: " ~ section.relative_path ~ " needs a title in its front matter") }}{% endif %}{{ section.title }} - {{ config.title }}{% endif %}{% endblock title %}
+{% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{{ <cui_needs text={section.title} message={section.relative_path ~ " needs a title in its front matter"} /> }}{{ section.title }} - {{ config.title }}{% endif %}{% endblock title %}
 {% block content -%}
 {%- if paginator is defined %}{{ throw(message="ciderui-zola: no pager; remove paginate_by from " ~ section.relative_path) }}{% endif -%}
-{%- if section.title %}
+{%- if section.title %}{{ <cui_needs text={section.title} message={section.relative_path ~ ` needs a title in its front matter, or title = "" for none`} /> }}
 <header class="cz-header">
 <h1 class="cz-title">{{ section.title }}</h1>
 {%- if section.description %}<p class="cz-description">{{ section.description }}</p>{% endif %}
@@ -12,13 +12,13 @@
 <div class="cui-prose cz-prose">{{ section.content | safe }}</div>
 {%- endif %}
 {%- if section.pages %}
-{%- if section.extra.heading %}
+{%- if section.extra.heading %}{{ <cui_needs text={section.extra.heading} message={section.relative_path ~ ` needs heading in its [extra], or heading = "" for none`} /> }}
 <h2 class="cz-pages-heading">{{ section.extra.heading }}</h2>
 {%- endif %}
 {% <cui_list> %}
 {%- for p in section.pages %}
-{%- if not p.title %}{{ throw(message="ciderui-zola: " ~ p.relative_path ~ " needs a title in its front matter") }}{% endif -%}
-{%- if p.date and not config.extra.words.date %}{{ throw(message="ciderui-zola: a page's date needs [extra.words] date") }}{% endif %}
+{{- <cui_needs text={p.title} message={p.relative_path ~ " needs a title in its front matter"} /> -}}
+{%- if p.date %}{{ <cui_needs text={config.extra.words.date} message="a page's date needs [extra.words] date" /> }}{% endif %}
 {{ <cui_list_row title={p.title} href={p.permalink} detail={p.description or ""} aside={p.date | date(format=config.extra.words.date) if p.date else ""} /> }}
 {%- endfor %}
 {% </cui_list> %}

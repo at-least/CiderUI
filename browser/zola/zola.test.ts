@@ -292,6 +292,15 @@ test("a component's throw names the word's key and the item's index", async () =
     ],
     [{ "content/untitled/_index.md": `+++\n+++\n\nA body.\n` }, "untitled/_index.md needs a title in its front matter"],
     [
+      { "content/untitled/_index.md": `+++\ntitle = ""\n+++\n\nA body.\n` },
+      "untitled/_index.md needs a title in its front matter",
+    ],
+    [{ "content/untitled.md": `+++\ntitle = ""\n+++\n` }, "untitled.md needs a title in its front matter"],
+    [
+      { ...quiet, "content/news/untitled.md": `+++\ntitle = ""\ndate = 2026-10-11\ntemplate = "quiet.html"\n+++\n` },
+      "news/untitled.md needs a title in its front matter",
+    ],
+    [
       {
         "content/paged/_index.md": `+++\ntitle = "Paged"\npaginate_by = 1\n+++\n`,
         "content/paged/one.md": `+++\ntitle = "One"\n+++\n`,
@@ -300,7 +309,15 @@ test("a component's throw names the word's key and the item's index", async () =
       "no pager; remove paginate_by from paged/_index.md",
     ],
   ];
-  for (const [extra, want] of cases) {
+  // a text of blanks alone, a space's and Unicode's, is refused in the words an empty one is
+  const blankCases = [" ", "\u3000\u200B"].flatMap((blank) =>
+    cases.flatMap(([extra, want]): typeof cases => {
+      const files = Object.entries(extra).map(([path, text]) => [path, text.replaceAll(`""`, `"${blank}"`)] as const);
+      return files.some(([path, text]) => text !== extra[path]) ? [[Object.fromEntries(files), want]] : [];
+    }),
+  );
+  assert.equal(blankCases.length, 2 * 25, "the cases that give an empty text");
+  for (const [extra, want] of [...cases, ...blankCases]) {
     const build = await buildSite(scratch, extra);
     assert.ok(!build.ok, `${want}: zola build succeeded`);
     // the whole message: one that only starts with the words names another setting
@@ -308,6 +325,28 @@ test("a component's throw names the word's key and the item's index", async () =
       build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`),
       `zola build failed with:\n${build.log}\nwant the reason ${want}`,
     );
+  }
+});
+
+test("the home page's title and a section's heading are none when empty, and refused when of blanks alone", async () => {
+  const home = "content/_index.md";
+  const news = "content/news/_index.md";
+  const empty = await built({
+    [home]: `+++\ntitle = ""\n+++\n`,
+    [news]: `+++\ntitle = "News"\n[extra]\nheading = ""\n+++\n`,
+  });
+  assert.doesNotMatch(empty.get("index.html") ?? "", /<h1/);
+  assert.doesNotMatch(empty.get("news/index.html") ?? "", /<h2/);
+  for (const [extra, want] of [
+    [{ [home]: `+++\ntitle = " "\n+++\n` }, `_index.md needs a title in its front matter, or title = "" for none`],
+    [
+      { [news]: `+++\ntitle = "News"\n[extra]\nheading = " "\n+++\n` },
+      `news/_index.md needs heading in its [extra], or heading = "" for none`,
+    ],
+  ] as const) {
+    const build = await buildSite(scratch, extra);
+    assert.ok(!build.ok, `${want}: zola build succeeded`);
+    assert.ok(build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`), build.log);
   }
 });
 
@@ -444,6 +483,7 @@ const oddRaw = /<b>|gt;"|&&|&'|'x/;
 // one call of each component, each of its arguments given the odd text where it writes it
 const oddCalls: Readonly<Record<string, string>> = {
   cui_text: `{{ <cui_text text=${odd} /> }}`,
+  cui_needs: `<p>{{ <cui_needs text="a text" message="a message" /> }}</p>`,
   cui_href: `{{ <cui_href href=${odd} of="a link" /> }}`,
   cui_globalnav: `{{ <cui_globalnav wordmark=${odd} home=${odd} links={[{"label": ${odd}, "href": ${odd}}]} aria_label=${odd} skip_label=${odd} open_aria_label=${odd} close_aria_label=${odd} /> }}`,
   cui_footer: `{{ <cui_footer copyright=${odd} href=${odd} directory_aria_label=${odd} directory={[{"title": ${odd}, "links": [{"label": ${odd}, "href": ${odd}}]}]} /> }}`,

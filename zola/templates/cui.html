@@ -8,6 +8,14 @@
 {{ text | escape if text is string else text | str | escape }}
 {%- endcomponent cui_text %}
 
+{#- Every throw for an empty text is this one, the pages' too. A text of blanks
+    alone is empty: it names nothing. -#}
+{% component cui_needs(text, message) -%}
+{%- if not text or text | str is matching(pat="^[\\s\\p{Default_Ignorable_Code_Point}]*$") -%}
+{{ throw(message="ciderui-zola: " ~ message) }}
+{%- endif -%}
+{%- endcomponent cui_needs %}
+
 {#- Every href of the theme is written by this one, the pages' too. `of` is what
     gave the address, as its author finds it: a setting, or a row by its title;
     Zola's error names the page. The second pattern reads the scheme, as the URL
@@ -27,13 +35,13 @@
 
 {#- cui_globalnav: the Swift kit's GlobalNav without its POST links. -#}
 {% component cui_globalnav(wordmark, home, links, aria_label, skip_label, open_aria_label, close_aria_label) -%}
-{%- if not home %}{{ throw(message="ciderui-zola: the global nav needs the site's base URL (base_url in config.toml)") }}{% endif -%}
-{%- if not wordmark %}{{ throw(message="ciderui-zola: the global nav needs the site's title (title in config.toml)") }}{% endif -%}
+{{- <cui_needs text={home} message="the global nav needs the site's base URL (base_url in config.toml)" /> -}}
+{{- <cui_needs text={wordmark} message="the global nav needs the site's title (title in config.toml)" /> -}}
 {%- if not links %}{{ throw(message="ciderui-zola: the global nav needs a link in [extra] nav") }}{% endif -%}
-{%- if not aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] nav") }}{% endif -%}
-{%- if not skip_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] skip") }}{% endif -%}
-{%- if not open_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] open") }}{% endif -%}
-{%- if not close_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] close") }}{% endif -%}
+{{- <cui_needs text={aria_label} message="the global nav needs [extra.words] nav" /> -}}
+{{- <cui_needs text={skip_label} message="the global nav needs [extra.words] skip" /> -}}
+{{- <cui_needs text={open_aria_label} message="the global nav needs [extra.words] open" /> -}}
+{{- <cui_needs text={close_aria_label} message="the global nav needs [extra.words] close" /> -}}
 <a href="#main" class="cui-pill-button cui-skip">{{ <cui_text text={skip_label} /> }}</a>
 <nav class="cui-global-nav" aria-label="{{ <cui_text text={aria_label} /> }}">
 <div class="cui-global-nav-content">
@@ -42,8 +50,8 @@
 <li><button popovertarget="cui-global-nav-menu" popovertargetaction="hide" class="cui-global-nav-close" autofocus aria-label="{{ <cui_text text={close_aria_label} /> }}">{{ <cui_menu_glyph /> }}</button></li>
 {%- for link in links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
-{%- if not link.label %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
-{%- if not link.href %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs href") }}{% endif %}
+{{- <cui_needs text={link.label} message={"nav[" ~ loop.index0 ~ "] needs label"} /> -}}
+{{- <cui_needs text={link.href} message={"nav[" ~ loop.index0 ~ "] needs href"} /> }}
 <li><a href="{{ <cui_href href={link.href} of={"nav[" ~ loop.index0 ~ "]"} /> }}" class="cui-global-nav-link">{{ <cui_text text={link.label} /> }}</a></li>
 {%- endfor %}
 </ul>
@@ -53,15 +61,16 @@
 {%- endcomponent cui_globalnav %}
 
 {% component cui_footer(copyright, href="", directory=[], directory_aria_label="") -%}
-{%- if not copyright %}{{ throw(message="ciderui-zola: the footer needs label in [extra] copyright") }}{% endif -%}
-{%- if (directory | length > 0) != (directory_aria_label != "") %}{{ throw(message="ciderui-zola: the footer needs [extra.words] directory when [extra] directory is set, and none without it") }}{% endif -%}
+{{- <cui_needs text={copyright} message="the footer needs label in [extra] copyright" /> -}}
+{%- set directory_rule = "the footer needs [extra.words] directory when [extra] directory is set, and none without it" -%}
+{%- if directory %}{{ <cui_needs text={directory_aria_label} message={directory_rule} /> }}{% elif directory_aria_label %}{{ throw(message="ciderui-zola: " ~ directory_rule) }}{% endif -%}
 <footer class="cui-global-footer">
 <div class="cui-global-footer-content">
 {%- if directory %}
 <nav class="cui-global-footer-directory" aria-label="{{ <cui_text text={directory_aria_label} /> }}">
 {%- for section in directory %}
 {%- set section_index = loop.index0 -%}
-{%- if not section.title %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "] needs title") }}{% endif -%}
+{{- <cui_needs text={section.title} message={"directory[" ~ section_index ~ "] needs title"} /> -}}
 {%- if not section.links %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "] needs links") }}{% endif -%}
 {%- set id = "cui-global-footer-section-" ~ loop.index %}
 <div class="cui-global-footer-section">
@@ -70,8 +79,8 @@
 <ul class="cui-global-footer-list">
 {%- for link in section.links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
-{%- if not link.label %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
-{%- if not link.href %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs href") }}{% endif %}
+{{- <cui_needs text={link.label} message={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label"} /> -}}
+{{- <cui_needs text={link.href} message={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs href"} /> }}
 <li><a href="{{ <cui_href href={link.href} of={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "]"} /> }}">{{ <cui_text text={link.label} /> }}</a></li>
 {%- endfor %}
 </ul>
@@ -87,14 +96,14 @@
 {%- endcomponent cui_footer %}
 
 {% component cui_list() -%}
-{%- if not body | trim %}{{ throw(message="ciderui-zola: cui_list needs rows") }}{% endif -%}
+{{- <cui_needs text={body} message="cui_list needs rows" /> -}}
 <ul class="cui-list">
 {{ body | safe }}
 </ul>
 {%- endcomponent cui_list %}
 
 {% component cui_list_row(title, href, detail="", aside="") -%}
-{%- if not title %}{{ throw(message="ciderui-zola: cui_list_row needs a title") }}{% endif -%}
-{%- if not href %}{{ throw(message="ciderui-zola: cui_list_row needs an href") }}{% endif -%}
+{{- <cui_needs text={title} message="cui_list_row needs a title" /> -}}
+{{- <cui_needs text={href} message="cui_list_row needs an href" /> -}}
 <li class="cui-list-row"><div><a href="{{ <cui_href href={href} of={"cui_list_row " ~ title | json_encode} /> }}" class="cui-list-title">{{ <cui_text text={title} /> }}</a>{% if detail %}<p class="cui-list-detail">{{ <cui_text text={detail} /> }}</p>{% endif %}</div>{% if aside %}<div class="cui-list-aside">{{ <cui_text text={aside} /> }}</div>{% endif %}</li>
 {%- endcomponent cui_list_row %}

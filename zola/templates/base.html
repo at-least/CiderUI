@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if not config.title %}{{ throw(message="ciderui-zola: the page's title needs the site's title (title in config.toml)") }}{% endif %}{% block title %}{{ config.title }}{% endblock title %}</title>
+<title>{{ <cui_needs text={config.title} message="the page's title needs the site's title (title in config.toml)" /> }}{% block title %}{{ config.title }}{% endblock title %}</title>
 {%- block description %}
 {%- if description %}
 <meta name="description" content="{{ description }}">
@@ -28,10 +28,9 @@
 {% block content %}{% endblock content %}
 </main>
 {%- if config.extra.copyright.text is defined %}{{ throw(message="ciderui-zola: [extra] copyright needs label, not text") }}{% endif -%}
+{%- if config.extra.directory %}{{ <cui_needs text={config.extra.copyright.label} message="the footer's directory needs label in [extra] copyright" /> }}{% endif -%}
 {%- if config.extra.copyright.label %}
 {{ <cui_footer copyright={config.extra.copyright.label} href={config.extra.copyright.href} directory={config.extra.directory} directory_aria_label={config.extra.words.directory if config.extra.directory else ""} /> }}
-{%- elif config.extra.directory %}
-{{ throw(message="ciderui-zola: the footer's directory needs label in [extra] copyright") }}
 {%- endif %}
 </body>
 </html>
