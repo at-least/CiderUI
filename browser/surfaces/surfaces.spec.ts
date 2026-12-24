@@ -57,6 +57,11 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
       found: ["on the card at 390px with everything opened: color-contrast (undecided: equalRatio) "],
     },
     {
+      example: "console-dialog/confirm",
+      planted: ".cui-console-button[value=ok][data-color=error]{color:var(--cui-c-console-error-accent-primary)}",
+      found: ["on the page at 1200px with everything opened: color-contrast "],
+    },
+    {
       example: "global-nav/globalnav",
       planted: ".cui-global-nav-list:popover-open .cui-global-nav-link{color:#ddd}",
       found: ['on the page at 390px with everything opened: color-contrast a[href$="support"]: '],

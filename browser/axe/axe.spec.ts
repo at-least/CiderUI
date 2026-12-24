@@ -3,7 +3,7 @@ import { type Browser, expect, test } from "@playwright/test";
 import { audit } from "../harness/audit.ts";
 import { exampleName } from "../harness/letoff.ts";
 import { readExamples } from "../harness/parts.ts";
-import { openEverything } from "../harness/passes.ts";
+import { confirmScript, openEverything } from "../harness/passes.ts";
 import { findingLine } from "../harness/undecided.ts";
 
 const rules = ["button-name", "link-name", "aria-valid-attr-value"];
@@ -19,7 +19,7 @@ async function found(browser: Browser, markup: string): Promise<string[]> {
     await page.setContent(
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>audit</title></head><body>${markup}</body></html>`,
     );
-    await page.evaluate(openEverything);
+    await page.evaluate(openEverything, confirmScript);
     return (await audit(page, rules)).findings.map(findingLine);
   } finally {
     await context.close();

@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { readShipped, sweepDocument } from "./document.ts";
+import { exampleName } from "./letoff.ts";
 import { playwrightDriver } from "./page.ts";
-import { eachPass, openedParts, passName } from "./passes.ts";
+import { readExamples } from "./parts.ts";
+import { eachPass, openEverything, openedParts, passName } from "./passes.ts";
 
 test("a box is kept checked where it shows words or a control at a width, one that fades them in too, its label marked with them, and any other is left as it was", async ({
   browser,
@@ -63,4 +66,48 @@ test("a box that shows its words at a desktop's width alone has no opened pass a
   });
   await page.close();
   expect(read).toEqual(["1200px as the page comes", "390px as the page comes", "1200px with everything opened"]);
+});
+
+test("the confirm dialog is opened as the kit's script fills it for the page's first element that asks, with the page beside it still read, and closed by nothing", async ({
+  browser,
+}) => {
+  const confirm = readExamples().find((one) => exampleName(one) === "console-dialog/confirm");
+  const page = await browser.newPage();
+  await page.setContent(sweepDocument(readShipped("console"), confirm?.markup ?? ""));
+  const drawn: Record<string, unknown> = {};
+  await eachPass(playwrightDriver(page), [1200, 390], async (pass) => {
+    const action = page.locator("[value=ok]");
+    drawn[passName(pass)] = {
+      shown: await action.isVisible(),
+      says: (await page.locator("dialog").innerText()).split(/\s*\n\s*/),
+      color: await action.getAttribute("data-color"),
+      modal: await page.locator("dialog:modal").count(),
+    };
+  });
+  await page.close();
+  const closed = { shown: false, says: ["Cancel"], color: null, modal: 0 };
+  const opened = {
+    shown: true,
+    says: ["Delete job 12?", "Its runs go too.", "Cancel", "Delete"],
+    color: "error",
+    modal: 0,
+  };
+  expect(drawn).toEqual({
+    "1200px as the page comes": closed,
+    "390px as the page comes": closed,
+    "1200px with everything opened": opened,
+    "390px with everything opened": opened,
+  });
+});
+
+test("a confirm dialog that nothing asks through, or that the script does not open, is an error", async ({
+  browser,
+}) => {
+  const page = await browser.newPage();
+  const dialog = `<dialog data-confirm-dialog><button value="ok" hidden></button></dialog>`;
+  await page.setContent(dialog);
+  await expect(page.evaluate(openEverything, "")).rejects.toThrow("a confirm dialog that nothing asks through");
+  await page.setContent(`${dialog}<button hx-confirm="Go?" data-confirm-action="Go">Go</button>`);
+  await expect(page.evaluate(openEverything, "")).rejects.toThrow("did not open the confirm dialog");
+  await page.close();
 });

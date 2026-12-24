@@ -1,8 +1,11 @@
 // The states a sweep reads an example in: the page as it comes at each width, then at each with what is closed in it there
 // opened, which nothing closes again but a box that shows nothing at the next. A width at which nothing stands opened has
 // the first alone, as the second would read the same page.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Driver } from "./driver.ts";
 import { settle } from "./input.ts";
+import { root } from "./parts.ts";
 import { defaultHeight } from "./plan.ts";
 
 export interface Pass {
@@ -20,12 +23,37 @@ export const passName = ({ width, opened }: Pass): string =>
 // drawn otherwise beside it
 export const openedParts = ":popover-open, details[open], [data-cui-opened]";
 
-// a popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
+// the kit's script that fills the page's confirm dialog (decision 135), which openEverything runs in the page
+export const confirmScript = readFileSync(join(root, "dist", "console-confirm.js"), "utf8");
+
+// The confirm dialog is written with no question and its action hidden, so it is asked first, as htmx asks it of the
+// page's first element that confirms, and the kit's script fills it; closed again, it is opened as any other dialog. A
+// popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
 // showModal() draws it, with the page beside it still read. It has `open`, as showModal() sets it, and is not :modal,
 // whose rules no sweep reads. A details' name is dropped, so its group opens whole. A checkbox stays checked where that
 // shows words or a control that were not drawn, which the page's width may decide (a footer's list), so one kept so is
 // asked again at the next; a radio is left as it is, as one of a group would close what another opened
-export function openEverything(): void {
+export function openEverything(script: string): void {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[data-confirm-dialog]:not([open])")) {
+    const asker = document.querySelector("[hx-confirm][data-confirm-action]");
+    if (asker === null) {
+      throw new Error("a confirm dialog that nothing asks through: write an element with a ConsoleConfirm beside it");
+    }
+    if (document.head.querySelector("[data-cui-confirm-script]") === null) {
+      const run = document.createElement("script");
+      run.setAttribute("data-cui-confirm-script", "");
+      run.textContent = script;
+      document.head.append(run);
+    }
+    const question = asker.getAttribute("hx-confirm");
+    document.dispatchEvent(new CustomEvent("htmx:confirm", { detail: { elt: asker, question }, cancelable: true }));
+    if (!dialog.open) {
+      throw new Error(
+        "the kit's script did not open the confirm dialog that it was asked through (dist/console-confirm.js)",
+      );
+    }
+    dialog.close();
+  }
   for (const shown of document.querySelectorAll<HTMLElement>("[popover]:not(:popover-open), dialog:not([open])")) {
     shown.popover = "manual";
     shown.showPopover();
@@ -84,7 +112,7 @@ export async function eachPass(
     for (const width of widths) {
       await driver.resize(width, defaultHeight);
       if (opened) {
-        await driver.evaluate(openEverything, undefined);
+        await driver.evaluate(openEverything, confirmScript);
         if (!(await driver.evaluate(holds, openedParts))) {
           continue;
         }

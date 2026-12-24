@@ -122,21 +122,15 @@ function readTargets(controls: string): Reading[] {
 
 interface Left {
   readonly name: string;
-  // why it needs no reading, or nothing
-  readonly excuse: "" | "disabled" | "hidden";
+  // a disabled one takes no press
+  readonly disabled: boolean;
 }
 
-// each control that no pass read: a disabled one takes no press, and one HTML's hidden keeps out waits for a script
+// each control that no pass read
 function leftUnread(controls: string): Left[] {
   return [...document.querySelectorAll(controls)]
     .filter((e) => !e.hasAttribute("data-cui-read"))
-    .map((e) => {
-      const hidden = e.closest("[hidden]") === null ? "" : "hidden";
-      return {
-        name: [e.tagName.toLowerCase(), ...e.classList].join("."),
-        excuse: e.matches(":disabled") ? "disabled" : hidden,
-      };
-    });
+    .map((e) => ({ name: [e.tagName.toLowerCase(), ...e.classList].join("."), disabled: e.matches(":disabled") }));
 }
 
 const pair = ([x, y]: readonly [number, number]): string => `${String(x)}x${String(y)}`;
@@ -152,8 +146,8 @@ interface ReadControl {
 interface Controls {
   readonly read: readonly ReadControl[];
   readonly unread: readonly string[];
-  // each control no pass read that needs none, with why
-  readonly excused: readonly string[];
+  // each disabled control, which no pass read
+  readonly disabled: readonly string[];
 }
 
 // room round the example: a target at the window's edge reads short (a tap there lands nowhere)
@@ -176,17 +170,17 @@ async function controlsOf(browser: Browser, example: Example): Promise<Controls>
     }
   });
   const left = await page.evaluate(leftUnread, pressed);
-  const excused = left
-    .filter(({ excuse }) => excuse !== "")
-    .map(({ name, excuse }) => `${exampleName(example)} at 390px: ${name}, ${excuse}`);
+  const disabled = left
+    .filter((one) => one.disabled)
+    .map(({ name }) => `${exampleName(example)} at 390px: ${name}, disabled`);
   const unread = left
-    .filter(({ excuse }) => excuse === "")
+    .filter((one) => !one.disabled)
     .map(
       ({ name }) =>
-        `${exampleName(example)} at 390px: ${name} takes no finger as the page comes nor with everything opened: draw it where one can press it (look at display, visibility, opacity and pointer-events), write a button or a field disabled, put HTML's hidden on what a script shows later, or have openEverything (browser/harness/passes.ts) open what it is in`,
+        `${exampleName(example)} at 390px: ${name} takes no finger as the page comes nor with everything opened: draw it where one can press it (look at display, visibility, opacity and pointer-events), write a button or a field disabled, or have openEverything (browser/harness/passes.ts) open what it is in, by the script that shows it where one does`,
     );
   await page.context().close();
-  return { read, unread, excused };
+  return { read, unread, disabled };
 }
 
 const examples = readExamples();
@@ -205,7 +199,7 @@ async function shortOf(browser: Browser, name: string, more: string): Promise<st
 }
 
 // the control: a sweep that reads no control passes every example having held nothing
-test("a control drawn is read, and one that no pass draws is said to be unread, but for a disabled or a hidden one", async ({
+test("a control drawn is read, and one that no pass draws is said to be unread, one under HTML's hidden too, but for a disabled one", async ({
   browser,
   browserName,
 }) => {
@@ -213,18 +207,17 @@ test("a control drawn is read, and one that no pass draws is said to be unread, 
   const drawn = await controlsWith(browser, "pill-button/default", "");
   expect(drawn.read.length).toBeGreaterThan(0);
   expect(drawn.unread).toEqual([]);
-  const kept = `<button type="button" disabled>One</button><button type="button" hidden>Two</button>`;
+  const kept = `<button type="button" disabled>One</button>`;
   for (const unseen of ["visibility:hidden", "opacity:0", "display:none"]) {
     const planted = `${kept}<style>.cui-pill-button,button{${unseen}!important}</style>`;
     const undrawn = await controlsWith(browser, "pill-button/default", planted);
     expect(undrawn.read, unseen).toEqual([]);
     expect(undrawn.unread.length, unseen).toBe(drawn.read.length);
     expect(undrawn.unread[0], unseen).toContain("pill-button/default at 390px: a.cui-pill-button takes no finger ");
-    expect(undrawn.excused, unseen).toEqual([
-      "pill-button/default at 390px: button, disabled",
-      "pill-button/default at 390px: button, hidden",
-    ]);
+    expect(undrawn.disabled, unseen).toEqual(["pill-button/default at 390px: button, disabled"]);
   }
+  const hidden = await controlsWith(browser, "pill-button/default", `<button type="button" hidden>Two</button>`);
+  expect(hidden.unread.join("\n")).toContain("pill-button/default at 390px: button takes no finger ");
   // its label is drawn beside it and draws no field
   for (const [name, field] of [
     ["text-field/field", "input.cui-text-field-input"],
@@ -255,6 +248,11 @@ test("a control inside a closed menu, sheet, dialog or footer section is read on
       name: "console-dialog/confirm",
       planted:
         "dialog[open] .cui-console-button{min-height:20px;height:20px}dialog[open] .cui-console-button::after{display:none}",
+      want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
+    },
+    {
+      name: "console-dialog/confirm",
+      planted: "[value=ok]{min-height:20px;height:20px}[value=ok]::after{display:none}",
       want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
     },
     {
@@ -300,12 +298,12 @@ for (const example of examples) {
     browserName,
   }) => {
     test.skip(browserName !== "chromium", chromiumAlone);
-    const { read, unread, excused } = await controlsOf(browser, example);
+    const { read, unread, disabled } = await controlsOf(browser, example);
     test
       .info()
       .annotations.push(
         ...read.map(({ line }) => ({ type: "control", description: line })),
-        ...excused.map((line) => ({ type: "control not read", description: line })),
+        ...disabled.map((line) => ({ type: "control not read", description: line })),
       );
     expect(read.filter((control) => control.fails).map(({ line }) => `${line}, want a target of 44x44`)).toEqual([]);
     expect(unread).toEqual([]);
