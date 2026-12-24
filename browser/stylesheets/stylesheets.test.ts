@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { readBuilds, readSources } from "../harness/built.ts";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { readParts, root, sets } from "../harness/parts.ts";
@@ -164,23 +163,18 @@ function schemeQueries(sheet: string): string[] {
   );
 }
 
-// the look tables draw the console's dark by the root's color-scheme, which no such query follows (browser/harness/document.ts)
-test("no sheet the console's is built from asks for the system's scheme, whose rule no dark look case would draw", () => {
+// the look tables draw the console's dark by the root's color-scheme, which no such query follows (browser/harness/document.ts);
+// theme.css's dark variant has one, for a site's own utilities (browser/page/)
+test("no rule of the console's sheet is under the system's scheme, where no dark look case would draw it", () => {
   assert.deepEqual(
     schemeQueries("a{}@media screen and (Prefers-Color-Scheme:dark){a{color:red}}/* prefers-color-scheme */"),
     ["@media screen and (Prefers-Color-Scheme:dark)"],
   );
-  const build = readBuilds().find((one) => one.output === "dist/console.css");
-  assert.ok(build !== undefined, "readBuilds() builds no dist/console.css");
-  const sheets = Object.keys(readSources(build)).filter((path) => path.endsWith(".css"));
-  assert.ok(sheets.includes("styles/console.css"), `dist/console.css is built from ${sheets.join(", ")}`);
-  for (const path of sheets) {
-    assert.deepEqual(
-      schemeQueries(read(path)),
-      [],
-      `${path}: no dark look case draws a rule under this query: take it out and write the value as light-dark(<light>, <dark>), or read a --cui-c-console-* slot (styles/tokens.css), which is one`,
-    );
-  }
+  assert.deepEqual(
+    schemeQueries(read("dist/console.css")),
+    [],
+    "dist/console.css: no dark look case draws a rule under this query: take it out of the sheet it is built from (styles/, components/console/), or the dark: utility out of the example that has it, and write the value as light-dark(<light>, <dark>), or read a --cui-c-console-* slot (styles/tokens.css), which is one",
+  );
 });
 
 // the element with the class `name`, in any state and wherever it stands: nothing inside it, and no pseudo-element

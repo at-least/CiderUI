@@ -5,6 +5,7 @@ import { store } from "../../reference/apple.com/records/store.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { fontStack, readShipped, sweepDocument } from "../harness/document.ts";
 import { focus } from "../harness/input.ts";
+import { readKitSources } from "../harness/lint.ts";
 import { same } from "../harness/normalize.ts";
 import { openDocument, type PageOptions, playwrightDriver, type Settings } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
@@ -337,6 +338,53 @@ test("a site's own utilities draw the colors of the set its page links", async (
   ] as const) {
     expect(drawn["site"]?.[id], `the sets draw ${what} apart`).not.toBe(drawn["console"]?.[id]);
   }
+});
+
+// each class ConsolePage(scheme:) may write on <html>, and none
+const consoleSchemes = [
+  "",
+  ...(/enum ConsoleScheme\b[^}]*\}[^}]*\}/.exec(readKitSources().join("\n"))?.[0].match(/cui-[a-z-]+/g) ?? []),
+];
+
+test("a site's own dark: utility applies on a console page that is drawn dark, whatever sets it so, and on no other", async ({
+  browser,
+}) => {
+  expect(consoleSchemes, "the schemes read in Sources/CiderConsole/Kit.swift").toContain("cui-light");
+  const words = `<div id="page" class="cui-console-page dark:underline"><p id="text" class="text-body dark:underline">a</p><section class="cui-dark"><p id="marked" class="dark:underline">a</p></section></div>`;
+  const read: Record<string, string[]> = {};
+  const drawnDark: string[] = [];
+  for (const scheme of consoleSchemes) {
+    for (const systemDark of [false, true]) {
+      const page = await sitePage(browser, "console", words, { systemDark, moreContrast: false });
+      await page.evaluate((name) => {
+        document.documentElement.className = name;
+      }, scheme);
+      const at = `${scheme === "" ? "no scheme" : scheme}, the system ${systemDark ? "dark" : "light"}`;
+      const lightText = await page.evaluate(() => {
+        const probe = document.createElement("p");
+        probe.style.cssText = "color-scheme: light; color: var(--cui-c-console-neutral-label-primary)";
+        document.body.append(probe);
+        return getComputedStyle(probe).color;
+      });
+      if ((await one(page, "#text", "color")) !== lightText) {
+        drawnDark.push(at);
+      }
+      read[at] = await Promise.all(
+        ["#page", "#text", "#marked"].map(async (id) => one(page, id, "text-decoration-line")),
+      );
+      await page.context().close();
+    }
+  }
+  // the console's sheet has no cui-dark (decision 133), so a block of it is drawn as its page is
+  expect(drawnDark, "the console pages drawn dark").toEqual(["no scheme, the system dark"]);
+  expect(read, "text-decoration-line of the page, a text and a text in a cui-dark block").toEqual(
+    Object.fromEntries(
+      Object.keys(read).map((at) => [
+        at,
+        Array.from({ length: 3 }, () => (drawnDark.includes(at) ? "underline" : "none")),
+      ]),
+    ),
+  );
 });
 
 test("under reduced motion a spinner still turns and another animation ends at once", async ({ browser }) => {

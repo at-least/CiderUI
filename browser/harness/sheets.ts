@@ -48,9 +48,9 @@ export function readSweepEntries(): Record<SweepSheet, string> {
       ["styles/index.css", "styles/site.css"],
       "dark:underline outline-none md:underline lg:underline xl:underline bg-secondary bg-error text-alt bg-alt font-sans",
     ),
-    // a site's own colors and spinner (browser/page/)
+    // a site's own colors, spinner and dark variant (browser/page/)
     own: ownEntry(
-      "text-body text-secondary text-error bg-page bg-alt border border-t border-border border-divider text-link animate-spin",
+      "text-body text-secondary text-error bg-page bg-alt border border-t border-border border-divider text-link animate-spin dark:underline",
     ),
     // every breakpoint Tailwind names, of which the kit's alone are built (browser/page/)
     breakpoints: ownEntry("sm:underline md:underline lg:underline xl:underline 2xl:underline"),

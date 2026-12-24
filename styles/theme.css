@@ -1,6 +1,18 @@
 /* also inside a `cui-light` block within a dark one, where the colors are
-   light: for what no token carries (an image's filter) */
-@custom-variant dark (&:where(.cui-dark, .cui-dark *));
+   light: for what no token carries (an image's filter). A console page is dark
+   by the system's appearance, where its scheme on <html> does not hold it
+   light, and no `cui-dark` block on it is */
+@custom-variant dark {
+  &:where(.cui-dark, .cui-dark *):not(:where(.cui-console-page, .cui-console-page *)) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.cui-light) .cui-console-page, :root:not(.cui-light) .cui-console-page *) {
+      @slot;
+    }
+  }
+}
 
 /* px, as apple.com's media queries are */
 @theme {
