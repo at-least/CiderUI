@@ -1,7 +1,7 @@
 import PackagePlugin
 
-/// Decision 104. A test target is read for a `cui-` name the kit does not write alone, as a test compares the kit's
-/// markup with its names; it reads no target it depends on, as a class a test's helper holds draws nothing in a page.
+/// Decision 104. Of the `cui-` names of a test target only one the kit does not write is refused, as a test compares the
+/// kit's markup with its names; it reads no target it depends on, as a class a test's helper holds draws nothing in a page.
 @main
 struct CiderLint: BuildToolPlugin {
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
@@ -28,9 +28,9 @@ struct CiderLint: BuildToolPlugin {
   }
 }
 
-/// The targets the module depends on, directly or not, that take TypedHTML, directly or not, as no other can make a
-/// `Class`, and whose files the site holds, in its own package or in one it names by path; but those of the kit and those
-/// that reach it, which are to take CiderLint themselves.
+/// The targets the module depends on, directly or not, that take TypedHTML, directly or not, as another names no `Class`
+/// and only a generic of its own gives one, and whose files the site holds, in its own package or in one it names by
+/// path; but those of the kit and those that reach it, which are to take CiderLint themselves.
 private func dependenciesWithoutTheKit(
   of module: any SourceModuleTarget, in site: Package
 ) -> [any SourceModuleTarget] {

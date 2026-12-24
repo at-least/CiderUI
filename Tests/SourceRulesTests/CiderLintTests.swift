@@ -121,6 +121,9 @@ func ciderLintRefusesAPlantedLine(source: String, want: String) {
     "// cui-pill-button\nlet c = TypeStyle.headline.class",
     "/// writes `text-(--cui-c-text)`\nlet c = \"text-body\"",
     "let c = \"text-(--brand) bg-alt\"",
+    "extension Class { static let card: Class = \"card\" }",
+    "extension Name: ExpressibleByStringInterpolation { init(_ c: Class) {} }",
+    "func f<T: ExpressibleByStringInterpolation>(_: Class, _: T) {}",
   ])
 func ciderLintPassesACleanSource(source: String) {
   #expect(siteFindings(source).map(\.description) == [])
@@ -218,6 +221,27 @@ func ciderLintRenamesToANameTheKitWrites(old: String, new: String) {
   ])
 func ciderLintPassesInATestTheKitsNames(source: String) {
   #expect(testFindings(source).map(\.description) == [])
+}
+
+/// Of a site's file, a test's and one of a target without the kit.
+@Test(
+  arguments: [
+    ("extension Class: @retroactive ExpressibleByStringInterpolation {}", 1),
+    ("extension `Class`: ExpressibleByStringInterpolation {}", 1),
+    ("extension Class: ExpressibleByStringInterpolation {}  // ciderui-lint: planted", 1),
+    ("extension TypedHTML.Class: Swift.ExpressibleByStringInterpolation {}", 1),
+    (
+      "extension Class:\n  @retroactive Sendable, @retroactive ExpressibleByStringInterpolation\n{}",
+      2
+    ),
+  ])
+func ciderLintRefusesTheConformanceThatLetsAClassHoldAnInterpolation(source: String, line: Int) {
+  let want =
+    "\(line): extension Class: ExpressibleByStringInterpolation: a class with an interpolation has a name that stands nowhere in the source, where no lint reads it: delete the conformance and write each class as a literal, as class: [\"card\"]; a class chosen at run time is a switch over literals, as let width: Class = switch size { case .large: \"card-wide\"; case .small: \"card\" }"
+  #expect(siteFindings(source).map(\.description) == [want])
+  #expect(testFindings(source).map(\.description) == [want])
+  #expect(
+    dependencyFindings(source, target: "Shared", dependent: "Site").map(\.description) == [want])
 }
 
 private typealias KitString = (

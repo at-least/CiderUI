@@ -6,7 +6,7 @@ import SourceRules
 enum Reading {
   /// One of a target that takes CiderLint.
   case site
-  /// After `--tests`, the first word: one of a test target, for a `cui-` name the kit does not write alone.
+  /// After `--tests`, the first word: one of a test target, whose `cui-` names the kit writes pass.
   case tests
   /// After `--dependency <target> <dependent>`: one of a target without the kit that the dependent depends on.
   case dependency(target: String, dependent: String)

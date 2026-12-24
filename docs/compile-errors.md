@@ -18,7 +18,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 |---|---|---|
 | accordion-item-title-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | aria-state-from-string | same | no → no: TypedHTML's `ARIA`, whose states take no `String` refusal: TypedHTML's to name |
-| class-interpolated | same | no → no: `Class` is TypedHTML's, which only a literal makes (its decision 50): the error names both types, and that a class is written out, `["card"]`, is TypedHTML's to say |
+| class-interpolated | same | no → no: `Class` is TypedHTML's, which only a literal makes (its decision 50): the error names both types, and that a class is written out, `["card"]`, is TypedHTML's to say; CiderLint refuses the conformance that would let it compile (decision 104) |
 | console-back-href-first | compiled: the back's order before decision 129 | no → yes |
 | console-back-without-label | same | yes → yes |
 | console-badge-neutral | type 'ConsoleColor?' has no member 'neutral' | no → yes |
