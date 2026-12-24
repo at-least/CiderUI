@@ -774,9 +774,10 @@ test("an address is escaped where a site marks it safe too", async () => {
   assert.match(found.get("marked/index.html") ?? "", /<a href="a&amp;colon;b" /);
 });
 
-// href={…} and href="" are a component's argument and its default, which the component's own markup writes
+// href={…}, of one brace, and href="" are a component's argument and its default, which the component's own markup
+// writes; two braces, or a brace before % or #, are Tera's inside an attribute with no quotes
 function hrefProblems(path: string, template: string): string[] {
-  return [...template.matchAll(/\bhref\s*=\s*(?!\{|""|"#main"|"\{\{ <cui_href )/g)].map(
+  return [...template.matchAll(/\bhref\s*=(?!\s*(?:\{(?![{%#])|""|"#main"|"\{\{ <cui_href ))/g)].map(
     ({ index }) =>
       `${path}:${String(template.slice(0, index).split("\n").length)}: an href goes by no cui_href: write href="{{ <cui_href href={…} of="…" /> }}"`,
   );
@@ -786,8 +787,18 @@ test("every href of the theme is written by cui_href", () => {
   for (const name of readdirSync(join(root, "zola", "templates"))) {
     assert.deepEqual(hrefProblems(name, read(`zola/templates/${name}`)), []);
   }
-  assert.equal(hrefProblems("planted.html", `<a href="{{ page.permalink }}">`).length, 1);
-  assert.equal(hrefProblems("planted.html", `<a\nhref = '/x'>`).length, 1);
+  for (const planted of [
+    `<a href="{{ page.permalink }}">`,
+    `<a\nhref = '/x'>`,
+    "<a href={{ section.permalink }}>",
+    "<a href = {% if page %}/x{% endif %}>",
+    "<a href={# a comment #}{{ page.permalink }}>",
+  ]) {
+    assert.equal(hrefProblems("planted.html", planted).length, 1, planted);
+  }
+  for (const taken of [`{{ <cui_list_row href={p.permalink} /> }}`, `write href = "" for none`]) {
+    assert.deepEqual(hrefProblems("taken.html", taken), []);
+  }
 });
 
 test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", async () => {
