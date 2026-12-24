@@ -1,7 +1,7 @@
 // What a run's report.json (Playwright's JSON reporter, playwright.config.ts) says: each failure with the line that
 // reruns it alone, the tally with the slowest files, and why the run is refused; npm run pw prints them, by hand and in
 // the gate.
-import { staleProject } from "./page.ts";
+import { engineProjects, staleProject } from "./page.ts";
 
 const slowestShown = 3;
 
@@ -19,6 +19,8 @@ export interface Tally {
   readonly passed: number;
   readonly failed: number;
   readonly skipped: number;
+  // how many tests gave each reason they were skipped for
+  readonly reasons: ReadonlyMap<string, number>;
   // each file's seconds with the describe titles of its tests, summed over the engines
   readonly files: ReadonlyMap<string, number>;
   readonly ms: number;
@@ -28,6 +30,8 @@ export interface Report {
   readonly failures: readonly Failure[];
   // an error outside any test (a config's, a setup's import)
   readonly errors: readonly string[];
+  // each test every engine's project skipped, in a run of them all, with its place and its reason
+  readonly ranInNone: readonly string[];
   readonly tally: Tally;
 }
 
@@ -78,13 +82,36 @@ function messages(errors: unknown, at: string): string[] {
   });
 }
 
+interface Skipped {
+  readonly reasons: Set<string>;
+  readonly projects: Set<string>;
+}
+
 interface Walked {
+  // by its file, line, describes and title, a test in the projects that skipped it alone
+  readonly skippedIn: Map<string, Skipped>;
+  readonly reasons: Map<string, number>;
   readonly failures: Failure[];
   readonly files: Map<string, number>;
   passed: number;
   failed: number;
   skipped: number;
 }
+
+// what test.skip(…, reason) or test.fixme(…, reason) said, or nothing for a test that never began, which Playwright calls
+// skipped too
+function skipReason(annotations: unknown, title: string): string | undefined {
+  const said = list(annotations, `${title}'s annotations`).flatMap((annotation) => {
+    const type = field(annotation, "type", "an annotation's type");
+    const description = field(annotation, "description", "an annotation's description");
+    return type !== "skip" && type !== "fixme"
+      ? []
+      : [typeof description === "string" ? description : `test.${type} with no reason`];
+  });
+  return said.length === 0 ? undefined : said.join("; ");
+}
+
+const engines = engineProjects(true).map((project) => project.name ?? "");
 
 function walk(suite: unknown, file: string, describes: readonly string[], into: Walked): void {
   const title = text(field(suite, "title", "a suite's title"), "a suite's title");
@@ -106,6 +133,17 @@ function walk(suite: unknown, file: string, describes: readonly string[], into: 
       }
       if (status === "skipped") {
         into.skipped++;
+        const reason = skipReason(field(one, "annotations", `${specTitle}'s annotations`), specTitle);
+        const counted = reason ?? "not run: the run ended, or a project it depends on failed, before it began";
+        into.reasons.set(counted, (into.reasons.get(counted) ?? 0) + 1);
+        if (reason !== undefined) {
+          const line = count(field(spec, "line", `${specTitle}'s line`), `${specTitle}'s line`);
+          const place = `${inFile}:${String(line)} "${[...path, specTitle].join(" ")}"`;
+          const skipped = into.skippedIn.get(place) ?? { reasons: new Set<string>(), projects: new Set<string>() };
+          skipped.reasons.add(reason);
+          skipped.projects.add(project);
+          into.skippedIn.set(place, skipped);
+        }
       } else if (status === "expected") {
         into.passed += project === staleProject.name ? 0 : 1;
       } else {
@@ -139,7 +177,15 @@ function walk(suite: unknown, file: string, describes: readonly string[], into: 
 }
 
 export function readReport(json: unknown): Report {
-  const into: Walked = { failures: [], files: new Map(), passed: 0, failed: 0, skipped: 0 };
+  const into: Walked = {
+    failures: [],
+    files: new Map(),
+    skippedIn: new Map(),
+    reasons: new Map(),
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+  };
   for (const suite of list(field(json, "suites", "the report's suites"), "the report's suites")) {
     walk(suite, "", [], into);
   }
@@ -147,10 +193,17 @@ export function readReport(json: unknown): Report {
   return {
     failures: into.failures,
     errors: messages(field(json, "errors", "the report's errors"), "the report's errors"),
+    // a test one project ran is skipped in fewer, and a run of fewer engines than all says nothing of the ones left out
+    ranInNone: [...into.skippedIn].flatMap(([place, { projects, reasons }]) =>
+      engines.every((engine) => projects.has(engine))
+        ? [`${place}: skipped in every engine: ${[...reasons].join("; ")}`]
+        : [],
+    ),
     tally: {
       passed: into.passed,
       failed: into.failed,
       skipped: into.skipped,
+      reasons: into.reasons,
       files: into.files,
       ms: count(field(stats, "duration", "the report's duration"), "the report's duration"),
     },
@@ -175,13 +228,19 @@ export function refusal(report: Report): string | undefined {
   if (report.tally.failed > 0) {
     return `${String(report.tally.failed)} tests failed`;
   }
-  return report.tally.passed === 0 ? "no test of an engine's project passed" : undefined;
+  if (report.tally.passed === 0) {
+    return "no test of an engine's project passed";
+  }
+  return report.ranInNone.length === 0
+    ? undefined
+    : `${String(report.ranInNone.length)} tests ran in no engine: run each in one, or take it out`;
 }
 
 // the mark OneGate shows a failed program's lines by, so that its refusal holds what each failure says
 const marked = (said: string): string[] => said.split("\n").map((line) => `↳ ${line}`);
 
-// each failure, with the line that reruns it alone and its trace, the container's; then the tally
+// each failure, with the line that reruns it alone and its trace, the container's; each test no engine ran; then each
+// reason a test was skipped for, with its count, and the tally
 export function reportLines(report: Report): string[] {
   const failures = report.failures.flatMap((failure) => [
     "",
@@ -191,7 +250,11 @@ export function reportLines(report: Report): string[] {
     ...failure.traces.map((trace) => `↳ trace: ${trace} (the container's; npx playwright show-trace reads it)`),
   ]);
   const errors = report.errors.flatMap((error) => ["", `✘ outside any test: ${error}`]);
-  return [...failures, ...errors, "", summary(report.tally)];
+  const ranInNone = report.ranInNone.flatMap((line) => ["", `✘ ${line}`]);
+  const reasons = [...report.tally.reasons]
+    .toSorted(([, a], [, b]) => b - a)
+    .map(([reason, skipped]) => `pw: ${String(skipped)} skipped: ${reason}`);
+  return [...failures, ...errors, ...ranInNone, "", ...reasons, summary(report.tally)];
 }
 
 const shellWord = (word: string): string => (/^[\w./:=@-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`);

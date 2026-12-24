@@ -243,7 +243,8 @@ test("a run ends with Playwright's status, and with 1 where that is 0 and it lef
   const report = (passed: number): Report => ({
     failures: [],
     errors: [],
-    tally: { passed, failed: 0, skipped: 0, files: new Map(), ms: 1 },
+    ranInNone: [],
+    tally: { passed, failed: 0, skipped: 0, reasons: new Map(), files: new Map(), ms: 1 },
   });
   assert.equal(statusOfRun(0, report(1)), 0);
   assert.equal(statusOfRun(0, report(0)), 1);

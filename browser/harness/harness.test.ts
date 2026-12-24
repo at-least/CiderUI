@@ -476,7 +476,7 @@ test("the run's line names its counts, a skip only where one was, and its three 
     ["c.look.ts", 2000],
     ["d.look.ts", 3000],
   ]);
-  const tally: Tally = { passed: 3, failed: 1, skipped: 0, files, ms: 5400 };
+  const tally: Tally = { passed: 3, failed: 1, skipped: 0, reasons: new Map(), files, ms: 5400 };
   assert.equal(
     summary(tally),
     "pw: 3 passed, 1 failed in 5.4s; slowest: b.look.ts 4.0s, d.look.ts 3.0s, c.look.ts 2.0s",
@@ -520,7 +520,20 @@ test("a run's report.json is read into its failures, each with its rerun and tra
       {
         title: "browser/axe/axe.spec.ts",
         file: "browser/axe/axe.spec.ts",
-        specs: [{ title: "list", line: 9, tests: [{ projectName: "chromium", status: "skipped", results: [] }] }],
+        specs: [
+          {
+            title: "list",
+            line: 9,
+            tests: [
+              {
+                projectName: "chromium",
+                status: "skipped",
+                annotations: [{ type: "skip", description: "read in WebKit alone" }],
+                results: [],
+              },
+            ],
+          },
+        ],
       },
     ],
     errors: [{ message: "a setup's import failed" }],
@@ -552,6 +565,7 @@ test("a run's report.json is read into its failures, each with its rerun and tra
     "",
     "✘ outside any test: a setup's import failed",
     "",
+    "pw: 1 skipped: read in WebKit alone",
     "pw: 1 passed, 1 failed, 1 skipped in 5.4s; slowest: browser/look/look.spec.ts pill-button 3.0s",
   ]);
   assert.throws(() => readReport({ suites: {} }), /report\.json: the report's suites is not a list/);
@@ -566,7 +580,7 @@ test("a run is refused for an error outside any test, a test that failed or pass
           specs: ran.map(([projectName, status]) => ({
             title: "list",
             line: 9,
-            tests: [{ projectName, status, results: [] }],
+            tests: [{ projectName, status, annotations: [], results: [] }],
           })),
         },
       ],
@@ -581,6 +595,75 @@ test("a run is refused for an error outside any test, a test that failed or pass
   assert.equal(refusal(report([], passed, ["webkit", "unexpected"])), "1 tests failed");
   assert.equal(refusal(report([], passed, ["webkit", "flaky"])), "1 tests failed");
   assert.equal(refusal(report([], stale, ["webkit", "skipped"])), "no test of an engine's project passed");
+});
+
+test("a test every engine's project skipped is refused by its place, its title and its reasons", () => {
+  const report = (reasons: Readonly<Record<string, string>>): Report =>
+    readReport({
+      suites: [
+        {
+          title: "browser/touch/touch.spec.ts",
+          specs: [
+            {
+              title: "a control is 44px",
+              line: 12,
+              tests: Object.entries(reasons).map(([projectName, description]) => ({
+                projectName,
+                status: description === "" ? "expected" : "skipped",
+                annotations: description === "" ? [] : [{ type: "skip", description }],
+                results: [],
+              })),
+            },
+            {
+              title: "another",
+              line: 30,
+              tests: [{ projectName: "chromium", status: "expected", annotations: [], results: [] }],
+            },
+          ],
+        },
+      ],
+      errors: [],
+      stats: { duration: 1 },
+    });
+  const everywhere = report({ chromium: "read in WebKit", webkit: "read in Chromium", firefox: "read in Chromium" });
+  assert.equal(refusal(everywhere), "1 tests ran in no engine: run each in one, or take it out");
+  assert.deepEqual(reportLines(everywhere), [
+    "",
+    '✘ browser/touch/touch.spec.ts:12 "a control is 44px": skipped in every engine: read in WebKit; read in Chromium',
+    "",
+    "pw: 2 skipped: read in Chromium",
+    "pw: 1 skipped: read in WebKit",
+    "pw: 1 passed, 0 failed, 3 skipped in 0.0s; slowest: ",
+  ]);
+  assert.equal(refusal(report({ chromium: "read in WebKit", webkit: "", firefox: "read in WebKit" })), undefined);
+  const never = readReport({
+    suites: [
+      {
+        title: "browser/touch/touch.spec.ts",
+        specs: [
+          {
+            title: "a control is 44px",
+            line: 12,
+            tests: ["chromium", "webkit", "firefox"].map((projectName) => ({
+              projectName,
+              status: "skipped",
+              annotations: [],
+              results: [],
+            })),
+          },
+        ],
+      },
+    ],
+    errors: [],
+    stats: { duration: 1 },
+  });
+  assert.deepEqual(never.ranInNone, [], "a run that ended before its tests began names its failure, not each of them");
+  assert.deepEqual(
+    [...never.tally.reasons],
+    [["not run: the run ended, or a project it depends on failed, before it began", 3]],
+  );
+  // a run of fewer engines, as npm run pw's without Firefox, may leave out the one that reads it
+  assert.equal(refusal(report({ chromium: "read in Firefox", webkit: "read in Firefox" })), undefined);
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
