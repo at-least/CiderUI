@@ -89,6 +89,45 @@ test("every :hover a set ships sits inside (hover: hover) (rule 5)", () => {
   }
 });
 
+// What a sheet gives a page past the layers a utility wins over: a rule in no cascade layer, and a declaration marked
+// !important, each as its selector, at-rule or declaration is written. Tailwind puts an @utility in its utilities layer.
+function pastTheLayers(sheet: string): string[] {
+  const css = withoutCommentsAndStrings(sheet);
+  const found = [...css.matchAll(/[^{};]*!\s*important/gi)].map(([declaration]) => declaration.trim());
+  let depth = 0;
+  let start = 0;
+  for (const { 0: mark, index } of css.matchAll(/[{};]/g)) {
+    const prelude = css.slice(start, index).trim();
+    if (depth === 0 && prelude !== "" && !/^@(layer|utility|import)\b/.test(prelude)) {
+      found.push(prelude);
+    }
+    if (mark === "{") {
+      depth += 1;
+    } else if (mark === "}") {
+      depth -= 1;
+    }
+    start = index + 1;
+  }
+  return found;
+}
+
+test("a rule in no layer and an !important are found, in a query or a layer, and a rule in a layer is not", () => {
+  assert.deepEqual(pastTheLayers(".x { color: red; }"), [".x"]);
+  assert.deepEqual(pastTheLayers("@layer components{.x{color:red}}@media print{.x{color:red}}"), ["@media print"]);
+  assert.deepEqual(pastTheLayers("@layer components { .x { color: red !important; } }"), ["color: red !important"]);
+  assert.deepEqual(pastTheLayers("@layer components{.x{&:hover{color:red! IMPORTANT}}}"), ["color:red! IMPORTANT"]);
+  assert.deepEqual(pastTheLayers('@layer components{.x{content:"!important}"}/* !important } */.y{color:red}}'), []);
+  assert.deepEqual(pastTheLayers('@import "./x.css";@utility cui-x{color:red}'), []);
+});
+
+test("nothing of a part, or of the Zola theme's own sheets, is unlayered or !important (rule 1)", () => {
+  const theme = globSync("zola/css/*.css", { cwd: root });
+  assert.ok(theme.length > 0, "zola/css holds no stylesheet");
+  for (const path of [...partStylesheets(), ...theme]) {
+    assert.deepEqual(pastTheLayers(read(path)), [], path);
+  }
+});
+
 test("no part's stylesheet opens with a comment", () => {
   for (const path of partStylesheets()) {
     assert.ok(!read(path).trimStart().startsWith("/*"), `${path} opens with a comment`);

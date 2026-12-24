@@ -35,7 +35,7 @@ A component is a class, or a block of a few classes, that gives an element the l
 
 Every component follows these.
 
-1. **One component, one directory, in its set.** `components/<set>/<name>/`, the set `site` (apple.com's parts) or `console` (decision 19): its stylesheet, its examples (the one copy of the markup, decision 78) and its look table (decision 102). The parts are in Tailwind's `components` layer, so a utility on the same element always wins (`class="cui-pill-button px-8"`); nothing is unlayered, nothing uses `!important`.
+1. **One component, one directory, in its set.** `components/<set>/<name>/`, the set `site` (apple.com's parts) or `console` (decision 19): its stylesheet, its examples (the one copy of the markup, decision 78) and its look table (decision 102). The parts are in Tailwind's `components` layer, so a utility on the same element always wins (`class="cui-pill-button px-8"`); nothing of a part is unlayered or uses `!important`.
 
 2. **The class says what it is; what varies is an attribute.** The block is `cui-<name>`, a part `cui-<name>-<part>`. A mutually exclusive axis is `data-variant`, `data-size` or `data-color`; an orthogonal switch is a class; a state is what the markup carries anyway (an ARIA attribute, `:checked`, `:disabled`, `[open]`), or `data-state` where none says it. A variant's rule is `.cui-<name>[data-variant="y"]`, so a state one attribute more wins over every variant whatever the order.
 
