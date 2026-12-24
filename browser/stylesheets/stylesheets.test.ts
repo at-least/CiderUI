@@ -96,13 +96,13 @@ test("no part's stylesheet opens with a comment", () => {
   }
 });
 
-// each query of a width in other words than one of `allowed` whole, a container's and a variant of Tailwind's (@variant
-// md) among them: one form alone, so that no step is written past the reader of its number
+// each query of a width in other words than one of `allowed` whole, a container's, in inline-size too, and a variant of
+// Tailwind's (@variant md) among them: one form alone, so that no step is written past the reader of its number
 function otherWidthQueries(sheet: string, allowed: readonly string[]): string[] {
   const forms = new Set(allowed.map((query) => `@media (${query})`));
   return [
     ...withoutCommentsAndStrings(sheet).matchAll(
-      /@(?:media|container)[^{};]*width[^{};]*|@(?:custom-)?variant[^{};]*/gi,
+      /@(?:media|container)[^{};]*(?:width|inline-size)[^{};]*|@(?:custom-)?variant[^{};]*/gi,
     ),
   ]
     .map(([at]) => at.trim())
@@ -118,6 +118,7 @@ test("a query of a width in another form than the ones allowed is found, joined 
     "@media (width >= 700px)",
     "@media (width>=735px)",
     "@container (width >= 735px)",
+    "@container (inline-size >= 700px)",
     "@variant md",
   ];
   const sheet = other.map((at) => `a{${at}{color:red}}`).join("");
