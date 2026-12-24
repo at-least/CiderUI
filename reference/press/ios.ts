@@ -11,6 +11,7 @@ import { root } from "../../browser/harness/parts.ts";
 import { type Browser, commandBound, endSession, openSafari } from "../../browser/safari/safari.ts";
 import { macRefusal } from "../../scripts/mac.ts";
 import {
+  deviceFlag,
   deviceRuntime,
   givenDevice,
   lockedScreen,
@@ -21,6 +22,7 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
+import { noCommand } from "../../scripts/words.ts";
 import { answerInPage, answerOf, wrongAnswer } from "../answer.ts";
 import { booleanAt, numberAt, objectAt, textAt, tsLiteral, writeRecord } from "../records.ts";
 import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
@@ -304,10 +306,25 @@ async function main(write: boolean, udid: string): Promise<void> {
   }
 }
 
+export interface Command {
+  readonly write: boolean;
+  // the iPhone one-gate simulator made for the run
+  readonly device?: string;
+}
+
+export function commandOf(args: readonly string[]): Command {
+  const words = args.filter((arg) => !arg.startsWith(deviceFlag));
+  if (words.length > 1 || (words[0] ?? "--write") !== "--write") {
+    throw noCommand(args, "usage: node reference/press/ios.ts [--write]");
+  }
+  const device = givenDevice(args);
+  return { write: words.length === 1, ...(device === undefined ? {} : { device }) };
+}
+
 if (import.meta.main) {
   try {
     const args = process.argv.slice(2);
-    const udid = givenDevice(args);
+    const { write, device } = commandOf(args);
     const refusal = macRefusal(
       "ios: Safari on an iPhone's simulator is read on macOS alone, where Xcode is",
       ["node reference/press/ios.ts", ...args].join(" "),
@@ -316,10 +333,10 @@ if (import.meta.main) {
     if (refusal !== undefined) {
       throw new Error(refusal);
     }
-    if (udid === undefined) {
+    if (device === undefined) {
       process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
     }
-    await main(args.includes("--write"), udid);
+    await main(write, device);
     process.exit(0);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

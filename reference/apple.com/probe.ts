@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
+import { noCommand } from "../../scripts/words.ts";
 import { endsAtText, wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, readsIn, writeRecord } from "../records.ts";
@@ -555,19 +556,28 @@ export function lines(
   ];
 }
 
-export function specOf(name: string | undefined): Page {
-  const build = name !== undefined && Object.hasOwn(specs, name) ? specs[name] : undefined;
+export function specOf(name: string): Page {
+  const build = Object.hasOwn(specs, name) ? specs[name] : undefined;
   if (build === undefined) {
-    throw new Error(`${name === undefined ? "no page" : `no page ${name}`}: one of ${Object.keys(specs).join(", ")}`);
+    throw new Error(`no page ${name}: one of ${Object.keys(specs).join(", ")}`);
   }
   return build();
 }
 
-async function main(name: string | undefined): Promise<boolean> {
+export function commandOf(args: readonly string[]): { readonly name: string } {
+  const [name, ...rest] = args;
+  if (name === undefined || rest.length > 0) {
+    throw noCommand(args, "usage: node reference/apple.com/probe.ts <page>, one page a run");
+  }
+  return { name };
+}
+
+async function main(args: readonly string[]): Promise<boolean> {
+  const { name } = commandOf(args);
   const page = specOf(name);
   const refusal = imageRefusal(
-    `apple.com: ${name ?? ""}`,
-    `node reference/apple.com/probe.ts ${name ?? ""}`,
+    `apple.com: ${name}`,
+    `node reference/apple.com/probe.ts ${name}`,
     inImage(),
     page.browser === "chrome",
   );
@@ -577,25 +587,25 @@ async function main(name: string | undefined): Promise<boolean> {
   const browser = await launchFor(page);
   let measured: Awaited<ReturnType<typeof measure>>;
   try {
-    measured = await measure(browser, name ?? "", page, (step) => {
-      console.log(`apple.com: ${name ?? ""}: ${step}`);
+    measured = await measure(browser, name, page, (step) => {
+      console.log(`apple.com: ${name}: ${step}`);
     });
   } finally {
     await browser.close();
   }
   const { raw, nulls, clicked } = measured;
-  const report = lines(name ?? "", page, raw, nulls, clicked);
-  const probes = readsIn(root).apple.get(ident(name ?? ""));
+  const report = lines(name, page, raw, nulls, clicked);
+  const probes = readsIn(root).apple.get(ident(name));
   if (nulls.length > 0) {
-    report.splice(-1, 0, `${name ?? ""}: a probe read null: nothing written`);
+    report.splice(-1, 0, `${name}: a probe read null: nothing written`);
   } else if (clicked.length > 0) {
-    report.splice(-1, 0, `${name ?? ""}: a probe read what a later one had clicked: nothing written`);
+    report.splice(-1, 0, `${name}: a probe read what a later one had clicked: nothing written`);
   } else if (probes === undefined) {
-    report.splice(-1, 0, `${name ?? ""}: no look table or sweep reads it: nothing written`);
+    report.splice(-1, 0, `${name}: no look table or sweep reads it: nothing written`);
   } else {
-    const path = join(recordsDir, `${name ?? ""}.ts`);
-    writeRecord(path, pageRecord(readingOf(name ?? "", raw), probes));
-    report.splice(-1, 0, `${name ?? ""}: wrote ${path}`);
+    const path = join(recordsDir, `${name}.ts`);
+    writeRecord(path, pageRecord(readingOf(name, raw), probes));
+    report.splice(-1, 0, `${name}: wrote ${path}`);
   }
   console.log(report.join("\n"));
   return nulls.length === 0 && clicked.length === 0;
@@ -603,7 +613,7 @@ async function main(name: string | undefined): Promise<boolean> {
 
 if (import.meta.main) {
   try {
-    process.exit((await main(process.argv[2])) ? 0 : 1);
+    process.exit((await main(process.argv.slice(2))) ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

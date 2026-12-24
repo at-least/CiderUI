@@ -7,6 +7,7 @@ import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import { image } from "../../scripts/pw.ts";
 import { inImage } from "../image.ts";
+import { commandOf } from "./probe.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
@@ -544,6 +545,29 @@ test("a browser is refused where it is not read, before it is opened or an iPhon
     const ran = spawnSync(process.execPath, [probe, "run", browser, "measure"], { encoding: "utf8" });
     assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `${refusal}\n`]);
   }
+});
+
+test("the probe's words name one step, and a word too many or a flag that is none is refused with the steps", () => {
+  const record = recordNameOfRun("ios", "measure");
+  assert.deepEqual(commandOf(["run", "ios", "measure"]), { kind: "run", record });
+  assert.deepEqual(commandOf(["run", "ios", "measure", "--ios-device=A1"]), { kind: "run", record, device: "A1" });
+  assert.deepEqual(commandOf(["analyze", "ios", "measure"]), { kind: "analyze", record });
+  assert.deepEqual(commandOf(["derive"]), { kind: "derive" });
+  assert.deepEqual(commandOf(["tables"]), { kind: "tables" });
+  for (const words of [
+    ["derive", "--dry-run"],
+    ["run", "safari", "verify", "inter"],
+    ["run", "safari", "verify", "--ios-device=A1"],
+    ["analyze", "ios", "measure", "--ios-device=A1"],
+    ["tables", "--ios-device=A1"],
+    ["measure"],
+    ["--ios-device=A1"],
+  ]) {
+    assert.throws(() => commandOf(words), {
+      message: `"${words.join(" ")}" is no command: usage: node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables`,
+    });
+  }
+  assert.throws(() => commandOf([]), /^Error: no command is given: usage: /);
 });
 
 test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {

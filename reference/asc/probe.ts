@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
+import { noCommand } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
 import { isObject, readsIn } from "../records.ts";
 import { askedOf, fillPath, origin, pageCall, recordsDir, save } from "./asc.ts";
@@ -25,10 +26,10 @@ const idsFile = join(profile, "ids.json");
 const loginWidth = 1920;
 const textSettlesMs = 3000;
 
-export function specOf(name: string | undefined): Spec {
-  const spec = name !== undefined && Object.hasOwn(specs, name) ? specs[name] : undefined;
-  if (name === undefined || spec === undefined) {
-    throw new Error(`${name === undefined ? "no spec" : `no spec ${name}`}: one of ${Object.keys(specs).join(", ")}`);
+export function specOf(name: string): Spec {
+  const spec = Object.hasOwn(specs, name) ? specs[name] : undefined;
+  if (spec === undefined) {
+    throw new Error(`no spec ${name}: one of ${Object.keys(specs).join(", ")}`);
   }
   return spec;
 }
@@ -189,29 +190,26 @@ type Command =
   | { readonly kind: "save"; readonly name: string; readonly file: string }
   | { readonly kind: "script"; readonly name: string };
 
-export function commandOf(args: readonly string[]): Command | undefined {
-  const [verb, name, file, ...rest] = args;
-  if (rest.length > 0) {
-    throw new Error(usage);
-  }
-  if (verb === "--login" && name === undefined) {
+export function commandOf(args: readonly string[]): Command {
+  const [verb, name, file] = args;
+  if (verb === "--login" && args.length === 1) {
     return { kind: "login" };
   }
-  if (verb === "--run" && name !== undefined && file === undefined) {
+  if (verb === "--run" && name !== undefined && args.length === 2) {
     return { kind: "run", name };
   }
-  if (verb === "--save" && name !== undefined && file !== undefined) {
+  if (verb === "--save" && name !== undefined && file !== undefined && args.length === 3) {
     return { kind: "save", name, file };
   }
-  if (verb !== undefined && !verb.startsWith("--") && name === undefined) {
+  if (verb !== undefined && !verb.startsWith("--") && args.length === 1) {
     return { kind: "script", name: verb };
   }
-  return undefined;
+  throw noCommand(args, usage);
 }
 
 async function main(args: readonly string[]): Promise<boolean> {
   const command = commandOf(args);
-  switch (command?.kind) {
+  switch (command.kind) {
     case "login":
       await login();
       return true;
@@ -232,9 +230,6 @@ async function main(args: readonly string[]): Promise<boolean> {
     case "script":
       console.log(`await ${pageCall(command.name, specOf(command.name))}`);
       return true;
-    case undefined:
-      console.error(usage);
-      process.exit(2);
   }
 }
 

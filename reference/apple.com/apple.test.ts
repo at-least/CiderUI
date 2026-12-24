@@ -14,6 +14,7 @@ import {
   type Action,
   actionAt,
   actionOf,
+  commandOf,
   domNode,
   find,
   keyframeNulls,
@@ -481,7 +482,6 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
   assert.equal(specOf("home").url, "https://www.apple.com/");
   assert.throws(() => specOf("gone"), /^Error: no page gone: one of airpods, /);
   assert.throws(() => specOf("toString"), /^Error: no page toString: one of airpods, /);
-  assert.throws(() => specOf(undefined), /^Error: no page: one of /);
   const page: Page = { url: "https://example.com/", probes: [{ name: "row", select: ".r" }] };
   const raw = { browser: "chromium 151 on linux", finalUrl: "https://example.com/" };
   const missing = [{ width: 390, probe: { name: "row", select: "a" }, keyframes: "rise" }];
@@ -489,6 +489,13 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);
+});
+
+test("the probe's words name one page, and any others are refused with what it takes", () => {
+  assert.deepEqual(commandOf(["home"]), { name: "home" });
+  const usage = "usage: node reference/apple.com/probe.ts <page>, one page a run";
+  assert.throws(() => commandOf([]), { message: `no command is given: ${usage}` });
+  assert.throws(() => commandOf(["home", "store"]), { message: `"home store" is no command: ${usage}` });
 });
 
 // in the image the program would read apple.com

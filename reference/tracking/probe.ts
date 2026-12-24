@@ -15,6 +15,7 @@ import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { endSession, openSafari } from "../../browser/safari/safari.ts";
 import {
+  deviceFlag,
   givenDevice,
   lockedScreen,
   macScreen,
@@ -24,6 +25,7 @@ import {
   prepareDevice,
   stopSignals,
 } from "../../scripts/safari.ts";
+import { noCommand } from "../../scripts/words.ts";
 import { type Answer, answerInPage, answerOf, wrongAnswer } from "../answer.ts";
 import { inImage } from "../image.ts";
 import { writeRecord } from "../records.ts";
@@ -40,6 +42,7 @@ import {
   load,
   type Mode,
   modeOf,
+  type RecordName,
   recordedTables,
   recordNameOfRun,
   recordText,
@@ -202,38 +205,55 @@ function tables(): boolean {
   return true;
 }
 
-// a run of ios's not given its iPhone starts itself again on one `one-gate simulator` makes for it
-async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Promise<boolean> {
-  const device = name === "ios" ? givenDevice(args) : undefined;
-  const refusal = systemRefusal(name, mode, process.platform, inImage());
-  if (refusal !== undefined) {
-    throw new Error(refusal);
+const usage = "usage: node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables";
+
+export type Command =
+  // device: the iPhone one-gate simulator made for a run of ios's
+  | { readonly kind: "run"; readonly record: RecordName; readonly device?: string }
+  | { readonly kind: "analyze"; readonly record: RecordName }
+  | { readonly kind: "derive" | "tables" };
+
+export function commandOf(args: readonly string[]): Command {
+  const words = args.filter((arg) => !arg.startsWith(deviceFlag));
+  const [step, browser, mode, ...rest] = words;
+  const flags = args.length - words.length;
+  if (
+    (step === "run" || step === "analyze") &&
+    rest.length === 0 &&
+    flags <= Number(step === "run" && browser === "ios")
+  ) {
+    const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
+    const device = givenDevice(args);
+    return step === "run" && device !== undefined ? { kind: step, record, device } : { kind: step, record };
   }
-  if (name !== "ios") {
-    return run({ name }, mode);
+  if ((step === "derive" || step === "tables") && args.length === 1) {
+    return { kind: step };
   }
-  return device === undefined ? onNewSimulator(import.meta.filename, args) : run({ name, device }, mode);
+  throw noCommand(args, usage);
 }
 
 async function main(args: readonly string[]): Promise<boolean> {
-  const [step, browser, mode] = args.filter((arg) => !arg.startsWith("-"));
-  switch (step) {
+  const command = commandOf(args);
+  switch (command.kind) {
     case "run": {
-      const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
-      return runOn(record.browser, record.mode, args);
+      const { browser: name, mode } = command.record;
+      const refusal = systemRefusal(name, mode, process.platform, inImage());
+      if (refusal !== undefined) {
+        throw new Error(refusal);
+      }
+      if (name !== "ios") {
+        return run({ name }, mode);
+      }
+      // the program again, on an iPhone `one-gate simulator` makes for it
+      const { device } = command;
+      return device === undefined ? onNewSimulator(import.meta.filename, args) : run({ name, device }, mode);
     }
-    case "analyze": {
-      const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
-      return reanalyze(record.browser, record.mode);
-    }
+    case "analyze":
+      return reanalyze(command.record.browser, command.record.mode);
     case "derive":
       return derive();
     case "tables":
       return tables();
-    case undefined:
-    default:
-      console.error("usage: node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables");
-      process.exit(2);
   }
 }
 

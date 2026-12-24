@@ -360,16 +360,25 @@ test("a result whose browser names no full version and OS is refused, so a recor
   assert.ok("ok" in verified("chrome 154.10.0.0 on mac"), "a full version of a part of two digits is refused");
 });
 
-test("the probe's arguments name a command, none, or too many", () => {
+test("the probe's words name one command, and too few, too many or others are refused with those it has", () => {
   assert.deepEqual(commandOf(["--login"]), { kind: "login" });
   assert.deepEqual(commandOf(["--run", "apps"]), { kind: "run", name: "apps" });
   assert.deepEqual(commandOf(["--save", "apps", "a.json"]), { kind: "save", name: "apps", file: "a.json" });
   assert.deepEqual(commandOf(["apps"]), { kind: "script", name: "apps" });
-  assert.equal(commandOf([]), undefined);
-  assert.equal(commandOf(["--login", "apps"]), undefined);
-  assert.equal(commandOf(["--run"]), undefined);
-  assert.equal(commandOf(["--save", "apps"]), undefined);
-  assert.throws(() => commandOf(["--save", "apps", "a.json", "b"]), /^Error: usage: node reference\/asc\/probe.ts/);
+  for (const words of [
+    ["--login", "apps"],
+    ["--run"],
+    ["--run", "apps", "head"],
+    ["--save", "apps"],
+    ["--save", "apps", "a.json", "b"],
+    ["apps", "head"],
+    ["--rnu"],
+  ]) {
+    assert.throws(() => commandOf(words), {
+      message: `"${words.join(" ")}" is no command: usage: node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>`,
+    });
+  }
+  assert.throws(() => commandOf([]), /^Error: no command is given: usage: /);
 });
 
 test("a spec is named by pages.ts, and a name it has none of is refused with those it has", () => {
