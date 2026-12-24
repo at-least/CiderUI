@@ -730,6 +730,11 @@ test("a failure's rerun names its file, its project and its title, escaped for -
     `npm run pw -- browser/axe/axe.spec.ts --project=webkit -g ' list \\(zh\\) at 390px: it'\\''s$'`,
   );
   assert.equal(
+    rerun("browser/axe/axe.spec.ts", "firefox", "list"),
+    "CIDERUI_FIREFOX=1 npm run pw -- browser/axe/axe.spec.ts --project=firefox -g ' list$'",
+    "a run without the variable has no project firefox",
+  );
+  assert.equal(
     rerun("browser/a b.spec.ts", "web kit", "x"),
     "npm run pw -- 'browser/a b.spec.ts' --project='web kit' -g ' x$'",
     "a file or project of more than one word is quoted",

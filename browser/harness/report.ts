@@ -1,6 +1,7 @@
 // What a run's report.json (Playwright's JSON reporter, playwright.config.ts) says: each failure with the line that
 // reruns it alone, the tally with the slowest files, and why the run is refused; npm run pw prints them, by hand and in
 // the gate.
+import { environment } from "./environment.ts";
 import { engineProjects, staleProject } from "./page.ts";
 
 const slowestShown = 3;
@@ -260,7 +261,9 @@ export function reportLines(report: Report): string[] {
 const shellWord = (word: string): string => (/^[\w./:=@-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`);
 
 export function rerun(file: string, project: string, title: string): string {
-  return `npm run pw -- ${shellWord(file)} --project=${shellWord(project)} -g ${shellWord(alone(title))}`;
+  // its project is in the config of a run that asks for it alone
+  const asked = project === "firefox" ? `${environment.firefox}=1 ` : "";
+  return `${asked}npm run pw -- ${shellWord(file)} --project=${shellWord(project)} -g ${shellWord(alone(title))}`;
 }
 
 // anchored at both ends, so neither a title another starts nor one another ends runs too (btn's and console-btn's)
