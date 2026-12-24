@@ -102,11 +102,14 @@ is written for agents.
   `on-mini one-gate test --all --note` macOS; `one-gate passed <commit>` then names both. Two runs on it are read by
   themselves: `oldest-swift`'s (decision 91), and CodeQL's, whose log (`gh run view <run> -R at-least/cider-ui --log`)
   is searched for `error:`, as its Swift job builds with the runner's default Xcode and may end green though a build
-  failed (`expect-error:` is a setting it prints).
-- The tag is annotated, in the form of the last one (`git cat-file -p "$(git describe --tags --abbrev=0)"`): what the
-  version is; what a site writes to take it; each call that changes, old and new; what is refused, drawn and written
-  otherwise, by the input that changes and not the one that showed the fault; what a Zola site changes; then `Gate:`
-  and `Untested:`.
+  failed (`expect-error:` is a setting it prints). A red run is read by `gh run view <run>` first, as a job that no
+  runner took has no `error:` either; and a green one built the first package that builds alone, as a rule
+  `Tests/LintFixture/Cards`, which takes CiderSite and not CiderConsole.
+- The tag is annotated, in the form of the last one
+  (`git cat-file -p "$(git describe --tags --abbrev=0 --match '[0-9]*')"`, as a checkout may hold tags that are no
+  version): what the version is; what a site writes to take it; each call that changes, old and new; what is refused,
+  drawn and written otherwise, by the input that changes and not the one that showed the fault; what a Zola site
+  changes; then `Gate:` and `Untested:`.
 - The kit takes one minor version of TypedHTML alone, so a site moves to both in one change, and the tag says so where
   the minor version changed.
 
