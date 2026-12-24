@@ -41,9 +41,21 @@ site=$folder/site
 mkdir -p "$site/Sources/Site"
 cp "$committed"/Tests/OldestSwift/main.swift "$committed"/Tests/AcceptanceTests/Readme*Example.swift "$site/Sources/Site/"
 files=("$site"/Sources/Site/*.swift)
+# A target of one name of the kit's, which CiderLint is to refuse: its refusal is its own words in every Swift, where a
+# line that says a lint ran is SwiftPM's, which one version writes and another does not. TypedHTML's lint is given the
+# target as one of no stylesheet, as it would refuse the class for that, and a build may stop at either lint's refusal.
+mkdir "$site/Sources/Planted"
+printf 'import TypedHTML\n\nlet planted: Class = "cui-pill-button"\n' >"$site/Sources/Planted/Planted.swift"
+echo '--unstyled Planted: never drawn, as CiderLint refuses its one class' >"$site/typedhtml-lint.txt"
+refusal='/Planted.swift:3: error: "cui-pill-button": '"ciderui's class or id, written by its parts alone: use PillButton"
 cat >"$site/Package.swift" <<MANIFEST
 $first
 import PackageDescription
+
+let lints: [Target.PluginUsage] = [
+  .plugin(name: "TypedHTMLLint", package: "typed-html"),
+  .plugin(name: "CiderLint", package: "cider-ui"),
+]
 
 let package = Package(
   name: "site",
@@ -63,10 +75,15 @@ $typedhtml,
         .product(name: "TypedHTML", package: "typed-html"),
       ],
       swiftSettings: [.treatAllWarnings(as: .error)],
-      plugins: [
-        .plugin(name: "TypedHTMLLint", package: "typed-html"),
-        .plugin(name: "CiderLint", package: "cider-ui"),
-      ])
+      plugins: lints),
+    .target(
+      name: "Planted",
+      dependencies: [
+        .product(name: "CiderSite", package: "cider-ui"),
+        .product(name: "TypedHTML", package: "typed-html"),
+      ],
+      swiftSettings: [.treatAllWarnings(as: .error)],
+      plugins: lints),
   ]
 )
 MANIFEST
@@ -92,17 +109,28 @@ swift=$(grep -m 1 'Swift version' <<<"$version") || {
 echo "oldest-swift: building a site of README.md's examples with $swift, on the kit at $revision"
 docker exec "$container" cp -R /given/site /site
 # Both streams, as SwiftPM writes what the compiler refused on either, and at once, as the build takes its time.
-docker exec "$container" swift build --package-path /site 2>&1 | tee "$folder/said" || {
+docker exec "$container" swift build --package-path /site --product Site 2>&1 | tee "$folder/said" || {
   echo "oldest-swift: the site does not build with $swift (${SECONDS}s): mend the first error above; one in a file of the kit is in this checkout too, under the same path after checkouts/cider-ui/" >&2
   exit 1
 }
-# The kit's own targets say a line of each lint too, so both patterns name the site's.
-for said in "^typedhtml-lint: ${#files[@]} files,.*; target Site builds" "ciderui-lint Site"; do
-  grep -qE "$said" "$folder/said" || {
-    echo "oldest-swift: the site was built and no line of its build matches \"$said\", so that lint did not read the site's ${#files[@]} files: look at Plugins/CiderLint/plugin.swift or TypedHTML's plugin, and at what the build says of them above" >&2
-    exit 1
-  }
-done
+# The lint's own summary, which names the target, as the kit's targets have one each too.
+summary="^typedhtml-lint: ${#files[@]} files,.*; target Site builds"
+grep -qE "$summary" "$folder/said" || {
+  echo "oldest-swift: the site was built and no line of its build matches \"$summary\", so TypedHTML's lint did not read the site's ${#files[@]} files: look at TypedHTML's plugin, and at what the build says of it above" >&2
+  exit 1
+}
+echo "oldest-swift: building the site's target Planted, which CiderLint is to refuse"
+if docker exec "$container" swift build --package-path /site --target Planted >"$folder/refused" 2>&1; then
+  cat "$folder/refused" >&2
+  echo "oldest-swift: the site's target Planted was built, whose one class is the kit's cui-pill-button, so CiderLint did not read it with $swift: look at Plugins/CiderLint/plugin.swift" >&2
+  exit 1
+fi
+told=$(grep -m 1 -F "$refusal" "$folder/refused") || {
+  cat "$folder/refused" >&2
+  echo "oldest-swift: the site's target Planted failed, as above, and not with \"$refusal\": mend the first error above, or, where CiderLint's words changed, write them in refusal= in this script" >&2
+  exit 1
+}
+echo "oldest-swift: refused, in CiderLint's words: $told"
 bin=$(docker exec "$container" swift build --package-path /site --show-bin-path)
 got=$(docker exec "$container" "$bin/Site") || {
   code=$?
