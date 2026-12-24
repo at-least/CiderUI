@@ -389,12 +389,13 @@ func aBackOfNoHrefIsRefused(href: URLValue) {
 /// Decision 110: htmx finds the place of what it keeps by "#" and the id. An id of two words is no ID, and refused as one alone.
 @Test(
   arguments: [
-    ("2026", "CSS takes it for no name, and htmx finds the place of the message it keeps by"),
-    ("-1", "CSS takes it for no name, and htmx finds the place of the message it keeps by"),
-    ("a.b", "CSS takes it for no name, and htmx finds the place of the message it keeps by"),
+    ("2026", cssTakesItForNoName),
+    ("-1", cssTakesItForNoName),
+    ("a.b", cssTakesItForNoName),
     ("a b", "ID: an id is one token"),
+    ("", "ID: an id is one token"),
   ])
-func aPreservedMessagesIDThatIsNoNameInCSSIsRefusedNamingItsParameter(id: String, rule: String) {
+func aPreservedMessagesIDThatIsNoNameInCSSHasOneRefusalUnderItsParameter(id: String, rule: String) {
   let line = #line + 1
   let part = ConsoleMessage(content: .line(["Saved"]), preservedID: "\(id)")
   let got = written(part)
@@ -409,6 +410,9 @@ func aPreservedMessagesIDThatIsNoNameInCSSIsRefusedNamingItsParameter(id: String
     got.html == #"<p id="\#(id)" class="cui-console-message" role="status">Saved</p>"#,
     "got: \(got.html)")
 }
+
+private let cssTakesItForNoName =
+  "ID stands beside hx: Hx(preserve: true), and CSS takes it for no name: htmx looks by \"#\" and the id"
 
 /// Decision 114: each control judges by the type that it writes, and what is wrong on every type is refused without how a
 /// ConsoleField is written; the page keeps what it gave (decision 131).
