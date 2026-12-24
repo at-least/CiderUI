@@ -492,6 +492,86 @@ test("a number and markup marked safe are written as a template always wrote the
   }
 });
 
+test("each setting and each text of a front matter is written escaped, on every page", async () => {
+  const text = (name: string): string => `"${name}<b>\\"&'x"`;
+  const link = (name: string): string => `{ label = ${text(`${name}-label`)}, href = ${text(`${name}-href`)} }`;
+  const wordNames = ["skip", "nav", "open", "close", "directory", "date", "not_found", "not_found_link"];
+  const found = await built({
+    "config.toml": `base_url = "https://check.test"
+title = ${text("site-title")}
+description = ${text("site-description")}
+theme = "ciderui/zola"
+generate_feeds = true
+[extra]
+nav = [${link("nav-link")}]
+directory = [{ title = ${text("directory-title")}, links = [${link("directory-link")}] }]
+copyright = ${link("copyright")}
+[extra.words]
+${wordNames.map((word) => `${word} = ${text(`${word}-word`)}`).join("\n")}
+`,
+    "content/odd/_index.md": `+++\ntitle = ${text("section-title")}\ndescription = ${text("section-description")}\n[extra]\nheading = ${text("section-heading")}\n+++\n`,
+    "content/odd/page.md": `+++\ntitle = ${text("page-title")}\ndescription = ${text("page-description")}\ndate = 2026-10-11\n+++\n`,
+  });
+  const classes = readSiteClasses();
+  for (const [path, html] of found) {
+    assert.doesNotMatch(html, oddRaw, path);
+    assert.deepEqual(markupProblems(html, classes), [], path);
+  }
+  const everyPage = [...found.values()].join("");
+  const wordsTable = read("zola/theme.toml").split("[extra.words]\n")[1] ?? "";
+  const themeWords = [...wordsTable.matchAll(/^(\w+) = /gm)].map(([, word]) => word);
+  assert.deepEqual(wordNames, themeWords, "the words given here, then zola/theme.toml's: give each word its text here");
+  for (const name of [
+    "site-title",
+    "site-description",
+    "nav-link-label",
+    "nav-link-href",
+    "directory-title",
+    "directory-link-label",
+    "directory-link-href",
+    "copyright-label",
+    "copyright-href",
+    "section-title",
+    "section-description",
+    "section-heading",
+    "page-title",
+    "page-description",
+    ...wordNames.map((word) => `${word}-word`),
+  ]) {
+    assert.ok(everyPage.includes(`${name}${oddEscaped}`), `no page writes ${name}`);
+  }
+});
+
+// markup by its nature: rows, and what Zola made of a page's Markdown
+const markedSafe = new Set(["{{ body | safe }}", "{{ page.content | safe }}", "{{ section.content | safe }}"]);
+
+function safeProblems(path: string, template: string): string[] {
+  const code = template.replaceAll(/\{#[\s\S]*?#\}/g, (comment) => comment.replaceAll(/[^\n]/g, " "));
+  return [...code.matchAll(/\{\{[^{}]*\}\}|\bsafe\b/g)]
+    .filter(([found]) => /\bsafe\b/.test(found) && !markedSafe.has(found))
+    .map(
+      ({ 0: found, index }) =>
+        `${path}:${String(code.slice(0, index).split("\n").length)}: ${found} is written unescaped: take out safe; ${[...markedSafe].join(", ")} alone are markup`,
+    );
+}
+
+test("the theme marks safe a list's rows and a page's and a section's content alone", () => {
+  for (const name of readdirSync(join(root, "zola", "templates"))) {
+    assert.deepEqual(safeProblems(name, read(`zola/templates/${name}`)), []);
+  }
+  for (const planted of [
+    "{{ page.title | safe }}",
+    "{{page.title|safe}}",
+    "{{ page.content ~ page.title | safe }}",
+    "{% filter safe %}{{ page.title }}{% endfilter %}",
+    "{{ <cui_list_row title={page.title | safe} href={page.permalink} /> }}",
+  ]) {
+    const problems = safeProblems("planted.html", `{# safe #}\n{{ body | safe }}\n${planted}`);
+    assert.equal(problems.length, 1, planted);
+    assert.match(problems[0] ?? "", /^planted\.html:3: /);
+  }
+});
+
 test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", async () => {
   assert.equal(
     read("zola/theme.toml").match(/^min_version = "([^"]*)"$/m)?.[1],
