@@ -12,7 +12,7 @@
 <div class="cui-prose cz-prose">{{ section.content | safe }}</div>
 {%- endif %}
 {%- if section.pages %}
-{%- if section.extra.heading %}{{ <cui_needs text={section.extra.heading} message={section.relative_path ~ ` needs heading in its [extra], or heading = "" for none`} /> }}
+{%- if section.extra.heading or section.extra.heading is number %}{{ <cui_needs text={section.extra.heading} message={section.relative_path ~ ` needs heading in its [extra], or heading = "" for none`} /> }}
 <h2 class="cz-pages-heading">{{ section.extra.heading }}</h2>
 {%- endif %}
 {% <cui_list> %}

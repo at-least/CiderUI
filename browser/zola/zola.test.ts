@@ -392,6 +392,24 @@ test("the home page's title, a section's heading and the copyright's link are no
   }
 });
 
+test("a copyright's label and a section's heading of 0 are given: the footer, its directory and the heading are written", async () => {
+  const config = read("zola/test/site/config.toml");
+  const label = `copyright = { label = "Copyright © 2026 Example Inc. All rights reserved."`;
+  assert.ok(config.includes(label), `zola/test/site/config.toml has no ${label}`);
+  const found = await built({
+    "config.toml": config.replace(label, "copyright = { label = 0"),
+    "content/news/_index.md": `+++\ntitle = "News"\n[extra]\nheading = 0\n+++\n`,
+  });
+  const html = found.get("news/index.html") ?? "";
+  for (const want of [
+    `<h2 class="cz-pages-heading">0</h2>`,
+    `<nav class="cui-global-footer-directory" aria-label="Directory">`,
+    `<p class="cui-global-footer-copyright"><a href="/writing/">0</a></p>`,
+  ]) {
+    assert.ok(html.includes(want), `news/index.html has no ${want}`);
+  }
+});
+
 test("an optional text of blanks alone is written as one that is not given: nothing", async () => {
   const raw = read("zola/test/site/config.toml");
   const own = `description = "The pages ciderui-zola's checks build."`;
