@@ -233,7 +233,7 @@ const fittedConsole: readonly {
     name: "--cui-c-console-neutral-label-secondary",
     light: "oklch(35.9% 0.012 285.8 / 0.76)",
     dark: "oklch(87.9% 0.015 286.1 / 0.63)",
-    why: "the toolkit's 0.60 is 3.4:1 on white, 0.74 4.4:1 on a chip over a card; its dark 0.60 short of 4.5:1 on a success or warning banner's tint over a card (crashcart's demo has one)",
+    why: "the toolkit's 0.60 is 3.4:1 on white, 0.74 4.4:1 on a chip over a card; its dark 0.60 short of 4.5:1 on a success or warning banner's tint over a card",
   },
   {
     name: "--cui-c-console-brand-accent-primary",
@@ -275,7 +275,7 @@ const fittedConsole: readonly {
     name: "--cui-c-console-brand-label-on-tint",
     light: "oklch(49.7% 0.209 260.5)",
     dark: "oklch(75.6% 0.120 260.5)",
-    why: "a link in a banner's sentence: the toolkit's blue 3.9:1 on the info tint over a card, its derived dark blue-600 4.47:1 on the warning tint over a card (crashcart's unsymbolicated notice)",
+    why: "a link in a banner's sentence: the toolkit's blue 3.9:1 on the info tint over a card, its derived dark blue-600 4.47:1 on the warning tint over a card",
   },
   {
     name: "--cui-c-console-info-label-primary",
@@ -299,7 +299,7 @@ const fittedConsole: readonly {
     name: "--cui-c-console-error-label-primary",
     light: "oklch(49.5% 0.190 31.5)",
     dark: "oklch(70.6% 0.184 29.4)",
-    why: "the toolkit's red is 3.6:1 on white, red-600 4.2:1 on a gray button; its derived dark red-500 short of 4.5:1 on its tint and a gray button over a card (crashcart: 4.09:1, 3.92:1)",
+    why: "the toolkit's red is 3.6:1 on white, red-600 4.2:1 on a gray button; its derived dark red-500 short of 4.5:1 on its tint and a gray button over a card (4.09:1, 3.92:1)",
   },
   {
     name: "--cui-c-console-error-fill-hover",
@@ -463,7 +463,6 @@ function recorded(side: { readonly wanted: Wanted; readonly width: Width }): { v
   return want;
 }
 
-// every check counted, so a test reading nothing fails
 // a value as CSS reads it, whatever its layout: tokens.css is laid out by one-gate format (Biome), which breaks a long
 // value over lines and writes each number in its shortest form (0.000 as 0, 0.30 as 0.3), where App Store Connect's
 // records keep the page's spelling
@@ -476,6 +475,7 @@ function cssValue(text: string): string {
     .replaceAll(/(?<![\w#.-])\d+(?:\.\d+)?(?=[\s/),%]|$)/g, (number) => String(Number(number)));
 }
 
+// every check counted, so a test reading nothing fails
 class Checks {
   held = 0;
   readonly off: string[] = [];

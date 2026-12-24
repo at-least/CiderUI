@@ -1,5 +1,4 @@
-// every example on every surface, not listed cases: six times a site built on ciderui found a failing pair the cases
-// had not listed (decision 64)
+// every example on every surface, as a list of the pairs that may fail misses the one nobody thought of
 import { type Browser, expect, test } from "@playwright/test";
 import { auditTexts, type TextAudit } from "../harness/audit.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
