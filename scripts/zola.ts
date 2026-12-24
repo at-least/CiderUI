@@ -60,6 +60,11 @@ export function verified(asset: Asset, bytes: Uint8Array): Uint8Array {
   return bytes;
 }
 
+// Zola alone out of its release's archive
+export function unpack(archive: string, into: string, bound = programBound): void {
+  outputOf("zola", "tar", ["-xzf", archive, "-C", into, "zola"], { bound });
+}
+
 export async function fetchZola(
   platform = `${process.platform}-${process.arch}`,
   cache = zolaCache,
@@ -76,7 +81,7 @@ export async function fetchZola(
   try {
     const archive = join(work, "zola.tar.gz");
     writeFileSync(archive, verified(asset, await download(asset)));
-    outputOf("zola", "tar", ["-xzf", archive, "-C", work, "zola"], { bound: programBound });
+    unpack(archive, work);
     chmodSync(join(work, "zola"), 0o755);
     const dir = join(work, asset.sha256);
     mkdirSync(dir);
@@ -98,9 +103,11 @@ export async function fetchZola(
 export async function zolaBuild(
   site: string,
   publicDir: string,
+  { zola, bound }: { readonly zola?: string; readonly bound?: number } = {},
 ): Promise<{ readonly ok: boolean; readonly log: string }> {
-  const built = endOf("zola", await fetchZola(), ["--root", site, "build", "--output-dir", publicDir], {
-    bound: programBound,
+  const program = zola ?? (await fetchZola());
+  const built = endOf("zola", program, ["--root", site, "build", "--output-dir", publicDir], {
+    bound: bound ?? programBound,
   });
   return { ok: built.status === 0, log: `${built.stdout}${built.stderr}` };
 }

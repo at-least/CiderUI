@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { fetchZola, get, verified, zolaAsset, zolaAssets, zolaVersion } from "../../scripts/zola.ts";
+import { outputOf } from "../../scripts/programs.ts";
+import { fetchZola, get, unpack, verified, zolaAsset, zolaAssets, zolaBuild, zolaVersion } from "../../scripts/zola.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
 import { markupProblems, readSiteClasses } from "./markup.ts";
@@ -1008,6 +1010,24 @@ test("a download is given up at its bound where its answer never ends, and refus
   await assert.rejects(
     get({ url: `${from}/stalled`, bytes: 5 }, 200),
     /\/stalled had answered 4 of 5 bytes after 0\.2s and was given up: look at this machine's network/,
+  );
+});
+
+test("tar and zola build are each ended at their bound", async (context) => {
+  const folder = scratchDirectory(context, "ciderui-zola-bound-");
+  // an archive whose bytes do not come, and which ends, as the program below does, where no bound ends its reader
+  const archive = join(folder, "zola.tar.gz");
+  outputOf("test", "mkfifo", [archive]);
+  const writer = spawn("sh", ["-c", 'exec sleep 20 > "$1"', "writer", archive], { stdio: "ignore" });
+  context.after(() => writer.kill("SIGKILL"));
+  assert.throws(() => {
+    unpack(archive, folder, 50);
+  }, /^Error: zola: tar -xzf .* had not ended after 0\.05s and was ended, /);
+  const zola = join(folder, "zola");
+  writeFileSync(zola, "#!/bin/sh\nexec sleep 20\n", { mode: 0o755 });
+  await assert.rejects(
+    zolaBuild(folder, join(folder, "public"), { zola, bound: 50 }),
+    /^Error: zola: .*\/zola --root .* build .* had not ended after 0\.05s and was ended, /,
   );
 });
 
