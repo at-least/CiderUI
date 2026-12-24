@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
+import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, readsIn } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
@@ -130,6 +132,23 @@ test("every record is what its readers read, of its spec's url and widths", asyn
         `records/${name}.ts: read at ${String(width)}px, not a width of its spec`,
       );
     }
+  }
+});
+
+test("a record was read by its spec's browser in the image, on Linux, but the one whose spec says why", async () => {
+  // reference/apple.com/pages/forums-list.ts says why
+  const readOnTheMac = "forums-list";
+  const names = readdirSync(recordsDir).map((file) => file.replace(/\.ts$/, ""));
+  assert.ok(names.includes(readOnTheMac), `no record is named ${readOnTheMac}: take the exception out`);
+  for (const name of names) {
+    const file = `${name}.ts`;
+    const page = await recorded(file, ident(name));
+    const browser = isObject(page) ? page["browser"] : undefined;
+    assert.match(
+      String(browser),
+      new RegExp(`^${specs[name]?.().browser ?? "chromium"} [\\d.]+ on ${name === readOnTheMac ? "darwin" : "linux"}$`),
+      `records/${file}: read it in the image: node reference/apple.com/probe.ts ${name}, which outside it says the command`,
+    );
   }
 });
 
@@ -470,6 +489,21 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);
+});
+
+// in the image the program would read apple.com
+test("a page is refused outside the image, before a browser is opened", { skip: inImage() }, () => {
+  const run = (name: string): unknown[] => {
+    const ran = spawnSync(process.execPath, [join(import.meta.dirname, "probe.ts"), name], { encoding: "utf8" });
+    return [ran.status, ran.stdout, ran.stderr];
+  };
+  for (const [name, isChrome] of [
+    ["home", false],
+    ["tv-player", true],
+  ] as const) {
+    const refusal = imageRefusal(`apple.com: ${name}`, `node reference/apple.com/probe.ts ${name}`, false, isChrome);
+    assert.deepEqual(run(name), [1, "", `${refusal ?? ""}\n`]);
+  }
 });
 
 test("an empty list of widths is refused, a page's and a probe's alike, and none read is every one", () => {

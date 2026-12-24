@@ -1,15 +1,12 @@
-// node reference/apple.com/probe.ts <page>: writes records/<page>.ts. Run in the image scripts/pw.ts names, so the
-// record names its Chromium:
-//
-//	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/apple.com/probe.ts <page>
-//
-// A page with browser: "chrome" runs in reference/chrome.Dockerfile's image, by the commands its header names.
+// node reference/apple.com/probe.ts <page>: writes records/<page>.ts. It runs in Playwright's image, or, a page with
+// browser: "chrome", in reference/chrome.Dockerfile's, by the command that a run outside it is refused with.
 
 import { join } from "node:path";
 import { type Browser, type CDPSession, chromium, type Frame, type Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
 import { endsAtText, wrongAnswer } from "../answer.ts";
+import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, readsIn, writeRecord } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
@@ -568,6 +565,15 @@ export function specOf(name: string | undefined): Page {
 
 async function main(name: string | undefined): Promise<boolean> {
   const page = specOf(name);
+  const refusal = imageRefusal(
+    `apple.com: ${name ?? ""}`,
+    `node reference/apple.com/probe.ts ${name ?? ""}`,
+    inImage(),
+    page.browser === "chrome",
+  );
+  if (refusal !== undefined) {
+    throw new Error(refusal);
+  }
   const browser = await launchFor(page);
   let measured: Awaited<ReturnType<typeof measure>>;
   try {

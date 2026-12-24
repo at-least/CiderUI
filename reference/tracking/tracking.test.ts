@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
+import { image } from "../../scripts/pw.ts";
+import { inImage } from "../image.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
@@ -169,7 +171,7 @@ function runningCommands(): Command[] {
 }
 
 const systemOfRun = (browser: BrowserName, mode: Mode): string =>
-  systemRefusal(browser, mode, "darwin") === undefined ? "the Mac" : "Linux";
+  systemRefusal(browser, mode, "darwin", false) === undefined ? "the Mac" : "Linux";
 
 test("MEASURED.md's commands run each record of results/ once, and no other", () => {
   const runs = runningCommands().flatMap(({ step }) => (step.startsWith("run ") ? [step] : []));
@@ -513,27 +515,33 @@ test("verify is refused in a browser read on Linux, before the browser is opened
   assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `tracking: ${refusal("chromium")}\n`]);
 });
 
-test("a browser is refused on the system it is not read on, before it is opened or an iPhone is made for it", () => {
-  const onLinux = (browser: string, mode: string): string =>
-    `tracking: ${browser} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${browser} ${mode}`;
+test("a browser is refused where it is not read, before it is opened or an iPhone is made for it", () => {
+  const inTheImage = (browser: string, mode: string): string =>
+    `tracking: ${browser} is read in Playwright's image, whose browsers and fonts the records are of, and this is outside it: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui ${image} node reference/tracking/probe.ts run ${browser} ${mode}`;
   const onMac = (browser: string, mode: string): string =>
     `tracking: ${browser} is read on macOS, whose system font is Apple's, and this is linux: on the Mac, node reference/tracking/probe.ts run ${browser} ${mode}`;
   for (const mode of ["measure", "verify", "inter"] as const) {
     for (const browser of ["safari", "ios", "chrome"] as const) {
-      assert.equal(systemRefusal(browser, mode, "linux"), onMac(browser, mode));
-      assert.equal(systemRefusal(browser, mode, "darwin"), undefined);
+      assert.equal(systemRefusal(browser, mode, "linux", true), onMac(browser, mode));
+      assert.equal(systemRefusal(browser, mode, "darwin", false), undefined);
     }
     for (const browser of ["chromium", "firefox"] as const) {
-      assert.equal(systemRefusal(browser, mode, "linux"), undefined);
-      assert.equal(systemRefusal(browser, mode, "darwin"), onLinux(browser, mode));
+      assert.equal(systemRefusal(browser, mode, "linux", true), undefined);
+      assert.equal(systemRefusal(browser, mode, "linux", false), inTheImage(browser, mode));
+      assert.equal(systemRefusal(browser, mode, "darwin", false), inTheImage(browser, mode));
     }
   }
   // a browser opened, or an iPhone asked of one-gate, would add its own words, or its report, to these
   const probe = join(import.meta.dirname, "probe.ts");
-  const onLinuxNow = process.platform === "linux";
-  for (const browser of onLinuxNow ? ["safari", "ios", "chrome"] : ["chromium", "firefox"]) {
+  const refused: [string, string][] = [
+    ...(process.platform === "darwin" ? [] : ["safari", "ios", "chrome"]).map((one): [string, string] => [
+      one,
+      onMac(one, "measure"),
+    ]),
+    ...(inImage() ? [] : ["chromium", "firefox"]).map((one): [string, string] => [one, inTheImage(one, "measure")]),
+  ];
+  for (const [browser, refusal] of refused) {
     const ran = spawnSync(process.execPath, [probe, "run", browser, "measure"], { encoding: "utf8" });
-    const refusal = (onLinuxNow ? onMac : onLinux)(browser, "measure");
     assert.deepEqual([ran.status, ran.stdout, ran.stderr], [1, "", `${refusal}\n`]);
   }
 });

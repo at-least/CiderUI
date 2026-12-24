@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { macRefusal } from "../../scripts/mac.ts";
+import { imageRefusal } from "../image.ts";
 import { isObject } from "../records.ts";
 
 export const here = import.meta.dirname;
@@ -57,7 +58,7 @@ const verifyTolerance = 0.0015;
 export const browsers = ["safari", "ios", "chrome", "chromium", "firefox"] as const;
 export type BrowserName = (typeof browsers)[number];
 
-// read on Linux, in the image scripts/pw.ts names: the records' control
+// read in Playwright's image: the records' control
 const linuxBrowsers: readonly BrowserName[] = ["chromium", "firefox"];
 
 // verify judges the kit's stack where it draws Apple's font, which it does in no browser on Linux
@@ -390,12 +391,15 @@ export function recordNameOfRun(browser: BrowserName, mode: Mode): RecordName {
 }
 
 // a record of the other system is of another system font, and derive reads chrome's
-export function systemRefusal(browser: BrowserName, mode: Mode, platform: NodeJS.Platform): string | undefined {
+export function systemRefusal(
+  browser: BrowserName,
+  mode: Mode,
+  platform: NodeJS.Platform,
+  isInImage: boolean,
+): string | undefined {
   const command = `node reference/tracking/probe.ts run ${browser} ${mode}`;
   if (linuxBrowsers.includes(browser)) {
-    return platform === "linux"
-      ? undefined
-      : `tracking: ${browser} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> ${command}`;
+    return imageRefusal(`tracking: ${browser}`, command, isInImage);
   }
   return macRefusal(`tracking: ${browser} is read on macOS, whose system font is Apple's`, command, platform);
 }

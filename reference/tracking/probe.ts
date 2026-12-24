@@ -7,9 +7,7 @@
 //	tables                    MEASURED.md's tables, from results/, table.ts and tokens.css's --cui-font
 //
 // safari, ios and chrome run on the Mac, safari and ios with Safari's "Allow remote automation" on; chromium and firefox
-// run in the image scripts/pw.ts names:
-//
-//	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure
+// run in Playwright's image, by the command that a run outside it is refused with.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
@@ -27,6 +25,7 @@ import {
   stopSignals,
 } from "../../scripts/safari.ts";
 import { type Answer, answerInPage, answerOf, wrongAnswer } from "../answer.ts";
+import { inImage } from "../image.ts";
 import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
@@ -206,7 +205,7 @@ function tables(): boolean {
 // a run of ios's not given its iPhone starts itself again on one `one-gate simulator` makes for it
 async function runOn(name: BrowserName, mode: Mode, args: readonly string[]): Promise<boolean> {
   const device = name === "ios" ? givenDevice(args) : undefined;
-  const refusal = systemRefusal(name, mode, process.platform);
+  const refusal = systemRefusal(name, mode, process.platform, inImage());
   if (refusal !== undefined) {
     throw new Error(refusal);
   }

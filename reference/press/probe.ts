@@ -8,6 +8,7 @@ import { chromium, type Page } from "@playwright/test";
 import { settle } from "../../browser/harness/input.ts";
 import { chromiumArgs, playwrightDriver } from "../../browser/harness/page.ts";
 import { wrongAnswer } from "../answer.ts";
+import { imageRefusal, inImage } from "../image.ts";
 import { tsLiteral, writeRecord } from "../records.ts";
 import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
@@ -154,6 +155,10 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
   }
 }
 
+const refusal = imageRefusal("press: the mouse's press", "node reference/press/probe.ts /out", inImage());
+if (refusal !== undefined) {
+  throw new Error(refusal);
+}
 const out = process.argv[2];
 if (out === undefined) {
   throw new Error("usage: node reference/press/probe.ts <out directory>");
