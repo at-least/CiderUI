@@ -27,6 +27,7 @@ import { call } from "../harness/driver.ts";
 import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
+import { watch } from "../harness/watched.ts";
 import { recordedPressBound, screenLocked, skipLines, type Tally } from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
@@ -56,10 +57,9 @@ function free(lock: string): boolean {
   return spawnSync("/usr/bin/lockf", ["-k", "-t", "0", lock, "/usr/bin/true"]).status === 0;
 }
 
-// lockf's holder ends once the pipe of the process it holds for closes, a moment after, which lockf itself waits for,
-// with no bound, as holdLock's does
+// lockf's holder ends once the pipe of the process it holds for closes, a moment after, which lockf itself waits for
 function freed(lock: string): boolean {
-  return spawnSync("/usr/bin/lockf", ["-k", lock, "/usr/bin/true"]).status === 0;
+  return spawnSync("/usr/bin/lockf", ["-k", "-t", "60", lock, "/usr/bin/true"]).status === 0;
 }
 
 const scratch = (context: TestContext): string => scratchDirectory(context, "ciderui-safari-");
@@ -145,18 +145,11 @@ test("a run killed outright releases the screen's lock, and the next run gives b
       console.log("switched");
       setInterval(() => {}, 1000);`,
     ],
-    { env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac }), stdio: ["ignore", "pipe", "inherit"] },
+    { env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac }), stdio: ["ignore", "pipe", "pipe"] },
   );
   // a run a failed assertion leaves running would hold the test run open
   context.after(() => run.kill("SIGKILL"));
-  await new Promise<void>((resolve, reject) => {
-    run.stdout.once("data", () => {
-      resolve();
-    });
-    run.once("exit", (code) => {
-      reject(new Error(`the run exited ${String(code)} before it switched`));
-    });
-  });
+  await watch(run).says("switched");
   run.kill("SIGKILL");
   assert.ok(freed(lock), "the lock is held after its run was killed");
   assert.equal(readFileSync(mac, "utf8"), "light");
@@ -201,27 +194,17 @@ test("a run stopped by a signal ends its session, gives the Mac's dark back and 
     ],
     {
       env: inheritedEnvironment({ LOCK: lock, MARKER: marker, MAC: mac, ENDED: ended }),
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
     },
   );
   // a run a failed assertion leaves running would hold the test run open
   context.after(() => run.kill("SIGKILL"));
-  const exited = new Promise<number | null>((resolve) => {
-    run.once("exit", resolve);
-  });
-  // a run that ends before it switched would leave this waiting for a line it never prints
-  await new Promise<void>((resolve, reject) => {
-    run.stdout.once("data", () => {
-      resolve();
-    });
-    void exited.then((code) => {
-      reject(new Error(`the run exited ${String(code)} before it switched`));
-    });
-  });
+  const watched = watch(run);
+  await watched.says("switched");
   assert.equal(readFileSync(mac, "utf8"), "light", "the run did not hold the Mac light");
   assert.equal(free(lock), false, "the run did not hold the screen's lock");
   run.kill("SIGTERM");
-  assert.equal(await exited, 1);
+  assert.equal(await watched.ends(), 1, watched.printed());
   assert.ok(existsSync(ended), "the stopped run did not end its session");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
   assert.equal(existsSync(marker), false, "the stopped run left its marker");

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -39,8 +38,8 @@ test("a program that is not there, cannot be run or was killed is said to be so,
 });
 
 test("a program that runs past its bound, or prints more than is kept, is ended and said to have", () => {
-  assert.throws(() => endOf("test", "sleep", ["600"], { bound: 50 }), {
-    message: "test: sleep 600 had not ended after 0.05s and was ended",
+  assert.throws(() => endOf("test", "sleep", ["20"], { bound: 50 }), {
+    message: "test: sleep 20 had not ended after 0.05s and was ended",
   });
   assert.throws(() => endOf("test", "head", ["-c", String(keptAtMost + 1), "/dev/zero"]), {
     message: /printed more than 64 MiB and was ended: ask it for less, or raise keptAtMost in scripts\/programs\.ts$/,
@@ -56,9 +55,9 @@ test("a caller that goes on past a failure is handed its words, and nothing wher
 });
 
 test("npm run pictures on a machine with no git says that git could not be started", () => {
-  const { status, stderr } = spawnSync(process.execPath, [join(root, "scripts", "pictures.ts")], {
-    encoding: "utf8",
+  const { status, stderr } = endOf("test", process.execPath, [join(root, "scripts", "pictures.ts")], {
     env: { PATH: "" },
+    bound: 60_000,
   });
   assert.equal(status, 1);
   assert.match(

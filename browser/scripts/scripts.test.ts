@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type TestContext, test } from "node:test";
+import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { installLocked } from "../../scripts/packages.ts";
 import { readLines } from "../../scripts/pictures-lines.ts";
@@ -30,6 +29,7 @@ import type { Report } from "../harness/report.ts";
 import { isRunning, removeLeftBehind, scratchDirectory } from "../harness/scratch.ts";
 import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
+import { type Watched, watch } from "../harness/watched.ts";
 
 // each check of one-gate.json's parts, with what it leaves unchanged
 function checksOf(gate: unknown): { readonly name: unknown; readonly unchanged: readonly string[] }[] {
@@ -139,109 +139,158 @@ test("a run's first line names its tests, whether Firefox is among its engines, 
   );
 });
 
-// npm run pw's run as in Playwright's image, a program of the test's in npx's place
-function runWith(context: TestContext, npx: string): { readonly temporary: string; readonly run: ChildProcess } {
-  const scratch = scratchDirectory(context, "ciderui-standin-");
-  const [programs, temporary] = [join(scratch, "programs"), join(scratch, "temporary")];
-  mkdirSync(programs);
-  mkdirSync(temporary);
-  writeFileSync(join(programs, "npx"), `#!/bin/sh\n${npx}\n`, { mode: 0o755 });
-  const run = spawn(
-    process.execPath,
-    [
-      "--input-type=module",
-      "-e",
-      `import { playwright } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
-      const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
-      process.exit((await playwright(run, { head: "c0ffee" }, new Date())).status);`,
-    ],
+// Playwright's, of one test that passed
+const passedReport = {
+  suites: [
     {
-      env: { CIDERUI_IN_IMAGE: "1", TMPDIR: temporary, PATH: `${programs}:/usr/bin:/bin` },
-      stdio: ["ignore", "pipe", "pipe"],
+      title: "browser/axe/axe.spec.ts",
+      specs: [
+        {
+          title: "a test",
+          line: 1,
+          tests: [{ status: "expected", projectName: "chromium", annotations: [], results: [{ duration: 1 }] }],
+        },
+      ],
     },
-  );
-  // one that a failed assertion leaves would hold the test run open
-  context.after(() => run.kill("SIGKILL"));
-  return { temporary, run };
+  ],
+  errors: [],
+  stats: { duration: 1 },
+};
+
+// in a stand-in for npx: writes that report where the run looks for its own
+const reports = 'cp "${0%/*}/report.json" "$CIDERUI_RUN_DIR/report.json"';
+
+interface StandIns {
+  // a shell's lines in the place of npx, which runs Playwright
+  readonly npx: string;
+  // what stands in the temporary directory before the run, each a folder that holds a file
+  readonly planted?: readonly string[];
 }
 
-async function endOfRun(run: ChildProcess): Promise<{ readonly status: number | null; readonly printed: string }> {
-  const printed: string[] = [];
-  const keep = (chunk: Buffer): void => {
-    printed.push(chunk.toString());
-  };
-  run.stdout?.on("data", keep);
-  run.stderr?.on("data", keep);
-  await once(run, "close");
-  return { status: run.exitCode, printed: printed.join("") };
+interface StandInRun {
+  readonly temporary: string;
+  readonly run: ChildProcess;
+  readonly watched: Watched;
 }
 
-test("a run stopped by a signal ends its browsers, one in a session of its own too, and writes its end", async (context) => {
-  // a browser in a session of its own, as Playwright starts one, then a run that writes its report when it is asked to end
-  const { temporary, run } = runWith(
-    context,
-    `setsid -f sh -c 'echo $$ > "$CIDERUI_RUN_DIR/browser"; exec sleep 20'
-while [ ! -s "$CIDERUI_RUN_DIR/browser" ]; do sleep 0.05; done
-trap 'echo "{ \\"suites\\": [], \\"errors\\": [], \\"stats\\": { \\"duration\\": 1 } }" > "$CIDERUI_RUN_DIR/report.json"; exit 130' INT
-echo ready
-for i in $(seq 400); do sleep 0.05; done`,
-  );
-  const ended = endOfRun(run);
-  await new Promise<void>((resolve) => {
-    run.stdout?.on("data", (chunk: Buffer) => {
-      if (chunk.toString().includes("ready")) {
-        resolve();
+// A test of npm run pw's run with stand-ins for the programs it starts, which it is handed here alone, so that none of
+// them runs where the browsers never do
+function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInRun) => Promise<void>): void {
+  const skip =
+    process.platform === "linux"
+      ? false
+      : "the browsers run in Playwright's image alone, which is Linux: what ends them reads /proc, and has GNU's grep";
+  test(name, { skip }, async (context) =>
+    body(({ npx, planted = [] }) => {
+      const scratch = scratchDirectory(context, "ciderui-standin-");
+      const programs = join(scratch, "programs");
+      const temporary = join(scratch, "temporary");
+      mkdirSync(programs);
+      mkdirSync(temporary);
+      const put = (program: string, text: string): void => {
+        writeFileSync(join(programs, program), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+      };
+      put("npx", npx);
+      writeFileSync(join(programs, "report.json"), JSON.stringify(passedReport));
+      for (const folder of planted) {
+        mkdirSync(join(temporary, folder));
+        writeFileSync(join(temporary, folder, "trace.zip"), "a trace");
       }
+      const run = spawn(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { playwright } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
+          const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
+          process.exit((await playwright(run, { head: "c0ffee" }, new Date())).status);`,
+        ],
+        {
+          env: {
+            CIDERUI_IN_IMAGE: "1",
+            TMPDIR: temporary,
+            PATH: `${programs}:/usr/bin:/bin`,
+          },
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      // one that a failed assertion leaves would hold the test run open
+      context.after(() => run.kill("SIGKILL"));
+      return {
+        temporary,
+        run,
+        watched: watch(run),
+      };
+    }),
+  );
+}
+
+// the one folder a run made, and what stands in it
+function madeIn(temporary: string): { readonly folder: string; readonly read: (file: string) => string } {
+  const [folder = "no folder"] = readdirSync(temporary);
+  return { folder, read: (file) => readFileSync(join(temporary, folder, file), "utf8") };
+}
+
+testOfARun(
+  "a run stopped by a signal ends its browsers, one in a session of its own too, and writes its end",
+  async (start) => {
+    // a browser in a session of its own, as Playwright starts one, then a run that writes its report when it is asked to
+    const { temporary, run, watched } = start({
+      npx: `setsid -f sh -c 'echo $$ > "$CIDERUI_RUN_DIR/browser"; exec sleep 20'
+while [ ! -s "$CIDERUI_RUN_DIR/browser" ]; do sleep 0.05; done
+trap '${reports}; exit 130' INT
+echo "npx: started"
+for i in $(seq 400); do sleep 0.05; done`,
     });
-    void ended.then(() => {
-      resolve();
-    });
+    await watched.says("npx: started");
+    run.kill("SIGTERM");
+    assert.equal(await watched.ends(), 130, watched.printed());
+    assert.match(watched.printed(), /^pw: SIGTERM: ending the run\npw: SIGTERM: it ended$/m);
+    const { read } = madeIn(temporary);
+    const browser = Number(read("browser"));
+    assert.equal(isRunning(browser), false, `the browser, pid ${String(browser)}, still runs`);
+    assert.match(read("run.json"), /"status": 130/);
+  },
+);
+
+// no system has a pid so high
+const noPid = 99_999_900;
+
+testOfARun(
+  "a run removes the folders of earlier ones but the newest ten, by when each started, and says how many",
+  async (start) => {
+    // the newest have the lowest pids, and another kind's and one no run named stay
+    const day = (pid: number, n: number): string =>
+      `ciderui-run-${String(pid)}-2026-12-${String(n).padStart(2, "0")}T00-00-00-000Z`;
+    const ended = Array.from({ length: 12 }, (_, i) => day(noPid - i, i + 2));
+    const others = ["ciderui-run-by-hand", `ciderui-pictures-${String(noPid)}-2026-01-01T00-00-00-000Z`];
+    const { temporary, watched } = start({ npx: "exit 1", planted: [...ended, ...others] });
+    await watched.ends();
+    const [made = "no folder", ...rest] = readdirSync(temporary).filter(
+      (name) => ![...ended, ...others].includes(name),
+    );
+    assert.deepEqual(rest, []);
+    assert.deepEqual(readdirSync(temporary).toSorted(), [...ended.slice(2), ...others, made].toSorted());
+    assert.match(
+      watched.printed(),
+      /^pw: removed 2 folders of earlier runs, .*\/ciderui-run-\*, all but the newest 10$/m,
+    );
+  },
+);
+
+testOfARun("run.json is there while the run goes, with no end, and holds its end after", async (start) => {
+  const { temporary, watched } = start({
+    npx: `cp "$CIDERUI_RUN_DIR/run.json" "$CIDERUI_RUN_DIR/seen.json"; ${reports}; exit 3`,
   });
-  run.kill("SIGTERM");
-  const { status, printed } = await ended;
-  assert.equal(status, 130, printed);
-  assert.match(printed, /^pw: SIGTERM: ending the run\npw: SIGTERM: it ended$/m);
-  const [folder = "no folder"] = readdirSync(temporary);
-  const browser = Number(readFileSync(join(temporary, folder, "browser"), "utf8"));
-  assert.equal(isRunning(browser), false, `the browser, pid ${String(browser)}, still runs`);
-  assert.match(readFileSync(join(temporary, folder, "run.json"), "utf8"), /"status": 130/);
-});
-
-test("a run removes the folders of earlier ones but the newest ten, by when each started, and says how many", async (context) => {
-  const { temporary, run } = runWith(context, "exit 1");
-  // the newest have the lowest pids, and another kind's folder and one no run named stay
-  const day = (n: number): string =>
-    `ciderui-run-${String(900 - n)}-2026-12-${String(n).padStart(2, "0")}T00-00-00-000Z`;
-  const planted = Array.from({ length: 12 }, (_, i) => day(i + 1));
-  const others = ["ciderui-run-by-hand", "ciderui-pictures-7-2026-01-01T00-00-00-000Z"];
-  for (const name of [...planted, ...others]) {
-    mkdirSync(join(temporary, name));
-    writeFileSync(join(temporary, name, "trace.zip"), "a trace");
-  }
-  const { printed } = await endOfRun(run);
-  const [made = "no folder", ...rest] = readdirSync(temporary).filter(
-    (name) => ![...planted, ...others].includes(name),
+  assert.equal(await watched.ends(), 3, watched.printed());
+  const { folder, read } = madeIn(temporary);
+  const line = (file: string): string => JSON.stringify(JSON.parse(read(file)));
+  assert.match(line("seen.json"), /^{"caller":"pw",.*"head":"c0ffee",.*"started":"[^"]+Z"}$/);
+  assert.match(line("run.json"), /"started":"[^"]+Z","status":3,"seconds":[\d.]+}$/);
+  assert.match(
+    watched.printed(),
+    new RegExp(`^pw: begins: browser/none, without Firefox, at c0ffee, in .*${folder}$`, "m"),
   );
-  assert.deepEqual(rest, []);
-  assert.deepEqual(readdirSync(temporary).toSorted(), [...planted.slice(2), ...others, made].toSorted());
-  assert.match(printed, /^pw: removed 2 folders of earlier runs, .*\/ciderui-run-\*, all but the newest 10$/m);
-});
-
-const noReport = `{ "suites": [], "errors": [], "stats": { "duration": 1 } }`;
-
-test("run.json is there while the run goes, with no end, and holds its end after", async (context) => {
-  const { temporary, run } = runWith(
-    context,
-    `cp "$CIDERUI_RUN_DIR/run.json" "$CIDERUI_RUN_DIR/seen.json"; echo '${noReport}' > "$CIDERUI_RUN_DIR/report.json"`,
-  );
-  const { status, printed } = await endOfRun(run);
-  assert.equal(status, 1, printed);
-  const [folder = "no folder"] = readdirSync(temporary);
-  const read = (file: string): unknown => JSON.parse(readFileSync(join(temporary, folder, file), "utf8"));
-  const [seen, ended] = [read("seen.json"), read("run.json")];
-  assert.match(JSON.stringify(seen), /^{"caller":"pw",.*"head":"c0ffee",.*"started":"[^"]+Z"}$/);
-  assert.match(JSON.stringify(ended), /"started":"[^"]+Z","status":1,"seconds":[\d.]+}$/);
-  assert.match(printed, new RegExp(`^pw: begins: browser/none, without Firefox, at c0ffee, in .*${folder}$`, "m"));
 });
 
 test("the checkout read is HEAD's commit, the working tree's own tree, and whether that is HEAD's", () => {
