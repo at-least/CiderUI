@@ -23,7 +23,8 @@ private struct BlankPart {
   let refused: [String]
   /// The page's own rules the blank values break, which `check()` alone returns.
   var pageRules: [String] = []
-  /// Decision 124: false for a table's swap, which htmx could not make by the blank id.
+  /// False for a badge, whose ground would hold no word (decision 74), and for a table's swap, which htmx could not make
+  /// by the blank id (decision 124).
   var isWritten = true
 }
 
@@ -98,7 +99,7 @@ private func everyConsolePart(
       ConsoleTableCell(label: row.name, href: URLValue(row.url), detail: Words(row.name))
     }, rows: [record], body: ConsoleTableBody(id: id))
   return [
-    BlankPart(part: ConsoleBadge(label: record.name), refused: []),
+    BlankPart(part: ConsoleBadge(label: record.name), refused: [], isWritten: false),
     BlankPart(
       part: ConsoleBanner(color: .info, title: Words(record.name), body: [record.name]),
       refused: []),

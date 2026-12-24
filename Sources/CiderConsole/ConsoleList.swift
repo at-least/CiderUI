@@ -14,10 +14,10 @@ public struct ConsoleList: FlowPart {
         class: [Kit.list],
         children: rows.map { row in
           var words: [any Phrasing] = []
-          if !row.title.isEmpty {
+          if let title = Words(row.title) {
             words.append(
               Span(
-                class: [Kit.listTitle], children: [row.title], fileID: row.site.fileID,
+                class: [Kit.listTitle], children: [title], fileID: row.site.fileID,
                 line: row.site.line))
           }
           words += row.site.optionalSpan(Kit.listDetail, words: row.detail)

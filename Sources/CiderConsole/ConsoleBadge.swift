@@ -6,7 +6,7 @@ public struct ConsoleBadge: PhrasingPart {
   public init(
     label: String, color: ConsoleColor? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    guard !label.isEmpty else {
+    guard let label = Words(label) else {
       content = []
       return
     }

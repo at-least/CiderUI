@@ -155,7 +155,7 @@ public struct ConsoleTableCell: PhrasingPart {
       let text: Words = Words(label) ?? "—"
       words.append(
         A(href: href, class: [Kit.tableLink], children: [text], fileID: fileID, line: line))
-    } else if !label.isEmpty {
+    } else if let label = Words(label) {
       words.append(label)
     }
     content = words + site.optionalSpan(Kit.tableDetail, words: detail)

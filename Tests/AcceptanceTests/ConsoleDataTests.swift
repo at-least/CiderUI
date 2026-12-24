@@ -13,6 +13,12 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     testDescription: "a badge of no label", node: P(children: [ConsoleBadge(label: "")]),
     want: "<p></p>"),
   ConsoleDataCase(
+    testDescription: "a badge of a blank label", node: P(children: [ConsoleBadge(label: " ")]),
+    want: "<p></p>"),
+  ConsoleDataCase(
+    testDescription: "a badge of a zero-width-space label",
+    node: P(children: [ConsoleBadge(label: "\u{200B}", color: .info)]), want: "<p></p>"),
+  ConsoleDataCase(
     testDescription: "a banner of nothing", node: ConsoleBanner(color: .error), want: ""),
   ConsoleDataCase(
     testDescription: "a dl of no items", node: ConsoleDescriptionList(items: []), want: ""),
@@ -26,6 +32,18 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     node: ConsoleList(rows: [ConsoleList.Row(title: "")]),
     want: #"<div class="cui-console-list"><div class="cui-console-list-row"></div></div>"#),
   ConsoleDataCase(
+    testDescription: "a list row of a blank title, its detail alone",
+    node: ConsoleList(rows: [ConsoleList.Row(title: " \n", detail: "2 events")]),
+    want:
+      #"<div class="cui-console-list-row"><span class="cui-console-list-detail">2 events</span></div>"#
+  ),
+  ConsoleDataCase(
+    testDescription: "a status of a blank label",
+    node: P(children: [ConsoleStatus(label: " ", color: .info)]),
+    want:
+      #"<span class="cui-console-status" data-color="info"><span class="cui-console-status-mark"></span></span>"#
+  ),
+  ConsoleDataCase(
     testDescription: "a status of no label",
     node: P(children: [ConsoleStatus(label: "", color: .info)]),
     want:
@@ -38,6 +56,10 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
   ConsoleDataCase(
     testDescription: "a table cell of no label",
     node: P(children: [ConsoleTableCell(label: "")]),
+    want: "<p></p>"),
+  ConsoleDataCase(
+    testDescription: "a table cell of a blank label",
+    node: P(children: [ConsoleTableCell(label: " ")]),
     want: "<p></p>"),
   ConsoleDataCase(
     testDescription: "a table cell link of no label, the table's mark for none its words",

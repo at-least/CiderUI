@@ -32,6 +32,22 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
     ),
     ("let id: ID = \"cui-global-nav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
     ("let s = #\"<p class=\"cui-x\">\"#", "1: a cui- string outside Kit.swift"),
+    (
+      "init(label: String) {\n guard !label.isEmpty else { return }\n Span(children: [label])\n}",
+      "2: label.isEmpty"
+    ),
+    (
+      "let title: String\nif !row.title.isEmpty { Span(children: [row.title]) }",
+      "2: row.title.isEmpty"
+    ),
+    (
+      "func f(label: String) { var words: [any Phrasing] = []; if !label.isEmpty { words.append(label) } }",
+      "1: label.isEmpty"
+    ),
+    (
+      "init(label: String) { label.isEmpty ? [] : Span(children: [Mark(kind: [1, 2]), label]) }",
+      "1: label.isEmpty"
+    ),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -46,6 +62,15 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "/// writes `cui-pill-button` itself\nlet x = 0",
     "// cui-description-list\nlet x = \"dl\"",
     "let x = Kit.pillButton",
+    "init(label: String) { if let words = Words(label) { Span(children: [words]) } }",
+    "init(value: String) { Input(value: value.isEmpty ? nil : value) }",
+    "func f(name: String) -> Int? { name.isEmpty ? nil : counts[name] }",
+    "func f(name: String) { if !name.isEmpty { join(a, name, b) } }",
+    "func f(name: String) { var names: [String] = []; if !name.isEmpty { names.append(name) } }",
+    "func f(name: String) { if !name.isEmpty { P(children: [Code(of: name)]) } }",
+    "init(title: [any Phrasing]) { if !title.isEmpty { P(children: title) } }",
+    "init(label: String?) { if label?.isEmpty == true { Span(children: [label]) } }",
+    "struct Card { let title: [any Phrasing] }\nstruct Row { let title: String }\nif title.isEmpty { P(children: [title]) }",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])
