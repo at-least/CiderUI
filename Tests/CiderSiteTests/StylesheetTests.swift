@@ -6,7 +6,10 @@ import Testing
 
 private let siteSheet = Stylesheet(set: "site", module: "CiderSite", type: "SiteStylesheet")
 
-@Test(arguments: [("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##")])
+@Test(arguments: [
+  ("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##"), ("a\"#\u{301}b", "##"),
+  ("a\\#\u{301}b", "##"),
+])
 func aStylesheetsDelimiterOutgrowsEveryHashRunInIt(css: String, hashes: String) {
   let source = siteSheet.source(css: css)
   #expect(source.contains("plain = Array(\n    \(hashes)\"\"\"\n"))

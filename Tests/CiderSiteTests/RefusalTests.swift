@@ -1,4 +1,5 @@
 import Foundation
+import SourceRules
 import Testing
 
 @testable import generate
@@ -37,6 +38,22 @@ import Testing
       Parameter(label: "cell", type: "@escaping @Sendable (Row) -> (any Flow)?", defaultText: ""),
     ])
   #expect(inits.dropFirst().first?.parameters.map(\.type) == ["URLValue", "[Class: (Int, Int)]"])
+}
+
+/// As the compiler reads the literal, by scalars: U+0301 after a quote or a backslash makes it another `Character`.
+@Test(
+  arguments: [
+    (#"a "b" \c"#, #""a \"b\" \\c""#),
+    ("a \"\u{301}b", "\"a \\\"\u{301}b\""),
+    ("a \\\u{301}b", "\"a \\\\\u{301}b\""),
+  ])
+func aSwiftLiteralOfATextEscapesEachQuoteAndBackslash(text: String, want: String) {
+  let literal = swiftLiteral(text)
+  #expect(Array(literal.unicodeScalars) == Array(want.unicodeScalars))
+  let tokens = lex(literal)
+  #expect(tokens.count == 1, "the literal ends before its text does: \(tokens.map(\.written))")
+  let read = tokens.first?.literalSegments().map(\.text) ?? []
+  #expect(read.map { Array($0.unicodeScalars) } == [Array(text.unicodeScalars)])
 }
 
 @Test func aClosureARawStringAndACommentInAnInitAreReadAsSwiftReadsThem() throws {

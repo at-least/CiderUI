@@ -192,9 +192,10 @@ struct SwiftNames {
     return places
   }
 
-  /// Nil for a literal, which is no name.
+  /// Nil for a literal, which is no name. By scalars, as the lexer reads a raw identifier: a backtick with a combining
+  /// mark after it is another `Character`.
   private func bareName(_ token: Token) -> String? {
-    token.code?.replacing("`", with: "")
+    token.code.map { String($0.unicodeScalars.filter { $0 != "`" }) }
   }
 
   /// The last name of each type between the colon after a type's name (`name` its place) and its brace or its `where`.

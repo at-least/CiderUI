@@ -44,7 +44,10 @@ func eachGeneratedFileIsWhatTheGeneratorWritesNow(path: String) throws {
   #expect(try String(contentsOfFile: path, encoding: .utf8) == "let a = 2\n")
 }
 
-@Test(arguments: [#"Inter"Bold.woff2"#, #"Inter\Bold.woff2"#])
+@Test(arguments: [
+  #"Inter"Bold.woff2"#, #"Inter\Bold.woff2"#, "Inter\"\u{301}Bold.woff2",
+  "Inter\\\u{301}Bold.woff2",
+])
 func aFaceWhoseFileNameASwiftStringCannotHoldIsRefused(name: String) {
   #expect(
     throws: SpecError(

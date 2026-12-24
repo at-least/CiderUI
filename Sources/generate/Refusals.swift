@@ -476,6 +476,11 @@ func partInits(in file: SourceFile, types declared: inout Set<String>) throws ->
   }
 }
 
-private func swiftLiteral(_ text: String) -> String {
-  "\"" + text.replacing("\\", with: "\\\\").replacing("\"", with: "\\\"") + "\""
+/// By scalars, as the compiler reads a literal: a quote with a combining mark after it is another `Character`, and the
+/// literal ends at it all the same.
+func swiftLiteral(_ text: String) -> String {
+  let escaped = text.unicodeScalars
+    .replacing("\\".unicodeScalars, with: "\\\\".unicodeScalars)
+    .replacing("\"".unicodeScalars, with: "\\\"".unicodeScalars)
+  return "\"" + String(escaped) + "\""
 }

@@ -24,7 +24,8 @@ func fontsSource(faces: [FontFace]) throws -> String {
 
     """
   for face in faces {
-    guard !face.name.contains("\""), !face.name.contains("\\") else {
+    // by scalars, as the compiler reads a literal: a quote with a combining mark after it is another Character
+    guard !face.name.unicodeScalars.contains(where: { $0 == "\"" || $0 == "\\" }) else {
       throw SpecError(
         description:
           "fonts/\(face.name): a face's file name is written into a Swift string literal, which \" and \\ would end or escape: rename the file"

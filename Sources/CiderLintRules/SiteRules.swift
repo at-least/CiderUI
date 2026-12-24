@@ -202,12 +202,14 @@ func kebab(_ name: String) -> String {
 /// pass with silently; a line that ends with `plantedMarker` as a comment names one on purpose. And the conformance that
 /// `interpolationFindings` refuses, which no marker excuses.
 package func testFindings(_ source: String) -> [SourceFinding] {
-  let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
+  // by scalars, as the lexer counts lines: "\r\n" is one Character
+  let lines = source.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false)
   let tokens = lex(source)
   let segments = tokens.filter { $0.kind == .string }.flatMap { $0.literalSegments() }
   let marked = Set(
     lines.indices.filter { index in
-      lines[index].reversed().drop(while: \.isWhitespace).starts(with: plantedMarker.reversed())
+      lines[index].reversed().drop(while: \.properties.isWhitespace)
+        .starts(with: plantedMarker.unicodeScalars.reversed())
         && !segments.contains { $0.line == index + 1 && $0.text.contains(plantedMarker) }
     }.map { $0 + 1 })
   return interpolationFindings(tokens)

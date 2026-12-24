@@ -218,6 +218,7 @@ func ciderLintRenamesToANameTheKitWrites(old: String, new: String) {
     "#expect(html.contains(\"cui-dark\") && html.contains(\"cui-headline\"))",
     "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)  // ciderui-lint: planted",
     "// cui-nonesuch\nlet c = 1",
+    "let a = 1\r\nlet c = \"cui-nonesuch\"  // ciderui-lint: planted\r\n",
   ])
 func ciderLintPassesInATestTheKitsNames(source: String) {
   #expect(testFindings(source).map(\.description) == [])

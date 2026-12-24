@@ -9,9 +9,15 @@ struct Stylesheet {
   var generatedPath: String { "Sources/\(module)/\(type).generated.swift" }
 
   func source(css: String) -> String {
-    // A raw string's delimiter is closed by `"` and an escape opened by `\`, each followed by as many `#`.
+    // A raw string's delimiter is closed by `"` and an escape opened by `\`, each followed by as many `#`. By scalars, as
+    // the compiler reads them: a `#` with a combining mark after it is another `Character`.
+    let scalars = css.unicodeScalars
     var hashes = "#"
-    while css.contains("\"" + hashes) || css.contains("\\" + hashes) { hashes += "#" }
+    while scalars.contains(("\"" + hashes).unicodeScalars)
+      || scalars.contains(("\\" + hashes).unicodeScalars)
+    {
+      hashes += "#"
+    }
     return servedTextSource(
       type: type, from: distPath,
       doc:
