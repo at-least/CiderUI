@@ -34,7 +34,7 @@
 </main>
 {%- if config.extra.copyright.text is defined %}{{ throw(message="ciderui-zola: [extra] copyright needs label, not text") }}{% endif -%}
 {%- if config.extra.directory %}{{ <cui_needs text={config.extra.copyright.label} message="the footer's directory needs label in [extra] copyright" /> }}{% endif -%}
-{%- if config.extra.copyright.label or config.extra.copyright.label is number %}
+{%- if config.extra.copyright.label or config.extra.copyright.label is number %}{{ <cui_needs text={config.extra.copyright.label} message=`[extra] copyright needs label, or label = "" for none` /> }}
 {{ <cui_footer copyright={config.extra.copyright.label} href={config.extra.copyright.href} directory={config.extra.directory} directory_aria_label={config.extra.words.directory if config.extra.directory else ""} /> }}
 {%- endif %}
 </body>

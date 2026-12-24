@@ -362,11 +362,24 @@ test("a component's throw names the word's key and the item's index", async () =
   }
 });
 
-test("the home page's title, a section's heading and the copyright's link are none when empty, and refused when of blanks alone", async () => {
+test("the home page's title, a section's heading, the copyright's link and its line are none when empty, and refused when of blanks alone", async () => {
   const config = read("zola/test/site/config.toml");
   const copyrightHref = (address: string): Record<string, string> => {
     const updated = config.replace(`reserved.", href = "/writing/"`, `reserved.", href = "${address}"`);
     assert.notEqual(updated, config, "zola/test/site/config.toml has no copyright with an href to replace");
+    return { "config.toml": updated };
+  };
+  // with a directory the label is needed, and refused in other words
+  const copyrightLabel = (text: string): Record<string, string> => {
+    const updated = config.replace(
+      /^directory = \[\n[\s\S]*$/m,
+      `copyright = { label = "${text}", href = "/writing/" }\n`,
+    );
+    assert.notEqual(
+      updated,
+      config,
+      "zola/test/site/config.toml has no directory, with the copyright after it, to replace",
+    );
     return { "config.toml": updated };
   };
   const homeTitle = (text: string): Record<string, string> => ({
@@ -379,11 +392,13 @@ test("the home page's title, a section's heading and the copyright's link are no
   assert.doesNotMatch(empty.get("index.html") ?? "", /<h1/);
   assert.doesNotMatch(empty.get("news/index.html") ?? "", /<h2/);
   assert.match(empty.get("index.html") ?? "", /<p class="cui-global-footer-copyright">Copyright [^<]*<\/p>/);
+  assert.doesNotMatch((await built(copyrightLabel(""))).get("index.html") ?? "", /<footer/);
   for (const blank of [" ", "\u3000", "\u200B"]) {
     for (const [extra, want] of [
       [homeTitle(blank), `_index.md needs a title in its front matter, or title = "" for none`],
       [heading(blank), `news/_index.md needs heading in its [extra], or heading = "" for none`],
       [copyrightHref(blank), `[extra] copyright needs href, or href = "" for none`],
+      [copyrightLabel(blank), `[extra] copyright needs label, or label = "" for none`],
     ] as const) {
       const build = await buildSite(scratch, extra);
       assert.ok(!build.ok, `${want}: zola build succeeded with ${JSON.stringify(blank)}`);
