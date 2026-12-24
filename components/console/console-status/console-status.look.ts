@@ -22,13 +22,13 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: status,
-        want: kit("the word in the console's label: App Store Connect's older look wrote rgb(51, 51, 51)", {
+        want: kit("the word in the console's label: App Store Connect's older look writes rgb(51, 51, 51)", {
           color: "oklch(0 0 0 / 0.85)",
         }),
       },
       {
         target: mark,
-        want: kit("as wide as App Store Connect's 12px (an asc record reads no width: its text was SF)", {
+        want: kit("as wide as App Store Connect's 12px (an asc record reads no width: its text is SF)", {
           "box-width": "12px",
         }),
       },
@@ -72,10 +72,9 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: `.flex > :nth-child(2) ${mark}`,
-        want: kit(
-          "warning: the console's warning label, the color a status had alone before (tokens.css, fitted to 4.5:1, decision 21)",
-          { "background-color": "oklch(0.486 0.112 61.8)" },
-        ),
+        want: kit("warning: the console's warning label (tokens.css, fitted to 4.5:1, decision 21)", {
+          "background-color": "oklch(0.486 0.112 61.8)",
+        }),
       },
       {
         target: `.flex > :nth-child(3) ${mark}`,

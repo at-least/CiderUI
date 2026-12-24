@@ -71,7 +71,7 @@ export const table = look(import.meta.dirname, [
       {
         target: `${closed} > summary`,
         want: kit(
-          "on a touch screen the line itself 44px tall and 44px wide at least, the HIG's 44pt: a target drawn round it overlapped the next summary's and the opened content",
+          "on a touch screen the line itself 44px tall and 44px wide at least, the HIG's 44pt: a target drawn round it overlaps the next summary's and the opened content",
           { "box-height": "44px", "min-width": "44px" },
         ),
       },

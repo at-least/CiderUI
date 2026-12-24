@@ -146,7 +146,7 @@ export const table = look(import.meta.dirname, [
     checks: [
       {
         target: ".cui-console-prose pre",
-        want: kit("a listing in a row on the page's white, as in a card: gray on the list's gray drew no box", {
+        want: kit("a listing in a row on the page's white, as in a card: gray on the list's gray draws no box", {
           "background-color": "oklch(1 0 0)",
         }),
       },

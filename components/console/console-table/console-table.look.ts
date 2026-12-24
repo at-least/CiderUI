@@ -169,7 +169,7 @@ export const table = look(import.meta.dirname, [
         target: "tbody tr:first-child",
         state: "hover",
         want: kit(
-          "a selected row that is a link keeps its selected fill under the pointer: the hovered row's gray in its place read as a row not selected (App Store Connect's hovered selected row not read)",
+          "a selected row that is a link keeps its selected fill under the pointer: the hovered row's gray in its place reads as a row not selected (App Store Connect's hovered selected row not read)",
           { "background-color": "oklch(0.542 0.162 251.9 / 0.08)" },
         ),
       },
@@ -183,7 +183,7 @@ export const table = look(import.meta.dirname, [
       {
         target: "tbody tr:first-child .cui-console-checkbox-input",
         want: kit(
-          "the pointer finds a linked row's checkbox, not the row's link: the link's ::after covers the row and comes later in it, and took the checkbox's click",
+          "the pointer finds a linked row's checkbox, not the row's link: the link's ::after covers the row and comes later in it, so the checkbox stands over it",
           {
             hit: "input.cui-console-checkbox-input input.cui-console-checkbox-input input.cui-console-checkbox-input input.cui-console-checkbox-input input.cui-console-checkbox-input",
           },
@@ -589,7 +589,7 @@ export const table = look(import.meta.dirname, [
       {
         target: "tbody tr:first-child > :first-child",
         want: kit(
-          "a selected row its leading edge, 3px of the theme's Highlight on its first cell, its text 8px in as a cell's: forced colors drop the fill, and the row read as the others",
+          "a selected row its leading edge, 3px of the theme's Highlight on its first cell, its text 8px in as a cell's: forced colors drop the fill, and the row reads as the others",
           {
             "border-left-width": "3px",
             "border-left-style": "solid",

@@ -12,7 +12,7 @@ export const table = look(import.meta.dirname, [
       {
         target: dl,
         want: kit(
-          "the pairs in two columns from 735px, 12px down and 24px across: the store server's order details (pages.go's dlRow)",
+          "the pairs in two columns from 735px, 12px down and 24px across: an order's details, each value beside its label",
           {
             display: "grid",
             "grid-template-columns": "334px 334px",

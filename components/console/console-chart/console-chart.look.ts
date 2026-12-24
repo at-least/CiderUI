@@ -55,7 +55,7 @@ export const table = look(import.meta.dirname, [
       {
         target: `${chart}-mark`,
         want: kit(
-          "the class owns its color: the toolkit's theme blue (tokens.css, decision 18), never a fill of the page's — a consumer once filled its bars with the site set's blue",
+          "the class owns its color: the toolkit's theme blue (tokens.css, decision 18), never a fill of the page's",
           { fill: "oklch(0.542 0.162 251.9)" },
         ),
       },

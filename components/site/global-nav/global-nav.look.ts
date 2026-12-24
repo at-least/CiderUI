@@ -12,8 +12,7 @@ const closeX = ".cui-global-nav-close";
 const link = `${list} > li:nth-child(3) > .cui-global-nav-link`;
 const link2 = `${list} > li:nth-child(4) > .cui-global-nav-link`;
 const post = `${list} > li:nth-child(6) > .cui-global-nav-link`;
-const name =
-  "the site's name in the kit's type, cui-body-reduced's at 600: apple.com's bar draws its logo, no name (the one site's bar wrote this type)";
+const name = "the site's name in the kit's type, cui-body-reduced's at 600: apple.com's bar draws its logo, no name";
 const clear =
   "an in-page target (the skip link's #main) lands below the bar: the page's scroll padding is the bar's height";
 const rows =

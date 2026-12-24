@@ -135,7 +135,7 @@ export const table = look(import.meta.dirname, [
       {
         target: ".cui-console-tabs",
         want: kit(
-          "a focused tab is brought in whole: a browser's focus scrolls only a tab it judges out of view, and left one 3px in view where it was (reference/console/)",
+          "a focused tab is brought in whole: a browser's focus scrolls only a tab it judges out of view, and leaves one 3px in view where it is (reference/console/)",
           { "scroll-padding-left": "24px", "scroll-padding-right": "24px" },
         ),
       },
@@ -184,7 +184,7 @@ export const table = look(import.meta.dirname, [
       {
         target: rest,
         want: kit(
-          "the others' rule in the ground's color, its 2px kept: forced colors drew even the transparent rule in the text's color, every tab ruled as the current one",
+          "the others' rule in the ground's color, its 2px kept: forced colors draw even the transparent rule in the text's color, every tab ruled as the current one",
           { "border-bottom-color": "rgb(255, 255, 255)", "border-bottom-width": "2px" },
         ),
       },

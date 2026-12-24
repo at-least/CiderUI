@@ -128,7 +128,7 @@ export const table = look(import.meta.dirname, [
       {
         target: label,
         want: kit(
-          "a long label stops 17px short of the field's end, with an ellipsis, where it ran past the field (apple.com's labels are short: not measured)",
+          "a long label stops 17px short of the field's end, with an ellipsis, and does not run past the field (apple.com's labels are short: not measured)",
           { "box-width": "356px", "overflow-x": "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" },
         ),
       },

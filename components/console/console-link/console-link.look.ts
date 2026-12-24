@@ -44,10 +44,7 @@ export const table = look(import.meta.dirname, [
       {
         target: link,
         pseudo: "::after",
-        want: kit(
-          "a touch screen's target 44px tall at least, the HIG's 44pt (crashcart's HIG pass: its See All and Open issue links, 13px tall, were the only controls without one)",
-          { height: "44px" },
-        ),
+        want: kit("a touch screen's target 44px tall at least, the HIG's 44pt", { height: "44px" }),
       },
       {
         target: link,

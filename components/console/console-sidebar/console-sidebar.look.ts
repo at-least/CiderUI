@@ -330,7 +330,7 @@ export const table = look(import.meta.dirname, [
       { target: ".cui-console-sidebar-menu-title", want: kit(fitted, { color: "oklch(0.359 0.012 285.8 / 0.76)" }) },
       {
         target: `${item} .cui-console-sidebar-menu-label`,
-        want: kit("a long label wraps, whole: an ellipsis left two pages that begin alike unreadable apart", {
+        want: kit("a long label wraps, whole: under an ellipsis two pages that begin alike read the same", {
           "white-space": "normal",
           "text-overflow": "clip",
           "overflow-wrap": "anywhere",
@@ -392,7 +392,7 @@ export const table = look(import.meta.dirname, [
       {
         target: current,
         want: kit(
-          "the current page the theme's Highlight under HighlightText: forced colors drop the fill, and it read as the others",
+          "the current page the theme's Highlight under HighlightText: forced colors drop the fill, and it reads as the others",
           { "background-color": "rgba(5, 0, 73, 0.8)", color: "rgb(255, 255, 255)" },
         ),
       },
@@ -404,7 +404,7 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: ".cui-console-sidebar-menu-rule",
-        want: kit("the rule CanvasText: forced colors drew its fill in the ground's color, at its alpha", {
+        want: kit("the rule CanvasText: forced colors draw its fill in the ground's color, at its alpha", {
           "background-color": "rgb(0, 0, 0)",
         }),
       },
