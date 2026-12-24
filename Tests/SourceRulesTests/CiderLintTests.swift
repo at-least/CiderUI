@@ -162,15 +162,15 @@ func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: Stri
     ),
     (
       "let c = \"cui-btn-full-width\"",
-      "1: \"cui-btn-full-width\": the kit renamed cui-btn cui-pill-button (0.10.0): write cui-pill-button-full-width"
+      "1: \"cui-btn-full-width\": the kit renamed cui-btn cui-pill-button: write cui-pill-button-full-width"
     ),
     (
       "let c = \"cui-console-menu\"",
-      "1: \"cui-console-menu\": the kit renamed cui-console-menu cui-console-sidebar-menu (0.10.0): write cui-console-sidebar-menu"
+      "1: \"cui-console-menu\": the kit renamed cui-console-menu cui-console-sidebar-menu: write cui-console-sidebar-menu"
     ),
     (
       "let c = \"cui-btn-nonesuch\"",
-      "1: \"cui-btn-nonesuch\": the kit renamed cui-btn cui-pill-button (0.10.0) and writes no cui-pill-button-nonesuch: it writes cui-pill-button, cui-pill-button-full-width under cui-pill-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-btn-nonesuch\": the kit renamed cui-btn cui-pill-button and writes no cui-pill-button-nonesuch: it writes cui-pill-button, cui-pill-button-full-width under cui-pill-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)",

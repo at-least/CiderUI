@@ -225,8 +225,8 @@ private func unknownFix(for name: String) -> String {
   if let (old, new) = renamed(name) {
     let renamed = new + name.dropFirst(old.count)
     return isKits(renamed)
-      ? "the kit renamed \(old) \(new) (0.10.0): write \(renamed)"
-      : "the kit renamed \(old) \(new) (0.10.0) and writes no \(renamed): \(written(under: renamed))\(planted)"
+      ? "the kit renamed \(old) \(new): write \(renamed)"
+      : "the kit renamed \(old) \(new) and writes no \(renamed): \(written(under: renamed))\(planted)"
   }
   return "the kit writes no such class or id: \(written(under: name))\(planted)"
 }
