@@ -8,17 +8,24 @@ export interface LetOff {
   readonly reason: string;
 }
 
+// a sweep's list, for the one who mends it: where it stands, <file>'s <name>, and all that an entry must match
+export interface LetOffList<Entry extends LetOff> {
+  readonly place: string;
+  readonly said: (entry: Entry) => string;
+  readonly entries: readonly Entry[];
+}
+
 export const exampleName = (example: Pick<Example, "part" | "id">): string => `${example.part}/${example.id}`;
 
-export function refuseUnknownExamples(
-  letOff: readonly LetOff[],
+export function refuseUnknownExamples<Entry extends LetOff>(
+  { place, entries }: LetOffList<Entry>,
   examples: readonly Pick<Example, "part" | "id">[],
 ): void {
   const names = new Set(examples.map(exampleName));
-  for (const { example, target } of letOff) {
+  for (const { example, target } of entries) {
     if (!names.has(example)) {
       throw new Error(
-        `${target} of ${example} is let off, and there is no such example: name one, or take the entry out`,
+        `${target} of ${example} is let off, and there is no such example: name one, or take the entry out of ${place}`,
       );
     }
   }
@@ -28,15 +35,18 @@ export function refuseUnknownExamples(
 export function letOffVerdict<Entry extends LetOff, Fault>(
   example: string,
   faults: readonly Fault[],
-  letOff: readonly Entry[],
+  { place, said, entries }: LetOffList<Entry>,
   lets: (entry: Entry, fault: Fault) => boolean,
   line: (fault: Fault) => string,
 ): string[] {
-  const own = letOff.filter((entry) => entry.example === example);
+  const own = entries.filter((entry) => entry.example === example);
   return [
     ...faults.filter((fault) => !own.some((entry) => lets(entry, fault))).map(line),
     ...own
       .filter((entry) => !faults.some((fault) => lets(entry, fault)))
-      .map((entry) => `${entry.target} of ${example} is let off and has no such fault now: take its entry out`),
+      .map(
+        (entry) =>
+          `${said(entry)} of ${example} is let off and no such fault is read: take its entry out of ${place}, or correct it where it names another`,
+      ),
   ];
 }

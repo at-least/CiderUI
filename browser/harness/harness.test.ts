@@ -42,34 +42,51 @@ const page = {
   },
 } as const satisfies ApplePage;
 
+// a read value that same() takes as its want, and one that it does not
+function takesAsWant(prop: string, read: string, want: string, why = "two spellings of one value"): void {
+  assert.ok(
+    same(prop, read, want),
+    `${prop}: ${read} is refused where ${want} is wanted: ${why}: mend same() in browser/harness/normalize.ts`,
+  );
+}
+
+function refusesAsWant(prop: string, read: string, want: string, why = "two values"): void {
+  assert.ok(
+    !same(prop, read, want),
+    `${prop}: ${read} is taken where ${want} is wanted: ${why}: mend same() in browser/harness/normalize.ts`,
+  );
+}
+
 test("a color function's parts are compared to three decimals, the function alone", () => {
-  assert.equal(same("color", "oklch(0.542 0.162 251.899994)", "oklch(0.542 0.162 251.9)"), true);
-  assert.equal(same("color", "oklch(0.542 0.162 251.8)", "oklch(0.542 0.162 251.9)"), false);
-  assert.equal(
-    same("background", "linear oklch(0.5421 0 0)", "linear oklch(0.542 0 0)"),
-    false,
+  takesAsWant("color", "oklch(0.542 0.162 251.899994)", "oklch(0.542 0.162 251.9)");
+  refusesAsWant("color", "oklch(0.542 0.162 251.8)", "oklch(0.542 0.162 251.9)");
+  refusesAsWant(
+    "background",
+    "linear oklch(0.5421 0 0)",
+    "linear oklch(0.542 0 0)",
     "a color function inside another value is rounded",
   );
-  assert.equal(
-    same("background", "oklch(0.5421 0 0) fixed", "oklch(0.542 0 0) fixed"),
-    false,
+  refusesAsWant(
+    "background",
+    "oklch(0.5421 0 0) fixed",
+    "oklch(0.542 0 0) fixed",
     "a color function before another value is rounded",
   );
 });
 
 test("a font family is compared unquoted, and another family is not it", () => {
-  assert.equal(same("font-family", "Inter, Helvetica Neue", 'Inter, "Helvetica Neue"'), true);
-  assert.equal(same("font-family", "Inter", "Helvetica"), false);
-  assert.equal(same("content", "none", '"none"'), false, "a quote outside a font family is compared");
+  takesAsWant("font-family", "Inter, Helvetica Neue", 'Inter, "Helvetica Neue"');
+  refusesAsWant("font-family", "Inter", "Helvetica");
+  refusesAsWant("content", "none", '"none"', "a quote outside a font family is compared");
 });
 
 test("a length is its want within a thirty-second of a pixel, the bound in, and nothing else is near", () => {
-  assert.equal(same("line-height", "18px", "18.0008px"), true);
-  assert.equal(same("margin-top", "-0.01px", "0.01px"), true);
-  assert.equal(same("line-height", "18.03125px", "18px"), true, "a length a thirty-second off is its want");
-  assert.equal(same("line-height", "18.0625px", "18px"), false);
-  assert.equal(same("opacity", "0.42", "0.4201"), false);
-  assert.equal(same("border", "solid 8px", "solid 8.01px"), true, "a word beside a near length is compared as is");
+  takesAsWant("line-height", "18px", "18.0008px");
+  takesAsWant("margin-top", "-0.01px", "0.01px");
+  takesAsWant("line-height", "18.03125px", "18px", "a length a thirty-second off is its want");
+  refusesAsWant("line-height", "18.0625px", "18px");
+  refusesAsWant("opacity", "0.42", "0.4201");
+  takesAsWant("border", "solid 8px", "solid 8.01px", "a word beside a near length is compared as is");
 });
 
 test("a record's want is its probe's value at the width and property the case says, naming its file, probe, state, width, browser and day", () => {
@@ -670,18 +687,23 @@ test("a test every engine's project skipped is refused by its place, its title a
 
 test("a sweep's exception lets off the fault it names in its example alone, and is refused once it lets none off", () => {
   const finding = { rule: "color-contrast", undecided: "bgOverlap", target: "p", said: "overlapped" };
-  const letOff = [{ example: "a/b", rule: "color-contrast", target: "p", undecided: "bgOverlap", reason: "why" }];
+  const letOff = {
+    place: "some.ts's list",
+    said: ({ target }: { target: string }): string => `<${target}>`,
+    entries: [{ example: "a/b", rule: "color-contrast", target: "p", undecided: "bgOverlap", reason: "why" }],
+  };
+  const fix = ": draw it so that axe can read it, or list it in some.ts's list with the reason";
   const found = [{ at: "page at 390px", finding }];
   assert.deepEqual(undecidedVerdict("a/b", found, letOff), []);
   assert.deepEqual(undecidedVerdict("a/c", found, letOff), [
-    "on the page at 390px: color-contrast (undecided: bgOverlap) p: overlapped",
+    `on the page at 390px: color-contrast (undecided: bgOverlap) p: overlapped${fix}`,
   ]);
   const colors = { fg: "#ffffff", bg: "#ffffff" };
   assert.deepEqual(
     undecidedVerdict("a/b", [{ at: "card", finding: { ...finding, undecided: "equalRatio", colors } }], letOff),
     [
-      "on the card: color-contrast (undecided: equalRatio) p: overlapped (#ffffff on #ffffff)",
-      "p of a/b is let off and has no such fault now: take its entry out",
+      `on the card: color-contrast (undecided: equalRatio) p: overlapped (#ffffff on #ffffff)${fix}`,
+      "<p> of a/b is let off and no such fault is read: take its entry out of some.ts's list, or correct it where it names another",
     ],
   );
   const { undecided, ...broken } = finding;
@@ -691,11 +713,11 @@ test("a sweep's exception lets off the fault it names in its example alone, and 
   ]);
   assert.deepEqual(
     undecidedVerdict("a/b", [...found, { at: "card", finding: { ...finding, rule: "link-in-text-block" } }], letOff),
-    ["on the card: link-in-text-block (undecided: bgOverlap) p: overlapped"],
+    [`on the card: link-in-text-block (undecided: bgOverlap) p: overlapped${fix}`],
   );
   assert.throws(() => {
     refuseUnknownExamples(letOff, [{ part: "a", id: "c" }]);
-  }, /^Error: p of a\/b is let off, and there is no such example: name one, or take the entry out$/);
+  }, /^Error: p of a\/b is let off, and there is no such example: name one, or take the entry out of some\.ts's list$/);
 });
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
@@ -982,12 +1004,12 @@ test("a press record's probe, width or property that the other record lacks is a
 });
 
 test("a list of lengths is its want length by length, within a thirty-second of a pixel", () => {
-  assert.equal(same("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px"), true);
-  assert.equal(same("grid-template-columns", "77px 1115px", "76.8281px 1115.17px"), false);
-  assert.equal(same("grid-template-columns", "76.8281px", "76.8281px 1115.17px"), false);
-  assert.equal(same("padding", "8px 16px", "8px 16.01px"), true);
-  assert.equal(same("padding", "8px 16px", "8px 16.1px"), false);
-  assert.equal(same("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)"), false);
+  takesAsWant("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px");
+  refusesAsWant("grid-template-columns", "77px 1115px", "76.8281px 1115.17px");
+  refusesAsWant("grid-template-columns", "76.8281px", "76.8281px 1115.17px");
+  takesAsWant("padding", "8px 16px", "8px 16.01px");
+  refusesAsWant("padding", "8px 16px", "8px 16.1px");
+  refusesAsWant("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)");
 });
 
 const ascPage = {
@@ -1156,9 +1178,9 @@ test("a run with no output directory of its own is refused, naming npm run pw", 
 });
 
 test("a text-align of start is its side on a left-to-right page", () => {
-  assert.equal(same("text-align", "left", "start"), true);
-  assert.equal(same("text-align", "right", "start"), false);
-  assert.equal(same("text-align", "center", "start"), false);
+  takesAsWant("text-align", "left", "start");
+  refusesAsWant("text-align", "right", "start");
+  refusesAsWant("text-align", "center", "start");
 });
 
 test("a run reads the parts named, every part with none, and refuses a name of no part", () => {

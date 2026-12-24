@@ -154,10 +154,17 @@ export async function auditTexts(
       answers += contrastOf.length;
       texts = held;
       found.push(...findings.map((finding) => ({ at, finding })));
-      unread.push(...leftOut.map((one) => `on the ${at}: axe answered nothing for ${one}`));
+      unread.push(
+        ...leftOut.map(
+          (one) =>
+            `on the ${at}: axe answered nothing for ${one}: draw it as a text that axe reads (of a size, on the page, clipped by nothing), or leave it out in browser/harness/audit.ts's textsBeside with the reason`,
+        ),
+      );
     });
     if (texts > 0 && answers === 0) {
-      unread.push(`on the ${name}: axe answered for none of the example's ${String(texts)} texts`);
+      unread.push(
+        `on the ${name}: axe answered for none of the example's ${String(texts)} texts: draw them (look at what hides them all: display, visibility, a size of 0), or leave them out in browser/harness/audit.ts's textsBeside with the reason`,
+      );
     }
   }
   return { found, unread };

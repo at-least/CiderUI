@@ -1,5 +1,5 @@
 // What axe says of an example, one line each, and the texts it cannot decide the contrast of
-import { type LetOff, letOffVerdict } from "./letoff.ts";
+import { type LetOff, type LetOffList, letOffVerdict } from "./letoff.ts";
 
 export interface Finding {
   readonly rule: string;
@@ -26,30 +26,34 @@ interface Undecidable extends LetOff {
 
 const fieldUnderItsLabel = "the field is empty and its label, which axe judges, lies over its middle";
 
-export const undecidable: readonly Undecidable[] = [
-  {
-    example: "console-chart/empty",
-    rule: "color-contrast",
-    target: "p",
-    undecided: "bgOverlap",
-    reason:
-      "the chart's drawing, which has no bar in it here, lies over the words; console-chart.look.ts holds their color",
-  },
-  {
-    example: "text-field/error",
-    rule: "color-contrast",
-    target: "#recipient",
-    undecided: "emptyValue",
-    reason: fieldUnderItsLabel,
-  },
-  {
-    example: "text-field/long",
-    rule: "color-contrast",
-    target: "#email",
-    undecided: "emptyValue",
-    reason: fieldUnderItsLabel,
-  },
-];
+export const undecidable: LetOffList<Undecidable> = {
+  place: "browser/harness/undecided.ts's undecidable",
+  said: ({ rule, undecided, target }) => `${rule} (undecided: ${undecided}) ${target}`,
+  entries: [
+    {
+      example: "console-chart/empty",
+      rule: "color-contrast",
+      target: "p",
+      undecided: "bgOverlap",
+      reason:
+        "the chart's drawing, which has no bar in it here, lies over the words; console-chart.look.ts holds their color",
+    },
+    {
+      example: "text-field/error",
+      rule: "color-contrast",
+      target: "#recipient",
+      undecided: "emptyValue",
+      reason: fieldUnderItsLabel,
+    },
+    {
+      example: "text-field/long",
+      rule: "color-contrast",
+      target: "#email",
+      undecided: "emptyValue",
+      reason: fieldUnderItsLabel,
+    },
+  ],
+};
 
 export interface Placed {
   // the surface and the pass it was read in
@@ -60,7 +64,7 @@ export interface Placed {
 export function undecidedVerdict(
   example: string,
   found: readonly Placed[],
-  letOff: readonly Undecidable[] = undecidable,
+  letOff: LetOffList<Undecidable> = undecidable,
 ): string[] {
   return letOffVerdict(
     example,
@@ -68,6 +72,7 @@ export function undecidedVerdict(
     letOff,
     (entry, { finding }) =>
       entry.rule === finding.rule && entry.undecided === finding.undecided && entry.target === finding.target,
-    ({ at, finding }) => `on the ${at}: ${findingLine(finding)}`,
+    ({ at, finding }) =>
+      `on the ${at}: ${findingLine(finding)}${finding.undecided === undefined ? "" : `: draw it so that axe can read it, or list it in ${letOff.place} with the reason`}`,
   );
 }

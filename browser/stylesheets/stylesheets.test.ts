@@ -278,7 +278,7 @@ test("no part resets its own block's margin, which a container's spacing sets", 
     assert.deepEqual(
       marginResets(read(path), name),
       [],
-      `${path}: .${name}'s margin above and below is its container's to set: take it out`,
+      `${path}: .${name}'s margin above and below is its container's to set: take it out, or write a length in px, rem, em or % that is not zero, or auto, as no other value says itself that it is not zero`,
     );
   }
 });
