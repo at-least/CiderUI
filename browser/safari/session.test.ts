@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { ChildProcess, spawn } from "node:child_process";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { once } from "node:events";
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { connect } from "node:net";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ import { kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
 import { type Case, look, type PlannedLook } from "../harness/plan.ts";
 import { isRunning, scratchDirectory } from "../harness/scratch.ts";
+import { watch } from "../harness/watched.ts";
 import {
   type Browser,
   type CaseReading,
@@ -579,6 +580,68 @@ test("a run asked to stop with no session, or with its last one ended, has none 
     String(printed.mock.calls.at(-1)?.arguments[0]),
     /^safari: the end of its session had not come after 0\.05s: safaridriver may run on/,
   );
+});
+
+test("a run asked to stop whose session does not open says so, and nothing of a safaridriver that may run on", async (t) => {
+  const printed = t.mock.method(console, "error", () => {});
+  const { held, end } = heldSessions();
+  const never = async (): Promise<void> => Promise.reject(new Error("a session that never opened was ended"));
+  const opening = Promise.withResolvers<string>();
+  const opened = held.session(async () => opening.promise, never);
+  const ended = end();
+  opening.reject(new Error("no safaridriver"));
+  await assert.rejects(opened, /^Error: no safaridriver$/);
+  await ended;
+  assert.deepEqual(
+    printed.mock.calls.map((call) => String(call.arguments[0])),
+    ["safari: the session being opened did not open: no safaridriver"],
+  );
+  // one that had not opened before the run was asked to stop has been told of already
+  const before = heldSessions();
+  await assert.rejects(before.held.session(async () => Promise.reject(new Error("no safaridriver")), never));
+  await before.end();
+  assert.equal(printed.mock.callCount(), 1);
+});
+
+test("a run stopped by a signal, sent twice as npm hands it on, ends its session though the appearance is not given back, and is recorded", async (t) => {
+  const record = join(scratchDirectory(t, "ciderui-stopped-"), "safari.jsonl");
+  const run = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { once } from "node:events";
+      import { recordTarget, stopSignals, untilStopped } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "safari.ts")).href)};
+      const recorded = { record: ${JSON.stringify(record)}, target: "mac", reads: "no case", now: () => new Date(),
+        checkout: { head: "c0ffee", tree: "7ee", changed: false } };
+      const giveBack = () => { throw new Error("no osascript"); };
+      await recordTarget(recorded, () => untilStopped(stopSignals, giveBack, async (held) => {
+        await held.session(async () => "a session", async () => {
+          console.log("ending");
+          await once(process.stdin, "data");
+          console.log("ended");
+        });
+        console.log("open");
+        return new Promise(() => setInterval(() => {}, 1000));
+      })).catch((error) => {
+        console.log("failed: " + error.message);
+        process.exit(1);
+      });`,
+    ],
+    { stdio: ["pipe", "pipe", "pipe"] },
+  );
+  t.after(() => run.kill("SIGKILL"));
+  const watched = watch(run);
+  await watched.says("open\n");
+  run.kill("SIGTERM");
+  await watched.says("ending\n");
+  run.kill("SIGTERM");
+  await watched.says("safari: SIGTERM: the run is ending already\n");
+  run.stdin.write("go on");
+  assert.equal(await watched.ends(), 1, watched.printed());
+  assert.match(watched.printed(), /^safari: the appearance is not given back yet: no osascript$/m);
+  assert.match(watched.printed(), /^ended$[^]*^failed: safari: stopped by SIGTERM$/m);
+  assert.match(readFileSync(record, "utf8"), /^{"started":.*"target":"mac",.*"error":"safari: stopped by SIGTERM"}\n$/);
 });
 
 test("webdriver starts no second safaridriver while one runs, which is why each is waited for", async (t) => {

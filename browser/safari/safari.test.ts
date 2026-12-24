@@ -205,6 +205,7 @@ test("a run stopped by a signal ends its session, gives the Mac's dark back and 
   assert.equal(free(lock), false, "the run did not hold the screen's lock");
   run.kill("SIGTERM");
   assert.equal(await watched.ends(), 1, watched.printed());
+  assert.match(watched.printed(), /safari: stopped by SIGTERM/);
   assert.ok(existsSync(ended), "the stopped run did not end its session");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
   assert.equal(existsSync(marker), false, "the stopped run left its marker");

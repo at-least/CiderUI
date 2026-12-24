@@ -11,7 +11,7 @@ import { type Parts, readLookFiles, tables } from "../browser/harness/tables.ts"
 import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
 import { macRefusal } from "./mac.ts";
-import { endOf, messageOf, outputOf } from "./programs.ts";
+import { endOf, failureOf, messageOf, outputOf } from "./programs.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
@@ -171,7 +171,8 @@ export function heldSessions(bound = sessionEndBound): {
   readonly end: () => Promise<void>;
 } {
   let ending: Promise<void> | undefined;
-  let endLast = async (): Promise<void> => Promise.resolve();
+  const none = async (): Promise<void> => Promise.resolve();
+  let endLast = none;
   const held: HeldScreen = {
     [heldScreen]: true,
     session: async (open, end) => {
@@ -179,8 +180,17 @@ export function heldSessions(bound = sessionEndBound): {
         throw new Error("safari: no session is opened, as the run was asked to stop");
       }
       const opened = open();
-      endLast = async () => end(await opened);
-      return opened;
+      // one that does not open says itself what became of its safaridriver, which no end is asked of
+      endLast = async () =>
+        opened.then(end, (error: unknown) => {
+          console.error(`safari: the session being opened did not open: ${messageOf(error)}`);
+        });
+      try {
+        return await opened;
+      } catch (error) {
+        endLast = none;
+        throw error;
+      }
     },
   };
   const endInTime = async (): Promise<void> => {
@@ -202,40 +212,80 @@ export function heldSessions(bound = sessionEndBound): {
   return { held, end: async () => (ending ??= endInTime()) };
 }
 
+// the work, which a signal ends: what it holds is given back, its session ended, and it fails naming the signal, so its
+// caller records that end as any other. Each later signal is heard too, as npm hands on the one a terminal gave the run
+// already, and one that nobody listened for would end the program with the session open
+export async function untilStopped<T>(
+  signals: readonly NodeJS.Signals[],
+  giveBack: () => void,
+  work: (held: HeldScreen) => Promise<T>,
+): Promise<T> {
+  const { held, end } = heldSessions();
+  const stopped = Promise.withResolvers<never>();
+  let stopping: Promise<never> | undefined;
+  const stop = (signal: NodeJS.Signals): void => {
+    if (stopping !== undefined) {
+      console.error(`safari: ${signal}: the run is ending already`);
+      return;
+    }
+    console.error(`safari: ${signal}: ending its session, then the run`);
+    const kept = failureOf(giveBack);
+    if (kept !== undefined) {
+      console.error(`safari: the appearance is not given back yet: ${kept}`);
+    }
+    stopping = end().then(() => {
+      throw new Error(`safari: stopped by ${signal}`);
+    });
+    void stopping.catch(stopped.reject);
+  };
+  for (const signal of signals) {
+    process.on(signal, stop);
+  }
+  try {
+    return await Promise.race([work(held), stopped.promise]);
+  } finally {
+    try {
+      // the work may fail, or end, as its session does: the run was stopped all the same
+      await stopping;
+    } finally {
+      for (const signal of signals) {
+        process.off(signal, stop);
+      }
+    }
+  }
+}
+
 export async function onScreen<T>(
   screen: Screen,
   exitOn: readonly NodeJS.Signals[],
   work: (held: HeldScreen) => Promise<T>,
 ): Promise<T> {
-  const release = await holdLock(screen.lock, (line) => {
-    console.error(line);
-  });
   let giveBack = (): void => undefined;
-  const { held, end } = heldSessions();
-  let stopped: Promise<never> | undefined;
-  // exiting closes the pipe to the lock's holder, which releases it
-  const stop = (signal: NodeJS.Signals): void => {
-    console.error(`safari: ${signal}: ending its session, then the run`);
-    giveBack();
-    stopped ??= end().then(() => process.exit(1));
-  };
-  for (const signal of exitOn) {
-    process.once(signal, stop);
-  }
+  let release = async (): Promise<void> => Promise.resolve();
   try {
-    restoreLeft(screen.marker, screen.appearance);
-    if (screen.held === "light") {
-      giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
-    }
-    return await work(held);
+    return await untilStopped(
+      exitOn,
+      () => {
+        giveBack();
+      },
+      async (held) => {
+        // exiting closes the pipe to the lock's holder, which releases it
+        release = await holdLock(screen.lock, (line) => {
+          console.error(line);
+        });
+        restoreLeft(screen.marker, screen.appearance);
+        if (screen.held === "light") {
+          giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
+        }
+        return work(held);
+      },
+    );
   } finally {
-    // the work fails as its session ends; the exit is the stop's
-    await stopped;
-    giveBack();
-    for (const signal of exitOn) {
-      process.off(signal, stop);
+    try {
+      giveBack();
+    } finally {
+      await release();
     }
-    await release();
   }
 }
 
