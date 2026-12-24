@@ -1,0 +1,44 @@
+https://github.com/at-least/cider-ui/actions/runs/51542534209
+-- Linux
+ciderui: build failed after 42s: all it printed: /home/runner/.cache/one-gate/failures/gate-3468-11cd4276/cider-ui-2026-12-24-081414-B52E.txt
+one-gate test --all --note ended with exit status 1
+the whole output of each program that failed, whose path a line of this note names under /home/runner/.cache/one-gate/failures, is in this run's artifact failures-Linux
+-- its last lines
+gate: one-gate 0.44.0 runs what /home/runner/work/cider-ui/cider-ui/one-gate.json says
+gate: whether at-least/cider-ui, whose .github/workflows/gate.yml stands, is private is not known, as GitHub did not say: gh is not signed in here (gh auth status tells of it)
+gate: no private repository's name was looked for, as GitHub did not give them: gh is not signed in here (gh auth status tells of it)
+gate: no plan stands in plans/, so no review of one was looked for
+gate: no commit waits for a push, so no message was read for its trailers
+gate: building the container's image from one-gate.Dockerfile, every line of it run anew; its output is shown if it fails
+gate: the container's image is built from one-gate.Dockerfile (82s)
+gate: every step runs in a container of its own, gate-3468-11cd4276, made from one-gate.Dockerfile and gone once it ends
+gate: the container stands in user-1001.slice, where what this user does in their login sessions and under their systemd manager goes before it when processors are short
+gate: one-gate 0.44.0 runs what /home/runner/work/cider-ui/cider-ui/one-gate.json says
+gate: private repositories' names, whether the repository is to have GitHub's workflow, the plans' reviews and the commits' trailers were looked at by the gate that started this container
+gate: the standard: the rules on Swift's syntax took 1.6 s
+gate: installed node_modules, which was not there, from its package-lock.json, no package's script run
+gate: the standard: TypeScript, JavaScript and CSS took 11.8 s
+gate: the standard: the packages' settings took 6.9 s
+gate: the standard: the packages' dependencies took 12.6 s
+gate: the files meet the standard (35s)
+ciderui: packages passed (4s)
+ciderui: real-input passed (0s)
+ciderui: playwright-imports passed (0s)
+ciderui: webdriver-imports passed (0s)
+ciderui: dist passed (1s)
+ciderui: build failed after 42s: all it printed: /home/runner/.cache/one-gate/failures/gate-3468-11cd4276/cider-ui-2026-12-24-081414-B52E.txt
+(54 of the 65 lines printed are left out, 0 of them marked as a failure's)
+error: SwiftCompile normal x86_64 /home/runner/work/cider-ui/cider-ui/Tests/SourceRulesTests/DocNames.swift failed with a nonzero exit code. Command line:     cd /home/runner/work/cider-ui
+/home/runner/work/cider-ui/cider-ui/Tests/SourceRulesTests/DocNames.swift:539:20: error: expression took 519ms to type-check (limit: 500ms)
+537 |     // `title:`, or `link:otherLinks:` of one call
+538 |     if span.wholeMatch(of: #/(?:[a-z_][A-Za-z0-9_]*:)+/#) != nil {
+539 |       let labels = span.split(separator: ":").map(String.init)
+    |                    `- error: expression took 519ms to type-check (limit: 500ms)
+540 |         .filter { $0 != "fileID" && $0 != "line" }
+541 |       if !prefixesThatAreNoLabel.contains(span), !cited.isTakenBySomething(labels: labels) {
+Failed frontend command:
+/usr/bin/swift-frontend -frontend -c /home/runner/work/cider-ui/cider-ui/.build/out/Intermediates.noindex/cider-ui.build/Debug-linux-x86_64/SourceRulesTests-p.build/DerivedSources/test_anchor.swift /home/runner/work/cider-ui/cider-ui/Tests/SourceRulesTests/AcceptanceRuleTests.swift -primary-file /home/runner/work/cider-ui/cider-ui/Tests/SourceRulesTests/CiderLintTests.swift -primary-file /home/run
+error: Build failed
+swift build --build-tests ended with exit status 1: the Swift kit does not build: mend the errors above
+gate: stopped at ciderui/build
+gate: its times are noted on 94dfaf9355b2, refs/notes/gate-times/linux: one-gate times compares them
