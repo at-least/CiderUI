@@ -55,7 +55,7 @@ test("git's answer is its output trimmed, and a failure is refused naming who ra
   assert.equal(git(["rev-parse", "--show-toplevel"], "test"), root);
   assert.throws(
     () => git(["rev-parse", "--verify", "--quiet", "no-such-ref"], "pictures"),
-    /^Error: pictures: git rev-parse --verify --quiet no-such-ref: /,
+    /^Error: pictures: git rev-parse --verify --quiet no-such-ref ended with status 1, saying nothing$/,
   );
 });
 
@@ -275,18 +275,20 @@ test("npm's packages are installed where node_modules is of another lockfile or 
   const folder = scratchDirectory(context, "ciderui-packages-");
   const installs: string[] = [];
   const install =
-    (status: number): (() => number) =>
+    (failure?: Error): (() => void) =>
     () => {
       mkdirSync(join(folder, "node_modules"), { recursive: true });
       installs.push(readFileSync(join(folder, "package-lock.json"), "utf8"));
-      return status;
+      if (failure !== undefined) {
+        throw failure;
+      }
     };
   writeFileSync(join(folder, "package-lock.json"), "1");
-  assert.throws(() => installLocked(folder, install(1)), /^Error: packages: npm ci ended with 1: /);
-  assert.equal(installLocked(folder, install(0)), "packages: node_modules installed from package-lock.json");
-  assert.match(installLocked(folder, install(0)), /nothing installed$/);
+  assert.throws(() => installLocked(folder, install(new Error("npm ci failed"))), /^Error: npm ci failed$/);
+  assert.equal(installLocked(folder, install()), "packages: node_modules installed from package-lock.json");
+  assert.match(installLocked(folder, install()), /nothing installed$/);
   writeFileSync(join(folder, "package-lock.json"), "2");
-  installLocked(folder, install(0));
+  installLocked(folder, install());
   assert.deepEqual(installs, ["1", "1", "2"]);
 });
 

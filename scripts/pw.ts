@@ -1,6 +1,6 @@
 // npm run pw -- [--part=<name>...] [playwright test's arguments]: in a container kept running per checkout while that
 // checkout exists, so a run after the first starts in a second
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +17,7 @@ import { type Report, readReport, refusal, reportLines } from "../browser/harnes
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
+import { endOf, failureOf, messageOf, outputOf } from "./programs.ts";
 
 // pinned by digest at @playwright/test's version: its browsers and fonts the same on every machine
 export const image =
@@ -31,11 +32,7 @@ export function containerPathOf(path: string): string {
 
 export function git(args: readonly string[], who: string, index?: string): string {
   const env = inheritedEnvironment(index === undefined ? {} : { GIT_INDEX_FILE: index });
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", env });
-  if (result.status !== 0) {
-    throw new Error(`${who}: git ${args.join(" ")}: ${result.stderr}`);
-  }
-  return result.stdout.trim();
+  return outputOf(who, "git", args, { cwd: root, env }).trim();
 }
 
 export interface Checkout {
@@ -79,20 +76,12 @@ export function keepWhileTheCheckoutExists(checkout: string, seconds: number): s
 
 const containerCommand = keepWhileTheCheckoutExists(workdir, 60);
 
-function docker(args: readonly string[]): { status: number; stdout: string } {
-  const result = spawnSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-  if (result.error !== undefined) {
-    throw new Error(
-      `pw: docker could not be started (${result.error.message}): the browsers run in Playwright's image, which needs Docker on this machine`,
-    );
-  }
-  return { status: result.status ?? 1, stdout: result.stdout.trim() };
-}
+const toInstall = "the browsers run in Playwright's image, which needs Docker on this machine";
 
 // docker's "no such object" is the answer, not an error to print
 function inspect(format: string): string {
-  const result = spawnSync("docker", ["inspect", "--format", format, container], { encoding: "utf8" });
-  return result.status === 0 ? result.stdout.trim() : "";
+  const { status, stdout } = endOf("pw", "docker", ["inspect", "--format", format, container], { toInstall });
+  return status === 0 ? stdout.trim() : "";
 }
 
 // each use of the container is a method of what openContainer returns, so none is done before it runs
@@ -100,10 +89,11 @@ export interface Container {
   // what a path of the container's is written after, to be found from outside it
   readonly place: string;
   playwright: (args: readonly string[], env: Readonly<Record<string, string>>) => Promise<number>;
-  // the error docker cp printed, or undefined where it copied
+  // why it did not copy, or undefined where it did
   copyFrom: (path: string, to: string) => string | undefined;
-  remove: (path: string) => void;
-  // the error printed, or undefined where it wrote
+  // why it did not remove, or undefined where it did
+  remove: (path: string) => string | undefined;
+  // why it did not write, or undefined where it did
   write: (path: string, text: string) => string | undefined;
 }
 
@@ -129,7 +119,7 @@ export function runArguments(checkout: string): string[] {
 // a checkout removed and made again at its path (OneGate's background worktree made anew, a worktree's name used
 // again) has the old container's name, and that container's mount still holds the removed, empty folder
 function mountsTheCheckout(): boolean {
-  return spawnSync("docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
+  return endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
 }
 
 async function statusOf(child: ChildProcess): Promise<number> {
@@ -143,8 +133,6 @@ async function statusOf(child: ChildProcess): Promise<number> {
     });
   });
 }
-
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 // this machine as the container, where the script runs in Playwright's image already: the gate's whole run is in a
 // container made from it (one-gate.Dockerfile), which has no Docker to start another with
@@ -161,24 +149,20 @@ export function openHere(checkout: string): Container {
       );
     },
     copyFrom(path, to) {
-      try {
+      return failureOf(() => {
         copyFileSync(path, to);
-        return undefined;
-      } catch (error) {
-        return messageOf(error);
-      }
+      });
     },
     remove(path) {
-      rmSync(path, { recursive: true, force: true });
+      return failureOf(() => {
+        rmSync(path, { recursive: true, force: true });
+      });
     },
     write(path, text) {
-      try {
+      return failureOf(() => {
         mkdirSync(dirname(path), { recursive: true });
         writeFileSync(path, text);
-        return undefined;
-      } catch (error) {
-        return messageOf(error);
-      }
+      });
     },
   };
 }
@@ -194,11 +178,9 @@ export function openContainer(): Container {
       console.log(
         `pw: ${container} replaced: it was "${running}"${running === wanted ? " with its checkout gone from its mount" : ""}, wanted "${wanted}"; its earlier runs' output goes with it`,
       );
-      if (docker(["rm", "-f", container]).status !== 0) {
-        throw new Error(`pw: docker rm -f ${container} failed: its output is above`);
-      }
+      outputOf("pw", "docker", ["rm", "-f", container]);
     }
-    const started = docker(runArguments(root));
+    const started = endOf("pw", "docker", runArguments(root), { shows: "errors" });
     // another run of this checkout may have started it first
     if (started.status !== 0 && inspect(state) !== wanted) {
       throw new Error(`pw: docker run ${image} failed: its output is above; is Docker running?`);
@@ -213,23 +195,15 @@ export function openContainer(): Container {
       );
     },
     copyFrom(path, to) {
-      const result = spawnSync("docker", ["cp", `${container}:${path}`, to], { encoding: "utf8" });
-      return result.status === 0 ? undefined : result.stderr;
+      return failureOf(() => outputOf("pw", "docker", ["cp", `${container}:${path}`, to]));
     },
     remove(path) {
-      spawnSync("docker", ["exec", container, "rm", "-rf", path]);
+      return failureOf(() => outputOf("pw", "docker", ["exec", container, "rm", "-rf", path]));
     },
     write(path, text) {
       const dir = path.slice(0, path.lastIndexOf("/"));
-      const result = spawnSync(
-        "docker",
-        ["exec", "-i", container, "sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path],
-        {
-          input: text,
-          encoding: "utf8",
-        },
-      );
-      return result.status === 0 ? undefined : result.stderr;
+      const program = ["sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path];
+      return failureOf(() => outputOf("pw", "docker", ["exec", "-i", container, ...program], { input: text }));
     },
   };
 }
@@ -248,7 +222,7 @@ function takeReport(box: Container, inContainer: string): Report | undefined {
   try {
     const uncopied = box.copyFrom(inContainer, path);
     if (uncopied !== undefined) {
-      console.error(`pw: the run wrote no ${reportFile}: ${uncopied.trim()}`);
+      console.error(`pw: the run wrote no ${reportFile}: ${uncopied}`);
       return undefined;
     }
     return readReport(JSON.parse(readFileSync(path, "utf8")));
@@ -301,7 +275,7 @@ export async function playwright(run: Run, checkout: RunCheckout, started: Date)
   console.log(
     unwritten === undefined
       ? `pw: the run's output is ${output}, its caller, arguments and commit in run.json`
-      : `pw: the run's output is ${output}; its run.json was not written: ${unwritten.trim()}`,
+      : `pw: the run's output is ${output}; its run.json was not written: ${unwritten}`,
   );
   return { status, output };
 }
@@ -362,7 +336,7 @@ if (import.meta.main) {
     const checkout = caller === "gate" ? readHead("pw") : readCheckout("pw");
     process.exit((await playwright({ caller, args, firefox, testSite }, checkout, new Date())).status);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(messageOf(error));
     process.exit(1);
   }
 }

@@ -1,5 +1,4 @@
 // npm run dist (decisions 34, 104, 106)
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -8,6 +7,7 @@ import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browse
 import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
+import { outputOf } from "./programs.ts";
 import { refuseWords } from "./words.ts";
 
 // run in `empty`, a folder holding nothing, outside the repository: Tailwind's CLI scans the folder it runs in for class
@@ -15,13 +15,10 @@ import { refuseWords } from "./words.ts";
 // the repository's root it opened every file of the tree, which one-gate reads counts as the browsers step's reads; in
 // a folder inside the repository it still read the .gitignore above it
 function tailwind(input: string, output: string, empty: string): void {
-  const result = spawnSync(join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
+  outputOf("dist", join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
     cwd: empty,
-    encoding: "utf8",
+    toInstall: "run npm ci",
   });
-  if (result.error !== undefined || result.status !== 0) {
-    throw new Error(`tailwindcss -i ${input}: ${result.error?.message ?? result.stderr}`);
-  }
 }
 
 const read = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");

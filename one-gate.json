@@ -76,6 +76,17 @@
           "fix": "take a Driver (browser/harness/driver.ts), or move the code to browser/safari/safari.ts, which loads webdriver"
         },
         {
+          "check": "program-starts",
+          "why": "node answers a program that could not start, was killed or printed more than its bound with no status and no output, which a caller that does not ask why reads as a failure that says nothing",
+          "refuse-lines": {
+            "pattern": "\\b(spawnSync|execSync|execFileSync|execFile)\\b",
+            "among": ["scripts"],
+            "endings": [".ts"],
+            "except": ["scripts/programs.ts"]
+          },
+          "fix": "call outputOf (scripts/programs.ts), or endOf where the caller judges the program's status itself"
+        },
+        {
           "check": "assertion-messages",
           "why": "a failed assertion says what was found and what was wanted; the asserted expression written out again says neither",
           "refuse-lines": { "pattern": "[\"'`]not so: ", "among": ["."], "endings": [".ts"] },

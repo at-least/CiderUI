@@ -1,5 +1,5 @@
 // npm run safari -- [--mac | --ios] [<part>...] (decision 66): a locked screen's Safari draws no frame and takes no input
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -10,15 +10,12 @@ import { type Parts, readLookFiles, tables } from "../browser/harness/tables.ts"
 import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
 import { macRefusal } from "./mac.ts";
+import { endOf, outputOf } from "./programs.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
 function run(command: string, args: readonly string[]): string {
-  const result = spawnSync(command, args, { encoding: "utf8" });
-  if (result.status !== 0) {
-    throw new Error(`safari: ${command} ${args.join(" ")} failed: ${result.stderr.trim()}`);
-  }
-  return result.stdout;
+  return outputOf("safari", command, args);
 }
 
 // an iPhone that lays out 390px wide, apple.com's phone width
@@ -45,13 +42,12 @@ export function simulatorWords(node: string, script: string, args: readonly stri
 
 // the script again under `one-gate simulator`, which hands it the new iPhone's id: whether that run passed
 export function onNewSimulator(script: string, args: readonly string[]): boolean {
-  const result = spawnSync("one-gate", simulatorWords(process.execPath, script, args), { cwd: root, stdio: "inherit" });
-  if (result.error !== undefined) {
-    throw new Error(
-      `safari: one-gate simulator did not start (${result.error.message}): install OneGate's one-gate on PATH`,
-    );
-  }
-  return result.status === 0;
+  const { status } = endOf("safari", "one-gate", simulatorWords(process.execPath, script, args), {
+    cwd: root,
+    shows: "everything",
+    toInstall: "install OneGate's one-gate on PATH",
+  });
+  return status === 0;
 }
 
 // a case reads a light page, as Playwright's are (the console follows the system's appearance, decision 35), in a
@@ -115,7 +111,7 @@ export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tes
 // a child lockf holds it until this process's pipe to it closes, so a SIGKILL releases it too; in a process group of
 // its own, so a ^C does not end it before this run's handler has given the appearance back
 export async function holdLock(path: string, waiting: (line: string) => void): Promise<() => Promise<void>> {
-  if (spawnSync("/usr/bin/lockf", ["-k", "-t", "0", path, "/usr/bin/true"]).status !== 0) {
+  if (endOf("safari", "/usr/bin/lockf", ["-k", "-t", "0", path, "/usr/bin/true"]).status !== 0) {
     waiting(`safari: waiting for another run on this Mac's screen to finish (${path}: macOS UI tests share it)`);
   }
   const holder = spawn("/usr/bin/lockf", ["-k", path, "/bin/sh", "-c", "echo held; exec cat >/dev/null"], {

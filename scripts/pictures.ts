@@ -1,6 +1,5 @@
 // npm run pictures [-- <base>] (decision 102): each side's dist/, fonts/ and components/ from its commit, drawn by
 // the working tree's spec and harness
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,15 +19,9 @@ import {
   uncommitted,
   verdict,
 } from "../browser/pictures/verdict.ts";
-import { container, containerPathOf, git, image, openContainer } from "./pw.ts";
+import { outputOf } from "./programs.ts";
+import { containerPathOf, git, image, openContainer } from "./pw.ts";
 import { refuseWords } from "./words.ts";
-
-function untar(archive: string, dir: string): void {
-  const result = spawnSync("tar", ["-x", "-f", archive, "-C", dir], { encoding: "utf8" });
-  if (result.status !== 0) {
-    throw new Error(`pictures: tar -x -f ${archive} -C ${dir}: ${result.stderr}`);
-  }
-}
 
 function isManifest(value: unknown): value is Manifest {
   return (
@@ -106,7 +99,7 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
       mkdirSync(join(trees, side), { recursive: true });
       const archive = join(trees, `${side}.tar`);
       git(["archive", "--output", archive, rev, ...drawn], "pictures");
-      untar(archive, join(trees, side));
+      outputOf("pictures", "tar", ["-x", "-f", archive, "-C", join(trees, side)]);
     }
     const examples = { base: readExamples(join(trees, "base")).length, head: readExamples(join(trees, "head")).length };
     const status = await box.playwright(["browser/pictures/pictures.spec.ts", "--project=chromium"], {
@@ -116,13 +109,15 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
       [environment.runDir]: `${inContainer}/run`,
     });
     if (status !== 0) {
-      const copied = box.copyFrom(inContainer, out) === undefined;
-      console.error(`pictures: the run failed${copied ? `; its output is ${out}` : ", writing nothing"}`);
+      const uncopied = box.copyFrom(inContainer, out);
+      console.error(
+        `pictures: the run failed; its output ${uncopied === undefined ? `is ${out}` : `was not copied: ${uncopied}`}`,
+      );
       return undefined;
     }
     const uncopied = box.copyFrom(inContainer, out);
     if (uncopied !== undefined) {
-      throw new Error(`pictures: docker cp ${container}:${inContainer} ${out}: ${uncopied}`);
+      throw new Error(`pictures: the run's output was not copied: ${uncopied}`);
     }
     const read = readdirSync(join(out, "manifest")).map((file) => {
       const manifest: unknown = JSON.parse(readFileSync(join(out, "manifest", file), "utf8"));
@@ -142,7 +137,10 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
     return { ...summed, out: join(out, "changed") };
   } finally {
     rmSync(trees, { recursive: true, force: true });
-    box.remove(inContainer);
+    const unremoved = box.remove(inContainer);
+    if (unremoved !== undefined) {
+      console.error(`pictures: ${inContainer} stays in the container: ${unremoved}`);
+    }
   }
 }
 

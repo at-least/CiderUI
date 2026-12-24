@@ -1,10 +1,10 @@
 // the theme's min_version, the oldest Zola a site may use; published by one rename, so two runs at once leave one
 // binary that runs
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { root } from "../browser/harness/parts.ts";
+import { endOf, outputOf } from "./programs.ts";
 
 export const zolaVersion = "0.23.6";
 
@@ -67,10 +67,7 @@ export async function fetchZola(
   try {
     const archive = join(work, "zola.tar.gz");
     writeFileSync(archive, verified(asset, await download(asset.url)));
-    const unpacked = spawnSync("tar", ["-xzf", archive, "-C", work, "zola"], { encoding: "utf8" });
-    if (unpacked.status !== 0) {
-      throw new Error(`zola: tar -xzf ${asset.url}: ${unpacked.error?.message ?? unpacked.stderr}`);
-    }
+    outputOf("zola", "tar", ["-xzf", archive, "-C", work, "zola"]);
     chmodSync(join(work, "zola"), 0o755);
     const dir = join(work, asset.sha256);
     mkdirSync(dir);
@@ -93,9 +90,7 @@ export async function zolaBuild(
   site: string,
   publicDir: string,
 ): Promise<{ readonly ok: boolean; readonly log: string }> {
-  const built = spawnSync(await fetchZola(), ["--root", site, "build", "--output-dir", publicDir], {
-    encoding: "utf8",
-  });
+  const built = endOf("zola", await fetchZola(), ["--root", site, "build", "--output-dir", publicDir]);
   return { ok: built.status === 0, log: `${built.stdout}${built.stderr}` };
 }
 
