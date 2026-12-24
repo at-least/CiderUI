@@ -94,7 +94,7 @@ export interface Painted {
 export interface OutlineRead {
   // exampleOn's
   readonly example: string;
-  // walk.ts's passName
+  // passes.ts's passName
   readonly pass: string;
   readonly stop: string;
   readonly style: string;

@@ -2,7 +2,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { type Browser, expect, test } from "@playwright/test";
 import { readExamples } from "../harness/parts.ts";
-import { openEverything } from "../rules/walk.ts";
+import { openEverything } from "../harness/passes.ts";
 
 const rules = ["button-name", "link-name", "aria-valid-attr-value"];
 

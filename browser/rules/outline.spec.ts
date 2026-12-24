@@ -3,6 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { type Example, on, readExamples, surfaces } from "../harness/parts.ts";
+import { type Pass, passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import {
@@ -16,7 +17,7 @@ import {
   type Painted,
   shortOnADarkCardsBanner,
 } from "./verdict.ts";
-import { markOutlined, neverFocused, type Pass, passName, type Stop, type Unread, walkEveryPass } from "./walk.ts";
+import { markOutlined, neverFocused, type Stop, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 

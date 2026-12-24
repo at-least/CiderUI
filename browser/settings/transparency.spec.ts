@@ -1,9 +1,10 @@
 // a file of its own: Playwright's context has no Reduce Transparency option and the harness refuses the DevTools
 // protocol, so the browser is launched with Chromium's setting, and a launch option holds a worker
-import { expect, test } from "@playwright/test";
-import { chromiumArgs } from "../harness/page.ts";
-import { sets } from "../harness/parts.ts";
-import { defaultHeight } from "../harness/plan.ts";
+import { expect, type Page, test } from "@playwright/test";
+import { exampleName } from "../harness/letoff.ts";
+import { chromiumArgs, playwrightDriver } from "../harness/page.ts";
+import { type Set, sets } from "../harness/parts.ts";
+import { eachPass, passName, sweepWidths } from "../harness/passes.ts";
 import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 
 // a tint or a dim under this alpha colors what is behind on purpose, and a mark too small to hold text is no ground; a
@@ -57,8 +58,40 @@ test("what blurs or shows through is found and named by its tag and classes, an 
   expect(found).toEqual(["svg.a.b blurs", "p on rgba(0, 0, 0, 0.8)"]);
 });
 
+// each of the set's examples as it comes and opened, at a desktop's width and a phone's
+async function shownThrough(page: Page, set: Set, only?: string): Promise<{ found: string[]; read: number }> {
+  const field = await colorOf(page, "var(--cui-c-field)");
+  const found: string[] = [];
+  let read = 0;
+  for (const example of examples.filter((one) => one.set === set && (only ?? exampleName(one)) === exampleName(one))) {
+    await show(page, example);
+    read += 1;
+    await eachPass(playwrightDriver(page), sweepWidths, async (pass) => {
+      found.push(
+        ...(await page.evaluate(throughGround, { field })).map(
+          (line) => `${exampleName(example)} at ${passName(pass)}: ${line}`,
+        ),
+      );
+    });
+  }
+  return { found, read };
+}
+
+test("a translucent dialog is found once it is opened", async ({ browser }) => {
+  const page = await setPage(browser, "console");
+  await page.addStyleTag({ content: ".cui-console-dialog{background-color:rgb(255 255 255 / 0.8)}" });
+  const { found } = await shownThrough(page, "console", "console-dialog/dialog");
+  await page.context().close();
+  expect(found).toEqual(
+    ["1200px", "390px"].map(
+      (width) =>
+        `console-dialog/dialog at ${width} with everything opened: dialog.cui-console-dialog on rgba(255, 255, 255, 0.8)`,
+    ),
+  );
+});
+
 for (const set of sets) {
-  test(`nothing shows through any ${set} example`, async ({ browser }) => {
+  test(`nothing shows through any ${set} example, as it comes or opened`, async ({ browser }) => {
     const page = await setPage(browser, set);
     expect(
       await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches),
@@ -69,21 +102,7 @@ for (const set of sets) {
       await page.evaluate(() => matchMedia("(pointer: fine)").matches),
       "the switch keeps Playwright's fine pointer",
     ).toBe(true);
-    const field = await colorOf(page, "var(--cui-c-field)");
-    const found: string[] = [];
-    let read = 0;
-    for (const width of [1200, 390]) {
-      await page.setViewportSize({ width, height: defaultHeight });
-      for (const example of examples.filter((one) => one.set === set)) {
-        await show(page, example);
-        read += 1;
-        found.push(
-          ...(await page.evaluate(throughGround, { field })).map(
-            (line) => `${example.part}/${example.id} at ${String(width)}px: ${line}`,
-          ),
-        );
-      }
-    }
+    const { found, read } = await shownThrough(page, set);
     await page.context().close();
     expect(read, `every ${set} example read`).toBeGreaterThan(0);
     test.info().annotations.push({ type: "read", description: String(read) });

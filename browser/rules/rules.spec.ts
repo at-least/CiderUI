@@ -5,11 +5,12 @@ import { tracking } from "../../reference/tracking/table.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { type Example, framed, readExamples } from "../harness/parts.ts";
+import { passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
 import { focusVerdict, idleExceptions, insideAt, noRing, outline, type Ring, ringInside } from "./verdict.ts";
-import { markOutlined, neverFocused, passName, type Unread, walkEveryPass } from "./walk.ts";
+import { markOutlined, neverFocused, type Unread, walkEveryPass } from "./walk.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 
@@ -157,7 +158,7 @@ test("a ring taken away at a phone's width alone, of a disclosure closed or open
       id: "default",
       planted: "@media (width <= 640px){.cui-pill-button:focus-visible{outline-width:0}}",
       stop: "a.cui-pill-button",
-      at: ["390px as the page comes", "390px with everything opened"],
+      at: ["390px as the page comes"],
     },
     {
       part: "console-disclosure",
@@ -178,19 +179,14 @@ test("a ring taken away at a phone's width alone, of a disclosure closed or open
       id: "option",
       planted: ".cui-option-group-label{outline:none!important}",
       stop: "input.cui-option-group-input",
-      at: [
-        "1200px as the page comes",
-        "390px as the page comes",
-        "1200px with everything opened",
-        "390px with everything opened",
-      ],
+      at: ["1200px as the page comes", "390px as the page comes"],
     },
     {
       part: "global-footer",
       id: "directory",
       planted: ".cui-global-footer-title label{outline:none!important}",
       stop: "input.cui-global-footer-toggle",
-      at: ["390px as the page comes", "390px with everything opened"],
+      at: ["390px as the page comes"],
     },
   ]) {
     const example = examples.find((one) => one.part === part && one.id === id);

@@ -1,6 +1,8 @@
 import { type Browser, expect, test } from "@playwright/test";
-import { open } from "../harness/page.ts";
+import { exampleName } from "../harness/letoff.ts";
+import { open, playwrightDriver } from "../harness/page.ts";
 import { type Example, readExamples } from "../harness/parts.ts";
+import { eachPass, passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { fails, verdictOf } from "./verdict.ts";
 
@@ -11,7 +13,8 @@ interface Reading {
   readonly target: [number, number];
 }
 
-// every function it calls is inside it: page.evaluate sends its source alone
+// Each control shown that no read before it took: an opened sheet lies over the controls already read, where a finger
+// presses the sheet. Every function it calls is inside it: page.evaluate sends its source alone
 function readTargets(): Reading[] {
   const selector =
     'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [tabindex]:not([tabindex="-1"])';
@@ -24,6 +27,7 @@ function readTargets(): Reading[] {
     [...document.querySelectorAll<HTMLElement>(selector)]
       .filter(
         (e) =>
+          !e.hasAttribute("data-cui-read") &&
           e.checkVisibility({ visibilityProperty: true }) &&
           !e.matches(":disabled") &&
           (labelsOf(e).length > 0 || getComputedStyle(e).pointerEvents !== "none"),
@@ -35,6 +39,7 @@ function readTargets(): Reading[] {
           !/auto|scroll/.test(getComputedStyle(e).overflow),
       )
       .map((e) => {
+        e.setAttribute("data-cui-read", "");
         const r = e.getBoundingClientRect();
         let block: HTMLElement = e.parentElement ?? document.body;
         while (getComputedStyle(block).display === "inline" && block.parentElement !== null) {
@@ -100,23 +105,31 @@ const pair = ([x, y]: readonly [number, number]): string => `${String(x)}x${Stri
 
 const chromiumAlone = "the HIG's sizes are a layout's: Chromium reads every example once";
 
+interface ReadControl {
+  readonly line: string;
+  readonly fails: boolean;
+}
+
 // room round the example: a target at the window's edge reads short (a tap there lands nowhere)
-async function controlsOf(browser: Browser, example: Example): Promise<{ line: string; fails: boolean }[]> {
+async function controlsOf(browser: Browser, example: Example): Promise<ReadControl[]> {
   const page = await open(
     browser,
     example.set,
     { example: `<div style="padding: 48px 24px">${example.markup}</div>`, dark: false, lang: "en" },
     { width: 390, height: defaultHeight, touch: true, forcedColors: false, reducedMotion: false },
   );
-  const read = await page.evaluate(readTargets);
-  await page.context().close();
-  return read.map((control) => {
-    const verdict = verdictOf(control.target, control.inText);
-    return {
-      line: `${verdict} ${example.part}/${example.id} ${control.name} box ${pair(control.box)} target ${pair(control.target)}`,
-      fails: fails(verdict),
-    };
+  const read: ReadControl[] = [];
+  await eachPass(playwrightDriver(page), [390], async (pass) => {
+    for (const control of await page.evaluate(readTargets)) {
+      const verdict = verdictOf(control.target, control.inText);
+      read.push({
+        line: `${verdict} ${exampleName(example)} at ${passName(pass)}: ${control.name} box ${pair(control.box)} target ${pair(control.target)}`,
+        fails: fails(verdict),
+      });
+    }
   });
+  await page.context().close();
+  return read;
 }
 
 const examples = readExamples();
@@ -134,8 +147,40 @@ test("the sweep reads a button's target", async ({ browser, browserName }) => {
   }
 });
 
+async function shortOf(browser: Browser, name: string, more: string): Promise<string[]> {
+  const example = examples.find((one) => exampleName(one) === name);
+  if (example === undefined) {
+    throw new Error(`no example ${name}: name another for this control`);
+  }
+  const controls = await controlsOf(browser, { ...example, markup: example.markup + more });
+  return controls.filter((control) => control.fails).map(({ line }) => line);
+}
+
+test("a control inside a closed menu, sheet or dialog is read once it is opened", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  for (const { name, planted, want } of [
+    {
+      name: "console-sidebar/sidebar",
+      planted: "a.cui-console-sidebar-menu-item{min-height:20px;padding-block:0}",
+      want: "SHORT console-sidebar/sidebar at 390px with everything opened: a.cui-console-sidebar-menu-item box ",
+    },
+    {
+      name: "global-nav/globalnav",
+      planted: ".cui-global-nav-close{width:30px}",
+      want: "MIN global-nav/globalnav at 390px with everything opened: button.cui-global-nav-close box ",
+    },
+    {
+      name: "console-dialog/confirm",
+      planted: "dialog .cui-console-button{min-height:20px;height:20px}dialog .cui-console-button::after{display:none}",
+      want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
+    },
+  ]) {
+    expect((await shortOf(browser, name, `<style>${planted}</style>`)).join("\n"), planted).toContain(want);
+  }
+});
+
 for (const example of examples) {
-  test(`${example.part}/${example.id}: every control is a target of 44pt on a touch screen`, async ({
+  test(`${exampleName(example)}: every control is a target of 44pt on a touch screen, with what is closed opened too`, async ({
     browser,
     browserName,
   }) => {

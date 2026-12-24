@@ -1,8 +1,7 @@
 // Tab passes over a radio of a group (arrow keys reach it), so it is focused after the Tab walk; Chromium puts a scroll
 // box with nothing to focus inside in the tab order, an element no selector names, read as a stop
 import { type Driver, dropTabMark, markTabStart } from "../harness/driver.ts";
-import { settle } from "../harness/input.ts";
-import { defaultHeight } from "../harness/plan.ts";
+import { eachPass, type Pass, sweepWidths } from "../harness/passes.ts";
 
 const keyboardReachable =
   'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
@@ -79,23 +78,6 @@ function focusStop(index: number): void {
   const e = document.querySelector(`[data-cui-stop="${String(index)}"]`);
   if (e instanceof HTMLElement) {
     e.focus();
-  }
-}
-
-// a popover shown as manual closes no other; a details' name dropped, so its group opens whole
-export function openEverything(): void {
-  for (const shown of document.querySelectorAll<HTMLElement>("[popover]")) {
-    shown.popover = "manual";
-    shown.showPopover();
-  }
-  for (const dialog of document.querySelectorAll("dialog")) {
-    if (!dialog.open) {
-      dialog.show();
-    }
-  }
-  for (const details of document.querySelectorAll("details")) {
-    details.removeAttribute("name");
-    details.open = true;
   }
 }
 
@@ -177,23 +159,6 @@ async function walk(driver: Driver, read: (stop: Stop) => Promise<void>): Promis
   return { unread, reachedUnnamed: stops.slice(named) };
 }
 
-export interface Pass {
-  readonly width: number;
-  readonly opened: boolean;
-}
-
-// the page as it comes at each width, then with everything opened, which nothing closes again; at a phone's width a
-// sheet's buttons show and a row of tabs scrolls
-const passes: readonly Pass[] = [
-  { width: 1200, opened: false },
-  { width: 390, opened: false },
-  { width: 1200, opened: true },
-  { width: 390, opened: true },
-];
-
-export const passName = ({ width, opened }: Pass): string =>
-  `${String(width)}px ${opened ? "with everything opened" : "as the page comes"}`;
-
 interface Walks {
   readonly stops: number;
   // the stops no pass read
@@ -207,12 +172,7 @@ export async function walkEveryPass(driver: Driver, read: (stop: Stop, pass: Pas
   const done = new Set<string>();
   const reachedUnnamed = new Set<string>();
   let unread: readonly Unread[] = [];
-  for (const pass of passes) {
-    await driver.resize(pass.width, defaultHeight);
-    if (pass.opened) {
-      await driver.evaluate(openEverything, undefined);
-    }
-    await settle(driver);
+  await eachPass(driver, sweepWidths, async (pass) => {
     const walked = await walk(driver, async (stop) => {
       await read(stop, pass);
       done.add(key(stop));
@@ -221,7 +181,7 @@ export async function walkEveryPass(driver: Driver, read: (stop: Stop, pass: Pas
       reachedUnnamed.add(stop.name);
     }
     unread = walked.unread;
-  }
+  });
   return {
     stops: done.size,
     unread: unread.filter(({ stop }) => !done.has(key(stop))),
