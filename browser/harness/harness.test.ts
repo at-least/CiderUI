@@ -186,6 +186,19 @@ test("a kit value needs its reason, and a value at each width the case reads", (
   );
 });
 
+test("a kit value whose reason tells what once was is refused, and one that says how the part is now is not", () => {
+  for (const [reason, past] of [
+    ["gray on gray drew no box", "drew"],
+    ["the color a status had alone before", "had"],
+    ["the row No longer square", "No longer"],
+  ] as const) {
+    assert.throws(() => kit(reason, { color: "red" }), {
+      message: `kit("${reason}"): "${past}" tells what once was: say in the present tense what the value is for, and name the decision that has the history, where one has`,
+    });
+  }
+  assert.doesNotThrow(() => kit("checked, its edge gone; turned at once, still a tab stop", { color: "red" }));
+});
+
 test("a kit value whose reason dates a reading is refused, as a page's value is a record's", () => {
   assert.throws(
     () => kit("dimmed, the page's, read 2026-01-02", { opacity: "0.42", cursor: "default" }),

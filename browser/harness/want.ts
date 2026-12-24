@@ -136,6 +136,13 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
         .join(", ")}])`,
     );
   }
+  // a failing check prints its reason as the rule to keep, and what once was says none
+  const past = /\b(?:was|were|had|wrote|drew|took|ran|formerly|previously|no longer|withdrawn)\b/i.exec(reason)?.[0];
+  if (past !== undefined) {
+    throw new Error(
+      `kit("${reason}"): "${past}" tells what once was: say in the present tense what the value is for, and name the decision that has the history, where one has`,
+    );
+  }
   const props = Object.keys(values);
   return {
     [sourced]: true,
