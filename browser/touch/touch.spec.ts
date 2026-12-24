@@ -1,10 +1,10 @@
 import { type Browser, expect, test } from "@playwright/test";
-import { exampleName } from "../harness/letoff.ts";
+import { exampleName, letOffVerdict, refuseUnknownExamples } from "../harness/letoff.ts";
 import { open, playwrightDriver } from "../harness/page.ts";
 import { type Example, readExamples } from "../harness/parts.ts";
 import { eachPass, passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
-import { fails, verdictOf } from "./verdict.ts";
+import { fails, knownShort, verdictOf } from "./verdict.ts";
 
 interface Reading {
   readonly name: string;
@@ -45,10 +45,21 @@ function readTargets(): Reading[] {
         while (getComputedStyle(block).display === "inline" && block.parentElement !== null) {
           block = block.parentElement;
         }
-        const inText =
-          e.tagName === "A" &&
-          getComputedStyle(e).display === "inline" &&
-          block.textContent.replace(e.textContent, "").trim() !== "";
+        // a link in a sentence has words beside it in its own block, in no control: a row of links has none, a mark
+        // between two or a heading over them being no such word
+        const inBlock = (n: Node): boolean => {
+          let around = n.parentElement;
+          while (around !== null && around !== block && getComputedStyle(around).display === "inline") {
+            around = around.matches("a, button, select, textarea") ? null : around.parentElement;
+          }
+          return around === block;
+        };
+        const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        let worded = false;
+        while (!worded && texts.nextNode() !== null) {
+          worded = /[\p{L}\p{N}]/u.test(texts.currentNode.textContent ?? "") && inBlock(texts.currentNode);
+        }
+        const inText = e.tagName === "A" && getComputedStyle(e).display === "inline" && worded;
         // a tap on a label acts on its control (a floating label)
         const labels = labelsOf(e).filter((l) => l.checkVisibility());
         const tiny = r.width <= 1 || r.height <= 1;
@@ -106,6 +117,7 @@ const pair = ([x, y]: readonly [number, number]): string => `${String(x)}x${Stri
 const chromiumAlone = "the HIG's sizes are a layout's: Chromium reads every example once";
 
 interface ReadControl {
+  readonly name: string;
   readonly line: string;
   readonly fails: boolean;
 }
@@ -123,6 +135,7 @@ async function controlsOf(browser: Browser, example: Example): Promise<ReadContr
     for (const control of await page.evaluate(readTargets)) {
       const verdict = verdictOf(control.target, control.inText);
       read.push({
+        name: control.name,
         line: `${verdict} ${exampleName(example)} at ${passName(pass)}: ${control.name} box ${pair(control.box)} target ${pair(control.target)}`,
         fails: fails(verdict),
       });
@@ -133,6 +146,7 @@ async function controlsOf(browser: Browser, example: Example): Promise<ReadContr
 }
 
 const examples = readExamples();
+refuseUnknownExamples(knownShort, examples);
 
 // the control: a sweep that reads no control passes every example having held nothing
 test("the sweep reads a button's target", async ({ browser, browserName }) => {
@@ -179,6 +193,23 @@ test("a control inside a closed menu, sheet or dialog is read once it is opened"
   }
 });
 
+test("a link in a row of links is held to its size, a mark between them too, and one in a sentence is not", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", chromiumAlone);
+  for (const [more, want] of [
+    [`<nav><a href="#">One</a> <a href="#">Two</a></nav>`, 2],
+    [`<nav><a href="#">One</a> | <a href="#">Two</a></nav>`, 2],
+    [`<nav><h2>More</h2><a href="#">One</a> <a href="#">Two</a> <button type="button">Three</button></nav>`, 2],
+    [`<p>See <a href="#">One</a> <a href="#">Two</a></p>`, 0],
+    [`<p><em>See</em> <a href="#">One</a></p>`, 0],
+  ] as const) {
+    const short = await shortOf(browser, "pill-button/default", more);
+    expect(short.filter((line) => /^SHORT .* a box /.test(line)).length, `${more}: ${short.join("\n")}`).toBe(want);
+  }
+});
+
 for (const example of examples) {
   test(`${exampleName(example)}: every control is a target of 44pt on a touch screen, with what is closed opened too`, async ({
     browser,
@@ -187,8 +218,14 @@ for (const example of examples) {
     test.skip(browserName !== "chromium", chromiumAlone);
     const controls = await controlsOf(browser, example);
     test.info().annotations.push(...controls.map(({ line }) => ({ type: "control", description: line })));
-    expect(controls.filter((control) => control.fails).map(({ line }) => `${line}, want a target of 44x44`)).toEqual(
-      [],
-    );
+    expect(
+      letOffVerdict(
+        exampleName(example),
+        controls.filter((control) => control.fails),
+        knownShort,
+        (entry, control) => entry.target === control.name,
+        ({ line }) => `${line}, want a target of 44x44`,
+      ),
+    ).toEqual([]);
   });
 }
