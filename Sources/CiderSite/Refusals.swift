@@ -113,17 +113,6 @@ extension TextField.Kind {
   public static var password: Self { .email }
 }
 
-extension TextField.Validity {
-  @available(
-    *, unavailable,
-    message:
-      "error takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\""
-  )
-  public static func error(_ text: String) -> Self {
-    fatalError("unavailable")
-  }
-}
-
 @available(*, unavailable, message: "an option is OptionGroup.Option(value:title:)")
 extension OptionGroup.Option: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {

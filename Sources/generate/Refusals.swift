@@ -8,6 +8,7 @@ struct Refusals: Sendable {
   let module: String
   let requiredPhrases: [String: String]
   let substitutions: [Substitution]
+  var wordsCases: [WordsCase] = []
 
   var sourcesPath: String { generate.sourcesPath(of: module) }
   var generatedPath: String { "\(sourcesPath)/Refusals.generated.swift" }
@@ -29,6 +30,7 @@ struct Refusals: Sendable {
       guard !twins.isEmpty else { continue }
       blocks.append("extension \(partInit.type) {\n" + twins.joined(separator: "\n") + "}\n")
     }
+    blocks += wordsCases.map(\.refusal)
     let unusedPhrases = requiredPhrases.keys.filter { !phrasesUsed.contains($0) }
     if !unusedPhrases.isEmpty {
       throw SpecError(
@@ -127,8 +129,7 @@ struct Refusals: Sendable {
       return
         "\(label) takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }"
     case "Words":
-      return
-        "\(label) takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\""
+      return stringForWordsMessage(label: label)
     case "ID":
       return
         "\(label) takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token"
@@ -144,6 +145,30 @@ struct Refusals: Sendable {
     default:
       return nil
     }
+  }
+}
+
+/// TypedHTML's sentence, word for word, which `theSentenceOfAStringForWordsIsTypedHTMLs` holds to its sources: the one
+/// place of it in the kit, which every refusal of a `String` in the place of required `Words` is written from.
+func stringForWordsMessage(label: String) -> String {
+  "\(label) takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text"
+}
+
+/// A case whose payload is `Words`, which no init of a part's writes: the refusal of a `String` given to it.
+struct WordsCase: Sendable {
+  let type: String
+  let name: String
+
+  var refusal: String {
+    """
+    extension \(type) {
+      @available(*, unavailable, message: \(swiftLiteral(stringForWordsMessage(label: name))))
+      public static func \(name)(_ text: String) -> Self {
+        fatalError("unavailable")
+      }
+    }
+
+    """
   }
 }
 
@@ -231,7 +256,7 @@ let refusals = [
         message:
           "Page writes the <main> itself: main: takes what it holds, [...], and mainClass: its classes"
       ),
-    ]),
+    ], wordsCases: [WordsCase(type: "TextField.Validity", name: "error")]),
   Refusals(
     module: "CiderConsole",
     requiredPhrases: [

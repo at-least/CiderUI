@@ -52,7 +52,7 @@ extension ConsoleBanner {
 }
 
 extension ConsoleButton {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     action: Action,
@@ -186,7 +186,7 @@ extension ConsoleButton {
 }
 
 extension ConsoleButton {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     action: Action,
@@ -346,7 +346,7 @@ extension ConsoleButton {
 }
 
 extension ConsoleChart {
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     ariaLabel: String,
     peakLabel: ((Int) -> Words)? = nil,
@@ -399,7 +399,7 @@ extension ConsoleChart {
 }
 
 extension ConsoleChart.Axis {
-  @available(*, unavailable, message: "start takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "start takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     start: String,
     end: Words,
@@ -409,7 +409,7 @@ extension ConsoleChart.Axis {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     start: Words,
     end: String,
@@ -421,7 +421,7 @@ extension ConsoleChart.Axis {
 }
 
 extension ConsoleChart.Bar {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     title: String,
     value: Int,
@@ -446,7 +446,7 @@ extension ConsoleChart.Bar {
 }
 
 extension ConsoleCheckbox {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     name: FormName,
@@ -502,7 +502,7 @@ extension ConsoleCheckbox {
 }
 
 extension ConsoleCheckbox {
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     ariaLabel: String,
     name: FormName,
@@ -581,7 +581,7 @@ extension ConsoleCode {
 }
 
 extension ConsoleConfirm {
-  @available(*, unavailable, message: "question takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "question takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     question: String,
     action: Words,
@@ -593,7 +593,7 @@ extension ConsoleConfirm {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "action takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "action takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     question: Words,
     action: String,
@@ -619,7 +619,7 @@ extension ConsoleConfirm {
 }
 
 extension ConsoleConfirmDialog {
-  @available(*, unavailable, message: "cancel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "cancel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     cancel: String,
     fileID: StaticString = #fileID,
@@ -630,7 +630,7 @@ extension ConsoleConfirmDialog {
 }
 
 extension ConsoleContent {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     sidebar: ConsoleSidebar? = nil,
     back: Back? = nil,
@@ -658,7 +658,7 @@ extension ConsoleContent {
 }
 
 extension ConsoleContent.Back {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     href: URLValue,
@@ -695,7 +695,7 @@ extension ConsoleDialog {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     id: ID,
     title: String,
@@ -755,7 +755,7 @@ extension ConsoleDialog {
 }
 
 extension ConsoleDisclosure {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     title: String,
     children: [any Flow],
@@ -767,7 +767,7 @@ extension ConsoleDisclosure {
 }
 
 extension ConsoleEmptyState {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     size: Size,
     title: String,
@@ -801,7 +801,7 @@ extension ConsoleEmptyState {
 }
 
 extension ConsoleField {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     error: Words? = nil,
@@ -1186,7 +1186,7 @@ extension ConsolePage {
 }
 
 extension ConsoleSection {
-  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     title: String,
     detail: Words? = nil,
@@ -1210,7 +1210,7 @@ extension ConsoleSection {
 }
 
 extension ConsoleSidebar {
-  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     wordmark: String,
     home: URLValue,
@@ -1246,7 +1246,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -1264,7 +1264,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "skipLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "skipLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -1282,7 +1282,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -1300,7 +1300,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -1405,7 +1405,7 @@ extension ConsoleSidebar.Section {
 }
 
 extension ConsoleSidebar.Item {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     href: URLValue,
@@ -1498,7 +1498,7 @@ extension ConsoleTable {
 }
 
 extension ConsoleTableColumn {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     isFigure: Bool = false,
@@ -1569,7 +1569,7 @@ extension ConsoleTableCell {
 }
 
 extension ConsoleTabs {
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     ariaLabel: String,
     tab: Tab,
@@ -1617,7 +1617,7 @@ extension ConsoleTabs {
 }
 
 extension ConsoleTabs.Tab {
-  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   public init(
     label: String,
     href: URLValue,

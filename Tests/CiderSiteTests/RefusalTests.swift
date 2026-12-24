@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import SourceRules
 import Testing
 
@@ -191,7 +192,7 @@ private let pillFile = SourceFile(
       public import TypedHTML
 
       extension Pill {
-        @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"")
+        @available(*, unavailable, message: \#(swiftLiteral(stringForWordsMessage(label: "label"))))
         public init(
           label: String,
           action: Action
@@ -216,6 +217,36 @@ private let pillFile = SourceFile(
       }
 
       """#)
+}
+
+/// One mistake has one sentence, whether a part of the kit's or an element of TypedHTML's is given the `String`.
+@Test func theSentenceOfAStringForWordsIsTypedHTMLs() throws {
+  let path = ".build/checkouts/typed-html/Sources/TypedHTML/Elements.generated.swift"
+  let theirs = try repositoryFile(path).split(separator: "\n")
+    .first { $0.contains("message: \"title takes Words, not a String: ") }
+  let ours = "message: \(swiftLiteral(stringForWordsMessage(label: "title"))))"
+  #expect(
+    theirs?.hasSuffix(ours) == true,
+    "\(path) says \(theirs ?? "nothing of it under title"): write its words in stringForWordsMessage(label:) of Sources/generate/Refusals.swift, then npm run generate"
+  )
+}
+
+@Test func aCaseThatTakesWordsHasAStringTwinOfTheSameSentence() throws {
+  let source = try Refusals(
+    module: "Kit", requiredPhrases: [:], substitutions: [],
+    wordsCases: [WordsCase(type: "Field.Validity", name: "error")]
+  ).source(files: [])
+  #expect(
+    source.hasSuffix(
+      """
+      extension Field.Validity {
+        @available(*, unavailable, message: \(swiftLiteral(stringForWordsMessage(label: "error"))))
+        public static func error(_ text: String) -> Self {
+          fatalError("unavailable")
+        }
+      }
+
+      """), "\(source)")
 }
 
 private func twins(of text: String, phrases: [String: String] = [:]) throws -> String {
