@@ -129,7 +129,7 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
+      "autocomplete takes an Autocomplete, not a String: write the field that the text names, as .field(.email), or .off; for a name made at run time, AutofillField(rawValue: text).map { .field($0) }, or, where text is a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }: nil where HTML has no such field"
   )
   public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
@@ -212,7 +212,7 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
+      "autocomplete takes an Autocomplete, not a String: write the field that the text names, as .field(.email), or .off; for a name made at run time, AutofillField(rawValue: text).map { .field($0) }, or, where text is a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }: nil where HTML has no such field"
   )
   public static func number(
     value: String? = nil, placeholder: String? = nil, autocomplete: String?
@@ -223,7 +223,7 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
+      "autocomplete takes an Autocomplete, not a String: write the field that the text names, as .field(.email), or .off; for a name made at run time, AutofillField(rawValue: text).map { .field($0) }, or, where text is a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }: nil where HTML has no such field"
   )
   public static func number<Bounds>(
     _ bounds: Bounds, value: String? = nil, placeholder: String? = nil, autocomplete: String?

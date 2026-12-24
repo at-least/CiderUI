@@ -185,10 +185,12 @@ struct Substitution: Sendable {
 private let iconIsAGlyph =
   "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
 
-/// Of a `String` that the page holds: a literal has TypedHTML's refusal, which the compiler takes before this one. The
-/// console's controls, functions of no init, have it word for word in their set's Refusals.swift.
-private let autocompleteIsNoString =
-  "autocomplete takes an Autocomplete, not a String: write .field(.email) for \"email\"; for a name of a field made at run time, AutofillField(rawValue: text).map { .field($0) }, or of a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }, nil where HTML has no field of that name, as for \"off\", which is .off"
+/// Of a `String` that the page holds: TypedHTML's sentence, word for word, which
+/// `theSentenceOfAStringForAnAutocompleteIsTypedHTMLs` holds to its sources, and the console's controls to it too, which
+/// are functions of no init and have it in their set's Refusals.swift. A literal has TypedHTML's refusal of a literal,
+/// which the compiler takes before this one.
+let autocompleteIsNoString =
+  "autocomplete takes an Autocomplete, not a String: write the field that the text names, as .field(.email), or .off; for a name made at run time, AutofillField(rawValue: text).map { .field($0) }, or, where text is a String?, text.flatMap { AutofillField(rawValue: $0) }.map { .field($0) }: nil where HTML has no such field"
 
 /// Wherever the call has it: before `class:`, or after it as every part does.
 private let messageTakesNoHx =

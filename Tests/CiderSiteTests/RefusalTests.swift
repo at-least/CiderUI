@@ -231,6 +231,29 @@ private let pillFile = SourceFile(
   )
 }
 
+/// The console's controls write it by hand, once for each function that takes one.
+@Test func theSentenceOfAStringForAnAutocompleteIsTypedHTMLs() throws {
+  let start = "\"autocomplete takes an Autocomplete, not a String: "
+  func sentences(in path: String) throws -> [String] {
+    try repositoryFile(path).split(separator: "\n").compactMap { line in
+      line.range(of: start).map { String(line[$0.lowerBound...]) }
+    }
+  }
+  let ours = swiftLiteral(autocompleteIsNoString)
+  let path = ".build/checkouts/typed-html/Sources/TypedHTML/Elements.generated.swift"
+  let theirs = Set(try sentences(in: path))
+  #expect(
+    theirs == [ours + ")"],
+    "\(path) says \(theirs): write its words in autocompleteIsNoString of Sources/generate/Refusals.swift, then npm run generate"
+  )
+  let console = "Sources/CiderConsole/Refusals.swift"
+  let controls = try sentences(in: console)
+  #expect(
+    controls == [ours, ours, ours],
+    "\(console) says \(controls), where each of its three functions that take an autocomplete: String? is to say \(ours)"
+  )
+}
+
 @Test func aCaseThatTakesWordsHasAStringTwinOfTheSameSentence() throws {
   let source = try Refusals(
     module: "Kit", requiredPhrases: [:], substitutions: [],
