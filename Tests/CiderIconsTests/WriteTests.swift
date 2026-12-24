@@ -46,7 +46,7 @@ func eachGeneratedFileIsWhatTheGeneratorWritesNow(path: String) throws {
 }
 
 /// é in one scalar and in two are one text to Swift, and two texts of a file.
-@Test func aFileOfOtherBytesIsRewrittenAndOneThatCannotBeReadIsAnError() throws {
+@Test func aFileOfOtherBytesIsRewritten() throws {
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: folder) }
@@ -54,7 +54,30 @@ func eachGeneratedFileIsWhatTheGeneratorWritesNow(path: String) throws {
   #expect(try writeIfChanged("e\u{301}", to: file))
   #expect(try writeIfChanged("\u{e9}", to: file))
   #expect(try Data(contentsOf: file) == Data("\u{e9}".utf8))
-  #expect(throws: CocoaError.self) { try writeIfChanged("a", to: folder) }
+}
+
+/// Its folder may be written, so the write would replace it. Only root reads a file that its mode closes: it finds other
+/// bytes there and writes, and everyone else is given the read's error, and the file stays.
+@Test func aFileThatCannotBeReadIsAnErrorAndStaysAsItWas() throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let file = folder.appendingPathComponent("A.generated.swift")
+  try Data("old".utf8).write(to: file)
+  try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+  let isRoot = FileManager.default.isReadableFile(atPath: file.path)
+  let written = Result { try writeIfChanged("new", to: file) }
+  try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+  let text = try String(contentsOf: file, encoding: .utf8)
+  switch written {
+  case .success(let isWritten):
+    #expect(isRoot, "a file that cannot be read was replaced")
+    #expect(isWritten)
+    #expect(text == "new")
+  case .failure(let error):
+    #expect((error as? CocoaError)?.code == .fileReadNoPermission, "\(error)")
+    #expect(text == "old")
+  }
 }
 
 @Test(arguments: [
