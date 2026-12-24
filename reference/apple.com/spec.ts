@@ -62,9 +62,9 @@ interface ProbeFields {
   readonly click?: string;
   readonly clickAt?: Point;
   readonly afterClickMs?: number;
-  // a probe after this one, whose click at an earlier width hit what this one reads: read as that click left it, which
-  // the probe refuses where it is not said
-  readonly afterClickOf?: string;
+  // the probes after this one whose click at an earlier width hit what this one reads, or what is in or around it: read
+  // as those clicks left it, which the probe refuses where it is not said
+  readonly afterClickOf?: readonly string[];
   readonly animations?: string;
   readonly widths?: readonly number[];
 }

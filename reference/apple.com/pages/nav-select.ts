@@ -8,13 +8,16 @@ export function navSelect(): Page {
   const userSelect = ["user-select"];
   const field = "#globalnav-submenu-search .globalnav-searchfield-input";
 
+  // the search is opened at 1600px, inside the nav and its list, whose user-select no opening changes
+  const opened = ["search.field"];
+
   return {
     url: "https://www.apple.com/",
     widths: [1600, 390],
     waitMs: 2500,
     probes: [
-      { name: "nav", select: "#globalnav", props: userSelect },
-      { name: "list", select: "#globalnav .globalnav-list", props: userSelect },
+      { name: "nav", select: "#globalnav", props: userSelect, afterClickOf: opened },
+      { name: "list", select: "#globalnav .globalnav-list", props: userSelect, afterClickOf: opened },
       { name: "logo", select: "#globalnav .globalnav-link-apple", props: userSelect },
       { name: "link", select: "#globalnav .globalnav-item-mac .globalnav-link", props: userSelect },
       { name: "link-text", select: "#globalnav .globalnav-item-mac .globalnav-link-text", props: userSelect },

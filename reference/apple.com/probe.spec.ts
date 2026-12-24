@@ -362,17 +362,23 @@ test("what a click hit is told where an earlier probe reads it, what is inside i
     const { raw, nulls, clicked } = await measure(browser, "own", page);
     return lines("own", page, raw, nulls, clicked).slice(0, -1);
   };
-  const said = (name: string, by: string, widths = "900", what = "what it reads, or what that is inside"): string =>
-    `CLICKED 390px ${name}: ${by} clicked ${what}, at an earlier width: read ${name} with widths: [${widths}], have ${by} click another like it, or say in ${name} that it is read as the click left it, afterClickOf: "${by}"`;
+  const said = (
+    name: string,
+    by: string,
+    widths = "900",
+    what = "what it reads, or what that is inside",
+    left: readonly string[] = [by],
+  ): string =>
+    `CLICKED 390px ${name}: ${by} clicked ${what}, at an earlier width: read ${name} with widths: [${widths}], have ${by} click another like it, or say in ${name} that it is read as the click left it, afterClickOf: [${left.map((one) => JSON.stringify(one)).join(", ")}]`;
   expect(
     await read([
       { name: "itself", select: "button", widths: [900, 390] },
       { name: "inside", select: "#in", widths: [900, 390] },
       { name: "beside", select: "#beside" },
       { name: "around", select: "section", widths: [900, 390] },
-      { name: "around as it was left", select: "section", widths: [900, 390], afterClickOf: "by selector" },
+      { name: "around as it was left", select: "section", widths: [900, 390], afterClickOf: ["by selector"] },
       { name: "first width alone", select: "#in", widths: [900] },
-      { name: "as it was left", select: "#in", afterClickOf: "by selector" },
+      { name: "as it was left", select: "#in", afterClickOf: ["by selector"] },
       { name: "the whole page", select: "body", widths: [900, 390] },
       { name: "in a shadow root", select: "#host >>> i" },
       { name: "under the point", select: "#pressed u" },
@@ -385,8 +391,8 @@ test("what a click hit is told where an earlier probe reads it, what is inside i
     said("itself", "by selector"),
     said("inside", "by selector"),
     said("around", "by selector", "900", "something inside what it reads"),
-    ...["by selector", "the host", "by point"].map((by) =>
-      said("the whole page", by, "900", "something inside what it reads"),
+    ...["by selector", "the host", "by point"].map((by, _, all) =>
+      said("the whole page", by, "900", "something inside what it reads", all),
     ),
     said("in a shadow root", "the host", "900, 600"),
     said("under the point", "by point", "900, 600"),

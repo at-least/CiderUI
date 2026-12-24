@@ -11,27 +11,27 @@ export function bagAccordion(): Page {
     probes: [
       {
         name: "accordion.title",
-        afterClickOf: "accordion.open",
+        afterClickOf: ["accordion.open"],
         select: ".rc-accordion-item > h2 .rc-accordion-title",
         props: typeProps,
       },
       {
         name: "accordion.icon",
-        afterClickOf: "accordion.open",
+        afterClickOf: ["accordion.open"],
         select: ".rc-accordion-item > h2 .rc-accordion-chevrondown",
         props: ["color", "margin-left", ...motionProps],
         box: true,
       },
       {
         name: "accordion.svg",
-        afterClickOf: "accordion.open",
+        afterClickOf: ["accordion.open"],
         select: ".rc-accordion-item > h2 .accordion-icon-svg",
         props: ["width", "height"],
         box: true,
       },
       {
         name: "accordion.line",
-        afterClickOf: "accordion.open",
+        afterClickOf: ["accordion.open"],
         select: ".rc-accordion-item > h2 .accordion-icon-svg polyline",
         props: ["stroke-width", "stroke-linecap", "stroke-linejoin"],
       },

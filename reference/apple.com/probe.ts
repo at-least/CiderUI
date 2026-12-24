@@ -318,7 +318,7 @@ class Reading {
     const { around, inside } = hit;
     const { probes } = this.page;
     for (const { name } of probes.slice(probes.indexOf(probe) + 1)) {
-      if ((around.includes(name) || inside.includes(name)) && probe.afterClickOf !== name) {
+      if ((around.includes(name) || inside.includes(name)) && probe.afterClickOf?.includes(name) !== true) {
         this.clicked.push({
           width,
           probe: probe.name,
@@ -593,7 +593,12 @@ export function lines(
     ...nulls.map(({ width, probe, why }) => `NULL ${String(width)}px ${probe}: ${why}`),
     ...clicked.map(({ width, probe, by, where }) => {
       const before = widthsBefore(page, probe, by);
-      return `CLICKED ${String(width)}px ${probe}: ${by} clicked ${where === "around" ? "what it reads, or what that is inside" : "something inside what it reads"}, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: "${by}"`;
+      const left = [
+        ...(page.probes.find((one) => one.name === probe)?.afterClickOf ?? []),
+        ...clicked.filter((one) => one.probe === probe).map((one) => one.by),
+      ];
+      const named = [...new Set(left)].map((one) => JSON.stringify(one)).join(", ");
+      return `CLICKED ${String(width)}px ${probe}: ${by} clicked ${where === "around" ? "what it reads, or what that is inside" : "something inside what it reads"}, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: [${named}]`;
     }),
     `${name}: ${String(page.probes.length)} probes at ${widths}px, ${String(nulls.length)} null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ];

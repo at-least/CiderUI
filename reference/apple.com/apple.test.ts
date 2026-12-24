@@ -56,7 +56,7 @@ test("no probe reads the very selector a later one clicks, or the whole page aro
             (clicking.click ?? clicking.clickAt ?? clicking.tap) !== undefined &&
             probe.select !== undefined &&
             [clicking.click, ...wholePage].includes(probe.select) &&
-            probe.afterClickOf !== clicking.name,
+            probe.afterClickOf?.includes(clicking.name) !== true,
         )
         .flatMap((probe) => {
           const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
@@ -74,14 +74,15 @@ test("no probe reads the very selector a later one clicks, or the whole page aro
 test("a probe read as a later one's click left it names a probe after it that clicks or taps", () => {
   const wrong = Object.entries(specs).flatMap(([name, build]) => {
     const { probes } = build();
-    return probes.flatMap(({ name: probe, afterClickOf }, i) =>
-      afterClickOf === undefined ||
-      probes
+    return probes.flatMap(({ name: probe, afterClickOf = [] }, i) => {
+      const clicking = probes
         .slice(i + 1)
-        .some((one) => one.name === afterClickOf && (one.click ?? one.clickAt ?? one.tap) !== undefined)
-        ? []
-        : [`${name}: ${probe}: afterClickOf: "${afterClickOf}"`],
-    );
+        .filter((one) => (one.click ?? one.clickAt ?? one.tap) !== undefined)
+        .map((one) => one.name);
+      return afterClickOf
+        .filter((by) => !clicking.includes(by))
+        .map((by) => `${name}: ${probe}: afterClickOf: "${by}"`);
+    });
   });
   assert.deepEqual(wrong, []);
 });
@@ -268,7 +269,7 @@ test("a probe's digest changes with its own fields and with what acts before it 
     return Object.entries(readBy(base)).flatMap(([name, digest]) => (now[name] === digest ? [] : [name]));
   };
   assert.deepEqual(changed(1, {}), []);
-  assert.deepEqual(changed(1, { afterClickOf: "late", box: false, vars: [] }), []);
+  assert.deepEqual(changed(1, { afterClickOf: ["late"], box: false, vars: [] }), []);
   assert.deepEqual(changed(1, { select: "nav.bar" }), ["nav"]);
   assert.deepEqual(changed(1, { states: ["hover"] }), ["nav"]);
   assert.deepEqual(changed(1, { widths: [390] }), ["nav"]);
@@ -492,7 +493,7 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     click: ".a",
     clickAt: at(1, 2),
     afterClickMs: 1,
-    afterClickOf: "q",
+    afterClickOf: ["q"],
     animations: ".a",
     widths: [390],
   };
