@@ -243,13 +243,15 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
   }
 });
 
-test("a pictures run removes the trees of a run no longer going and keeps a running one's, another user's too", (context) => {
-  const cache = scratchDirectory(context, "ciderui-pictures-cache-");
+test("what a run no longer going left in a cache is removed, and a running one's kept, another user's too", (context) => {
+  const cache = scratchDirectory(context, "ciderui-cache-");
   // no system has pid 99999999; pid 1 refuses the signal (EPERM)
   for (const entry of [
     `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
+    String(process.pid),
     "1-2026-12-13T00-00-00-000Z",
     "99999999-2026-12-12T00-00-00-000Z",
+    "99999999",
     "loose",
     "-no-pid",
     "0-no-pid",
@@ -259,6 +261,7 @@ test("a pictures run removes the trees of a run no longer going and keeps a runn
   removeLeftBehind(cache);
   assert.deepEqual(readdirSync(cache).toSorted(), [
     "1-2026-12-13T00-00-00-000Z",
+    String(process.pid),
     `${String(process.pid)}-2026-12-13T00-00-00-000Z`,
   ]);
 });

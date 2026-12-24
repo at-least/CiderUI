@@ -24,10 +24,11 @@ function isRunning(pid: number): boolean {
   }
 }
 
+// each entry is named for the run that made it, by its pid alone or with more after a dash
 export function removeLeftBehind(cache: string): void {
   for (const entry of existsSync(cache) ? readdirSync(cache) : []) {
     // no pid is 0, which process.kill takes for the caller's own group, always there
-    const pid = /^([1-9]\d*)-/.exec(entry)?.[1];
+    const pid = /^([1-9]\d*)(?:-|$)/.exec(entry)?.[1];
     if (pid === undefined || !isRunning(Number(pid))) {
       rmSync(join(cache, entry), { recursive: true, force: true });
     }
