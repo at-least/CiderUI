@@ -156,7 +156,7 @@ private func body(ofFunction name: String, in tokens: [Token]) -> [Token] {
   return Array(tokens[start...])
 }
 
-/// The forms a value of the type is named in, as `names(givenTo:in:constants:)` reads them, each as the text to write.
+/// The forms a value of the type is named in, as `names(givenTo:in:isList:constants:)` reads them, each as the text to write.
 private func namedForms(of value: String, type: String, as name: String) -> [String] {
   let call = "named(\"\(name)\", at: site)"
   switch type {

@@ -57,6 +57,41 @@ import TypedHTML
   ).document
 }
 
+/// Each part that takes an `hx:`, by the line of its `Hx`, as it is the request that holds the address.
+@Sendable private func requestingPage(url: String) -> Document {
+  let address = URLValue(url)
+  func request(_ line: UInt) -> Hx { Hx(request: .post(address), line: line) }
+  let table = ConsoleTable(
+    column: ConsoleTableColumn(label: "Version") { (version: String) in version },
+    rows: ["1.0"], body: ConsoleTableBody(hx: request(9)))
+  return ConsolePage(
+    lang: "en",
+    content: ConsoleContent(
+      title: "Cider",
+      children: [
+        PillButton(label: "Buy", action: .button(), hx: request(1)),
+        TextField(id: "city", label: "City", hx: request(2)),
+        OptionGroup(
+          name: "size", value: nil, options: [OptionGroup.Option(value: "s", title: "Small")],
+          hx: request(3)),
+        ConsoleButton(label: "Copy", action: .button(), hx: request(4)),
+        ConsoleButton(
+          label: "Delete", action: .button(), hx: request(5),
+          confirm: ConsoleConfirm(question: "Delete it?", action: "Delete")),
+        ConsoleCheckbox(label: "Paid", name: "paid", hx: request(6)),
+        ConsoleCheckbox(ariaLabel: "Select", name: "selected", hx: request(7)),
+        ConsoleField(label: "Name", id: "name", control: .input(), hx: request(8)),
+        table,
+        ConsoleDialog(
+          id: "rename", title: "Rename", action: ConsoleButton(label: "Save", action: .submit()),
+          hx: request(10)),
+        ConsoleForm(
+          hx: request(11), confirm: ConsoleConfirm(question: "Send it?", action: "Send"),
+          children: [ConsoleButton(label: "Send", action: .submit())]),
+      ])
+  ).document
+}
+
 private let scriptAddress = "javascript:alert(1)"
 
 /// The lines of the refusals, those of an address alone that hold its text, which each of `check()` and
@@ -67,7 +102,7 @@ private func linesRefused(in refusals: [Refusal]) -> [Int] {
   }.map { Int($0.line) }.sorted()
 }
 
-@Test(arguments: [(sitePage, 1...6), (consolePage, 1...7)])
+@Test(arguments: [(sitePage, 1...6), (consolePage, 1...7), (requestingPage, 1...11)])
 func anAddressThatABrowserRunsIsRefusedAtTheLineOfEachPartThatTakesIt(
   page: @Sendable (String) -> Document, lines: ClosedRange<Int>
 ) {
