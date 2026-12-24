@@ -153,12 +153,13 @@ export async function auditTexts(
     await page.evaluate((shown) => {
       document.body.innerHTML = shown;
     }, markup);
-    await page.evaluate(markEmpty);
     await page.evaluate(spellMarks);
     await page.evaluate(spellPlaceholders);
     await eachPass(driver, sweepWidths, async (pass) => {
       const at = `${name} at ${passName(pass)}`;
       const within = pass.opened ? openedParts : "body";
+      // at each width, which may give it a ground or take it
+      await page.evaluate(markEmpty);
       const { findings, contrastOf } = await audit(page, rules, within);
       const beside = { answered: [...contrastOf], markup: example.markup, within };
       const { held, leftOut } = await page.evaluate(textsBeside, beside);
