@@ -42,13 +42,20 @@ function slotTable(themeCSS: string, setSheets: readonly { readonly name: string
 // @import "tailwindcss" resolves; the two tables are each written only where they changed, so CiderLint's sources are not
 // touched by a run that changed nothing
 export function runDist(): void {
+  const started = performance.now();
+  const builds = readBuilds();
+  // the sweeps' sheets are read by the browsers alone, so they are counted and not named
+  const kept = builds.map(({ output }) => output).filter((output) => !join(root, output).startsWith(sweepDir));
+  console.log(
+    `dist: building ${String(builds.length)} sheets: ${kept.join(", ")} and ${String(builds.length - kept.length)} of the sweeps'`,
+  );
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   mkdirSync(sweepDir, { recursive: true });
   const work = mkdtempSync(join(cache, "ciderui-dist-"));
   const empty = mkdtempSync(join(tmpdir(), "ciderui-tailwind-"));
   try {
-    const built = readBuilds().map((build, i) => {
+    const built = builds.map((build, i) => {
       // hashed before Tailwind reads them, so a file changed during the build is stale after it
       const sources = readSources(build);
       let input = join(work, `${String(i)}.entry.css`);
@@ -97,9 +104,10 @@ export function runDist(): void {
       built.map(({ build, sources }) => [build.output, { sheet: readBuiltHash(build.output), sources }]),
     );
     writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 1)}\n`);
-    for (const path of changed) {
-      console.log(`dist: rewrote ${path}`);
-    }
+    const sources = new Set(built.flatMap((one) => Object.keys(one.sources)));
+    console.log(
+      `dist: built from ${String(sources.size)} files in ${((performance.now() - started) / 1000).toFixed(1)}s; rewrote ${changed.length === 0 ? "none, as each is as it was" : changed.join(", ")}`,
+    );
   } finally {
     rmSync(work, { recursive: true, force: true });
     rmSync(empty, { recursive: true, force: true });

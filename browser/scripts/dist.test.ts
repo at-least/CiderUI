@@ -59,10 +59,19 @@ function writtenIn(copy: string): Record<string, string> {
   );
 }
 
-test("a run whose slots are refused changes no file, the manifest that calls the sheets fresh among them", (context) => {
+test("a run says what it builds and what it wrote, and one whose slots are refused changes no file, the manifest that calls the sheets fresh among them", (context) => {
   const { path, dist } = copyOfTheCheckout(context);
   const first = dist();
   assert.equal(first.status, 0, first.stderr);
+  const again = dist();
+  const sheets = "dist/site.css, dist/console.css, zola/static/ciderui-zola.css and 5 of the sweeps'";
+  assert.match(
+    again.stdout,
+    new RegExp(
+      `^dist: building 8 sheets: ${sheets}\ndist: built from \\d+ files in [\\d.]+s; rewrote none, as each is`,
+    ),
+    "a run that changes nothing says what it did",
+  );
   const before = writtenIn(path);
   const sheet = join(path, "styles", "console.css");
   const css = readFileSync(sheet, "utf8");
