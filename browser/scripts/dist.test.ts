@@ -1,21 +1,36 @@
-// npm run dist whole, in a copy of the checkout: the paths it writes are the checkout's own
+// npm run dist in a copy of the checkout: the paths it writes are the checkout's own
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
 import { type TestContext, test } from "node:test";
+import { type Ended, endOf } from "../../scripts/programs.ts";
 import { manifestPath, readBuilds } from "../harness/built.ts";
 import { kitNamesPath } from "../harness/lint.ts";
 import { root } from "../harness/parts.ts";
 import { scratchDirectory } from "../harness/scratch.ts";
+import { sweepDir } from "../harness/sheets.ts";
 import { slotTablePath } from "../harness/slots.ts";
 
 interface Copy {
   readonly path: string;
-  readonly dist: () => { readonly status: number | null; readonly stdout: string; readonly stderr: string };
+  // what the stand-in for Tailwind builds a sheet as
+  readonly builds: (output: string) => string;
+  readonly dist: () => Ended;
 }
 
+// The copy holds what the run reads and writes, and in Tailwind's place a program that copies each sheet as the checkout
+// has it built: what is tested is what the run does with the sheets, and Tailwind's own build of them is the gate's check
+// dist
 function copyOfTheCheckout(context: TestContext): Copy {
   const path = scratchDirectory(context, "ciderui-dist-test-");
   for (const read of [
@@ -32,17 +47,32 @@ function copyOfTheCheckout(context: TestContext): Copy {
     cpSync(join(root, read), join(path, read), { recursive: true, verbatimSymlinks: true });
   }
   // the packages are the checkout's, and the cache beside them the copy's own
-  mkdirSync(join(path, "node_modules"));
-  for (const name of readdirSync(join(root, "node_modules")).filter((one) => one !== ".cache")) {
+  mkdirSync(join(path, "node_modules", ".bin"), { recursive: true });
+  for (const name of readdirSync(join(root, "node_modules")).filter((one) => !one.startsWith("."))) {
     symlinkSync(join(root, "node_modules", name), join(path, "node_modules", name));
   }
+  const built = join(path, "built");
+  mkdirSync(built);
+  const builds = readBuilds().map(({ output }, i) => ({ output, from: join(built, `${String(i)}.css`) }));
+  for (const { output, from } of builds) {
+    // the sweeps' stand in node_modules, which a run of the browsers builds
+    if (join(root, output).startsWith(sweepDir)) {
+      writeFileSync(from, `/* ${output} */`);
+    } else {
+      copyFileSync(join(root, output), from);
+    }
+  }
+  // called with -i <entry> -o <work>/<the build's number>.css --minify
+  writeFileSync(
+    join(path, "node_modules", ".bin", "tailwindcss"),
+    `#!/bin/sh\nexec /bin/cp "${built}/\${4##*/}" "$4"\n`,
+    { mode: 0o755 },
+  );
   return {
     path,
+    builds: (output) => builds.find((one) => one.output === output)?.from ?? `no build writes ${output}`,
     dist: () =>
-      spawnSync(process.execPath, [join(path, "scripts", "dist.ts")], {
-        encoding: "utf8",
-        env: { PATH: dirname(process.execPath) },
-      }),
+      endOf("test", process.execPath, [join(path, "scripts", "dist.ts")], { env: { PATH: "" }, bound: 60_000 }),
   };
 }
 
@@ -60,29 +90,42 @@ function writtenIn(copy: string): Record<string, string> {
 }
 
 test("a run says what it builds and what it wrote, and one whose slots are refused changes no file, the manifest that calls the sheets fresh among them", (context) => {
-  const { path, dist } = copyOfTheCheckout(context);
+  const { path, builds, dist } = copyOfTheCheckout(context);
   const first = dist();
   assert.equal(first.status, 0, first.stderr);
-  const again = dist();
   const sheets = "dist/site.css, dist/console.css, zola/static/ciderui-zola.css and 5 of the sweeps'";
   assert.match(
-    again.stdout,
+    first.stdout,
     new RegExp(
       `^dist: building 8 sheets: ${sheets}\ndist: built from \\d+ files in [\\d.]+s; rewrote none, as each is`,
     ),
     "a run that changes nothing says what it did",
   );
   const before = writtenIn(path);
-  const sheet = join(path, "styles", "console.css");
+  const sheet = builds("dist/console.css");
   const css = readFileSync(sheet, "utf8");
-  const bound = /--cui-set-[\w-]+:\s*var\(--cui-c-[\w-]+\);/.exec(css)?.[0];
-  assert.ok(
-    bound !== undefined,
-    "styles/console.css binds no --cui-set-* variable to a slot: plant the fault elsewhere",
-  );
-  writeFileSync(sheet, css.replace(bound, ""));
+  const bound = /--cui-set-[\w-]+:var\(--cui-c-[\w-]+\)/.exec(css)?.[0];
+  assert.ok(bound !== undefined, "dist/console.css binds no --cui-set-* variable to a slot: plant the fault elsewhere");
+  writeFileSync(sheet, css.replaceAll(bound, ""));
   const refused = dist();
   assert.equal(refused.status, 1, refused.stdout);
   assert.match(refused.stderr, /^dist: the sets' slots: no --cui-c-\* slot is bound to --cui-set-[\w-]+, which /);
   assert.deepEqual(writtenIn(path), before);
+});
+
+test("the manifest is written once every other file is, so a run that ends between them leaves the sheets stale", (context) => {
+  const { path, builds, dist } = copyOfTheCheckout(context);
+  assert.equal(dist().status, 0);
+  const manifest = (): string => readFileSync(join(path, manifestPath), "utf8");
+  const before = manifest();
+  const sheet = builds("dist/site.css");
+  writeFileSync(sheet, `${readFileSync(sheet, "utf8")}/* another */`);
+  // a folder in the place of the last file before it, which no run can write
+  rmSync(join(path, kitNamesPath));
+  mkdirSync(join(path, kitNamesPath));
+  const { status, stderr } = dist();
+  assert.equal(status, 1, stderr);
+  assert.match(stderr, /EISDIR/);
+  assert.match(readFileSync(join(path, "dist/site.css"), "utf8"), /another/, "the run ended before it wrote a sheet");
+  assert.equal(manifest(), before);
 });
