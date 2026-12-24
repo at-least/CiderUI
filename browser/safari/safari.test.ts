@@ -334,6 +334,7 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
     record,
     target: "mac",
     checkout: { head: "c0ffee", tree: "7ee", changed: false },
+    reads: "2 cases",
     now: () => new Date(),
   } as const;
   const tally = (passed: number, failed: number, inPart = 0): Tally => ({
@@ -384,6 +385,7 @@ test("a target's record holds when its run started and the seconds it took, to a
     record,
     target: "mac",
     checkout: { head: "c", tree: "t", changed: false },
+    reads: "2 cases",
     now: () => time,
   } as const;
   await recordTarget(run, async () => {
@@ -403,6 +405,7 @@ test("a target whose record cannot be written is refused naming the file, the er
     record: join(dir, "file", "safari.jsonl"),
     target: "mac",
     checkout: { head: "c", tree: "t", changed: false },
+    reads: "2 cases",
     now: () => new Date(),
   } as const;
   await assert.rejects(

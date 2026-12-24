@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { type TestContext, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { installLocked } from "../../scripts/packages.ts";
 import {
+  beginning,
   callerOf,
   container,
   containerPathOf,
@@ -102,24 +105,91 @@ if [ -e "${folder}/.git" ]; then rm -r "${folder}"; else kill "$PPID"; fi
   assert.deepEqual({ status, signal, stdout }, { status: 0, signal: null, stdout: "slept 60\n" });
 });
 
-test("run.json names who ran the browsers: the gate with its commit, npm run pw with the commit, the working tree and whether it is HEAD's", () => {
-  assert.deepEqual(runRecord({ caller: "gate", args: [], firefox: false }, { head: "c0ffee" }, 0), {
+const startedAt = new Date("2026-01-02T03:04:05.000Z");
+
+test("run.json names who runs the browsers, on which commit and since when, and how the run ended once it has", () => {
+  const gate = { caller: "gate", args: [], firefox: false } as const;
+  assert.deepEqual(runRecord(gate, { head: "c0ffee" }, startedAt), {
     caller: "gate",
     args: [],
     head: "c0ffee",
     firefox: false,
-    status: 0,
+    started: "2026-01-02T03:04:05.000Z",
   });
-  const narrow = runRecord({ caller: "pw", args: ["browser/look"], firefox: true }, { ...checkout, changed: true }, 1);
-  assert.deepEqual(narrow, {
+  const narrow = { caller: "pw", args: ["browser/look"], firefox: true } as const;
+  assert.deepEqual(runRecord(narrow, { ...checkout, changed: true }, startedAt, { status: 1, seconds: 2.5 }), {
     caller: "pw",
     args: ["browser/look"],
     head: "c0ffee",
     tree: "7ee",
     changed: true,
     firefox: true,
+    started: "2026-01-02T03:04:05.000Z",
     status: 1,
+    seconds: 2.5,
   });
+});
+
+test("a run's first line names its tests, whether Firefox is among its engines, its commit and its tree", () => {
+  assert.equal(beginning({ args: [], firefox: true }, { head: "c0ffee" }), "every test, with Firefox, at c0ffee");
+  assert.equal(
+    beginning({ args: ["browser/axe", "-g", "a b"], firefox: false }, { ...checkout, changed: true }),
+    "browser/axe -g 'a b', without Firefox, at c0ffee (tree 7ee, not HEAD's)",
+  );
+});
+
+// npm run pw's run as in Playwright's image, a program of the test's in npx's place
+function runWith(context: TestContext, npx: string): { readonly temporary: string; readonly run: ChildProcess } {
+  const scratch = scratchDirectory(context, "ciderui-standin-");
+  const [programs, temporary] = [join(scratch, "programs"), join(scratch, "temporary")];
+  mkdirSync(programs);
+  mkdirSync(temporary);
+  writeFileSync(join(programs, "npx"), `#!/bin/sh\n${npx}\n`, { mode: 0o755 });
+  const run = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { playwright } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
+      const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
+      process.exit((await playwright(run, { head: "c0ffee" }, new Date())).status);`,
+    ],
+    {
+      env: { CIDERUI_IN_IMAGE: "1", TMPDIR: temporary, PATH: `${programs}:/usr/bin:/bin` },
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  // one that a failed assertion leaves would hold the test run open
+  context.after(() => run.kill("SIGKILL"));
+  return { temporary, run };
+}
+
+async function endOfRun(run: ChildProcess): Promise<{ readonly status: number | null; readonly printed: string }> {
+  const printed: string[] = [];
+  const keep = (chunk: Buffer): void => {
+    printed.push(chunk.toString());
+  };
+  run.stdout?.on("data", keep);
+  run.stderr?.on("data", keep);
+  await once(run, "close");
+  return { status: run.exitCode, printed: printed.join("") };
+}
+
+const noReport = `{ "suites": [], "errors": [], "stats": { "duration": 1 } }`;
+
+test("run.json is there while the run goes, with no end, and holds its end after", async (context) => {
+  const { temporary, run } = runWith(
+    context,
+    `cp "$CIDERUI_RUN_DIR/run.json" "$CIDERUI_RUN_DIR/seen.json"; echo '${noReport}' > "$CIDERUI_RUN_DIR/report.json"`,
+  );
+  const { status, printed } = await endOfRun(run);
+  assert.equal(status, 1, printed);
+  const [folder = "no folder"] = readdirSync(temporary);
+  const read = (file: string): unknown => JSON.parse(readFileSync(join(temporary, folder, file), "utf8"));
+  const [seen, ended] = [read("seen.json"), read("run.json")];
+  assert.match(JSON.stringify(seen), /^{"caller":"pw",.*"head":"c0ffee",.*"started":"[^"]+Z"}$/);
+  assert.match(JSON.stringify(ended), /"started":"[^"]+Z","status":1,"seconds":[\d.]+}$/);
+  assert.match(printed, new RegExp(`^pw: begins: browser/none, without Firefox, at c0ffee, in .*${folder}$`, "m"));
 });
 
 test("the checkout read is HEAD's commit, the working tree's own tree, and whether that is HEAD's", () => {

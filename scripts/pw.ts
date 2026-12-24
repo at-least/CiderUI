@@ -13,7 +13,7 @@ import {
   switchOn,
 } from "../browser/harness/environment.ts";
 import { root } from "../browser/harness/parts.ts";
-import { type Report, readReport, refusal, reportLines } from "../browser/harness/report.ts";
+import { type Report, readReport, refusal, reportLines, shellWord } from "../browser/harness/report.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
@@ -108,8 +108,11 @@ function inspect(format: string): string {
 
 // each use of the container is a method of what openContainer returns, so none is done before it runs
 export interface Container {
+  readonly name: string;
   // what a path of the container's is written after, to be found from outside it
   readonly place: string;
+  // where a run's own directory is made
+  readonly temporary: string;
   playwright: (args: readonly string[], env: Readonly<Record<string, string>>) => Promise<number>;
   // why it did not copy, or undefined where it did
   copyFrom: (path: string, to: string) => string | undefined;
@@ -160,7 +163,9 @@ async function statusOf(child: ChildProcess): Promise<number> {
 // container made from it (one-gate.Dockerfile), which has no Docker to start another with
 export function openHere(checkout: string): Container {
   return {
+    name: "this machine, which is Playwright's image",
     place: "",
+    temporary: tmpdir(),
     async playwright(args, env) {
       return statusOf(
         spawn("npx", ["playwright", "test", ...args], {
@@ -208,8 +213,11 @@ export function openContainer(): Container {
       throw new Error(`pw: docker run ${image} failed: its output is above; is Docker running?`);
     }
   }
+  console.log(`pw: ${container} ${reusable ? "runs already" : "started"}`);
   return {
+    name: container,
     place: `${container}:`,
+    temporary: "/tmp",
     async playwright(args, env) {
       const envArgs = Object.entries(env).flatMap(([key, value]) => ["--env", `${key}=${value}`]);
       return statusOf(
@@ -259,12 +267,27 @@ export function statusOfRun(ended: number, report: Report | undefined): number {
   return ended === 0 && refused ? 1 : ended;
 }
 
+interface RunEnd {
+  readonly status: number;
+  readonly seconds: number;
+}
+
+// what run.json holds from the run's start on, and how the run ended once it has
 export function runRecord(
   run: Pick<Run, "caller" | "args" | "firefox">,
   checkout: RunCheckout,
-  status: number,
-): Pick<Run, "caller" | "args" | "firefox"> & RunCheckout & { readonly status: number } {
-  return { caller: run.caller, args: run.args, ...checkout, firefox: run.firefox, status };
+  started: Date,
+  end?: RunEnd,
+): object {
+  const { caller, args, firefox } = run;
+  return { caller, args, ...checkout, firefox, started: started.toISOString(), ...end };
+}
+
+export function beginning(run: Pick<Run, "args" | "firefox">, checkout: RunCheckout): string {
+  const what = run.args.length === 0 ? "every test" : run.args.map(shellWord).join(" ");
+  const engines = `${run.firefox ? "with" : "without"} Firefox`;
+  const tree = "tree" in checkout ? ` (tree ${checkout.tree}, ${checkout.changed ? "not " : ""}HEAD's)` : "";
+  return `${what}, ${engines}, at ${checkout.head}${tree}`;
 }
 
 interface Ran {
@@ -272,11 +295,20 @@ interface Ran {
   readonly output: string;
 }
 
-// run.json beside the run's output, so a trace there is read without rerunning
+// run.json beside the run's output, so a trace there is read without rerunning; written before the run too, so one that
+// is killed says whose it was
 export async function playwright(run: Run, checkout: RunCheckout, started: Date): Promise<Ran> {
-  const runDir = `/tmp/ciderui-run-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
   const inImage = switchOn(environment.inImage, readEnvironment("inImage"), "in Playwright's image");
   const box = inImage ? openHere(root) : openContainer();
+  const runDir = `${box.temporary}/ciderui-run-${String(process.pid)}-${started.toISOString().replaceAll(/[:.]/g, "-")}`;
+  const output = `${box.place}${runDir}`;
+  const writeRecord = (end?: RunEnd): string | undefined =>
+    box.write(`${runDir}/run.json`, `${JSON.stringify(runRecord(run, checkout, started, end), null, 1)}\n`);
+  const unbegun = writeRecord();
+  if (unbegun !== undefined) {
+    throw new Error(`pw: the run's directory ${output} was not made: ${unbegun}`);
+  }
+  console.log(`pw: begins: ${beginning(run, checkout)}, in ${box.name}; its output is ${output}`);
   const ended = await box.playwright(run.args, {
     [environment.firefox]: run.firefox ? "1" : "",
     [environment.runDir]: runDir,
@@ -284,9 +316,7 @@ export async function playwright(run: Run, checkout: RunCheckout, started: Date)
   });
   const report = takeReport(box, `${runDir}/${reportFile}`);
   const status = statusOfRun(ended, report);
-  const record = runRecord(run, checkout, status);
-  const unwritten = box.write(`${runDir}/run.json`, JSON.stringify(record, null, 1) + "\n");
-  const output = `${box.place}${runDir}`;
+  const unwritten = writeRecord({ status, seconds: Math.round((Date.now() - started.getTime()) / 100) / 10 });
   if (report !== undefined) {
     console.log(reportLines(report).join("\n"));
     const refused = refusal(report);
@@ -296,8 +326,8 @@ export async function playwright(run: Run, checkout: RunCheckout, started: Date)
   }
   console.log(
     unwritten === undefined
-      ? `pw: the run's output is ${output}, its caller, arguments and commit in run.json`
-      : `pw: the run's output is ${output}; its run.json was not written: ${unwritten}`,
+      ? `pw: the run's output is ${output}, its caller, arguments, commit and end in run.json`
+      : `pw: the run's output is ${output}; its end was not written to its run.json: ${unwritten}`,
   );
   return { status, output };
 }

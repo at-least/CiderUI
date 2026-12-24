@@ -287,6 +287,8 @@ interface Recorded {
   readonly record: string;
   readonly target: Target;
   readonly checkout: Checkout;
+  // what the run reads, for its first line
+  readonly reads: string;
   // read as the run starts and as it ends, for the line's start and its seconds
   readonly now: () => Date;
 }
@@ -294,6 +296,10 @@ interface Recorded {
 // the target's own result is said before its line is appended, so a record not written hides neither
 export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>): Promise<boolean> {
   const started = recorded.now();
+  const { head, tree, changed } = recorded.checkout;
+  console.log(
+    `safari ${recorded.target}: begins: ${recorded.reads}, at ${head} (tree ${tree}, ${changed ? "not " : ""}HEAD's); its end is appended to ${recorded.record}`,
+  );
   let outcome: Outcome;
   let thrown: unknown;
   try {
@@ -347,7 +353,9 @@ async function runTarget(
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
-  return recordTarget({ record: safariRecord, target, checkout, now: () => new Date() }, async () =>
+  const cases = looks.reduce((sum, look) => sum + look.cases.length, 0);
+  const reads = `${String(cases)} cases of ${String(looks.length)} look tables`;
+  return recordTarget({ record: safariRecord, target, checkout, reads, now: () => new Date() }, async () =>
     onScreen(screen, stopSignals, async (held) => {
       if (macScreenLocked()) {
         return { refused: lockedScreen };

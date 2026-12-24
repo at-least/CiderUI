@@ -125,11 +125,17 @@ async function login(): Promise<void> {
 }
 
 async function run(name: string, spec: Spec): Promise<unknown> {
+  // said before each step, so a run the page ends names where it was; the path as the spec has it, without the account's ids
+  const say = (step: string): void => {
+    console.log(`asc: ${name}: ${step}`);
+  };
   const path = fillPath(spec.path, readIds(), idsFile);
+  say("opening the signed-in Chrome");
   const context = await chrome(spec.width);
   try {
     await restoreCookies(context);
     const page = context.pages()[0] ?? (await context.newPage());
+    say(`loading ${origin}${spec.path}`);
     await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
     // App Store Connect renders its body by script about 2 s after load
     await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
@@ -156,6 +162,7 @@ async function run(name: string, spec: Spec): Promise<unknown> {
     if (wrong !== undefined) {
       throw new Error(wrong);
     }
+    say("reading the page");
     if ("tokens" in spec) {
       const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
       return JSON.parse(readFileSync(await download.path(), "utf8"));

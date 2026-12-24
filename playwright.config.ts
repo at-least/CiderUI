@@ -10,7 +10,8 @@ export default defineConfig({
   testMatch: ["browser/*/*.spec.ts", "reference/*/*.spec.ts"],
   // absolute, so a worktree's own run ignores none of its own specs
   testIgnore: join(import.meta.dirname, ".claude", "worktrees", "**"),
-  outputDir: runDir,
+  // a directory of its own, as Playwright empties it when a run starts and run.json is in the run's by then
+  outputDir: join(runDir, "output"),
   fullyParallel: true,
   // the slowest test takes 11 s alone, which the default 30 s fails on a slower or busy machine
   timeout: 300_000,

@@ -258,7 +258,8 @@ export function reportLines(report: Report): string[] {
   return [...failures, ...errors, ...ranInNone, "", ...reasons, summary(report.tally)];
 }
 
-const shellWord = (word: string): string => (/^[\w./:=@-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`);
+export const shellWord = (word: string): string =>
+  /^[\w./:=@-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`;
 
 export function rerun(file: string, project: string, title: string): string {
   // its project is in the config of a run that asks for it alone

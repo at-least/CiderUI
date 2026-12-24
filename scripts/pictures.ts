@@ -91,6 +91,10 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
   const out = join(tmpdir(), `ciderui-pictures-${run}`);
   const inContainer = `/tmp/ciderui-pictures-${run}`;
   const box = openContainer();
+  const started = performance.now();
+  const step = (what: string): void => {
+    console.log(`pictures: ${((performance.now() - started) / 1000).toFixed(1)}s: ${what}`);
+  };
   try {
     for (const [side, rev] of [
       ["base", base],
@@ -102,6 +106,9 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
       outputOf("pictures", "tar", ["-x", "-f", archive, "-C", join(trees, side)]);
     }
     const examples = { base: readExamples(join(trees, "base")).length, head: readExamples(join(trees, "head")).length };
+    step(
+      `${drawn.join(", ")} of both unpacked: drawing the base's ${String(examples.base)} examples and HEAD's ${String(examples.head)} at ${widths.join(", ")}px in ${box.name}`,
+    );
     const status = await box.playwright(["browser/pictures/pictures.spec.ts", "--project=chromium"], {
       [environment.pictures]: containerPathOf(trees),
       [environment.picturesOut]: inContainer,
@@ -115,6 +122,7 @@ async function takePictures(base: string, renames: ReadonlyMap<string, string>):
       );
       return undefined;
     }
+    step("drawn and compared");
     const uncopied = box.copyFrom(inContainer, out);
     if (uncopied !== undefined) {
       throw new Error(`pictures: the run's output was not copied: ${uncopied}`);
@@ -164,6 +172,9 @@ async function main(base: string): Promise<number> {
   const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
   const commits = commitsIn(
     git(["log", "-z", "--reverse", "--topo-order", "--format=%h%n%B", `${base}..HEAD`], "pictures"),
+  );
+  console.log(
+    `pictures: begins: ${base} (${baseCommit}) against HEAD (${headCommit}), ${String(commits.length)} commits from the one to the other`,
   );
   const renames = said(commits).parts;
   // the renames pair the pictures, so a run under other renames compares again

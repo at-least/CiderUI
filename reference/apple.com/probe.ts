@@ -633,11 +633,14 @@ async function launchFor(page: Page): Promise<Browser> {
 export async function measure(
   browser: Browser,
   page: Page,
+  // told each step before it is taken, so a run the page ends names where it was
+  say: (step: string) => void = () => undefined,
 ): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[]; clicked: readonly Clicked[] }> {
   const browserName = page.browser ?? "chromium";
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
+    say(`loading ${page.url}`);
     await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
     const session = await prepare(window, page);
     const final = new URL(window.url());
@@ -648,6 +651,7 @@ export async function measure(
     }
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
+      say(`reading at ${String(width)}px`);
       byWidth.set(width, await reading.atWidth(width));
     }
     return {
@@ -713,7 +717,9 @@ async function main(name: string | undefined): Promise<boolean> {
   const browser = await launchFor(page);
   let measured: Awaited<ReturnType<typeof measure>>;
   try {
-    measured = await measure(browser, page);
+    measured = await measure(browser, page, (step) => {
+      console.log(`apple.com: ${name ?? ""}: ${step}`);
+    });
   } finally {
     await browser.close();
   }
