@@ -12,7 +12,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { constants, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import {
   environment,
@@ -214,13 +214,21 @@ async function statusOrEnded(start: () => ChildProcess, endRun: () => string): P
   }
 }
 
+// a shell and docker exec give a program that a signal ended the status 128 and the signal's number
+const signalOf = (status: number | null): string | undefined =>
+  Object.entries(constants.signals).find(([, number]) => status === 128 + number)?.[0];
+
 async function statusOf(child: ChildProcess): Promise<number> {
   return new Promise((resolve) => {
     child.on("error", (error) => {
       console.error(`pw: ${child.spawnfile} could not be started: ${error.message}`);
       resolve(1);
     });
-    child.on("close", (status) => {
+    child.on("close", (status, signal) => {
+      const by = signal ?? signalOf(status);
+      if (by !== undefined) {
+        console.error(`pw: Playwright's run was ended by ${by}`);
+      }
       resolve(status ?? 1);
     });
   });
@@ -351,7 +359,8 @@ interface Run {
   readonly testSite: string;
 }
 
-// the run's report.json, or undefined where it wrote none (a config that did not load), which it says
+// the run's report.json, or undefined, which it says, where the run wrote none (a config that did not load) or one that
+// is not read (cut off as the run was killed)
 function takeReport(box: Container, inContainer: string): Report | undefined {
   const scratch = mkdtempSync(join(tmpdir(), "ciderui-report-"));
   const path = join(scratch, reportFile);
@@ -362,6 +371,9 @@ function takeReport(box: Container, inContainer: string): Report | undefined {
       return undefined;
     }
     return readReport(JSON.parse(readFileSync(path, "utf8")));
+  } catch (error) {
+    console.error(`pw: the run's ${box.place}${inContainer} could not be read: ${messageOf(error)}`);
+    return undefined;
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

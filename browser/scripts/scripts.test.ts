@@ -258,6 +258,23 @@ for i in $(seq 400); do sleep 0.05; done`,
   },
 );
 
+testOfARun("a run whose Playwright a signal ended is told by that signal", async (start) => {
+  const { watched } = start({ npx: "kill -KILL $$" });
+  assert.equal(await watched.ends(), 1, watched.printed());
+  assert.match(watched.printed(), /^pw: Playwright's run was ended by SIGKILL$/m);
+});
+
+testOfARun("a report that is cut off is told with its path, and the run's end is written", async (start) => {
+  const { temporary, watched } = start({ npx: `echo '{ "suites": [' > "$CIDERUI_RUN_DIR/report.json"; exit 1` });
+  assert.equal(await watched.ends(), 1, watched.printed());
+  const { folder, read } = madeIn(temporary);
+  assert.match(
+    watched.printed(),
+    new RegExp(`^pw: the run's ${temporary}/${folder}/report\\.json could not be read: `, "m"),
+  );
+  assert.match(read("run.json"), /"status": 1,/);
+});
+
 // no system has a pid so high
 const noPid = 99_999_900;
 
