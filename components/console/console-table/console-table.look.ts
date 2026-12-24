@@ -6,6 +6,9 @@ import { testflight736 } from "../../../reference/asc/records/testflight-736.ts"
 import { testflightNarrow } from "../../../reference/asc/records/testflight-narrow.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
+const stacked =
+  "to 735px (read here to 640px) a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)";
+
 export const table = look(import.meta.dirname, [
   {
     name: "table",
@@ -333,18 +336,12 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: "tbody tr:first-child",
-        want: kit(
-          "to 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
-          { display: "grid" },
-        ),
+        want: kit(stacked, { display: "grid" }),
       },
       {
         target: "tbody tr:first-child",
         chromiumAlone: "the labels' column as wide as the widest label, which WebKit shapes in Inter a fraction wider",
-        want: kit(
-          "to 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
-          { "grid-template-columns": { 640: "87.625px 537.375px", 390: "87.625px 287.375px" } },
-        ),
+        want: kit(stacked, { "grid-template-columns": { 640: "87.625px 537.375px", 390: "87.625px 287.375px" } }),
       },
       { target: "tbody tr:first-child", want: asc(testflightNarrow, "list", ["column-gap", "row-gap"]) },
       {
