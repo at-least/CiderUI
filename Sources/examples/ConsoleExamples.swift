@@ -212,6 +212,36 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
+  Example(console: "chart", id: "low") {
+    [
+      Div(
+        class: [Kit.page, "max-w-xl"],
+        children: [
+          ConsoleChart(
+            ariaLabel: "Events: 10,030, peak 10,000 in one day",
+            peakLabel: { "peak \($0) · Oct 27" },
+            axis: ConsoleChart.Axis(start: "Oct 27", end: "Oct 28"),
+            bars: [
+              ConsoleChart.Bar(title: "Oct 27: 10,000", value: 10_000),
+              ConsoleChart.Bar(title: "Oct 28: 30", value: 30),
+            ])
+        ])
+    ]
+  },
+  Example(console: "chart", id: "dense") {
+    [
+      Div(
+        class: [Kit.page, "max-w-xl"],
+        children: [
+          ConsoleChart(
+            ariaLabel: "Events in 160 days, peak 97 in one day",
+            peakLabel: { "peak \($0)" }, axis: ConsoleChart.Axis(start: "May 22", end: "Oct 28"),
+            bars: (0..<160).map { day in
+              ConsoleChart.Bar(title: "\(day * 37 % 97 + 1)", value: day * 37 % 97 + 1)
+            })
+        ])
+    ]
+  },
   Example(console: "chart", id: "card") {
     [
       Div(

@@ -30,6 +30,7 @@ let kitNames: Set<String> = [
   "cui-console-chart-empty",
   "cui-console-chart-grid",
   "cui-console-chart-mark",
+  "cui-console-chart-mark-thin",
   "cui-console-chart-plot",
   "cui-console-chart-scale",
   "cui-console-chart-svg",

@@ -19,6 +19,7 @@ package enum Kit {
   static let chartEmpty: Class = "cui-console-chart-empty"
   static let chartSVG: Class = "cui-console-chart-svg"
   static let chartMark: Class = "cui-console-chart-mark"
+  static let chartMarkThin: Class = "cui-console-chart-mark-thin"
   static let chartBar: Class = "cui-console-chart-bar"
   static let chartPlot: Class = "cui-console-chart-plot"
   static let chartAxis: Class = "cui-console-chart-axis"
@@ -82,8 +83,9 @@ package enum Kit {
   static let classes: [Class] = [
     badge, banner, bannerTitle, bannerBody, bannerActions, bannerIcon, button, buttonIcon,
     sidebarSkip, card,
-    cardTitle, cardHeader, chart, chartGrid, chartScale, chartEmpty, chartSVG, chartMark, chartBar,
-    chartPlot, chartAxis, checkbox, checkboxInput, checkboxBox, code, link, linkBack, content,
+    cardTitle, cardHeader, chart, chartGrid, chartScale, chartEmpty, chartSVG, chartMark,
+    chartMarkThin, chartBar, chartPlot, chartAxis, checkbox, checkboxInput, checkboxBox, code, link,
+    linkBack, content,
     contentMain, dialog, dialogTitle, dialogActions, disclosure, disclosureSummary,
     disclosureChevron, descriptionList, emptyState, emptyStateIcon, emptyStateTitle,
     emptyStateDetail, field, fieldLabel, fieldInput,

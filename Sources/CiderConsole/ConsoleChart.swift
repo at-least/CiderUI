@@ -49,7 +49,7 @@ public struct ConsoleChart: FlowPart {
               SVGTitle(text: bar.title, fileID: bar.site.fileID, line: bar.site.line),
               Rect(
                 x: layout.x(of: place), y: Layout.height - height, width: layout.barWidth,
-                height: height, class: [Kit.chartMark], fileID: bar.site.fileID,
+                height: height, class: layout.markClass(height: height), fileID: bar.site.fileID,
                 line: bar.site.line),
             ], fileID: bar.site.fileID, line: bar.site.line)
         }, fileID: fileID, line: line))
@@ -78,6 +78,9 @@ public struct ConsoleChart: FlowPart {
     static let widestSlot = 86.0
     static let barInSlot = 80.0
     static let gapAboveTallest = 4.0
+    static let narrowestWholeSlot = 4.0
+    static let barInDenseSlot = 0.8
+    static let lowestMark = 1.0
     let slot: Double
     let peak: Int
 
@@ -86,16 +89,34 @@ public struct ConsoleChart: FlowPart {
       self.peak = peak
     }
 
-    var barWidth: Double { (slot * Self.barInSlot / Self.widestSlot).rounded() }
+    /// Many bars share the plot by exact numbers: rounded to whole units some would overlap, then share a place, then
+    /// have no width.
+    var isDense: Bool { slot < Self.narrowestWholeSlot }
 
-    func x(of place: Int) -> Double {
-      (Double(place) * slot + slot * ((Self.widestSlot - Self.barInSlot) / 2) / Self.widestSlot)
-        .rounded()
+    /// The line of the ground round a mark covers half a pixel inside each edge: all of a mark one unit high, and of a
+    /// narrow one the more the smaller the plot is. A dense chart's gaps, a share of the slot, set its bars apart instead.
+    func markClass(height: Double) -> [Class] {
+      isDense || height == Self.lowestMark ? [Kit.chartMark, Kit.chartMarkThin] : [Kit.chartMark]
     }
 
+    var barWidth: Double {
+      isDense
+        ? slot * Self.barInDenseSlot : (slot * Self.barInSlot / Self.widestSlot).rounded()
+    }
+
+    func x(of place: Int) -> Double {
+      let start = Double(place) * slot
+      return isDense
+        ? start + slot * (1 - Self.barInDenseSlot) / 2
+        : (start + slot * ((Self.widestSlot - Self.barInSlot) / 2) / Self.widestSlot).rounded()
+    }
+
+    /// One unit at least above zero, so that a small count beside a large one is told from none.
     func height(of value: Int) -> Double {
       guard peak > 0, value > 0 else { return 0 }
-      return (Double(value) / Double(peak) * (Self.height - Self.gapAboveTallest)).rounded()
+      return max(
+        Self.lowestMark,
+        (Double(value) / Double(peak) * (Self.height - Self.gapAboveTallest)).rounded())
     }
   }
 

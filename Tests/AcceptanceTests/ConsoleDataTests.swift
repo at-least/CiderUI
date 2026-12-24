@@ -158,9 +158,24 @@ private func chart(_ values: [Int]) -> String {
   #expect(got.contains(#"y="72" width="80" height="68""#), "got: \(got)")
 }
 
-@Test func aChartOfMoreBarsThanThePlotHasUnitsDrawsThemWithoutTrapping() {
+@Test func aChartOfMoreBarsThanThePlotHasUnitsDrawsEachThinAndInItsPlace() throws {
   let got = chart(Array(repeating: 1, count: 2_000))
-  #expect(got.contains(#"width="0""#), "got: \(got.prefix(400))")
+  let bars = got.matches(of: /<rect x="([^"]+)" y="[^"]+" width="([^"]+)"/)
+  let places = try bars.map { try #require(Double($0.output.1)) }
+  let widths = try bars.map { try #require(Double($0.output.2)) }
+  #expect(places.count == 2_000)
+  #expect(widths.allSatisfy { $0 > 0 }, "got: \(got.prefix(400))")
+  #expect(zip(places, places.dropFirst()).allSatisfy { $0 < $1 }, "got: \(got.prefix(400))")
+}
+
+@Test func aValueAboveZeroHasABarOneUnitHighAtLeastAndZeroHasNone() {
+  let got = chart([10_000, 30, 1, 0])
+  #expect(
+    got.contains(
+      #"<title>30</title><rect x="89" y="139" width="80" height="1" class="cui-console-chart-mark cui-console-chart-mark-thin""#
+    ), "\(got)")
+  #expect(got.contains(#"<title>1</title><rect x="175" y="139" width="80" height="1""#), "\(got)")
+  #expect(got.contains(#"<title>0</title><rect x="261" y="140" width="80" height="0""#), "\(got)")
 }
 
 @Test func aChartOfSevenBarsSharesThePlotsWidthAndScalesEachBarToThePeak() {

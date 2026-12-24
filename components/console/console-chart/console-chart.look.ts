@@ -80,6 +80,39 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "chart of a small count beside a large one",
+    example: "low",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: `${chart}-bar:last-of-type ${chart}-mark`,
+        want: kit("one unit high, and no line of the ground round it, which would cover it whole", {
+          "box-height": "1px",
+          stroke: "none",
+          fill: "oklch(0.542 0.162 251.9)",
+        }),
+      },
+      {
+        target: `${chart}-bar:first-of-type ${chart}-mark`,
+        want: kit("the large one's line stays", { "box-height": "136px", stroke: "oklch(1 0 0)" }),
+      },
+    ],
+  },
+  {
+    name: "chart of many bars",
+    example: "dense",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: `${chart}-mark`,
+        want: kit(
+          "four fifths of its slot, the gap a share of it that sets it apart at any width of the plot, where the line of the ground would cover half of it on a phone",
+          { "box-width": { 1200: "2.875px", 390: "1.9375px" }, stroke: "none" },
+        ),
+      },
+    ],
+  },
+  {
     name: "chart hover",
     example: "chart",
     widths: [1200],
