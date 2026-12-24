@@ -197,7 +197,9 @@
         },
         {
           "step": "compile-fail",
+          "why": "each fixture's first error was one text on Linux's Swift and on the Mac's when both ran it; one that a later Xcode words otherwise is not seen (decision 91)",
           "run": ["scripts/compile-fail.sh"],
+          "only-on": "linux",
           "reads": [
             "Sources",
             "Plugins",
@@ -214,7 +216,9 @@
         },
         {
           "step": "plugin",
+          "why": "the lints' rules and what the kit's manifest asks of the linker are the same or Linux's own; what is the Mac's own, SwiftPM's sandbox, plugin-mac shows (decision 91)",
           "run": ["scripts/plugin.sh"],
+          "only-on": "linux",
           "reads": [
             "Sources",
             "Plugins",
@@ -228,6 +232,25 @@
             "typedhtml-kit.txt"
           ],
           "fix": "CiderLint does not refuse what the fixture plants, or refuses more, or does not run again when a target depended on changed, or ciderui-lint takes words of its command line that it is to refuse with its usage, or the fixture's Served, a program on the kit's products that imports no Foundation, does not link: the line that begins with plugin: says which, and for Served what to write in Package.swift. Where a raised TypedHTML words its own refusals anew, the lines wanted of Page and Made are mended in scripts/plugin.sh"
+        },
+        {
+          "step": "plugin-mac",
+          "why": "SwiftPM runs a build tool plugin and its commands in a sandbox there: CiderLint is reached in it, reads the site's files and those of the targets depended on, and its refusals come out at their lines (decision 91)",
+          "run": ["scripts/plugin.sh", "Site"],
+          "only-on": "macOS",
+          "reads": [
+            "Sources",
+            "Plugins",
+            "Tests",
+            "Package.swift",
+            "Package.resolved",
+            "typedhtml-lint.txt",
+            "dist/site.css",
+            "dist/console.css",
+            "scripts/plugin.sh",
+            "typedhtml-kit.txt"
+          ],
+          "fix": "CiderLint does not refuse what the fixture's Site and the targets it depends on hold, or refuses more: the line that begins with plugin: says which; where the plugin step passes on Linux, look at what SwiftPM's sandbox keeps from Plugins/CiderLint"
         },
         {
           "step": "browsers",

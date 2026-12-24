@@ -18,10 +18,8 @@ let package = Package(
     .package(url: "https://github.com/at-least/typed-html.git", from: "0.17.0"),
   ],
   targets: [
-    .target(
-      name: "Site",
-      swiftSettings: strict,
-      plugins: [.plugin(name: "CiderLint", package: "cider-ui")]),
+    // Before the other targets that take TypedHTML's lint, as the first of them judges the manifest in its own build, where
+    // scripts/plugin.sh wants Page's missing CiderLint refused.
     .target(
       name: "Page",
       dependencies: [
@@ -30,6 +28,13 @@ let package = Package(
       ],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    .target(
+      name: "Site", dependencies: ["Shared"],
+      swiftSettings: strict,
+      plugins: [
+        .plugin(name: "TypedHTMLLint", package: "typed-html"),
+        .plugin(name: "CiderLint", package: "cider-ui"),
+      ]),
     .target(
       name: "Shop",
       dependencies: [

@@ -1,5 +1,5 @@
-// A target that takes TypedHTML and not the kit, so no CiderLint of its own: Shop's reads it, and the class below is
-// one of scripts/plugin.sh's wanted errors.
+// A target that takes TypedHTML and not the kit, so no CiderLint of its own: Site's and Shop's read it, and the class
+// below is one of scripts/plugin.sh's wanted errors.
 import Names
 public import TypedHTML
 

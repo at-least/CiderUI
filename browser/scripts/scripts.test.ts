@@ -292,7 +292,9 @@ test("npm's packages are installed where node_modules is of another lockfile or 
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
   for (const [script, words, said] of [
     ["linux", ["aarch64"], "no word aarch64 is known: call scripts/linux.sh with none"],
-    ["plugin", ["Site"], "no word Site is known: call scripts/plugin.sh with none"],
+    ["plugin", ["Shared"], "no target Shared of Tests/LintFixture holds a refusal: name one of Site Page Shop"],
+    ["plugin", ["Page Shop"], "no target Page Shop of Tests/LintFixture holds a refusal"],
+    ["plugin", ["Site", "Page"], "Page after Site: call scripts/plugin.sh with one target's name"],
     ["compile-fail", ["a", "b"], "b after a: call scripts/compile-fail.sh with one fixture's name"],
   ] as const) {
     // no program of a PATH but the shell's own: a script that went on would fail otherwise
