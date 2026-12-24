@@ -1,6 +1,6 @@
 // The states a sweep reads an example in: the page as it comes at each width, then at each with what is closed in it there
-// opened, which nothing closes again. A width at which nothing is closed, nor was at one before it, has the first alone, as
-// the second would read the same page.
+// opened, which nothing closes again but a box that shows nothing at the next. A width at which nothing stands opened has
+// the first alone, as the second would read the same page.
 import type { Driver } from "./driver.ts";
 import { settle } from "./input.ts";
 import { defaultHeight } from "./plan.ts";
@@ -20,27 +20,24 @@ export const passName = ({ width, opened }: Pass): string =>
 // drawn otherwise beside it
 export const openedParts = ":popover-open, details[open], [data-cui-opened]";
 
-// how many it opened; a popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
+// a popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
 // showModal() draws it, with the page beside it still read. It has `open`, as showModal() sets it, and is not :modal,
 // whose rules no sweep reads. A details' name is dropped, so its group opens whole. A checkbox stays checked where that
 // shows words or a control that were not drawn, which the page's width may decide (a footer's list), so one kept so is
 // asked again at the next; a radio is left as it is, as one of a group would close what another opened
-export function openEverything(): number {
-  let opened = 0;
+export function openEverything(): void {
   for (const shown of document.querySelectorAll<HTMLElement>("[popover]:not(:popover-open), dialog:not([open])")) {
     shown.popover = "manual";
     shown.showPopover();
     if (shown instanceof HTMLDialogElement) {
       shown.setAttribute("open", "");
     }
-    opened += 1;
   }
   for (const details of document.querySelectorAll("details")) {
     details.removeAttribute("name");
-    opened += details.open ? 0 : 1;
     details.open = true;
   }
-  const isDrawn = (e: Element): boolean => e.checkVisibility({ visibilityProperty: true });
+  const isDrawn = (e: Element): boolean => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   for (const marked of document.querySelectorAll("[data-cui-opened]")) {
     marked.removeAttribute("data-cui-opened");
   }
@@ -64,10 +61,10 @@ export function openEverything(): number {
     for (const e of [...holding, ...(box.labels ?? [])]) {
       e.setAttribute("data-cui-opened", "");
     }
-    opened += 1;
   }
-  return opened;
 }
+
+const holds = (selector: string): boolean => document.querySelector(selector) !== null;
 
 export async function eachPass(
   driver: Driver,
@@ -75,12 +72,11 @@ export async function eachPass(
   read: (pass: Pass) => Promise<void>,
 ): Promise<void> {
   for (const opened of [false, true]) {
-    let count = 0;
     for (const width of widths) {
       await driver.resize(width, defaultHeight);
       if (opened) {
-        count += await driver.evaluate(openEverything, undefined);
-        if (count === 0) {
+        await driver.evaluate(openEverything, undefined);
+        if (!(await driver.evaluate(holds, openedParts))) {
           continue;
         }
       }

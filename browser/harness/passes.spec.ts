@@ -12,11 +12,14 @@ test("a box is kept checked where it shows words or a control at a width, its la
     @media (width < 834px) { :checked + label + .shown + .narrow { display: block } }
     #mark { visibility: hidden }
     :checked ~ #mark { visibility: visible }
+    #lit { opacity: 0 }
+    :checked ~ #lit { opacity: 1 }
   </style>
   <div><input type="checkbox" id="words"><label for="words" id="words-label">A</label><p class="shown" id="wide">Words</p><p class="narrow" id="narrow">More</p></div>
   <div><input type="checkbox" id="control"><label for="control" id="control-label">B</label><p class="shown" id="wordless"><button aria-label="Close"></button></p></div>
   <div><input type="checkbox" id="off" disabled><label for="off">C</label><p class="shown">Words</p></div>
   <div><input type="checkbox" id="empty"><label for="empty">D</label><i id="mark"></i></div>
+  <div><input type="checkbox" id="faded"><label for="faded" id="faded-label">F</label><p id="lit">Words</p></div>
   <div><input type="radio" id="radio"><label for="radio">E</label><p class="shown">Words</p></div>`);
   const read: Record<string, { checked: string[]; opened: string[] }> = {};
   await eachPass(playwrightDriver(page), [1200, 390], async (pass) => {
@@ -27,11 +30,37 @@ test("a box is kept checked where it shows words or a control at a width, its la
   });
   await page.close();
   const closed = { checked: [], opened: [] };
-  const checked = ["words", "control"];
+  const checked = ["words", "control", "faded"];
   expect(read).toEqual({
     "1200px as the page comes": closed,
     "390px as the page comes": closed,
-    "1200px with everything opened": { checked, opened: ["words-label", "wide", "control-label", "wordless"] },
-    "390px with everything opened": { checked, opened: ["words-label", "wide", "narrow", "control-label", "wordless"] },
+    "1200px with everything opened": {
+      checked,
+      opened: ["words-label", "wide", "control-label", "wordless", "faded-label", "lit"],
+    },
+    "390px with everything opened": {
+      checked,
+      opened: ["words-label", "wide", "narrow", "control-label", "wordless", "faded-label", "lit"],
+    },
   });
+});
+
+test("a box that shows its words at a desktop's width alone has no opened pass at a phone's, where it opens nothing", async ({
+  browser,
+}) => {
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>
+    .shown { display: none }
+    @media (width >= 834px) { :checked + label + .shown { display: block } }
+  </style>
+  <input type="checkbox" id="box"><label for="box">A</label><p class="shown">Words</p>`);
+  const read: string[] = [];
+  await eachPass(playwrightDriver(page), [1200, 390], async (pass) => {
+    read.push(passName(pass));
+    if (pass.opened) {
+      expect(await page.locator(openedParts).count(), passName(pass)).toBeGreaterThan(0);
+    }
+  });
+  await page.close();
+  expect(read).toEqual(["1200px as the page comes", "390px as the page comes", "1200px with everything opened"]);
 });
