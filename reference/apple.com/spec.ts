@@ -26,12 +26,18 @@ export function addClass(selector: string, value: string): SetStep {
   return { kind: "addClass", selector, value };
 }
 
+// what the DevTools protocol forces on an element: it takes any other word too, and forces nothing
+export type Forced = "hover" | "active" | "focus" | "focus-visible" | "focus-within";
+export type State = Forced | "focus+focus-visible";
+// what getComputedStyle reads of an element beside itself: any other word reads the element
+export type Pseudo = "::before" | "::after" | "::placeholder" | "::marker";
+
 interface ProbeFields {
   readonly name: string;
   readonly into?: string;
   readonly stateOn?: string;
   readonly frame?: string;
-  readonly pseudo?: string;
+  readonly pseudo?: Pseudo;
   readonly props?: readonly string[];
   readonly vars?: readonly string[];
   // a base64 SVG's viewBox, shapes and paint, never the picture: apple.com's asset
@@ -41,8 +47,7 @@ interface ProbeFields {
   readonly matches?: readonly string[];
   readonly box?: boolean;
   readonly position?: boolean;
-  // "focus+focus-visible" forces both
-  readonly states?: readonly string[];
+  readonly states?: readonly State[];
   readonly scroll?: number;
   readonly blur?: boolean;
   readonly set?: readonly SetStep[];
@@ -136,7 +141,7 @@ export function given(probe: Probe): Record<string, unknown> {
 }
 
 // a probe that clicks is named with the ones after it, which read what the click opened
-export function touched(page: Page, names: readonly string[], states: readonly string[]): Page {
+export function touched(page: Page, names: readonly string[], states: readonly State[]): Page {
   if (states.length === 0) {
     throw new Error(`touched(${page.url}): empty states`);
   }

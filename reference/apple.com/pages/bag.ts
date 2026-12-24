@@ -1,7 +1,7 @@
-import { boxProps, focusProps, motionProps, type Page, pageProps, textProps, typeProps } from "../spec.ts";
+import { boxProps, focusProps, motionProps, type Page, pageProps, type State, textProps, typeProps } from "../spec.ts";
 
 export function bag(): Page {
-  const states = ["hover", "active", "focus-visible"];
+  const states: readonly State[] = ["hover", "active", "focus-visible"];
   return {
     url: "https://www.apple.com/shop/bag",
     waitMs: 2500,

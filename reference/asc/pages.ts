@@ -1,6 +1,8 @@
 // A path's <app> and <team> are filled from ids.json, outside the repository. A record's probesDigest is of a probe's
 // fields, so a field moved or renamed fails every check.
 
+import type { Pseudo } from "../apple.com/spec.ts";
+
 export interface Probe {
   readonly name: string;
   // a host whose shadow root select reads in
@@ -12,7 +14,7 @@ export interface Probe {
   readonly nth?: number;
   readonly unseen?: true;
   readonly up?: number;
-  readonly pseudo?: string;
+  readonly pseudo?: Pseudo;
   readonly props: readonly string[];
   readonly box?: true;
 }

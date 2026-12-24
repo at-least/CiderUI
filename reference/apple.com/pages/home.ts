@@ -8,6 +8,7 @@ import {
   type Page,
   type Probe,
   pageProps,
+  type State,
   typeProps,
 } from "../spec.ts";
 
@@ -37,7 +38,7 @@ export function home(): Page {
     into: "main",
     props: typeProps,
   }));
-  const states = ["hover", "active", "focus-visible"];
+  const states: readonly State[] = ["hover", "active", "focus-visible"];
   return {
     url: "https://www.apple.com/",
     probes: [

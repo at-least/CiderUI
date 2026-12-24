@@ -435,7 +435,14 @@ class Reading {
     await call(frame, "stillInShadow", still);
     const states: Record<string, unknown> = {};
     for (const state of probe.states ?? []) {
-      await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
+      const forced = state.split("+");
+      await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: forced });
+      const not = await call(frame, "unmatched", forced);
+      if (!Array.isArray(not) || not.length > 0) {
+        throw new Error(
+          `forced ${state}, the element is not in ${String(not)}: its styles there would be those at rest`,
+        );
+      }
       const under = await call(frame, "read", given(probe));
       if (!isObject(under)) {
         throw new Error("read gave no object");

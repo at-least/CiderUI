@@ -88,6 +88,14 @@ test("a probe names each property once", () => {
   assert.deepEqual(twice, []);
 });
 
+test("a state or a pseudo-element of another name does not compile, as each would read the element at rest", () => {
+  // tsc's to hold, as the next test's
+  const state: { name: string; select: string; states: ["focus-visble"] } extends Probe ? "compiles" : "refused" =
+    "refused";
+  const pseudo: { name: string; select: string; pseudo: ":befor" } extends Probe ? "compiles" : "refused" = "refused";
+  assert.deepEqual([state, pseudo], ["refused", "refused"]);
+});
+
 test("a probe with neither an element to select nor markup to add does not compile", () => {
   // tsc's to hold: with such a probe let through, this line is its error
   const named: { readonly name: string } extends Probe ? "compiles" : "refused" = "refused";
@@ -390,7 +398,6 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     select: ".a",
     props: ["color"],
     box: true,
-    pseudo: "",
     vars: [],
     position: false,
     scroll: 0,

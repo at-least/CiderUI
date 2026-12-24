@@ -1,4 +1,14 @@
-import { at, boxProps, flexProps, focusProps, motionProps, type Page, type Probe, typeProps } from "../spec.ts";
+import {
+  at,
+  boxProps,
+  flexProps,
+  focusProps,
+  motionProps,
+  type Page,
+  type Probe,
+  type State,
+  typeProps,
+} from "../spec.ts";
 
 export const tvPlayerURL =
   "https://tv.apple.com/us/collection/trailers/uts.col.Trailers.umc.cmc.vtoh0mn0xn7t3c643xqonfzy";
@@ -38,7 +48,7 @@ export function tvPlayerOpen(): Probe[] {
 // Read in Google Chrome (`browser`): Playwright's Chromium opens the player and never plays (its <video>
 // never made).
 export function tvPlayer(): Page {
-  const states = ["hover", "active", "focus-visible"];
+  const states: readonly State[] = ["hover", "active", "focus-visible"];
   const control = [
     ...boxProps,
     "color",

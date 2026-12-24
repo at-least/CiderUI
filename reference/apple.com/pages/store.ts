@@ -6,6 +6,7 @@ import {
   type Page,
   type Probe,
   pageProps,
+  type State,
   textProps,
   typeProps,
 } from "../spec.ts";
@@ -47,7 +48,7 @@ export function store(): Page {
     "button-light",
     "button-dark",
   ];
-  const states = ["hover", "active", "focus-visible"];
+  const states: readonly State[] = ["hover", "active", "focus-visible"];
   const buttonName = (c: string): string => {
     if (c === "") {
       return "button";

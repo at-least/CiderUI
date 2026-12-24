@@ -18,6 +18,7 @@ interface InPage {
   readonly scrolledTo: (y: number) => Promise<void>;
   readonly settle: (ms: number) => Promise<void>;
   readonly stillInShadow: (css: string) => void;
+  readonly unmatched: (states: readonly string[]) => string[];
   readonly unstill: () => void;
   readonly watchAnimations: (within: string) => void;
 }
@@ -334,6 +335,12 @@ export function inPage(): InPage {
     }
   };
 
+  // the states, of those forced, that the element they are forced on is not in
+  const unmatched = (states: readonly string[]): string[] => {
+    const on = tagged("data-cui-state");
+    return states.filter((state) => !on.matches(`:${state}`));
+  };
+
   // flushed before the still style goes, or the state's last change starts a transition a later probe reads in flight
   const unstill = (): void => {
     document.body.getBoundingClientRect();
@@ -352,6 +359,7 @@ export function inPage(): InPage {
     scrolledTo,
     settle,
     stillInShadow,
+    unmatched,
     unstill,
     watchAnimations,
   };

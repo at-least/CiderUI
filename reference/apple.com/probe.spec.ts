@@ -229,6 +229,25 @@ test("a hover with no scroll of its own is at the page's top, wherever the probe
   expect(read).toMatchObject({ hovered: { styles: { color: "rgb(4, 5, 6)" }, matches: { ":hover": true } } });
 });
 
+test("a state that the element is not in once it is forced ends the reading", async ({ browser }) => {
+  // in a page of no doctype, a bare :hover is a link's alone
+  const url = `data:text/html,${encodeURIComponent("<p id=p>p</p><a id=a href=x>a</a>")}`;
+  const read = async (select: string): Promise<string> =>
+    measure(browser, "own", {
+      url,
+      widths: [900],
+      settleMs: 0,
+      probes: [{ name: "one", select, props: ["color"], states: ["focus+focus-visible", "hover"] }],
+    }).then(
+      () => "read",
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    );
+  expect(await read("#a")).toBe("read");
+  expect(await read("#p")).toBe(
+    "own:one at 900px: forced hover, the element is not in hover: its styles there would be those at rest",
+  );
+});
+
 test("a state forced on a shadow root's host is read at its end inside that root and the root in it", async ({
   browser,
 }) => {
