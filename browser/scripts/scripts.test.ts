@@ -370,7 +370,16 @@ test("the commits a push to main would publish are read for their lines, and non
     /^Error: pictures: this clone has no origin\/main, .*: run git fetch origin$/,
   );
   own("update-ref", "refs/remotes/origin/main", "HEAD");
-  assert.deepEqual(readLines(repository), { count: 0, refused: "" });
+  assert.deepEqual(readLines(repository), { count: 0, held: "origin/main", refused: "" });
+  // as one-gate test-main has a clone: main's tip in a ref of its own, and origin/main where it was
+  const held = commit("dist/site.css", "On main since, with no line");
+  assert.deepEqual(refused(), [held]);
+  own("update-ref", "refs/one-gate/background", "HEAD");
+  assert.deepEqual(readLines(repository), {
+    count: 0,
+    held: "origin/main and refs/one-gate/background",
+    refused: "",
+  });
   const lacking = [
     "components/site/pill-button/pill-button.css",
     "components/site/pill-button/examples/default.html",

@@ -7,6 +7,9 @@ import { refuseWords } from "./words.ts";
 
 const main = "origin/main";
 
+// main's tip as OneGate's test-main fetched it, on a machine whose clone it gates and whose origin/main stays behind
+const gated = "refs/one-gate/background";
+
 // what a picture is drawn from
 const drawnFrom = [
   ":(glob)components/**/*.css",
@@ -18,6 +21,8 @@ const drawnFrom = [
 interface Read {
   // the commits of HEAD's that main does not hold
   readonly count: number;
+  // the refs read as main's
+  readonly held: string;
   // why one is refused, or nothing
   readonly refused: string;
 }
@@ -31,14 +36,15 @@ export function readLines(checkout?: string): Read {
   if (listed("for-each-ref", `refs/remotes/${main}`).length === 0) {
     throw new Error(`pictures: this clone has no ${main}, by which a commit is known to be new: run git fetch origin`);
   }
-  const commits = listed("rev-list", "--reverse", "--topo-order", `${main}..HEAD`);
+  const held = [main, ...listed("for-each-ref", "--format=%(refname)", gated)];
+  const commits = listed("rev-list", "--reverse", "--topo-order", "HEAD", "--not", ...held);
   const read = commits.map((commit) => ({
     id: ask("rev-parse", "--short", commit),
     message: ask("log", "-1", "--format=%B", commit),
     // of a merge, what it has as neither side does; of a part renamed, both names
     paths: listed("show", "--format=", "--name-only", "--no-renames", "--diff-merges=cc", commit, "--", ...drawnFrom),
   }));
-  return { count: commits.length, refused: lineless(read, main) };
+  return { count: commits.length, held: held.join(" and "), refused: lineless(read, main) };
 }
 
 if (import.meta.main) {
@@ -47,11 +53,13 @@ if (import.meta.main) {
       process.argv.slice(2),
       "node scripts/pictures-lines.ts with none, and it reads the commits after main's",
     );
-    const { count, refused } = readLines();
+    const { count, held, refused } = readLines();
     if (refused !== "") {
       throw new Error(`pictures: ${refused}`);
     }
-    console.log(`pictures: ${String(count)} commits from ${main} to HEAD read, none without the line it needs`);
+    console.log(
+      `pictures: ${String(count)} commits of HEAD's that are not in ${held} read, none without the line it needs`,
+    );
   } catch (error) {
     console.error(messageOf(error));
     process.exit(1);
