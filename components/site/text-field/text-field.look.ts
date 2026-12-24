@@ -278,6 +278,34 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "disabled with an error",
+    example: "disabled-error",
+    checks: [
+      {
+        target: input,
+        want: record(retail, "field.disabled", ["color", "background-color", "border-top-color", "cursor"]),
+      },
+      { target: label, want: record(retail, "field.disabled-label", ["color"]) },
+      { target: errorMessage, want: record(giftcard, "error.message", [...size, "color"]) },
+    ],
+  },
+  {
+    name: "disabled with an error, dark",
+    example: "disabled-error",
+    dark: true,
+    checks: [
+      {
+        target: input,
+        want: record(retailDark, "field.disabled", ["color", "background-color", "border-top-color", "cursor"]),
+      },
+      { target: label, want: record(retailDark, "field.disabled-label", ["color"]) },
+      {
+        target: errorMessage,
+        want: kit("the fitted dark red, as under an enabled field", { color: "rgb(255, 69, 58)" }),
+      },
+    ],
+  },
+  {
     // read at 1600px alone (the gift card's page enables it at its first width)
     name: "prefix",
     example: "prefix",

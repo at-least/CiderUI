@@ -138,6 +138,51 @@ export const table = look(import.meta.dirname, [
     ],
   },
   {
+    name: "disabled with an error",
+    example: "disabled-error",
+    widths: [1200],
+    checks: [
+      {
+        target: bad,
+        want: tb(tokens, {
+          "background-color": "component-TextInput-variant-effect-disabled-variant-stroked-backgroundColor",
+          color: "component-TextInput-anatomy-input-variant-effect-disabled-color",
+        }),
+      },
+      {
+        target: bad,
+        want: kit("the edge of a disabled field, which is every field's at rest", {
+          "border-top-color": "oklch(0.359 0.012 285.8 / 0.58)",
+        }),
+      },
+      { target: ".cui-console-field-label", want: tb(tokens, { color: "component-Label-color" }) },
+      {
+        target: ".cui-console-field-error",
+        want: kit("its words the red they have under an enabled field", { color: "oklch(0.495 0.19 31.5)" }),
+      },
+    ],
+  },
+  {
+    name: "disabled with an error, dark",
+    example: "disabled-error",
+    dark: true,
+    widths: [1200],
+    checks: [
+      {
+        target: bad,
+        want: kit("the dark side derived, a disabled field's (tokens.css, decision 18)", {
+          "border-top-color": "oklch(0.879 0.015 286.1 / 0.42)",
+          "background-color": "oklch(0.71 0.019 285.9 / 0.03)",
+          color: "oklch(0.879 0.015 286.1 / 0.39)",
+        }),
+      },
+      {
+        target: ".cui-console-field-error",
+        want: kit("its words the red they have under an enabled field", { color: "oklch(0.706 0.184 29.4)" }),
+      },
+    ],
+  },
+  {
     name: "fields phone",
     example: "fields",
     widths: [640, 390],

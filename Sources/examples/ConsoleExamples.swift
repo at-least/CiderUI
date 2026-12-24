@@ -418,6 +418,17 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
+  Example(console: "field", id: "disabled-error") {
+    [
+      Div(
+        class: ["grid", "max-w-80", "gap-4"],
+        children: [
+          ConsoleField(
+            label: "Webhook URL", error: "Enter a URL that starts with https://.", id: "url",
+            control: .input(value: "htp:/example"), disabled: true)
+        ])
+    ]
+  },
   Example(console: "field", id: "select") {
     [
       ConsoleField(

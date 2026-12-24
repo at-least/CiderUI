@@ -27,7 +27,7 @@
       outline: none;
     }
 
-    &[aria-invalid="true"]:not(:focus) {
+    &[aria-invalid="true"]:not(:focus, :disabled) {
       border-color: var(--cui-c-error);
       background-color: var(--cui-c-field-error);
     }
@@ -82,7 +82,7 @@
     -webkit-text-fill-color: var(--cui-c-text);
   }
 
-  .cui-text-field-input[aria-invalid="true"] + .cui-text-field-label {
+  .cui-text-field-input[aria-invalid="true"]:not(:disabled) + .cui-text-field-label {
     color: var(--cui-c-error);
   }
 

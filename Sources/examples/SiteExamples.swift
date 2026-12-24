@@ -97,6 +97,13 @@ let siteExamples: [Example] = [
         id: "sender", label: "Sender Name", autocomplete: .name, disabled: true)
     ]
   },
+  Example(site: "text-field", id: "disabled-error") {
+    [
+      TextField(
+        id: "sender", label: "Sender Name", value: "Ann", autocomplete: .name,
+        validity: .error("Enter your full name."), disabled: true)
+    ]
+  },
   Example(site: "text-field", id: "prefix") {
     [TextField(id: "amount", label: "Other Amount", prefix: "$")]
   },
