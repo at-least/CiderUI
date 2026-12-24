@@ -299,6 +299,7 @@
             "Sources/CiderLintRules/KitNames.generated.swift",
             "Sources/CiderLintRules/SlotUtilities.generated.swift",
             "scripts/generate.ts",
+            "scripts/mac.ts",
             "scripts/pictures.ts",
             "scripts/programs.ts",
             "scripts/pw.ts",
