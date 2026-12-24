@@ -5,18 +5,18 @@ import { auditTexts, type TextAudit } from "../harness/audit.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { exampleName, refuseUnknownExamples } from "../harness/letoff.ts";
 import { openDocument } from "../harness/page.ts";
-import { type Example, on, readExamples, surfaces } from "../harness/parts.ts";
+import { type Example, on, readSweptExamples, surfaces } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { findingLine, undecidable, undecidedVerdict } from "../harness/undecided.ts";
 
 const chromiumAlone = "the rules layout answers: one engine reads every example once";
 
-const examples = readExamples();
+const examples = readSweptExamples();
 refuseUnknownExamples(undecidable, examples);
 
 // `planted` is a control's: a rule over the shipped sheet's
 async function contrastOf(browser: Browser, example: Example, planted = ""): Promise<TextAudit> {
-  const page = await openDocument(browser, sweepDocument(readShipped(example.set) + planted, ""), {
+  const page = await openDocument(browser, sweepDocument(readShipped(example.sheet) + planted, ""), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -67,12 +67,12 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
       found: ['on the page at 390px with everything opened: color-contrast a[href$="support"]: '],
     },
     {
-      example: "global-footer/directory",
+      example: "directory/directory",
       planted: "@media (width < 834px){.cui-global-footer-list a{color:#ccc!important}}",
       found: ["on the page at 390px with everything opened: color-contrast "],
     },
     {
-      example: "global-footer/directory",
+      example: "directory/directory",
       planted: ".cui-global-footer-toggle:checked + .cui-global-footer-title label{color:#ddd!important}",
       found: ["on the page at 390px with everything opened: color-contrast "],
     },

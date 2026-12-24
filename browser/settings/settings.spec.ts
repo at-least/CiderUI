@@ -83,7 +83,7 @@ const rules = ["color-contrast", "color-contrast-enhanced"];
 
 // opened under Increase Contrast, so the example starts no contrast-change transition
 async function shortOf7(browser: Browser, example: Example, planted = ""): Promise<TextAudit> {
-  const page = await setPage(browser, example.set, { systemDark: false, moreContrast: true });
+  const page = await setPage(browser, example.sheet, { systemDark: false, moreContrast: true });
   if (planted !== "") {
     await page.addStyleTag({ content: planted });
   }

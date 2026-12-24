@@ -158,7 +158,7 @@ func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: Stri
   arguments: [
     (
       "#expect(!footer.contains(\"cui-global-footer-links\"))",
-      "1: \"cui-global-footer-links\": the kit writes no such class or id: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-directory, cui-global-footer-legal, cui-global-footer-list, cui-global-footer-section, cui-global-footer-title, cui-global-footer-toggle under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-global-footer-links\": the kit writes no such class or id: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-legal under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "let c = \"cui-btn-full-width\"",

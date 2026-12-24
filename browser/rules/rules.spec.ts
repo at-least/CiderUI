@@ -4,7 +4,7 @@ import { home } from "../../reference/apple.com/records/home.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { openDocument, playwrightDriver } from "../harness/page.ts";
-import { type Example, framed, readExamples } from "../harness/parts.ts";
+import { type Example, framed, readSweptExamples } from "../harness/parts.ts";
 import { passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { style } from "../harness/sweep.ts";
@@ -100,7 +100,7 @@ interface Read {
 
 // `planted` is a control's: a rule over the shipped sheet's
 async function readExample(browser: Browser, example: Example, planted = ""): Promise<Read> {
-  const page = await openDocument(browser, sweepDocument(readShipped(example.set) + planted, framed(example)), {
+  const page = await openDocument(browser, sweepDocument(readShipped(example.sheet) + planted, framed(example)), {
     width: 1200,
     height: defaultHeight,
     touch: false,
@@ -147,7 +147,7 @@ async function readExample(browser: Browser, example: Example, planted = ""): Pr
   return { off, used, texts, stops, unread, reachedUnnamed };
 }
 
-const examples = readExamples();
+const examples = readSweptExamples();
 
 // the control: a sweep that reads no text and no stop passes every example having held nothing
 test("the rules read a button's text and its stop", async ({ browser, browserName }) => {
@@ -223,7 +223,7 @@ test("a ring taken away at a phone's width alone, of a disclosure closed or open
       at: ["1200px as the page comes", "390px as the page comes"],
     },
     {
-      part: "global-footer",
+      part: "directory",
       id: "directory",
       planted: ".cui-global-footer-title label{outline:none!important}",
       stop: "input.cui-global-footer-toggle",

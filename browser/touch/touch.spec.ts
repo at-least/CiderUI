@@ -1,7 +1,7 @@
 import { type Browser, expect, test } from "@playwright/test";
 import { exampleName } from "../harness/letoff.ts";
 import { open, playwrightDriver } from "../harness/page.ts";
-import { type Example, readExamples } from "../harness/parts.ts";
+import { type Example, readSweptExamples } from "../harness/parts.ts";
 import { eachPass, passName } from "../harness/passes.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { fails, verdictOf } from "./verdict.ts";
@@ -154,7 +154,7 @@ interface Controls {
 async function controlsOf(browser: Browser, example: Example): Promise<Controls> {
   const page = await open(
     browser,
-    example.set,
+    example.sheet,
     { example: `<div style="padding: 48px 24px">${example.markup}</div>`, dark: false, lang: "en" },
     { width: 390, height: defaultHeight, touch: true, forcedColors: false, reducedMotion: false },
   );
@@ -183,7 +183,7 @@ async function controlsOf(browser: Browser, example: Example): Promise<Controls>
   return { read, unread, disabled };
 }
 
-const examples = readExamples();
+const examples = readSweptExamples();
 
 async function controlsWith(browser: Browser, name: string, more: string): Promise<Controls> {
   const example = examples.find((one) => exampleName(one) === name);
@@ -256,14 +256,14 @@ test("a control inside a closed menu, sheet, dialog or footer section is read on
       want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
     },
     {
-      name: "global-footer/directory",
+      name: "directory/directory",
       planted: ".cui-global-footer-list a{padding-block:0!important}",
-      want: "SHORT global-footer/directory at 390px with everything opened: a box ",
+      want: "SHORT directory/directory at 390px with everything opened: a box ",
     },
     {
-      name: "global-footer/directory",
+      name: "directory/directory",
       planted: ".cui-global-footer-toggle:checked + .cui-global-footer-title label{padding-block:0!important}",
-      want: "SHORT global-footer/directory at 390px with everything opened: input.cui-global-footer-toggle[checkbox] box ",
+      want: "SHORT directory/directory at 390px with everything opened: input.cui-global-footer-toggle[checkbox] box ",
     },
     {
       name: "console-disclosure/disclosure",

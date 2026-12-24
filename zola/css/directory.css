@@ -1,0 +1,141 @@
+@layer components {
+  .cui-global-footer-directory {
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+
+    @media (width >= 834px) {
+      flex-direction: row;
+    }
+  }
+
+  .cui-global-footer-title {
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 400;
+    color: var(--cui-c-on-footer-title);
+
+    :where(label) {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      cursor: pointer;
+    }
+
+    :where(svg) {
+      flex: none;
+      margin-top: 5px;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 0.6, 1);
+    }
+  }
+
+  .cui-global-footer-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+
+    &:focus-visible + .cui-global-footer-title :where(label) {
+      outline: var(--cui-focus-ring);
+      outline-offset: var(--cui-focus-ring-offset);
+    }
+  }
+
+  .cui-global-footer-section {
+    position: relative;
+    margin-left: -4px;
+    padding: 0 4px 1px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 0;
+      left: 4px;
+      height: 1px;
+      background-color: var(--cui-c-footer-separator);
+    }
+  }
+
+  .cui-global-footer-list {
+    display: none;
+    padding: 5px 0 16px;
+
+    :where(a:not([class*="cui-"])) {
+      display: block;
+      padding: 6px 14px;
+    }
+  }
+
+  .cui-global-footer-toggle:checked ~ .cui-global-footer-list {
+    display: block;
+  }
+
+  .cui-global-footer-toggle:checked + .cui-global-footer-title :where(svg) {
+    transform: scaleY(-1);
+  }
+
+  @media (width >= 834px) {
+    .cui-global-footer-section {
+      flex: 0 1 25%;
+      margin-left: 0;
+      padding: 0;
+
+      &::after {
+        content: none;
+      }
+    }
+
+    .cui-global-footer-toggle {
+      display: none;
+    }
+
+    .cui-global-footer-title {
+      margin: 0 20px 9.6px 0;
+      font-weight: 600;
+
+      :where(label) {
+        display: block;
+        padding: 0;
+        cursor: auto;
+      }
+
+      :where(svg) {
+        display: none;
+      }
+    }
+
+    .cui-global-footer-list {
+      display: block;
+      margin-right: 20px;
+      padding: 0;
+
+      :where(li:not(:last-child)) {
+        margin-bottom: 9.6px;
+      }
+
+      :where(a:not([class*="cui-"])) {
+        display: inline;
+        padding: 0;
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    .cui-global-footer-list {
+      :where(li:not(:last-child)) {
+        margin-bottom: 0;
+      }
+
+      :where(a:not([class*="cui-"])) {
+        display: block;
+        padding-block: 14px;
+      }
+    }
+
+    .cui-global-footer-title :where(label) {
+      padding-block: 14px;
+    }
+  }
+}

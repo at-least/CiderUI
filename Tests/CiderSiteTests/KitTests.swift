@@ -16,35 +16,20 @@ import TypedHTML
   #expect(got == want.map { #"<span class="\#($0)"></span>"# })
 }
 
-@Test func eachKitClassIsOneCiderUIsStylesheetsDefine() throws {
-  var css = try repositoryFile("styles/base.css") + repositoryFile("styles/site.css")
-  for sheet in partStylesheets(among: try files(under: "components/site", suffix: ".css")) {
-    css += try repositoryFile(sheet)
-  }
-  let classes = (Kit.classes + Scheme.allCases.map(\.class)).map { Span(class: [$0]).render().html }
-  let missing = classes.map {
-    String($0.dropFirst(#"<span class=""#.count).dropLast(#""></span>"#.count))
-  }
-  .filter { name in
-    css.range(of: "\\.\(name)(?![a-z0-9-])", options: .regularExpression) == nil
-  }
-  #expect(missing == [])
-}
-
-/// `components/<set>/<part>/<part>.css`, the one sheet of a part that is built (`browser/harness/built.ts`): a rule in any
-/// other reaches no page.
-private func partStylesheets(among paths: [String]) -> [String] {
-  paths.filter { path in
-    let names = path.split(separator: "/")
-    return names.count == 4 && names[3] == names[2] + ".css"
-  }
-}
-
-@Test func aPartsStylesheetIsTheOneNamedAsItsFolder() {
-  let folder = "components/site/ribbon"
-  let ribbon = "\(folder)/ribbon.css"
-  let unbuilt = ["\(folder)/old.css", "\(folder).css", "\(folder)/examples/examples.css"]
-  #expect(partStylesheets(among: unbuilt + [ribbon]) == [ribbon])
+/// Decision 116: what the Zola theme alone writes is drawn by the theme's own sheet.
+@Test func theSiteSheetsClassesAreTheClassesTheSiteWrites() throws {
+  let css = try repositoryFile("dist/site.css")
+  let drawn = Set(css.matches(of: /\.(cui-[a-z0-9-]+)/).map { String($0.output.1) })
+  let written = Set(
+    (Kit.classes + TypeStyle.allCases.map(\.class) + Scheme.allCases.map(\.class)).map(\.name))
+  #expect(
+    drawn.subtracting(written).sorted() == [],
+    "dist/site.css draws classes no site part writes: take each out of the site sheet's sources (base.css, theme.css, type.css, site.css, components/site/), or put what the Zola theme alone writes in zola/css/"
+  )
+  #expect(
+    written.subtracting(drawn).sorted() == [],
+    "CiderSite writes classes dist/site.css does not draw: write each one's rule in its part's components/site/<name>/<name>.css, then npm run dist, or stop writing it"
+  )
 }
 
 /// Each case of a part's data-* enum is written by an example, which the browser test reads against its rule.

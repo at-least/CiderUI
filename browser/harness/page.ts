@@ -9,8 +9,7 @@ import type {
 } from "@playwright/test";
 import { type Body, fontsOrigin, html, readSheet } from "./document.ts";
 import { call, type Driver, type Json, matchesMedia } from "./driver.ts";
-import { root } from "./parts.ts";
-import type { Sheet } from "./plan.ts";
+import { root, type Sheet } from "./parts.ts";
 import { ready } from "./run.ts";
 
 // Chromium on Linux hints each glyph to a whole pixel without it; apple.com's records were taken with it

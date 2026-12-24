@@ -1,14 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
-import { root, type Set } from "./parts.ts";
+import { root, type Sheet } from "./parts.ts";
 import { type Want, type Wanted, type Width, widths } from "./want.ts";
 
 export const defaultHeight = 800;
 
 export type Lang = "en" | "zh-Hant";
-
-// "zola": the Zola theme's pages' two sheets (decision 116)
-export type Sheet = Set | "zola";
 
 // put on by real input: a pressed target is hovered too but on a touch screen; focus is reached by Tab from the start
 export type State = "hover" | "press" | "focus";

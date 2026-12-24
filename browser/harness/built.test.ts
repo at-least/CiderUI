@@ -27,6 +27,7 @@ test("a sheet's sources are what Tailwind reads for it: its imports and theirs, 
   assert.deepEqual(byOutput.get("zola/static/ciderui-zola.css"), [
     "styles/type.css",
     "zola/css/ciderui-zola.css",
+    "zola/css/directory.css",
     "zola/css/list.css",
   ]);
   const own = byOutput.get("node_modules/.cache/ciderui-sweeps/own.css") ?? [];

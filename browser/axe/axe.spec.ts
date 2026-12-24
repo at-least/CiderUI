@@ -2,7 +2,7 @@
 import { type Browser, expect, test } from "@playwright/test";
 import { audit } from "../harness/audit.ts";
 import { exampleName } from "../harness/letoff.ts";
-import { readExamples } from "../harness/parts.ts";
+import { readSweptExamples } from "../harness/parts.ts";
 import { confirmScript, openEverything } from "../harness/passes.ts";
 import { findingLine } from "../harness/undecided.ts";
 
@@ -61,7 +61,7 @@ test("axe's doubt of an ARIA reference that names no element is a finding", asyn
   }
 });
 
-for (const example of readExamples()) {
+for (const example of readSweptExamples()) {
   test(`${exampleName(example)}: its buttons and links have names and its ARIA values are valid`, async ({
     browser,
     browserName,

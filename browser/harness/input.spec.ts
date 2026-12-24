@@ -155,10 +155,10 @@ test("an open modal's backdrop under the resting pointer is no hover a check wou
 });
 
 test("a click on a selector of many lands on the first it finds, as a check reads it", async ({ browser }) => {
-  const markup = readFileSync(join(root, "components", "site", "global-footer", "examples", "directory.html"), "utf8");
+  const markup = readFileSync(join(root, "browser", "zola", "directory", "examples", "directory.html"), "utf8");
   const page = await open(
     browser,
-    "site",
+    "zola",
     { example: markup, dark: false, lang: "en" },
     { width: 390, height, touch: false, forcedColors: false, reducedMotion: false },
   );

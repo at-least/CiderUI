@@ -3,7 +3,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { exampleName } from "../harness/letoff.ts";
 import { chromiumArgs, playwrightDriver } from "../harness/page.ts";
-import { type Set, sets } from "../harness/parts.ts";
+import { type Sheet, sheets } from "../harness/parts.ts";
 import { eachPass, passName, sweepWidths } from "../harness/passes.ts";
 import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
 
@@ -58,12 +58,14 @@ test("what blurs or shows through is found and named by its tag and classes, an 
   expect(found).toEqual(["svg.a.b blurs", "p on rgba(0, 0, 0, 0.8)"]);
 });
 
-// each of the set's examples as it comes and opened, at a desktop's width and a phone's
-async function shownThrough(page: Page, set: Set, only?: string): Promise<{ found: string[]; read: number }> {
+// each example drawn by the sheet as it comes and opened, at a desktop's width and a phone's
+async function shownThrough(page: Page, sheet: Sheet, only?: string): Promise<{ found: string[]; read: number }> {
   const field = await colorOf(page, "var(--cui-c-field)");
   const found: string[] = [];
   let read = 0;
-  for (const example of examples.filter((one) => one.set === set && (only ?? exampleName(one)) === exampleName(one))) {
+  for (const example of examples.filter(
+    (one) => one.sheet === sheet && (only ?? exampleName(one)) === exampleName(one),
+  )) {
     await show(page, example);
     read += 1;
     await eachPass(playwrightDriver(page), sweepWidths, async (pass) => {
@@ -90,9 +92,9 @@ test("a translucent dialog is found once it is opened", async ({ browser }) => {
   );
 });
 
-for (const set of sets) {
-  test(`nothing shows through any ${set} example, as it comes or opened`, async ({ browser }) => {
-    const page = await setPage(browser, set);
+for (const sheet of sheets) {
+  test(`nothing shows through any ${sheet} example, as it comes or opened`, async ({ browser }) => {
+    const page = await setPage(browser, sheet);
     expect(
       await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches),
       "Chromium's launch setting puts Reduce Transparency on",
@@ -102,9 +104,9 @@ for (const set of sets) {
       await page.evaluate(() => matchMedia("(pointer: fine)").matches),
       "the switch keeps Playwright's fine pointer",
     ).toBe(true);
-    const { found, read } = await shownThrough(page, set);
+    const { found, read } = await shownThrough(page, sheet);
     await page.context().close();
-    expect(read, `every ${set} example read`).toBeGreaterThan(0);
+    expect(read, `every ${sheet} example read`).toBeGreaterThan(0);
     test.info().annotations.push({ type: "read", description: String(read) });
     expect(found).toEqual([]);
   });

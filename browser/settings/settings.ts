@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 import { readShipped, sweepDocument } from "../harness/document.ts";
 import { settle } from "../harness/input.ts";
 import { openDocument, type PageOptions, playwrightDriver, type Settings } from "../harness/page.ts";
-import { type Example, framed, readExamples, type Set } from "../harness/parts.ts";
+import { type Example, framed, readSweptExamples, type Sheet } from "../harness/parts.ts";
 import { defaultHeight } from "../harness/plan.ts";
 
 export const chromiumAlone = "a setting's emulation is Chromium's: one engine reads every example once";
@@ -15,10 +15,10 @@ export const desktop: PageOptions = {
   reducedMotion: false,
 };
 
-export const examples = readExamples();
+export const examples = readSweptExamples();
 
-export async function setPage(browser: Browser, set: Set, settings?: Settings): Promise<Page> {
-  return openDocument(browser, sweepDocument(readShipped(set), ""), desktop, settings);
+export async function setPage(browser: Browser, sheet: Sheet, settings?: Settings): Promise<Page> {
+  return openDocument(browser, sweepDocument(readShipped(sheet), ""), desktop, settings);
 }
 
 export async function show(page: Page, example: Example): Promise<void> {

@@ -13,7 +13,17 @@ import { verdict } from "./judge.ts";
 import { refuseUnknownExamples } from "./letoff.ts";
 import { same } from "./normalize.ts";
 import { chromiumArgs, engineProjects, staleProject } from "./page.ts";
-import { framed, ignoredDirs, on, readExamples, readParts, readThemeParts, root, surfaces } from "./parts.ts";
+import {
+  framed,
+  ignoredDirs,
+  on,
+  readExamples,
+  readParts,
+  readSweptExamples,
+  readThemeParts,
+  root,
+  surfaces,
+} from "./parts.ts";
 import { look, type PlannedCase } from "./plan.ts";
 import { readValues } from "./read.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
@@ -389,16 +399,31 @@ test("the parts are each set's directories, by name across both sets, and their 
     { set: "site", name: "d", dir: "components/site/d" },
   ]);
   assert.deepEqual(readExamples(tree), [
-    { set: "site", part: "b", id: "a", markup: "<p>a.html</p>" },
-    { set: "site", part: "b", id: "z", markup: "<p>z.html</p>" },
-    { set: "console", part: "c", id: "y", markup: "<p>y.html</p>" },
-    { set: "site", part: "d", id: "x", markup: "<p>x.html</p>" },
+    { set: "site", sheet: "site", part: "b", id: "a", markup: "<p>a.html</p>" },
+    { set: "site", sheet: "site", part: "b", id: "z", markup: "<p>z.html</p>" },
+    { set: "console", sheet: "console", part: "c", id: "y", markup: "<p>y.html</p>" },
+    { set: "site", sheet: "site", part: "d", id: "x", markup: "<p>x.html</p>" },
   ]);
 });
 
+test("the sweeps read each set's examples on its sheet, and each Zola theme part's on the theme's pages' two", () => {
+  const swept = readSweptExamples();
+  assert.deepEqual(swept.slice(0, readExamples().length), readExamples());
+  assert.deepEqual(
+    [...new Set(swept.filter(({ sheet }) => sheet === "zola").map(({ part }) => part))],
+    readThemeParts(),
+  );
+});
+
 test("an example is framed as its set's page holds it, and shown on a surface inside its wrapper", () => {
-  const site = { set: "site", part: "pill-button", id: "default", markup: "<a>x</a>" } as const;
-  const console = { set: "console", part: "console-button", id: "default", markup: "<a>x</a>" } as const;
+  const site = { set: "site", sheet: "site", part: "pill-button", id: "default", markup: "<a>x</a>" } as const;
+  const console = {
+    set: "console",
+    sheet: "console",
+    part: "console-button",
+    id: "default",
+    markup: "<a>x</a>",
+  } as const;
   assert.equal(framed(site), "<a>x</a>");
   assert.equal(framed(console), '<div class="cui-console-page"><a>x</a></div>');
   assert.deepEqual(
@@ -432,6 +457,10 @@ test("a page's sheet is each file it links as it ships, its fonts served from th
   );
   assert.match(readSheet("site", "http://fonts.test/"), /url\(http:\/\/fonts\.test\/inter-/);
   assert.equal(readShipped("site"), readFileSync(join(root, "dist", "site.css"), "utf8"));
+  assert.equal(
+    readShipped("zola").replaceAll("url(fonts/", "url(http://fonts.test/"),
+    readSheet("zola", "http://fonts.test/"),
+  );
 });
 
 test("a sweep's document is its markup on its sheet, its fonts served, a font's url of another form refused", () => {

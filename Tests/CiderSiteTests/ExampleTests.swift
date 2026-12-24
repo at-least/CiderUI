@@ -11,12 +11,12 @@ func eachExampleIsCheckedAsAFragment(_ example: Example) throws {
   #expect(got == [])
 }
 
-@Test func everyExampleFileIsWrittenByAFixtureOrByHand() throws {
+@Test func everyExampleFileIsWrittenByAFixture() throws {
   let written = everyExample.map(\.path)
   #expect(Set(written).count == written.count, "an example is written twice")
   #expect(
-    try files(under: "components", suffix: ".html") == (written + handWritten).sorted(),
-    "an example file no fixture writes: add its fixture to Sources/examples, or the file to handWritten with why"
+    try files(under: "components", suffix: ".html") == written.sorted(),
+    "an example file no fixture writes: add its fixture to Sources/examples"
   )
 }
 

@@ -10,6 +10,11 @@ export const sets = ["site", "console"] as const;
 
 export type Set = (typeof sets)[number];
 
+// what a page links: a set's sheet or, "zola", the Zola theme's pages' two (decision 116)
+export const sheets = [...sets, "zola"] as const;
+
+export type Sheet = (typeof sheets)[number];
+
 interface Part {
   readonly set: Set;
   readonly name: string;
@@ -38,24 +43,37 @@ export function readThemeParts(): string[] {
 }
 
 export interface Example {
+  // whose surfaces it stands on: a Zola theme's part stands on the site set's
   readonly set: Set;
+  readonly sheet: Sheet;
   readonly part: string;
   readonly id: string;
   readonly markup: string;
 }
 
+function examplesOf(from: string, dir: string, of: Pick<Example, "set" | "sheet" | "part">): Example[] {
+  return readdirSync(join(from, dir, "examples"))
+    .filter((file) => file.endsWith(".html"))
+    .toSorted()
+    .map((file) => ({
+      ...of,
+      id: file.slice(0, -".html".length),
+      markup: readFileSync(join(from, dir, "examples", file), "utf8"),
+    }));
+}
+
 export function readExamples(from: string = root): Example[] {
-  return readParts(from).flatMap((part) =>
-    readdirSync(join(from, part.dir, "examples"))
-      .filter((file) => file.endsWith(".html"))
-      .toSorted()
-      .map((file) => ({
-        set: part.set,
-        part: part.name,
-        id: file.slice(0, -".html".length),
-        markup: readFileSync(join(from, part.dir, "examples", file), "utf8"),
-      })),
-  );
+  return readParts(from).flatMap(({ set, name, dir }) => examplesOf(from, dir, { set, sheet: set, part: name }));
+}
+
+// what the sweeps read: the sets' examples and the Zola theme's parts'
+export function readSweptExamples(): Example[] {
+  return [
+    ...readExamples(),
+    ...readThemeParts().flatMap((part) =>
+      examplesOf(root, `browser/zola/${part}`, { set: "site", sheet: "zola", part }),
+    ),
+  ];
 }
 
 interface Surface {

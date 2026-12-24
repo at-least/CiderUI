@@ -553,7 +553,7 @@ const markupCases: readonly (readonly [string, string])[] = [
     `{{ <cui_footer copyright="Example Inc." href="/company/" /> }}`,
   ],
   [
-    "components/site/global-footer/examples/directory.html",
+    "browser/zola/directory/examples/directory.html",
     `{{ <cui_footer copyright="Example Inc." href="/company/" directory_aria_label="Directory" directory={[{"title": "Products", "links": [{"label": "Store", "href": "/store/"}, {"label": "Laptops", "href": "/laptops/"}, {"label": "Phones", "href": "/phones/"}]}, {"title": "Account", "links": [{"label": "Your Account", "href": "/account/"}, {"label": "Order History", "href": "/orders/"}]}]} /> }}`,
   ],
   [

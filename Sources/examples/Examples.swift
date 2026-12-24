@@ -51,9 +51,6 @@ func dataValuesTheExamplesWrite() throws -> Set<String> {
   return written
 }
 
-/// Decision 47: no Swift part writes the Zola theme's footer directory.
-let handWritten: Set = ["components/site/global-footer/examples/directory.html"]
-
 struct Example: Sendable, CustomStringConvertible {
   let path: String
   let nodes: @Sendable () throws -> [any Flow]

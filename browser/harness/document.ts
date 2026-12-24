@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { root, type Set } from "./parts.ts";
-import type { Lang, Sheet } from "./plan.ts";
+import { root, type Sheet } from "./parts.ts";
+import type { Lang } from "./plan.ts";
 
 // the page stays about:blank, so (0, 0) hovers nothing and a #fragment link stays on the page
 export const fontsOrigin = "http://ciderui.test/fonts/";
@@ -31,8 +31,10 @@ export function sweepDocument(css: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${served(css, "a sweep's sheet", fontsOrigin)}</style></head><body>${body}</body></html>`;
 }
 
-export function readShipped(set: Set): string {
-  return readFileSync(join(root, "dist", `${set}.css`), "utf8");
+export function readShipped(name: Sheet): string {
+  return sheetFiles(name)
+    .map((file) => readFileSync(join(root, file), "utf8"))
+    .join("\n");
 }
 
 export interface Body {
