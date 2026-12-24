@@ -5,7 +5,9 @@ import SourceRules
 struct ManifestCall {
   /// The word before the parenthesis: `library`, `target`, `testTarget`.
   let kind: String
-  let name: Token
+  let name: String
+  /// The line its name stands on.
+  let line: Int
   /// By its label, each argument's tokens.
   let arguments: [String: ArraySlice<Token>]
 
@@ -23,7 +25,7 @@ struct ManifestCall {
   /// `.target(name: "Kit")`. A name of another package's is left out.
   func targetNames(in label: String) -> [String] {
     (items(of: label) ?? []).filter { !$0.contains { $0.code == "package" } }
-      .compactMap { $0.first { $0.kind == .string }?.text }
+      .compactMap { $0.first { $0.kind == .string }?.literal }
   }
 }
 
@@ -35,8 +37,10 @@ func manifestCalls(in manifest: String) -> [ManifestCall] {
   var place = tokens.startIndex
   while place + 5 < tokens.endIndex {
     guard tokens[place].code == ".", tokens[place + 1].kind == .word,
+      let kind = tokens[place + 1].code,
       tokens[place + 2].code == "(", tokens[place + 3].code == "name",
       tokens[place + 4].code == ":", tokens[place + 5].kind == .string,
+      let name = tokens[place + 5].literal,
       let end = closing(of: place + 2, in: tokens)
     else {
       place += 1
@@ -45,12 +49,14 @@ func manifestCalls(in manifest: String) -> [ManifestCall] {
     var arguments: [String: ArraySlice<Token>] = [:]
     for argument in split(tokens[(place + 3)..<end])
     where argument.count > 2 && argument[argument.startIndex + 1].code == ":" {
-      arguments[argument[argument.startIndex].code] = argument.dropFirst(2)
+      if let label = argument[argument.startIndex].code {
+        arguments[label] = argument.dropFirst(2)
+      }
     }
-    if tokens[place + 1].code != "package", arguments["package"] == nil {
+    if kind != "package", arguments["package"] == nil {
       calls.append(
         ManifestCall(
-          kind: tokens[place + 1].code, name: tokens[place + 5], arguments: arguments))
+          kind: kind, name: name, line: tokens[place + 5].line, arguments: arguments))
     }
     place = end + 1
   }
@@ -64,15 +70,15 @@ func requirements(ofPackageAt ending: String, in manifest: String) -> [ArraySlic
   return tokens.indices.compactMap { place in
     guard tokens[place...].prefix(5).map(\.code) == [".", "package", "(", "url", ":"],
       place + 6 < tokens.endIndex, tokens[place + 5].kind == .string,
-      tokens[place + 5].text.hasSuffix(ending), tokens[place + 6].code == ",",
+      tokens[place + 5].literal?.hasSuffix(ending) == true, tokens[place + 6].code == ",",
       let end = closing(of: place + 2, in: tokens)
     else { return nil }
     return tokens[(place + 7)..<end]
   }
 }
 
-private let openings: Set<String> = ["(", "[", "{"]
-private let closings: Set<String> = [")", "]", "}"]
+private let openings: Set<String?> = ["(", "[", "{"]
+private let closings: Set<String?> = [")", "]", "}"]
 
 /// The place of the mark that closes the one at `open`.
 private func closing(of open: Int, in tokens: ArraySlice<Token>) -> Int? {

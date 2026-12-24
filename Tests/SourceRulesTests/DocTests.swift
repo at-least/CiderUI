@@ -458,8 +458,10 @@ func publicTypes(in source: String) -> [String] {
       let declaration = ["struct", "enum", "class", "protocol", "typealias", "actor"]
       var next = index + 1
       while next < tokens.count, ["final", "indirect"].contains(tokens[next].code) { next += 1 }
-      if depth == 0, next + 1 < tokens.count, declaration.contains(tokens[next].code) {
-        names.append(tokens[next + 1].text)
+      if depth == 0, next + 1 < tokens.count, let keyword = tokens[next].code,
+        declaration.contains(keyword), let name = tokens[next + 1].code
+      {
+        names.append(name)
       }
     default: break
     }
@@ -544,8 +546,8 @@ func takesTypedHTMLToItsNextMinor(manifest: String) -> Bool {
   return !asked.isEmpty
     && asked.allSatisfy { requirement in
       let version = requirement.first { $0.kind == .string }
-      return requirement.map(\.code) == [".", "upToNextMinor", "(", "from", ":", "", ")"]
-        && version?.text.wholeMatch(of: #/[0-9]+\.[0-9]+\.[0-9]+/#) != nil
+      return requirement.map(\.code) == [".", "upToNextMinor", "(", "from", ":", nil, ")"]
+        && version?.literal?.wholeMatch(of: #/[0-9]+\.[0-9]+\.[0-9]+/#) != nil
     }
 }
 
@@ -582,15 +584,15 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
   var held = products.flatMap { $0.targetNames(in: "targets") }
   var read = 0
   while read < held.count {
-    let taken = targets.filter { $0.name.text == held[read] }
+    let taken = targets.filter { $0.name == held[read] }
       .flatMap { $0.targetNames(in: "dependencies") + $0.targetNames(in: "plugins") }
     held += taken.filter { !held.contains($0) }
     read += 1
   }
   return targets.filter {
-    $0.kind != "plugin" && !held.contains($0.name.text)
+    $0.kind != "plugin" && !held.contains($0.name)
       && $0.arguments["swiftSettings"]?.first?.code != "gated"
-  }.map(\.name.text).sorted()
+  }.map(\.name).sorted()
 }
 
 /// Decision 99.

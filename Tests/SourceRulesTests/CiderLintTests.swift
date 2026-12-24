@@ -229,10 +229,10 @@ private func kitStrings(in source: String) -> [KitString] {
   var owner = ""
   var found: [KitString] = []
   for (index, token) in tokens.enumerated() {
-    if token.code == "enum", index + 1 < tokens.count {
-      owner = tokens[index + 1].text
+    if token.code == "enum", index + 1 < tokens.count, let name = tokens[index + 1].code {
+      owner = name
     }
-    guard token.kind == .string, token.text.hasPrefix("cui-") else { continue }
+    guard token.kind == .string, let text = token.literal, text.hasPrefix("cui-") else { continue }
     let isCase =
       index >= 4 && tokens[index - 4].code == "case" && tokens[index - 3].code == "."
       && tokens[index - 1].code == ":"
@@ -242,15 +242,15 @@ private func kitStrings(in source: String) -> [KitString] {
       index >= 3 && tokens[index - 3].code == "let" && tokens[index - 1].code == "="
     let constant: String? =
       if typedConstant {
-        tokens[index - 4].text
+        tokens[index - 4].code
       } else if untypedConstant {
-        tokens[index - 2].text
+        tokens[index - 2].code
       } else {
         nil
       }
     found.append(
       (
-        token.text, owner, isCase ? tokens[index - 2].text : nil,
+        text, owner, isCase ? tokens[index - 2].code : nil,
         constant
       ))
   }
@@ -284,7 +284,7 @@ private func kitConstants(in source: String) -> [String] {
   let tokens = lex(source)
   return tokens.indices.dropLast(2).filter {
     tokens[$0].code == "Kit" && tokens[$0 + 1].code == "."
-  }.map { tokens[$0 + 2].text }
+  }.compactMap { tokens[$0 + 2].code }
 }
 
 @Test func aStringThatIsAKeywordOrAMarkIsReadAsNoneInKitSwift() {

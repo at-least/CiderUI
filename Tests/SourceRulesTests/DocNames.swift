@@ -36,11 +36,11 @@ struct SwiftNames {
       for (index, token) in tokens.enumerated() {
         // a declaration that is not asked for still says whose the names inside it are
         let isAsked = isRefused[index] == refused
-        if isAsked, token.kind == .word { words.insert(token.text) }
+        if isAsked, token.kind == .word, let word = token.code { words.insert(word) }
         let owner = scopes.last ?? ""
         if isAsked, typeBodies.last == true {
           members[owner, default: []].formUnion(
-            memberPlaces(at: index, in: tokens).map { bareName(tokens[$0]) })
+            memberPlaces(at: index, in: tokens).compactMap { bareName(tokens[$0]) })
         }
         switch token.code {
         case "struct", "enum", "class", "protocol", "actor", "extension":
@@ -51,8 +51,8 @@ struct SwiftNames {
           else { continue }
           var next = index + 1
           var path: [String] = []
-          while next < tokens.count, tokens[next].kind == .word {
-            path.append(tokens[next].text)
+          while next < tokens.count, tokens[next].kind == .word, let name = tokens[next].code {
+            path.append(name)
             guard next + 2 < tokens.count, tokens[next + 1].code == "." else { break }
             next += 2
           }
@@ -74,14 +74,17 @@ struct SwiftNames {
           _ = scopes.popLast()
           _ = typeBodies.popLast()
         case "func" where isAsked:
-          guard index + 2 < tokens.count, tokens[index + 1].kind == .word else { continue }
+          guard index + 2 < tokens.count, tokens[index + 1].kind == .word,
+            let name = tokens[index + 1].code
+          else { continue }
           let labels = parameterLabels(in: tokens, from: index + 2, isCase: false)
-          signatures[path(of: tokens[index + 1].text, in: owner), default: []].append(labels ?? [])
+          signatures[path(of: name, in: owner), default: []].append(labels ?? [])
         // a function's `case` is a pattern, which declares none
         case "case" where isAsked && typeBodies.last == true:
           for place in memberPlaces(at: index, in: tokens) {
+            guard let name = bareName(tokens[place]) else { continue }
             let labels = parameterLabels(in: tokens, from: place + 1, isCase: true)
-            signatures[path(of: bareName(tokens[place]), in: owner), default: []].append(
+            signatures[path(of: name, in: owner), default: []].append(
               labels ?? [])
           }
         case "init" where isAsked:
@@ -166,7 +169,7 @@ struct SwiftNames {
   private func memberPlaces(at index: Int, in tokens: [Token]) -> [Int] {
     guard index + 1 < tokens.count, index == 0 || ![".", "?."].contains(tokens[index - 1].code)
     else { return [] }
-    let keyword = tokens[index].code
+    guard let keyword = tokens[index].code else { return [] }
     let plain: Set<String> = [
       "func", "struct", "enum", "class", "protocol", "actor", "typealias", "associatedtype",
     ]
@@ -189,19 +192,20 @@ struct SwiftNames {
     return places
   }
 
-  private func bareName(_ token: Token) -> String {
-    token.code.replacing("`", with: "")
+  /// Nil for a literal, which is no name.
+  private func bareName(_ token: Token) -> String? {
+    token.code?.replacing("`", with: "")
   }
 
   /// The last name of each type between the colon after a type's name (`name` its place) and its brace or its `where`.
   /// A generic argument's name is among them, which can only leave more unknown.
   private func inheritedNames(after name: Int, in tokens: [Token]) -> Set<String> {
     var index = name + 1
-    if index < tokens.count, tokens[index].code.hasPrefix("<") {
+    if index < tokens.count, tokens[index].code?.hasPrefix("<") == true {
       var depth = 0
       while index < tokens.count {
         let code = tokens[index].code
-        if code != "->" { depth += code.count { $0 == "<" } - code.count { $0 == ">" } }
+        if let code, code != "->" { depth += code.count { $0 == "<" } - code.count { $0 == ">" } }
         index += 1
         if depth <= 0 { break }
       }
@@ -210,9 +214,9 @@ struct SwiftNames {
     let clause = tokens[(index + 1)...].prefix { !["{", "where"].contains($0.code) }
     return Set(
       clause.indices.filter { place in
-        tokens[place].kind == .word && !tokens[place].code.hasPrefix("@")
+        tokens[place].kind == .word && tokens[place].code?.hasPrefix("@") == false
           && tokens[place - 1].code != "~" && tokens[place + 1].code != "."
-      }.map { tokens[$0].code })
+      }.compactMap { tokens[$0].code })
   }
 
   private func path(of name: String, in owner: String) -> String {
@@ -243,12 +247,12 @@ struct SwiftNames {
       }
       index += 1
     }
-    let labels: [String] = segments.filter { !$0.isEmpty }.map { segment in
+    let labels: [String] = segments.filter { !$0.isEmpty }.compactMap { segment in
       if segment.count > 1, segment[0].kind == .word, segment[1].code == ":" {
-        return segment[0].text
+        return segment[0].code
       }
       if !isCase, segment.count > 2, segment[0].kind == .word, segment[2].code == ":" {
-        return segment[0].text
+        return segment[0].code
       }
       return "_"
     }
@@ -297,13 +301,14 @@ private func refusedPlaces(in tokens: [Token]) -> [Bool] {
 
 /// The place after the declaration whose first attribute stands at `start`.
 private func declarationEnd(from start: Int, in tokens: [Token]) -> Int {
-  let bodied: Set<String> = [
+  // a literal's code is nil, which is in none of these
+  let bodied: Set<String?> = [
     "func", "init", "subscript", "struct", "enum", "class", "protocol", "actor", "extension",
   ]
-  let bodiless: Set<String> = ["var", "let", "case", "typealias", "associatedtype"]
+  let bodiless: Set<String?> = ["var", "let", "case", "typealias", "associatedtype"]
   // what a line that goes on ends with, and what the line after it begins with
-  let goesOn: Set<String> = [",", "=", ":", "->", "."]
-  let continues: Set<String> = ["{", "=", ":", "->", ".", "where"]
+  let goesOn: Set<String?> = [",", "=", ":", "->", "."]
+  let continues: Set<String?> = ["{", "=", ":", "->", ".", "where"]
   var depth = 0
   var isDeclared = false
   var awaitsBody = false

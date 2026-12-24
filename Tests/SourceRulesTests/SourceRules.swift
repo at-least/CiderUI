@@ -8,7 +8,7 @@ func libraryFindings(in source: String, isKitFile: Bool = false) -> [SourceFindi
   let kitNames =
     isKitFile
     ? []
-    : tokens.filter { $0.kind == .string && $0.text.contains("cui-") }.map {
+    : tokens.filter { $0.kind == .string && $0.literal?.contains("cui-") == true }.map {
       SourceFinding(
         line: $0.line, problem: "a cui- string outside Kit.swift",
         fix: "name the class or id in the module's Kit.swift and read it from there (decision 83)")

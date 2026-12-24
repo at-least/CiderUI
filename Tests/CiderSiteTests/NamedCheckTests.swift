@@ -43,7 +43,8 @@ private func names(
     let isArgument = tokens[index - 1].code == "," && tokens[index + 1].code == ":"
     guard isMethod || isArgument, isValue(name, before: index - 1, in: tokens) else { continue }
     let given = tokens[index + 2]
-    if let text = given.kind == .string ? given.text : constants[given.code] { names.insert(text) }
+    let text = given.kind == .string ? given.literal : given.code.flatMap { constants[$0] }
+    if let text { names.insert(text) }
   }
   return names
 }
@@ -90,7 +91,8 @@ private func helperCalls(
   tokens.indices.dropLast(3).filter {
     tokens[$0].code == "Self" && tokens[$0 + 1].code == "." && tokens[$0 + 3].code == "("
   }.compactMap { place in
-    let body = body(ofFunction: tokens[place + 2].text, in: file)
+    guard let helper = tokens[place + 2].code else { return nil }
+    let body = body(ofFunction: helper, in: file)
     guard let open = body.firstIndex(where: { $0.code == "(" }) else { return nil }
     let arguments = list(after: place + 3, in: tokens).map { argument in
       argument.count > 1 && argument[1].code == ":"
@@ -109,7 +111,9 @@ private func helperCalls(
       if let given, given.count == 1, given[0].code == name { value = inner }
       let held =
         given ?? parameter.firstIndex { $0.code == "=" }.map { Array(parameter[($0 + 1)...]) }
-      if let held, held.count == 1, held[0].kind == .string { constants[inner] = held[0].text }
+      if let inner, let held, held.count == 1, held[0].kind == .string {
+        constants[inner] = held[0].literal
+      }
     }
     return value.map { HelperCall(value: $0, body: body, constants: constants) }
   }

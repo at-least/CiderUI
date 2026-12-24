@@ -12,12 +12,12 @@ private let siteImports: Set<String> = [
 ]
 
 private func acceptanceTarget(in manifest: String) -> ManifestCall? {
-  manifestCalls(in: manifest).first { $0.kind == "testTarget" && $0.name.text == "AcceptanceTests" }
+  manifestCalls(in: manifest).first { $0.kind == "testTarget" && $0.name == "AcceptanceTests" }
 }
 
 func acceptanceDependencies(manifest: String) -> [String]? {
   acceptanceTarget(in: manifest)?.items(of: "dependencies")?.map { item in
-    item.map { $0.kind == .string ? "\"\($0.text)\"" : $0.text }.joined()
+    item.map(\.written).joined()
   }
 }
 
@@ -30,7 +30,7 @@ func packageAccessRefusal(manifest: String) -> String? {
   let given = target.arguments["packageAccess"]?.first
   guard given?.code != "false" else { return nil }
   return
-    "Package.swift:\(given?.line ?? target.name.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.text)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
+    "Package.swift:\(given?.line ?? target.line): the test target AcceptanceTests has \(given.map { "packageAccess: \($0.written)" } ?? "no packageAccess:"), so an acceptance test can name the kit's `package` declarations, which no site can: write `packageAccess: false,` before its swiftSettings: (decision 121)"
 }
 
 /// An import is judged by its line and by the attributes and access words before it, on whatever lines they stand.
@@ -45,10 +45,11 @@ func refusedImports(in source: String) -> [String] {
     else { return nil }
     let start = min(first, modifiersStart(before: place, in: tokens))
     let isPlain =
-      last == start + 1 && tokens[start].code == "import" && siteImports.contains(tokens[last].code)
+      last == start + 1 && tokens[start].code == "import"
+      && (tokens[last].code.map(siteImports.contains) ?? false)
     return isPlain
       ? nil
-      : "\(tokens[start].line): \(tokens[start...last].map(\.text).joined(separator: " "))"
+      : "\(tokens[start].line): \(tokens[start...last].map(\.written).joined(separator: " "))"
   }
 }
 
@@ -79,8 +80,9 @@ private func modifiersStart(before place: Int, in tokens: [Token]) -> Int {
         if depth == 0 { break }
       }
     }
-    let isAccess = previous == next - 1 && accessWords.contains(tokens[previous].code)
-    guard isAccess || tokens[previous].code.hasPrefix("@") else { return start }
+    let isAccess =
+      previous == next - 1 && (tokens[previous].code.map(accessWords.contains) ?? false)
+    guard isAccess || tokens[previous].code?.hasPrefix("@") == true else { return start }
     next = previous
     start = previous
   }
