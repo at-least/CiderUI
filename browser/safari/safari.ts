@@ -192,7 +192,10 @@ export function safariDriver(browser: Browser, target: Target): Driver {
 }
 
 export interface Tally {
+  // each case whose every check was read, none failed
   passed: number;
+  // each case none of whose read checks failed, where a check or a width was not read; skips says why
+  inPart: number;
   failed: number;
   readonly failures: string[];
   readonly skips: Map<string, number>;
@@ -218,7 +221,9 @@ async function readCase(
   step("loading its page");
   // answered once the page has loaded: a session asked for no page load strategy has WebDriver's own, "normal"
   await browser.navigateTo(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body, look.set)));
+  const widthsRefused: WindowRefused[] = [];
   const refused = (refusal: WindowRefused): void => {
+    widthsRefused.push(refusal);
     skip(tally, `a window the Mac's screen does not hold: ${refusal.message}`);
   };
   const opened = await openCase(driver, testCase, selection.steps, refused);
@@ -269,7 +274,7 @@ async function readCase(
     await browser.releaseActions();
   }
   if (failures.length === 0) {
-    tally.passed += 1;
+    tally[widthsRefused.length + selection.unread.length === 0 ? "passed" : "inPart"] += 1;
   } else {
     tally.failed += 1;
     tally.failures.push(`✘ ${label}`, ...failures);
@@ -503,7 +508,7 @@ export async function readLooks(
   target: Target,
   looks: readonly PlannedLook[],
 ): Promise<Tally> {
-  const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
+  const tally: Tally = { passed: 0, inPart: 0, failed: 0, failures: [], skips: new Map() };
   const cases: CaseReading[] = [];
   const pages = await serve();
   for (const look of looks) {

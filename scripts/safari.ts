@@ -203,8 +203,9 @@ function report(target: Target, tally: Tally, seconds: number): void {
     console.log(line);
   }
   const skipped = [...tally.skips.values()].reduce((a, b) => a + b, 0);
+  const inPart = tally.inPart === 0 ? "" : `, ${String(tally.inPart)} read in part`;
   console.log(
-    `safari ${target}: ${String(tally.passed)} passed, ${String(tally.failed)} failed, ${String(skipped)} skipped in ${seconds.toFixed(0)}s`,
+    `safari ${target}: ${String(tally.passed)} passed${inPart}, ${String(tally.failed)} failed, ${String(skipped)} skipped in ${seconds.toFixed(0)}s`,
   );
 }
 
@@ -277,6 +278,7 @@ export function safariLine(ran: TargetRun): object {
     ...("tally" in outcome
       ? {
           passed: outcome.tally.passed,
+          inPart: outcome.tally.inPart,
           failed: outcome.tally.failed,
           skipped: Object.fromEntries(outcome.tally.skips),
           failures: outcome.tally.failures,
@@ -329,7 +331,14 @@ export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>)
   }
   appendRecord(recorded.record, line);
   console.log(`safari ${recorded.target}: recorded as the last line of ${recorded.record}`);
-  return "tally" in outcome && outcome.tally.failed === 0;
+  if (!("tally" in outcome) || outcome.tally.failed > 0) {
+    return false;
+  }
+  if (outcome.tally.passed + outcome.tally.inPart === 0) {
+    console.error(`safari ${recorded.target}: refused: no case was read, for the reasons above`);
+    return false;
+  }
+  return true;
 }
 
 async function runTarget(

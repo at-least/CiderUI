@@ -295,6 +295,7 @@ test("a target's line holds its commit, its tree and its tally with each skip's 
   } as const;
   const tally = {
     passed: 9,
+    inPart: 2,
     failed: 1,
     failures: ["✘ [safari ios] btn hover", "no frame"],
     skips: new Map([["a hover", 3]]),
@@ -310,6 +311,7 @@ test("a target's line holds its commit, its tree and its tally with each skip's 
   assert.deepEqual(safariLine({ ...run, outcome: { tally } }), {
     ...common,
     passed: 9,
+    inPart: 2,
     failed: 1,
     skipped: { "a hover": 3 },
     failures: ["✘ [safari ios] btn hover", "no frame"],
@@ -323,7 +325,7 @@ test("a target's line holds its commit, its tree and its tally with each skip's 
   });
 });
 
-test("each target's run appends its line, a tally's, a locked screen's or a thrown error's, and the error is thrown on", async (context) => {
+test("each target's run appends its line, a tally's, a locked screen's or a thrown error's, passes where a case was read and none failed, and the error is thrown on", async (context) => {
   const record = join(scratch(context), "safari.jsonl");
   const run = {
     record,
@@ -331,9 +333,25 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
     checkout: { head: "c0ffee", tree: "7ee", changed: false },
     now: () => new Date(),
   } as const;
-  const tally = (failed: number): Tally => ({ passed: 2, failed, failures: [], skips: new Map<string, number>() });
-  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(0) })), true);
-  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(1) })), false);
+  const tally = (passed: number, failed: number, inPart = 0): Tally => ({
+    passed,
+    inPart,
+    failed,
+    failures: [],
+    skips: new Map<string, number>(),
+  });
+  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 0) })), true);
+  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 1) })), false);
+  assert.equal(
+    await recordTarget(run, async () => Promise.resolve({ tally: tally(0, 0) })),
+    false,
+    "a run that read no case",
+  );
+  assert.equal(
+    await recordTarget(run, async () => Promise.resolve({ tally: tally(0, 0, 3) })),
+    true,
+    "a run that read each case in part",
+  );
   assert.equal(await recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })), false);
   const timeout = new Error("safaridriver did not answer in 120s");
   await assert.rejects(
@@ -346,8 +364,10 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
       line.replace(/"started":"[^"]+Z","head":"c0ffee","tree":"7ee","changed":false,|"seconds":[\d.]+,/g, ""),
     ),
     [
-      '{"target":"mac","passed":2,"failed":0,"skipped":{},"failures":[]}',
-      '{"target":"mac","passed":2,"failed":1,"skipped":{},"failures":[]}',
+      '{"target":"mac","passed":2,"inPart":0,"failed":0,"skipped":{},"failures":[]}',
+      '{"target":"mac","passed":2,"inPart":0,"failed":1,"skipped":{},"failures":[]}',
+      '{"target":"mac","passed":0,"inPart":0,"failed":0,"skipped":{},"failures":[]}',
+      '{"target":"mac","passed":0,"inPart":3,"failed":0,"skipped":{},"failures":[]}',
       `{"target":"mac","refused":${JSON.stringify(lockedScreen)}}`,
       '{"target":"ios","error":"safaridriver did not answer in 120s"}',
     ],

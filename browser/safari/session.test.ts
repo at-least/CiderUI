@@ -309,7 +309,7 @@ async function failuresOf(
 }
 
 // a case of a part's, planned as its look table plans it
-function oneCase(planned: Pick<Case, "touch" | "inputs" | "checks">): PlannedLook[] {
+function oneCase(planned: Pick<Case, "widths" | "touch" | "inputs" | "checks">): PlannedLook[] {
   return [
     look(join(root, "components", "site", "pill-button"), [
       { name: "case", example: "default", widths: [planned.touch === true ? 390 : 1200], ...planned },
@@ -412,6 +412,44 @@ test("a case on the Mac asks safaridriver for its session, its page, its window,
     "release actions",
     "end session",
   ]);
+});
+
+test("a case with a width the screen refused or a check Safari does not read is counted apart from one read whole, and one read at no width is not counted", async (t) => {
+  const driver = await standInDriver(t);
+  // the window every size asked for comes out as, so a case's other widths are refused
+  driver.state.window = [1200, 800];
+  for (const [widths, want] of [
+    [[1200], [1, 0]],
+    [
+      [1200, 900, 390],
+      [0, 1],
+    ],
+    [
+      [1600, 1200],
+      [0, 1],
+    ],
+    [
+      [900, 390],
+      [0, 0],
+    ],
+  ] as const) {
+    const looks = oneCase({ widths, checks: [{ target: pill, want: black }] });
+    const tally = await readLooks(driver.open({ target: "mac" }, ample), "mac", looks);
+    assert.deepEqual([tally.passed, tally.inPart], want, `a case of ${widths.join(", ")}px`);
+    assert.deepEqual(tally.failures, []);
+    assert.equal(
+      [...tally.skips.values()].reduce((a, b) => a + b, 0),
+      widths.length - (want[0] + want[1]),
+    );
+  }
+  const looks = oneCase({
+    checks: [
+      { target: pill, want: black },
+      { target: pill, notInSafari: "Safari draws none", want: black },
+    ],
+  });
+  const tally = await readLooks(driver.open({ target: "mac" }, ample), "mac", looks);
+  assert.deepEqual([tally.passed, tally.inPart], [0, 1], "a case with a check Safari does not read");
 });
 
 test("a case on the iPhone asks for its session on that iPhone, its page, its scripts and its touches alone, in this order", async (t) => {
