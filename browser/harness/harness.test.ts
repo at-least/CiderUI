@@ -30,6 +30,7 @@ const page = {
   url: "https://www.apple.com/",
   browser: "chromium 151 on linux",
   date: "2026-10-19T09:05:25.153Z",
+  readBy: {},
   probes: {
     button: {
       1200: {
@@ -1024,6 +1025,7 @@ const ascPage = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:56:03.339Z",
   width: 1920,
+  readBy: {},
   probes: { button: { styles: { color: "oklch(0 0 0 / 0.85)" }, box: { width: 60, height: 28 } } },
 } as const satisfies AscPage;
 

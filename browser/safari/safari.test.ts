@@ -418,7 +418,12 @@ test("a touch press is judged within the longest span apple.com's pills were hel
     heldMs,
     lifted: state(false),
   });
-  const page = (probes: Record<string, (Reading | null)[]>): PageReading => ({ url: "u", handlers: [], probes });
+  const page = (probes: Record<string, (Reading | null)[]>): PageReading => ({
+    url: "u",
+    handlers: [],
+    readBy: {},
+    probes,
+  });
   assert.deepEqual(
     recordedPressBound({
       "control-silent": page({ button: [reading(9000)] }),

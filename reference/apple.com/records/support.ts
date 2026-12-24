@@ -7,6 +7,10 @@ export const support = {
   url: "https://support.apple.com/en-us/100100",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-22T22:44:32.516Z",
+  readBy: {
+    "table.cell": "71eff06a7d5bb27c",
+    "table.head": "e20c055b4486787c",
+  },
   probes: {
     "table.cell": {
       390: {

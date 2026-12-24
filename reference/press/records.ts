@@ -7,6 +7,11 @@ export const storePress = {
   url: "https://www.apple.com/store",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-12-10T20:47:21.980Z",
+  readBy: {
+    button: "6ad7fdf32c18f83d",
+    "button.secondary": "f10089c6820e2aea",
+    "button.secondary-neutral": "16920a864ebde3db",
+  },
   probes: {
     button: {
       "390": {
@@ -358,6 +363,10 @@ export const homePress = {
   url: "https://www.apple.com/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-12-10T20:47:27.418Z",
+  readBy: {
+    "tile.dark-button": "57aa25fba766da54",
+    "tile.dark-button-secondary": "6a690bcd27d68a63",
+  },
   probes: {
     "tile.dark-button": {
       "390": {

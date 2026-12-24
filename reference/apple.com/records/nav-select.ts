@@ -7,6 +7,12 @@ export const navSelect = {
   url: "https://www.apple.com/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-21T19:09:57.621Z",
+  readBy: {
+    list: "e491bb9980f50acb",
+    logo: "f76e6a20aee69d59",
+    menutrigger: "44d7451c6bb51f50",
+    nav: "185e904055b879b4",
+  },
   probes: {
     list: {
       390: {

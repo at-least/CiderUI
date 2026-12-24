@@ -7,6 +7,14 @@ export const buy = {
   url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T09:19:10.296Z",
+  readBy: {
+    option: "94444d2b5f9d46f5",
+    "option.checked": "c450bc85d91b2f18",
+    "option.detail": "ecf34dcbccf8ef3e",
+    "option.focus": "873801118ee9946a",
+    "option.input": "0422c21d48120f1f",
+    "option.title": "c671041b4e26262c",
+  },
   probes: {
     option: {
       390: {

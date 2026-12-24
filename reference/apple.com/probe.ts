@@ -9,7 +9,7 @@ import { noCommand } from "../../scripts/words.ts";
 import { endsAtText, wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, printReading, readsIn, writeRecord } from "../records.ts";
-import { pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
 import { defaultWidths, given, type Page, type Point, type Probe } from "./spec.ts";
@@ -648,7 +648,7 @@ async function main(args: readonly string[]): Promise<boolean> {
     report.splice(-1, 0, `${name}: no look table or sweep reads it: nothing written`);
   } else {
     const path = join(recordsDir, `${name}.ts`);
-    writeRecord(path, pageRecord(readingOf(name, raw), probes));
+    writeRecord(path, pageRecord(readingOf(name, raw), probes, readBy(page)));
     report.splice(-1, 0, `${name}: wrote ${path}`);
   }
   console.error(report.join("\n"));

@@ -12,6 +12,8 @@ export interface ApplePage {
   readonly url: string;
   readonly browser: string;
   readonly date: string;
+  // the digest of what each probe was read by (reference/records.ts's digestOf), which its probe's test holds to its spec
+  readonly readBy: Readonly<Record<string, string>>;
   readonly probes: Readonly<Record<string, Readonly<Partial<Record<number, ProbeAt>>>>>;
 }
 
@@ -22,6 +24,7 @@ export interface AscPage {
   readonly browser: string;
   readonly date: string;
   readonly width: number;
+  readonly readBy: Readonly<Record<string, string>>;
   readonly probes: Readonly<Record<string, { readonly styles: Styles; readonly box?: Box }>>;
 }
 

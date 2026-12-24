@@ -8,6 +8,9 @@ export const hoverLink = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:29:41.580Z",
   width: 1920,
+  readBy: {
+    "section.link": "6d7dd135aca5dbc9",
+  },
   probes: {
     "section.link": {
       styles: {

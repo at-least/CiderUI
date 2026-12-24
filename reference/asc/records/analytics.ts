@@ -8,6 +8,15 @@ export const analytics = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-22T17:02:02.911Z",
   width: 1920,
+  readBy: {
+    "card.title": "d2430d4a601da8d9",
+    "chart.grid": "a484da83e22713fb",
+    "chart.x": "0a8515d241227057",
+    "chart.y": "e0c096b1328ff014",
+    "table.cell": "abbd3919da560bc7",
+    "table.figure": "0b66197af3bcf00f",
+    "table.text": "5f62f88c2443f67e",
+  },
   probes: {
     "card.title": {
       styles: {

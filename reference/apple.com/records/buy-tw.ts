@@ -7,6 +7,10 @@ export const buyTw = {
   url: "https://www.apple.com/tw/shop/buy-iphone/iphone-18-pro",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-06T12:40:17.952Z",
+  readBy: {
+    "accordion.content": "b14b446afd490b53",
+    "option.title": "c671041b4e26262c",
+  },
   probes: {
     "accordion.content": {
       390: {

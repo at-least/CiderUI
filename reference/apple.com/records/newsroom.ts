@@ -7,6 +7,14 @@ export const newsroom = {
   url: "https://www.apple.com/newsroom/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T05:11:29.724Z",
+  readBy: {
+    "menu.content": "1d80c668fd3ad37b",
+    "menu.link": "9d3cd9320b9c2521",
+    "menu.trigger": "45e7bdad7651047b",
+    nav: "ec433851a6f30956",
+    "nav.link": "d5cd424a3f96dd61",
+    "nav.menutrigger": "a566cec42902e471",
+  },
   probes: {
     "menu.content": {
       390: {

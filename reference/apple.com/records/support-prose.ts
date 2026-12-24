@@ -7,6 +7,20 @@ export const supportProse = {
   url: "https://support.apple.com/en-us/102631",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-13T15:59:02.353Z",
+  readBy: {
+    b: "d84c7e4e11235ebc",
+    h2: "68bfc6991a353a64",
+    "h2.next": "612515618ffa2cfa",
+    h3: "5c6c3e3bd84c2735",
+    img: "930836d5ca27a638",
+    li: "8b05f06bca85e12d",
+    "li.next": "3a36ddb8d037aa33",
+    link: "3287fbc22c8b8e5e",
+    "list.next": "4fb3d55e5f271068",
+    ol: "0e221c85f48381c8",
+    p: "fc6cf2feda713178",
+    ul: "301676cc4e731ae9",
+  },
   probes: {
     b: {
       390: {

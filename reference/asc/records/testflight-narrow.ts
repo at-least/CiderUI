@@ -8,6 +8,14 @@ export const testflightNarrow = {
   browser: "Chrome/158.0.0.0",
   date: "2026-12-10T21:54:46.555Z",
   width: 390,
+  readBy: {
+    label: "239edfa1191d8d4c",
+    list: "45ae74ee8f2f85f0",
+    row: "0287eb3249a12ea4",
+    title: "78eda7cfad52b73f",
+    value: "d2a37181bd77cdb7",
+    "value.text": "bd1a2ec53a03245c",
+  },
   probes: {
     label: {
       styles: {

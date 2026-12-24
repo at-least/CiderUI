@@ -8,6 +8,9 @@ export const hoverRow = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:29:38.136Z",
   width: 1920,
+  readBy: {
+    "table.row": "fa8d3d6f2210ac7c",
+  },
   probes: {
     "table.row": {
       styles: {

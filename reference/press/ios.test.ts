@@ -16,6 +16,7 @@ import {
   unread,
 } from "./ios.ts";
 import { iosPress } from "./ios-records.ts";
+import { readBy } from "./targets.ts";
 
 const pages: Readonly<Record<string, PageReading>> = iosPress.pages;
 
@@ -60,16 +61,18 @@ test("the iPhone's probe takes --write and its iPhone, and refuses any other wor
 });
 
 test("the iPhone's record holds the pages, addresses, buttons and tries that its probe reads", () => {
-  const read = Object.entries(pages).map(([name, { url, probes }]) => ({
+  const read = Object.entries(pages).map(([name, { url, readBy: digests, probes }]) => ({
     name,
     url,
+    readBy: digests,
     probes: Object.fromEntries(Object.entries(probes).map(([probe, all]) => [probe, all.length])),
   }));
   assert.deepEqual(
     read,
-    specs(1).map(({ name, url, targets }) => ({
+    specs(1).map(({ name, url, targets, inject }) => ({
       name,
       url: recordedUrl(url),
+      readBy: readBy(targets, inject),
       probes: Object.fromEntries(targets.map(({ probe }) => [probe, tries])),
     })),
     "the record is of other pages, buttons or tries than ios.ts reads: on the Mac, node reference/press/ios.ts --write",
@@ -93,7 +96,7 @@ test("a try that found no button, put its finger on another element or left the 
     const reading: PressReading = {
       browser: "Safari",
       date: "",
-      pages: { home: { url: "https://a.test/", handlers: [], probes: { "tile.dark-button": all } } },
+      pages: { home: { url: "https://a.test/", handlers: [], readBy: {}, probes: { "tile.dark-button": all } } },
     };
     return unread(reading, spec);
   };

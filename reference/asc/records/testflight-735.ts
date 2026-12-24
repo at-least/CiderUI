@@ -8,6 +8,10 @@ export const testflight735 = {
   browser: "Chrome/158.0.0.0",
   date: "2026-12-11T04:30:10.626Z",
   width: 735,
+  readBy: {
+    grid: "5a0fd0357f8cb333",
+    row: "3854a3926e8872cf",
+  },
   probes: {
     grid: {
       styles: {

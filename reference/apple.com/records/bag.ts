@@ -7,6 +7,10 @@ export const bag = {
   url: "https://www.apple.com/shop/bag",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T08:42:44.346Z",
+  readBy: {
+    "accordion.item": "0676b1b3b070fcc8",
+    ribbon: "78dac86437329013",
+  },
   probes: {
     "accordion.item": {
       390: {

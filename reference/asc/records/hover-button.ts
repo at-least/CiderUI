@@ -8,6 +8,9 @@ export const hoverButton = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:56:07.161Z",
   width: 1920,
+  readBy: {
+    button: "38091c0829a35793",
+  },
   probes: {
     button: {
       styles: {

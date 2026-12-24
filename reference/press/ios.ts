@@ -25,12 +25,23 @@ import {
 import { noCommand } from "../../scripts/words.ts";
 import { answerInPage, answerOf, wrongAnswer } from "../answer.ts";
 import { booleanAt, numberAt, objectAt, printReading, textAt, tsLiteral, writeRecord } from "../records.ts";
-import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
+import {
+  type Added,
+  askedOf,
+  darkTile,
+  homeUrl,
+  readBy,
+  storeButtons,
+  storeInto,
+  storeMarkup,
+  storeUrl,
+  type Target,
+} from "./targets.ts";
 
 interface Spec {
   readonly name: string;
   readonly url: string;
-  readonly inject?: { readonly into: string; readonly html: string };
+  readonly inject?: Added;
   readonly targets: readonly Target[];
 }
 
@@ -97,6 +108,7 @@ export interface Reading {
 export interface PageReading {
   readonly url: string;
   readonly handlers: readonly string[];
+  readonly readBy: Readonly<Record<string, string>>;
   readonly probes: Readonly<Record<string, readonly (Reading | null)[]>>;
 }
 
@@ -292,6 +304,7 @@ async function readPage(browser: Browser, spec: Spec): Promise<PageReading> {
   return {
     url: recordedUrl(spec.url),
     handlers: handlers.map((one: unknown) => textAt(one, "ios: a handler")),
+    readBy: readBy(spec.targets, spec.inject),
     probes,
   };
 }

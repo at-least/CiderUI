@@ -7,6 +7,12 @@ export const ribbon = {
   url: "https://www.apple.com/airpods/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-13T09:18:25.361Z",
+  readBy: {
+    ribbon: "e1743320a8e13160",
+    "ribbon.ground": "3e6b3ce2c3775e82",
+    "ribbon.link": "4ffb2b3dfd47374b",
+    "ribbon.text": "d84882f30f8c90aa",
+  },
   probes: {
     ribbon: {
       390: {

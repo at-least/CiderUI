@@ -10,13 +10,24 @@ import { refuseWords } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
 import { printReading, tsLiteral, writeRecord } from "../records.ts";
-import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
+import {
+  type Added,
+  askedOf,
+  darkTile,
+  homeUrl,
+  readBy,
+  storeButtons,
+  storeInto,
+  storeMarkup,
+  storeUrl,
+  type Target,
+} from "./targets.ts";
 
 interface Spec {
   readonly ident: string;
   readonly name: string;
   readonly url: string;
-  readonly inject?: { readonly into: string; readonly html: string };
+  readonly inject?: Added;
   readonly targets: readonly Target[];
 }
 
@@ -178,7 +189,14 @@ async function main(args: readonly string[]): Promise<void> {
   const pages: { ident: string; page: ApplePage }[] = [];
   for (const spec of specs) {
     const { browser, probes } = await readSpec(spec);
-    const read = { name: spec.name, url: spec.url, browser, date: new Date().toISOString(), probes };
+    const read = {
+      name: spec.name,
+      url: spec.url,
+      browser,
+      date: new Date().toISOString(),
+      readBy: readBy(spec.targets, spec.inject),
+      probes,
+    };
     pages.push({ ident: spec.ident, page: { file: "reference/press/records.ts", ...read } });
   }
   await printReading(pages.map(({ page }) => page));

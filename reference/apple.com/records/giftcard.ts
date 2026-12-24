@@ -7,6 +7,18 @@ export const giftcard = {
   url: "https://www.apple.com/shop/buy-giftcard/giftcard",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-13T09:15:57.643Z",
+  readBy: {
+    error: "e4524742e4d5a653",
+    "error.icon": "0c2ff760c0077f4c",
+    "error.label": "0612607e3f2d9544",
+    "error.message": "6e315afbfcf1504d",
+    "error.wrapper": "c99862be8fe328b3",
+    "field.disabled": "9d499f9468467125",
+    "label.disabled": "ca2fd402f8847f1f",
+    "prefix.currency": "35a8ab1a4acaa624",
+    "prefix.input": "507ce7cba6106460",
+    "prefix.label": "2f9ae7628a821201",
+  },
   probes: {
     error: {
       390: {

@@ -7,6 +7,28 @@ export const storeTw = {
   url: "https://www.apple.com/tw/store",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-06T12:39:56.649Z",
+  readBy: {
+    "page.body": "c5af884bc6d4280a",
+    "type.t-body-reduced": "d80c4d535e81fd4a",
+    "type.t-body-reduced-tight": "91834adc822253a6",
+    "type.t-body-tight": "682894dbcd10ee3b",
+    "type.t-callout": "6c036c198f702983",
+    "type.t-caption": "cd5d15c4e23caf62",
+    "type.t-eyebrow": "8f25b1537258081c",
+    "type.t-eyebrow-elevated": "7f3532cebd57bdba",
+    "type.t-eyebrow-reduced": "f408bbf57e1304a2",
+    "type.t-eyebrow-super": "9cd4c51de1841dad",
+    "type.t-headline": "ed8ab8cd404bd606",
+    "type.t-headline-elevated": "554b6d9e61e7eec8",
+    "type.t-headline-reduced": "eff5786c590263ec",
+    "type.t-intro": "8092906c6e98b829",
+    "type.t-intro-elevated": "b2fab4133bb8cff2",
+    "type.t-label": "ed0b6594ece1ff1a",
+    "type.t-manifesto": "20909d5c4c72569a",
+    "type.t-quote": "c0ef470eddcd826b",
+    "type.t-quote-reduced": "846e3c03c6b0eeae",
+    "type.t-tout": "8911b234fc47feeb",
+  },
   probes: {
     "page.body": {
       390: {

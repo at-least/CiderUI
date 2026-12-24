@@ -7,6 +7,9 @@ export const homeTw = {
   url: "https://www.apple.com/tw/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-06T12:40:01.250Z",
+  readBy: {
+    "menu.link": "23bc273a368c855d",
+  },
   probes: {
     "menu.link": {
       390: {

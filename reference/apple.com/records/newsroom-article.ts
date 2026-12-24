@@ -7,6 +7,13 @@ export const newsroomArticle = {
   url: "https://www.apple.com/newsroom/2026/10/apple-unveils-the-new-apple-tv-4k/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-12-14T08:18:11.651Z",
+  readBy: {
+    "column.header": "10c18600df532b7f",
+    "column.text": "c9780e02653c562f",
+    footnotes: "16d1c1375f8bfb46",
+    "footnotes.li": "4ea5dd952e1b86b9",
+    "footnotes.ol": "134e8217ec14c892",
+  },
   probes: {
     "column.header": {
       390: {

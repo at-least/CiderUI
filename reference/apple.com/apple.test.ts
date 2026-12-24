@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { imageRefusal, inImage } from "../image.ts";
-import { ident, isObject, readsIn } from "../records.ts";
-import { pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { ident, isObject, readByOther, readsIn } from "../records.ts";
+import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
 import {
@@ -106,7 +106,7 @@ async function recorded(file: string, id: string): Promise<unknown> {
   return Object.entries(module).find(([key]) => key === id)?.[1];
 }
 
-test("every record is what its readers read, of its spec's url and widths", async () => {
+test("every record is what its readers read, of its spec's url and widths, and read by what its spec says now", async () => {
   const reads = readsIn(root);
   const files = readdirSync(recordsDir).filter((file) => file.endsWith(".ts"));
   const names = files.map((file) => file.replace(/\.ts$/, ""));
@@ -131,6 +131,15 @@ test("every record is what its readers read, of its spec's url and widths", asyn
       new Set(Object.keys(probes)),
       reads.apple.get(id),
       `records/${name}.ts: node reference/apple.com/probe.ts ${name}`,
+    );
+    assert.ok("readBy" in page && isObject(page.readBy), `records/${name}.ts: no readBy`);
+    const digests = Object.fromEntries(Object.entries(page.readBy).map(([probe, digest]) => [probe, String(digest)]));
+    assert.deepEqual(Object.keys(digests), Object.keys(probes), `records/${name}.ts: a digest beside each probe`);
+    assert.deepEqual(
+      readByOther(digests, readBy(spec)).map(
+        (other) => `records/${name}.ts: ${other}, by pages/${name}.ts: node reference/apple.com/probe.ts ${name}`,
+      ),
+      [],
     );
     const widths = new Set(Object.values(probes).flatMap((byWidth: object) => Object.keys(byWidth).map(Number)));
     for (const width of widths) {
@@ -170,7 +179,10 @@ test("a record is, to the character, what the probe writes of its values, so a p
         (widths[width] ??= {})[probe] = entry;
       }
     }
-    const written = pageRecord(readingOf(name, { ...page, widths }), new Set(Object.keys(page["probes"]))).split("\n");
+    const spec = specs[name]?.();
+    assert.ok(spec !== undefined, `records/${file}: pages.ts has no spec ${name}`);
+    const probes = new Set(Object.keys(page["probes"]));
+    const written = pageRecord(readingOf(name, { ...page, widths }), probes, readBy(spec)).split("\n");
     const held = readFileSync(join(recordsDir, file), "utf8").split("\n");
     const other = written.findIndex((line, i) => line !== held[i]);
     assert.equal(written[other], held[other], `records/${file}:${String(other + 1)}`);
@@ -220,7 +232,7 @@ test("a reading's record holds each probe read at every width it was read at, an
       },
     },
   });
-  const text = pageRecord(reading, new Set(["button"]));
+  const text = pageRecord(reading, new Set(["button"]), { button: "0a" });
   assert.ok(text.includes("export const buyTw = {"), text);
   const [first = ""] = text.split("\n");
   assert.ok(
@@ -234,9 +246,46 @@ test("a reading's record holds each probe read at every width it was read at, an
     text,
   );
   assert.ok(text.includes("        box: { width: 10, height: 20 },\n"), "a box read with no place is its size alone");
-  assert.throws(() => pageRecord(reading, new Set(["gone"])), {
+  assert.throws(() => pageRecord(reading, new Set(["gone"]), {}), {
     message: `record(buyTw, "gone"): the buy-tw page's reading has no such probe`,
   });
+});
+
+test("a probe's digest changes with its own fields and with what acts before it reads, and with nothing else", () => {
+  const base: Page = {
+    url: "https://a.test/",
+    widths: [900, 390],
+    probes: [
+      { name: "opener", click: ".menu", select: ".menu", widths: [900] },
+      { name: "nav", select: "nav", props: ["color"] },
+      { name: "wide", select: "nav", props: ["color"], widths: [900] },
+      { name: "late", select: "p", props: ["color"] },
+    ],
+  };
+  const changed = (index: number, more: Partial<Probe>, page: Partial<Page> = {}): string[] => {
+    const probes = base.probes.map((probe, i) => (i === index ? { ...probe, ...more } : probe));
+    const now = readBy({ ...base, ...page, probes });
+    return Object.entries(readBy(base)).flatMap(([name, digest]) => (now[name] === digest ? [] : [name]));
+  };
+  assert.deepEqual(changed(1, {}), []);
+  assert.deepEqual(changed(1, { afterClickOf: "late", box: false, vars: [] }), []);
+  assert.deepEqual(changed(1, { select: "nav.bar" }), ["nav"]);
+  assert.deepEqual(changed(1, { states: ["hover"] }), ["nav"]);
+  assert.deepEqual(changed(1, { widths: [390] }), ["nav"]);
+  assert.deepEqual(changed(0, { click: ".other" }), ["opener", "nav", "wide", "late"]);
+  assert.deepEqual(changed(0, { props: ["color"] }), ["opener"]);
+  // a click after a probe is before what it reads at a later width alone
+  assert.deepEqual(changed(3, { click: "p" }), ["nav", "late"]);
+  assert.deepEqual(changed(1, { scroll: 40 }), ["nav"]);
+  assert.deepEqual(changed(1, {}, { colorScheme: "dark" }), ["opener", "nav", "wide", "late"]);
+  const pointed = (x: number): Record<string, string> =>
+    readBy({ ...base, probes: [{ name: "p", select: "p", clickAt: at(x, 1) }] });
+  assert.deepEqual(pointed(1), pointed(1));
+  assert.notDeepEqual(pointed(1), pointed(2));
+  assert.deepEqual(readByOther({ nav: "0a", gone: "0b", same: "0c" }, { nav: "1a", same: "0c" }), [
+    "nav was read by 0a, and is read by 1a now",
+    "gone was read by 0b, and is read by no probe now",
+  ]);
 });
 
 test("a reading of another shape than the page functions hand back is refused, naming where it is wrong", () => {

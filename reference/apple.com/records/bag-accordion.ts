@@ -7,6 +7,16 @@ export const bagAccordion = {
   url: "https://www.apple.com/shop/bag",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-12-22T13:09:13.421Z",
+  readBy: {
+    "compact.answer": "9f4e756d47c5db84",
+    "compact.button": "939bb665dfd9ea25",
+    "compact.icon": "c9071278c7838a2e",
+    "compact.icon-hover": "5b58b84580d2d3b6",
+    "compact.open": "497f641cf0415663",
+    "compact.panel": "6f5c931a25d2f1d6",
+    "compact.svg": "913d69c6a1f78593",
+    "compact.title": "12ee0f9a7ffa26a1",
+  },
   probes: {
     "compact.answer": {
       390: {

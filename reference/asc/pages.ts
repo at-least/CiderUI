@@ -1,5 +1,5 @@
-// A path's <app> and <team> are filled from ids.json, outside the repository. A record's probesDigest is of a probe's
-// fields, so a field moved or renamed fails every check.
+// A path's <app> and <team> are filled from ids.json, outside the repository. A record holds the digest of each probe's
+// fields (its readBy), so a field changed here fails asc.test.ts until its page is read again.
 
 import type { Pseudo } from "../apple.com/spec.ts";
 

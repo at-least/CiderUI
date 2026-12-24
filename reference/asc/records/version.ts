@@ -8,6 +8,10 @@ export const version = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-22T17:07:43.894Z",
   width: 1920,
+  readBy: {
+    "tab.button": "feb1be7e9e0d759f",
+    "tab.button.current": "2008bbebbecf9c37",
+  },
   probes: {
     "tab.button": {
       styles: {

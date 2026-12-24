@@ -8,6 +8,9 @@ export const button = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:56:03.339Z",
   width: 1920,
+  readBy: {
+    button: "c7a56f69c0efb0f6",
+  },
   probes: {
     button: {
       styles: {

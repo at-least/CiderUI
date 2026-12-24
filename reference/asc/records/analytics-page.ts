@@ -8,6 +8,12 @@ export const analyticsPage = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-24T03:29:24.773Z",
   width: 1920,
+  readBy: {
+    card: "f92e1aab479b1729",
+    menu: "d9e44761ddced209",
+    "section.heading": "60b63f2e661f407b",
+    "section.link": "ab834fccc9e2ecbb",
+  },
   probes: {
     card: {
       styles: {

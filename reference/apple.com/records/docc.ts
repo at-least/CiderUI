@@ -7,6 +7,13 @@ export const docc = {
   url: "https://developer.apple.com/documentation/xcode/examining-the-fields-in-a-crash-report",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-22T22:45:35.191Z",
+  readBy: {
+    code: "731fb757aba1b959",
+    listing: "bae89ec09bb0269a",
+    "listing.code": "129766c381d96ea8",
+    "listing.pre": "7dbc461e7161bc7c",
+    note: "3d30bc093dfc5d51",
+  },
   probes: {
     code: {
       390: {

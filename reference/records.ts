@@ -1,4 +1,5 @@
 // A probe writes only what a reader reads.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -157,6 +158,30 @@ export function ident(name: string): string {
   return name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 }
 
+// JSON with its keys sorted, as asc/hand-back.js's canon() writes it (Array.prototype.sort's UTF-16 order)
+export function canonical(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(canonical).join(",")}]`;
+  }
+  if (typeof value === "object" && value !== null) {
+    const entries = Object.entries(value).toSorted(([a], [b]) => Number(a > b) - Number(a < b));
+    return `{${entries.map(([key, v]) => `${JSON.stringify(key)}:${canonical(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+// what a probe is read by, in short: a record holds it beside what was read, so that a spec changed since is told
+export function digestOf(value: unknown): string {
+  return createHash("sha256").update(canonical(value), "utf8").digest("hex").slice(0, 16);
+}
+
+// the probes whose record was read by another digest than the spec has now, each with the two
+export function readByOther(held: Readonly<Record<string, string>>, now: Readonly<Record<string, string>>): string[] {
+  return Object.entries(held)
+    .filter(([probe, digest]) => now[probe] !== digest)
+    .map(([probe, digest]) => `${probe} was read by ${digest}, and is read by ${now[probe] ?? "no probe"} now`);
+}
+
 // a key and a string as the records were laid out before they were marked generated, so a page read again changes the
 // lines of the values it changed alone: a key bare where it is a name, a string in the quotes that need fewer escapes
 export function tsKey(key: string): string {
@@ -188,6 +213,24 @@ export function stylesText(indent: string, list: Iterable<readonly [property: st
   return block(
     indent,
     [...list].map(([property, value]) => valueLine(`${indent}  `, property, value)),
+  );
+}
+
+// the digest of each probe a record holds, by its name
+export function readByText(
+  indent: string,
+  readBy: Readonly<Record<string, string>>,
+  probes: readonly string[],
+): string {
+  return stylesText(
+    indent,
+    probes.map((probe) => {
+      const digest = readBy[probe];
+      if (digest === undefined) {
+        throw new Error(`the spec has no probe ${probe}, whose digest its record holds`);
+      }
+      return [probe, digest] as const;
+    }),
   );
 }
 

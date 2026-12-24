@@ -7,6 +7,9 @@ export const overlay = {
   url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T14:26:40.281Z",
+  readBy: {
+    overlay: "1c8e7a3c644b78b7",
+  },
   probes: {
     overlay: {
       390: {

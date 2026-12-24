@@ -7,6 +7,9 @@ export const iphone = {
   url: "https://www.apple.com/iphone/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T07:44:01.371Z",
+  readBy: {
+    "link.inline": "277024065a12fe4e",
+  },
   probes: {
     "link.inline": {
       390: {

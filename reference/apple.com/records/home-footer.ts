@@ -7,6 +7,12 @@ export const homeFooter = {
   url: "https://www.apple.com/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T09:06:23.006Z",
+  readBy: {
+    "icon.open": "ccfefd8161c367e3",
+    "item.open": "be2b249710ec9f58",
+    "link.open": "009a74d0f734a4e2",
+    "list.open": "be61b4c3293d1fa5",
+  },
   probes: {
     "icon.open": {
       390: {

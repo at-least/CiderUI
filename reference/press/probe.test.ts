@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { ApplePage } from "../../browser/harness/record.ts";
 import { props, specs, widths } from "./probe.ts";
 import { homePress, storePress } from "./records.ts";
+import { readBy } from "./targets.ts";
 
 const records: Readonly<Record<string, ApplePage>> = { homePress, storePress };
 
@@ -11,10 +12,11 @@ test("the mouse press's record holds the pages, buttons, widths, states and prop
   assert.deepEqual(Object.keys(records).toSorted(), specs.map(({ ident }) => ident).toSorted());
   const again = "node reference/press/probe.ts reads it again";
   const each = [...widths].toSorted((a, b) => a - b).map(String);
-  for (const { ident, name, url, targets } of specs) {
+  for (const { ident, name, url, targets, inject } of specs) {
     const record = records[ident];
     assert.ok(record !== undefined, `records.ts has no ${ident}: ${again}`);
     assert.deepEqual([record.name, record.url], [name, url], `${ident} is of another page: ${again}`);
+    assert.deepEqual(record.readBy, readBy(targets, inject), `${ident}: a button or its markup changed: ${again}`);
     assert.match(record.browser, /^chromium [\d.]+ on linux$/, ident);
     assert.deepEqual(
       Object.keys(record.probes),

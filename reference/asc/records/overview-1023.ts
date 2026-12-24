@@ -8,6 +8,10 @@ export const overview1023 = {
   browser: "Chrome/158.0.0.0",
   date: "2026-12-11T04:18:28.814Z",
   width: 1023,
+  readBy: {
+    content: "f4cbd6d803b6ddf6",
+    "sidebar.column": "4cdb47c001fc72d2",
+  },
   probes: {
     content: {
       styles: {

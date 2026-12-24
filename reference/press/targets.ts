@@ -1,5 +1,6 @@
 // apple.com's buttons a press is read on, by a mouse (probe.ts) and under a finger (ios.ts)
 import type { Asked } from "../answer.ts";
+import { digestOf } from "../records.ts";
 
 export function askedOf(url: string): Asked {
   return { url, mend: (reached) => `where that is the page meant, write ${reached} in reference/press/targets.ts` };
@@ -8,6 +9,18 @@ export function askedOf(url: string): Asked {
 export interface Target {
   readonly probe: string;
   readonly select: string;
+}
+
+export interface Added {
+  readonly into: string;
+  readonly html: string;
+}
+
+// the digest of what each button is read by: its selector, and the markup added to its page
+export function readBy(targets: readonly Target[], inject: Added | undefined): Record<string, string> {
+  return Object.fromEntries(
+    targets.map(({ probe, select }) => [probe, digestOf(inject === undefined ? { select } : { select, inject })]),
+  );
 }
 
 export const homeUrl = "https://www.apple.com/";

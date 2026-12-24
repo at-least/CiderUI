@@ -7,6 +7,17 @@ export const forumsList = {
   url: "https://developer.apple.com/forums/latest",
   browser: "chromium 151.0.7922.34 on darwin",
   date: "2026-11-11T22:43:45.737Z",
+  readBy: {
+    mrow: "0e4a3e79e5d3ae80",
+    "mrow.excerpt": "bc3180f909479f10",
+    "mrow.stats": "a5eb9b9f10aa9645",
+    "mrow.title": "60dccfa9ce3b4d6a",
+    row: "c41604e796bdb2f6",
+    "row.excerpt": "2ee35c28be895469",
+    "row.second": "d881898db536c20b",
+    "row.stat": "3a19bd0e67e693b5",
+    "row.title": "a726f8f163d67bca",
+  },
   probes: {
     mrow: {
       390: {

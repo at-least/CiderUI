@@ -7,6 +7,17 @@ export const product = {
   url: "https://www.apple.com/iphone-18-pro/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T09:18:45.247Z",
+  readBy: {
+    divider: "eae11cabc20f9a39",
+    footer: "3b5365ac0208b405",
+    "footer.link": "876088f3cdafb5de",
+    "footer.title": "c439e836de3398df",
+    "link.inline": "54e6f05436c54a8a",
+    "localnav.explore": "652cdf7e6c23dabf",
+    "page.body": "c5af884bc6d4280a",
+    "section.dark": "b89566f8bb9bd098",
+    "stat.caption": "ce32187a37738c8e",
+  },
   probes: {
     divider: {
       390: {

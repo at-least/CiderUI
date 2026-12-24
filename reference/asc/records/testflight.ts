@@ -8,6 +8,11 @@ export const testflight = {
   browser: "Chrome/154.0.0.0",
   date: "2026-10-22T17:04:28.742Z",
   width: 1920,
+  readBy: {
+    "status.icon": "438c30833f3925a7",
+    "status.line": "780c62f1e3bbd839",
+    "status.word": "f837eb7753409c37",
+  },
   probes: {
     "status.icon": {
       styles: {

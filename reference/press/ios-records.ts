@@ -8,6 +8,9 @@ export const iosPress = {
     "control-listening": {
       url: "/listening",
       handlers: ["body.ontouchstart", "body[ontouchstart]"],
+      readBy: {
+        button: "6f6ba9575ca769c2",
+      },
       probes: {
         button: [
           {
@@ -121,6 +124,9 @@ export const iosPress = {
     "control-silent": {
       url: "/silent",
       handlers: [],
+      readBy: {
+        button: "6f6ba9575ca769c2",
+      },
       probes: {
         button: [
           {
@@ -234,6 +240,12 @@ export const iosPress = {
     home: {
       url: "https://www.apple.com/",
       handlers: [],
+      readBy: {
+        button: "a9d0bf4391a2bf4f",
+        "button.secondary": "ae2228bfbc4b89ab",
+        "tile.dark-button": "57aa25fba766da54",
+        "tile.dark-button-secondary": "6a690bcd27d68a63",
+      },
       probes: {
         button: [
           {
@@ -668,6 +680,11 @@ export const iosPress = {
     store: {
       url: "https://www.apple.com/store",
       handlers: [],
+      readBy: {
+        button: "79f4092ea6f79f7b",
+        "button.secondary": "43b8d9914db3f53c",
+        "button.secondary-neutral": "d1afb4540b17bb70",
+      },
       probes: {
         button: [
           {

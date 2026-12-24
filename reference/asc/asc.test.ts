@@ -7,10 +7,9 @@ import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
 import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import { wrongAnswer } from "../answer.ts";
-import { ident, isObject, readsIn } from "../records.ts";
+import { canonical, ident, isObject, readByOther, readsIn } from "../records.ts";
 import {
   askedOf,
-  canonical,
   digest,
   fillPath,
   fullBrowser,
@@ -25,6 +24,7 @@ import {
   pageRecord,
   printed,
   probeReader,
+  readBy,
   readingOf,
   recordOf,
   recordsDir,
@@ -266,7 +266,7 @@ test("the page is given the spec's probes or tokens with the reader's own text",
 
 test("a record holds the probes its readers read, and refuses one the result lacks", () => {
   const read = readingOf("hover-row", handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader));
-  const text = pageRecord(read, new Set(["title"]));
+  const text = pageRecord(read, new Set(["title"]), { title: "0a" });
   assert.ok(text.includes(`export const hoverRow = {`), text);
   assert.ok(
     text.includes(
@@ -274,7 +274,7 @@ test("a record holds the probes its readers read, and refuses one the result lac
     ),
     text,
   );
-  assert.throws(() => pageRecord(read, new Set(["gone"])), {
+  assert.throws(() => pageRecord(read, new Set(["gone"]), {}), {
     message: `asc(hoverRow, "gone"): the hover-row page's result has no such probe`,
   });
   assert.equal(ident("testflight-narrow"), "testflightNarrow");
@@ -321,7 +321,7 @@ test("the tokens record holds the tokens named and every one a literal ending in
   });
 });
 
-test("every record is what its readers read: each page a reader imports, each probe one it names", async () => {
+test("every record is what its readers read, of its spec's path and width, and read by what its spec says now", async () => {
   const reads = readsIn(root);
   const files = readdirSync(recordsDir).filter((file) => file.endsWith(".ts") && file !== "tokens.ts");
   const pages = new Set(files.map((file) => ident(file.replace(/\.ts$/, ""))));
@@ -338,6 +338,23 @@ test("every record is what its readers read: each page a reader imports, each pr
       new Set(Object.keys(probes)),
       reads.asc.get(id),
       `${file}: ${ascReadAgain(file.replace(/\.ts$/, ""))}`,
+    );
+    const name = file.replace(/\.ts$/, "");
+    const spec = specOf(name);
+    assert.ok("path" in page && "width" in page && "readBy" in page, `records/${file}: no path, width or readBy`);
+    assert.deepEqual(
+      [page.path, page.width],
+      [spec.path, spec.width],
+      `records/${file}: read on another path or in another width than pages.ts's ${name}: ${ascReadAgain(name)}`,
+    );
+    assert.ok(isObject(page.readBy), `records/${file}: its readBy is no object`);
+    const digests = Object.fromEntries(Object.entries(page.readBy).map(([probe, one]) => [probe, String(one)]));
+    assert.deepEqual(Object.keys(digests), Object.keys(probes), `records/${file}: a digest beside each probe`);
+    assert.deepEqual(
+      readByOther(digests, readBy(spec.probes ?? [])).map(
+        (other) => `records/${file}: ${other}, by pages.ts's ${name}: ${ascReadAgain(name)}`,
+      ),
+      [],
     );
   }
 });
@@ -360,7 +377,7 @@ test("a record is, to the character, what the probe writes of its values, so a p
     const text =
       "tokens" in record
         ? tokensRecord(read, new Set(Object.keys(tokens)))
-        : pageRecord(read, new Set(Object.keys(probes)));
+        : pageRecord(read, new Set(Object.keys(probes)), readBy(specOf(name).probes ?? []));
     const written = (text ?? "").split("\n");
     const held = readFileSync(join(recordsDir, file), "utf8").split("\n");
     const other = written.findIndex((line, i) => line !== held[i]);

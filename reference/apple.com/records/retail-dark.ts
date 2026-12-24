@@ -7,6 +7,14 @@ export const retailDark = {
   url: "https://www.apple.com/retail/",
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-21T02:28:56.700Z",
+  readBy: {
+    "field.disabled": "0e524f859c608382",
+    "field.disabled-label": "4dd58eab107ccc0d",
+    "field.error": "ac867a8f4802cbce",
+    "field.error-label": "ed08a7b2ff10eec6",
+    "field.input": "5070baa27d5d4e0b",
+    "field.label": "a1374b2dfc936152",
+  },
   probes: {
     "field.disabled": {
       390: {
