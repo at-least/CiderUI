@@ -140,7 +140,7 @@ public struct ConsoleField: FlowPart {
     }
   }
 
-  public enum InputKind: Hashable, Sendable {
+  public enum InputKind: Sendable {
     case email
     case password
     case search

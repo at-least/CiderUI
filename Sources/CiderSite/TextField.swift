@@ -91,7 +91,7 @@ public struct TextField: FlowPart {
     }
   }
 
-  public enum Validity: Equatable, Sendable {
+  public enum Validity: Sendable {
     case invalid
     case error(Words)
   }
