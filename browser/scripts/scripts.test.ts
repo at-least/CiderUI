@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -298,25 +298,50 @@ test("in Playwright's image a run's files are written, copied and removed in pla
   assert.match(box.copyFrom(written, join(folder, "copy.json")) ?? "copied", /^ENOENT/);
 });
 
-test("npm's packages are installed where node_modules is of another lockfile or none, and a failed install is tried again", (context) => {
+test("npm's packages are installed where node_modules is not what the lockfile pins, by npm's own word, and a failed install is tried again", (context) => {
   const folder = scratchDirectory(context, "ciderui-packages-");
-  const installs: string[] = [];
-  const install =
-    (failure?: Error): (() => void) =>
-    () => {
-      mkdirSync(join(folder, "node_modules"), { recursive: true });
-      installs.push(readFileSync(join(folder, "package-lock.json"), "utf8"));
-      if (failure !== undefined) {
-        throw failure;
-      }
-    };
-  writeFileSync(join(folder, "package-lock.json"), "1");
-  assert.throws(() => installLocked(folder, install(new Error("npm ci failed"))), /^Error: npm ci failed$/);
-  assert.equal(installLocked(folder, install()), "packages: node_modules installed from package-lock.json");
-  assert.match(installLocked(folder, install()), /nothing installed$/);
-  writeFileSync(join(folder, "package-lock.json"), "2");
-  installLocked(folder, install());
-  assert.deepEqual(installs, ["1", "1", "2"]);
+  // a package's folder is all npm compares: nothing is fetched for one that is there
+  const put = (name: string, version: string): void => {
+    mkdirSync(join(folder, "node_modules", name), { recursive: true });
+    writeFileSync(join(folder, "node_modules", name, "package.json"), JSON.stringify({ name, version }));
+  };
+  const pinned = { one: "1.0.0", two: "2.0.0" };
+  const locked: Record<string, object> = { "": { dependencies: pinned } };
+  for (const [name, version] of Object.entries(pinned)) {
+    const resolved = `https://registry.npmjs.org/${name}/-/${name}-${version}.tgz`;
+    locked[`node_modules/${name}`] = { version, resolved, integrity: "sha512-AA==" };
+  }
+  writeFileSync(join(folder, "package.json"), JSON.stringify({ dependencies: pinned }));
+  writeFileSync(join(folder, "package-lock.json"), JSON.stringify({ lockfileVersion: 3, packages: locked }));
+  const printed = context.mock.method(console, "log", () => {});
+  let installs = 0;
+  const installed = (): string => {
+    const before = installs;
+    const said = installLocked(folder, () => {
+      installs += 1;
+      put("one", "1.0.0");
+      put("two", "2.0.0");
+    });
+    assert.equal(said.endsWith("nothing installed"), installs === before, said);
+    return installs === before ? "nothing installed" : String(printed.mock.calls.at(-1)?.arguments[0]);
+  };
+  const installing = (differs: string): string =>
+    `packages: node_modules is not package-lock.json's: ${differs}: installing by npm ci`;
+  assert.throws(
+    () =>
+      installLocked(folder, () => {
+        throw new Error("npm ci failed");
+      }),
+    /^Error: npm ci failed$/,
+  );
+  assert.equal(installed(), installing("one 1.0.0 is missing, two 2.0.0 is missing"));
+  assert.equal(installed(), "nothing installed");
+  put("one", "1.2.0");
+  assert.equal(installed(), installing("one 1.2.0 stands in the place of one 1.0.0"));
+  rmSync(join(folder, "node_modules", "two"), { recursive: true });
+  assert.equal(installed(), installing("two 2.0.0 is missing"));
+  put("three", "3.0.0");
+  assert.equal(installed(), installing("three 3.0.0 is in no lockfile"));
 });
 
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
