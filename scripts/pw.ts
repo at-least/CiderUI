@@ -30,9 +30,17 @@ export function containerPathOf(path: string): string {
   return `${workdir}/${relative(root, path)}`;
 }
 
-export function git(args: readonly string[], who: string, index?: string): string {
-  const env = inheritedEnvironment(index === undefined ? {} : { GIT_INDEX_FILE: index });
-  return outputOf(who, "git", args, { cwd: root, env }).trim();
+interface Repository {
+  readonly checkout?: string;
+  readonly environment?: Readonly<Record<string, string>>;
+}
+
+export function git(
+  args: readonly string[],
+  who: string,
+  { checkout = root, environment: extra = {} }: Repository = {},
+): string {
+  return outputOf(who, "git", args, { cwd: checkout, env: inheritedEnvironment(extra) }).trim();
 }
 
 export interface Checkout {
@@ -50,22 +58,36 @@ export function readHead(who: string): Pick<Checkout, "head"> {
   return { head: git(["rev-parse", "HEAD"], who) };
 }
 
-// a run made before its commit is found by that commit's tree
-function readWorkingTree(who: string): string {
-  const scratch = mkdtempSync(join(tmpdir(), "ciderui-index-"));
-  const index = join(scratch, "index");
+// a run made before its commit is found by that commit's tree, whose name git gives once it has written the files: into
+// a scratch index and scratch objects, so the repository keeps no copy of a file nobody committed
+function readWorkingTree(who: string, checkout: string): string {
+  const scratch = mkdtempSync(join(tmpdir(), "ciderui-tree-"));
+  const own = (path: string): string =>
+    git(["rev-parse", "--path-format=absolute", "--git-path", path], who, { checkout });
+  const [index, objects] = [join(scratch, "index"), join(scratch, "objects")];
   try {
-    copyFileSync(git(["rev-parse", "--path-format=absolute", "--git-path", "index"], who), index);
-    git(["add", "--all"], who, index);
-    return git(["write-tree"], who, index);
+    mkdirSync(objects);
+    copyFileSync(own("index"), index);
+    const into: Repository = {
+      checkout,
+      environment: {
+        GIT_INDEX_FILE: index,
+        GIT_OBJECT_DIRECTORY: objects,
+        // quoted, as git splits the list at a colon
+        GIT_ALTERNATE_OBJECT_DIRECTORIES: JSON.stringify(own("objects")),
+      },
+    };
+    git(["add", "--all"], who, into);
+    return git(["write-tree"], who, into);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
 
-export function readCheckout(who: string): Checkout {
-  const tree = readWorkingTree(who);
-  return { head: git(["rev-parse", "HEAD"], who), tree, changed: tree !== git(["rev-parse", "HEAD^{tree}"], who) };
+export function readCheckout(who: string, checkout = root): Checkout {
+  const tree = readWorkingTree(who, checkout);
+  const head = git(["rev-parse", "HEAD"], who, { checkout });
+  return { head, tree, changed: tree !== git(["rev-parse", "HEAD^{tree}"], who, { checkout }) };
 }
 
 // the container's own command: it ends once the checkout's .git (a worktree's file, a clone's folder) is gone from its

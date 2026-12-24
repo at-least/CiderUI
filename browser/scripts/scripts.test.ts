@@ -127,7 +127,7 @@ test("the checkout read is HEAD's commit, the working tree's own tree, and wheth
   const dirty = git(["status", "--porcelain"], "test") !== "";
   assert.equal(read.head, git(["rev-parse", "HEAD"], "test"));
   assert.equal(read.tree === git(["rev-parse", "HEAD^{tree}"], "test"), !dirty);
-  assert.equal(git(["cat-file", "-t", read.tree], "test"), "tree");
+  assert.match(read.tree, /^[0-9a-f]{40}$/);
   assert.equal(read.changed, dirty);
 });
 
@@ -138,6 +138,30 @@ test("reading the checkout leaves git's index as it was, a change not staged by 
     indexAtStart,
     "readCheckout staged the working tree in the checkout's own index",
   );
+});
+
+test("reading a checkout names the tree its commit will have and writes nothing into the repository's objects", (context) => {
+  // a colon in its path, which git's list of object directories is split at
+  const repository = join(scratchDirectory(context, "ciderui-tree-test-"), "a:b");
+  mkdirSync(repository);
+  const own = (...args: readonly string[]): string =>
+    git(["-c", "user.name=test", "-c", "user.email=test@localhost", ...args], "test", { checkout: repository });
+  own("init", "--quiet");
+  writeFileSync(join(repository, "held"), "one");
+  own("add", "--all");
+  own("commit", "--quiet", "--message", "one");
+  writeFileSync(join(repository, "held"), "two");
+  writeFileSync(join(repository, "key"), "in no commit");
+  const objects = (): string[] =>
+    readdirSync(join(repository, ".git", "objects"), { recursive: true, encoding: "utf8" });
+  const before = objects();
+  const { tree, changed } = readCheckout("test", repository);
+  assert.deepEqual(objects(), before, "readCheckout wrote into the repository's objects");
+  assert.equal(changed, true);
+  own("add", "--all");
+  own("commit", "--quiet", "--message", "two");
+  assert.equal(own("rev-parse", "HEAD^{tree}"), tree);
+  assert.deepEqual(readCheckout("test", repository), { head: own("rev-parse", "HEAD"), tree, changed: false });
 });
 
 test("a scratch directory is removed when its test ends", () => {
