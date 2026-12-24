@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -133,6 +134,16 @@ test("no page has two probes of one name, of which a record would hold the last 
     ),
   ]);
   assert.deepEqual(twice, []);
+});
+
+test("what a run read is printed whole before the program exits, however long it is", () => {
+  const reading = { rows: Array.from({ length: 50_000 }, (_, i) => `row ${String(i)}`) };
+  const script = `import { printReading } from ${JSON.stringify(join(import.meta.dirname, "records.ts"))};
+await printReading({ rows: Array.from({ length: 50_000 }, (_, i) => \`row \${String(i)}\`) });
+process.exit(0);`;
+  const ran = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
+  assert.deepEqual([ran.status, ran.stderr], [0, ""]);
+  assert.deepEqual(JSON.parse(ran.stdout), reading);
 });
 
 test("a press probe writes its record again line for line, so a page read again changes the lines it changed alone", () => {

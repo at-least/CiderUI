@@ -247,6 +247,14 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   };
 }
 
+// what a run prints of its reading: all but the digests, which tell a reader nothing, and none of one that may hold what
+// is the account's
+export function printed(file: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> | undefined {
+  const digests = ["sha256", "probesDigest", "readerDigest"];
+  const read = Object.fromEntries(Object.entries(file).filter(([key]) => !digests.includes(key)));
+  return holdsIDOrAddress(JSON.stringify(read)) ? undefined : read;
+}
+
 export interface Reading {
   readonly name: string;
   readonly path: string;

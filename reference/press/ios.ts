@@ -24,7 +24,7 @@ import {
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { answerInPage, answerOf, wrongAnswer } from "../answer.ts";
-import { booleanAt, numberAt, objectAt, textAt, tsLiteral, writeRecord } from "../records.ts";
+import { booleanAt, numberAt, objectAt, printReading, textAt, tsLiteral, writeRecord } from "../records.ts";
 import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
@@ -335,7 +335,7 @@ async function main(write: boolean, udid: string): Promise<boolean> {
   if (result === undefined) {
     throw new Error(`ios: ${lockedScreen}`);
   }
-  console.log(JSON.stringify(result, null, 2));
+  await printReading(result);
   const faults = unread(result, read);
   if (faults.length > 0) {
     console.error([...faults, "ios: nothing written"].join("\n"));

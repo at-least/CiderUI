@@ -8,7 +8,7 @@ import { root } from "../../browser/harness/parts.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { endsAtText, wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
-import { ident, isObject, readsIn, writeRecord } from "../records.ts";
+import { ident, isObject, printReading, readsIn, writeRecord } from "../records.ts";
 import { pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
@@ -631,12 +631,13 @@ async function main(args: readonly string[]): Promise<boolean> {
   let measured: Awaited<ReturnType<typeof measure>>;
   try {
     measured = await measure(browser, name, page, (step) => {
-      console.log(`apple.com: ${name}: ${step}`);
+      console.error(`apple.com: ${name}: ${step}`);
     });
   } finally {
     await browser.close();
   }
   const { raw, nulls, clicked } = measured;
+  await printReading(raw);
   const report = lines(name, page, raw, nulls, clicked);
   const probes = readsIn(root).apple.get(ident(name));
   if (nulls.length > 0) {
@@ -650,7 +651,7 @@ async function main(args: readonly string[]): Promise<boolean> {
     writeRecord(path, pageRecord(readingOf(name, raw), probes));
     report.splice(-1, 0, `${name}: wrote ${path}`);
   }
-  console.log(report.join("\n"));
+  console.error(report.join("\n"));
   return nulls.length === 0 && clicked.length === 0;
 }
 

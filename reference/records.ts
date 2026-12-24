@@ -105,6 +105,20 @@ export function readsIn(root: string): Reads {
   return reads;
 }
 
+// what a run read, whole, on stdout, where what it says of itself is on stderr: a page that no table reads has no record,
+// and is compared with what is written of it from here. Resolved once it is written, as the program then exits
+export async function printReading(reading: unknown): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    process.stdout.write(`${JSON.stringify(reading, null, 2)}\n`, (error) => {
+      if (error === null || error === undefined) {
+        resolve();
+      } else {
+        reject(error);
+      }
+    });
+  });
+}
+
 export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

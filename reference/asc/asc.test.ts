@@ -23,6 +23,7 @@ import {
   notCome,
   pageCall,
   pageRecord,
+  printed,
   probeReader,
   readingOf,
   recordOf,
@@ -58,6 +59,19 @@ function handed(spec: Spec, path: string, key: string, read: unknown, reader: st
   };
   return { ...result, sha256: digest(canonical(result)) };
 }
+
+test("a run prints what it read whole but its digests, and nothing of a reading that may hold the account's", () => {
+  const { sha256, probesDigest, readerDigest, ...read } = handed(
+    probeSpec,
+    probeSpec.path,
+    "probes",
+    validProbes,
+    probeReader,
+  );
+  assert.deepEqual(printed({ sha256, probesDigest, readerDigest, ...read }), read);
+  assert.equal(printed({ ...read, path: "/apps/1234567/overview" }), undefined);
+  assert.equal(printed({ ...read, probes: { title: "owner@example.com" } }), undefined);
+});
 
 test("canonical sorts keys as hand-back.js's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
   assert.equal(

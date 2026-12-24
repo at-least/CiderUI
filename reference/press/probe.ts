@@ -9,7 +9,7 @@ import type { ApplePage } from "../../browser/harness/record.ts";
 import { refuseWords } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
-import { tsLiteral, writeRecord } from "../records.ts";
+import { printReading, tsLiteral, writeRecord } from "../records.ts";
 import { askedOf, darkTile, homeUrl, storeButtons, storeInto, storeMarkup, storeUrl, type Target } from "./targets.ts";
 
 interface Spec {
@@ -109,7 +109,7 @@ async function readTarget(page: Page, select: string): Promise<Read> {
 async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<string, Record<number, Read>> }> {
   const browser = await chromium.launch({ args: [...chromiumArgs] });
   try {
-    console.log(`press: ${spec.name}: loading ${spec.url}`);
+    console.error(`press: ${spec.name}: loading ${spec.url}`);
     const page = await browser.newPage({ viewport: { width: widths[0], height } });
     const answer = await page.goto(spec.url, { waitUntil: "load", timeout: 120_000 });
     const wrong = wrongAnswer(`press: ${spec.name}`, askedOf(spec.url), {
@@ -145,7 +145,7 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
       await settle(playwrightDriver(page));
       for (const { probe, select } of spec.targets) {
         // said before it is read, so a run the page ends names where it was
-        console.log(`press: ${spec.name} at ${String(width)}px: reading ${probe}`);
+        console.error(`press: ${spec.name} at ${String(width)}px: reading ${probe}`);
         (probes[probe] ??= {})[width] = await readTarget(page, select);
       }
     }
@@ -181,9 +181,10 @@ async function main(args: readonly string[]): Promise<void> {
     const read = { name: spec.name, url: spec.url, browser, date: new Date().toISOString(), probes };
     pages.push({ ident: spec.ident, page: { file: "reference/press/records.ts", ...read } });
   }
+  await printReading(pages.map(({ page }) => page));
   const path = join(import.meta.dirname, "records.ts");
   writeRecord(path, recordsText(pages));
-  console.log(`press: wrote ${path}`);
+  console.error(`press: wrote ${path}`);
 }
 
 if (import.meta.main) {

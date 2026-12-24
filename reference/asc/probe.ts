@@ -22,7 +22,7 @@ import {
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
-import { isObject, readsIn } from "../records.ts";
+import { isObject, printReading, readsIn } from "../records.ts";
 import {
   askedOf,
   fillPath,
@@ -32,6 +32,7 @@ import {
   notCome,
   origin,
   pageCall,
+  printed,
   privateJSON,
   recordsDir,
   save,
@@ -123,7 +124,7 @@ async function login(): Promise<boolean> {
   await restoreCookies(context);
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(origin);
-  console.log(`asc: sign in to ${origin} in the window, then quit Chrome`);
+  console.error(`asc: sign in to ${origin} in the window, then quit Chrome`);
   const closed = new Promise<void>((resolve) => {
     context.once("close", () => {
       resolve();
@@ -150,14 +151,14 @@ async function login(): Promise<boolean> {
   await closed;
   clearInterval(keep);
   const { pass, line } = loginEnd(last, cookiesFile, keepsEveryMs);
-  console.log(line);
+  console.error(line);
   return pass;
 }
 
 async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown> {
   // said before each step, so a run the page ends names where it was; the path as the spec has it, without the account's ids
   const say = (step: string): void => {
-    console.log(`asc: ${name}: ${step}`);
+    console.error(`asc: ${name}: ${step}`);
   };
   const path = fillPath(spec.path, idsOf(textOf(idsFile), idsFile), idsFile);
   say("opening the signed-in Chrome");
@@ -211,7 +212,7 @@ async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown>
 
 function report({ pass, lines }: { readonly pass: boolean; readonly lines: readonly string[] }): boolean {
   for (const line of lines) {
-    console.log(line);
+    console.error(line);
   }
   return pass;
 }
@@ -271,6 +272,12 @@ async function main(args: readonly string[]): Promise<boolean> {
         }
         return run(held, name, spec);
       });
+      const shown = isObject(read) ? printed(read) : undefined;
+      if (shown === undefined) {
+        console.error(`asc: ${name}: what was read is not printed: it holds what may be an id or an address`);
+      } else {
+        await printReading(shown);
+      }
       return report(save(name, spec, read, readsIn(root), recordsDir));
     }
     case "save":
