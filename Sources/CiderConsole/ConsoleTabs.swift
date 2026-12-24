@@ -44,28 +44,22 @@ public struct ConsoleTabs: FlowPart {
 }
 
 extension CallSite {
-  /// Decision 108: both would be marked current. An href refused (nil) is no page, so it repeats none.
-  func refuseRepeated(
-    _ hrefs: [URLValue?], part: StaticString, items: StaticString, into refused: inout [KitRefusal]
+  /// Decision 108: both would be marked current. An href refused (nil) is no page, so it repeats none. How many there are
+  /// is the page's data to say, so each is looked up by its hash and not compared with all before it. Generic, so that a
+  /// test gives it addresses that count how often two are compared.
+  func refuseRepeated<Page: Hashable>(
+    _ hrefs: [Page?], part: StaticString, items: StaticString, into refused: inout [KitRefusal]
   ) {
-    for (first, place) in repeatedPlaces(in: hrefs) {
+    var firsts: [Page: Int] = [:]
+    for (place, href) in hrefs.enumerated() {
+      guard let href else { continue }
+      guard let first = firsts[href] else {
+        firsts[href] = place
+        continue
+      }
       refuse(
         "\(part) \(items) \(first + 1) and \(place + 1) have one href: give each its own page, as both would be marked current",
         into: &refused)
     }
-  }
-}
-
-/// Each place whose value stands at an earlier one, with the first that has it; a nil repeats none. How many there are is
-/// the page's data to say, so each is looked up by its hash and not compared with all before it.
-func repeatedPlaces<Value: Hashable>(in values: [Value?]) -> [(first: Int, place: Int)] {
-  var firsts: [Value: Int] = [:]
-  return values.enumerated().compactMap { place, value in
-    guard let value else { return nil }
-    guard let first = firsts[value] else {
-      firsts[value] = place
-      return nil
-    }
-    return (first, place)
   }
 }

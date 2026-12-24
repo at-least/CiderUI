@@ -1,3 +1,4 @@
+import CiderKit
 import Testing
 import TypedHTML
 
@@ -22,19 +23,31 @@ private struct CountedPage: Hashable {
   }
 }
 
+/// What `refuseRepeated`, which the tabs and the sidebar call, refuses of the pages, without the fix each refusal names.
+private func repeated<Page: Hashable>(_ pages: [Page?]) -> [String] {
+  var refused: [KitRefusal] = []
+  CallSite(fileID: #fileID, line: #line)
+    .refuseRepeated(pages, part: "Part", items: "items", into: &refused)
+  return P(children: refused).check().map { String($0.rule.prefix { $0 != ":" }) }
+}
+
 /// Compared each with all before it, 20,000 take 200,000,000 comparisons; by their hashes, about one each.
-@Test func aRepeatedPageIsFoundInAsManyComparisonsAsThereAreItems() {
+@Test func aRepeatedPageIsRefusedInAsManyComparisonsAsThereAreItems() {
   let comparisons = Comparisons()
   let numbers = Array(0..<19_998) + [7, 7]
-  let got = repeatedPlaces(in: numbers.map { CountedPage(number: $0, comparisons: comparisons) })
-  #expect(got.map(\.first) == [7, 7])
-  #expect(got.map(\.place) == [19_998, 19_999])
+  let got = repeated(numbers.map { CountedPage(number: $0, comparisons: comparisons) })
+  #expect(
+    got == ["Part items 8 and 19999 have one href", "Part items 8 and 20000 have one href"])
   #expect(comparisons.count < 10 * numbers.count, "\(comparisons.count) comparisons")
 }
 
-@Test func aPlaceIsRepeatedByEachLaterOneInTheirOrderAndNilByNone() {
-  let got = repeatedPlaces(in: ["a", nil, "b", "a", nil, "b", "a"])
-  #expect(got.map { [$0.first, $0.place] } == [[0, 3], [2, 5], [0, 6]])
+@Test func eachLaterItemOfOnePageIsRefusedInTheirOrderAndOneOfNoPageIsNot() {
+  let got = repeated(["a", nil, "b", "a", nil, "b", "a"])
+  #expect(
+    got == [
+      "Part items 1 and 4 have one href", "Part items 3 and 6 have one href",
+      "Part items 1 and 7 have one href",
+    ])
 }
 
 @Test(arguments: [(24, "12"), (25, "12.5"), (1, "0.5")])
