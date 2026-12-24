@@ -3,9 +3,46 @@ import Repository
 import SourceRules
 import Testing
 
-let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"]
+/// The targets of a manifest that a `.library` product holds, by itself or through another target: a site compiles each.
+func libraryModules(manifest: String) -> [String] {
+  let calls = manifestCalls(in: manifest)
+  return targetsHeld(
+    by: calls.filter { $0.isProduct && $0.kind == "library" }, among: calls.filter { !$0.isProduct }
+  )
+}
 
-@Test(arguments: libraryModules)
+@Test func theLibraryModulesAreReadFromTheManifest() throws {
+  let manifest = try repositoryFile("Package.swift")
+  let lists = manifestCalls(in: manifest).filter { $0.kind == "library" }
+  #expect(!lists.isEmpty, "read no .library product in Package.swift")
+  #expect(
+    lists.filter { $0.targetNames(in: "targets").isEmpty }.map(\.name) == [],
+    "Package.swift: write the targets of these products as a list of strings, as the source rules read them there"
+  )
+}
+
+@Test func aTargetALibraryHoldsIsALibraryModuleAndNoOther() {
+  let manifest = """
+      products: [
+        .library(name: "Charts", type: .static, targets: ["Charts"]),
+        // .library(name: "Gone", targets: ["Gone"]),
+        .plugin(name: "Lint", targets: ["Lint"]),
+        .executable(name: "tool", targets: ["tool"]),
+      ],
+      targets: [
+        .target(name: "Charts", dependencies: ["Axis", .product(name: "Other", package: "other")]),
+        .target(name: "Axis", dependencies: [.target(name: "Base")]),
+        .target(name: "Base"),
+        .target(name: "Rules"),
+        .plugin(name: "Lint", capability: .buildTool(), dependencies: ["Rules"]),
+        .executableTarget(name: "tool", dependencies: ["Base"]),
+        .testTarget(name: "ChartsTests", dependencies: ["Charts"]),
+      ]
+    """
+  #expect(libraryModules(manifest: manifest) == ["Charts", "Axis", "Base"])
+}
+
+@Test(arguments: libraryModules(manifest: try repositoryFile("Package.swift")))
 func theLibraryBreaksNoSourceRule(module: String) throws {
   let paths = try files(under: "Sources/\(module)", suffix: ".swift")
   #expect(!paths.isEmpty, "no Swift file in Sources/\(module)")

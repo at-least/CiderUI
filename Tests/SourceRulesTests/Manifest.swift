@@ -63,6 +63,24 @@ func manifestCalls(in manifest: String) -> [ManifestCall] {
   return calls
 }
 
+/// The names of the manifest's own targets that the products hold: those a product lists, and each that one of them is
+/// given by its `dependencies:` or its `plugins:`.
+func targetsHeld(by products: [ManifestCall], among targets: [ManifestCall]) -> [String] {
+  var held: [String] = []
+  func hold(_ names: [String]) {
+    for name in names where !held.contains(name) { held.append(name) }
+  }
+  hold(products.flatMap { $0.targetNames(in: "targets") })
+  var read = 0
+  while read < held.count {
+    for target in targets where target.name == held[read] {
+      hold(target.targetNames(in: "dependencies") + target.targetNames(in: "plugins"))
+    }
+    read += 1
+  }
+  return held
+}
+
 /// What the manifest asks of each package it takes from a URL of that ending (`.package(url: "…", from: "1.0.0")`): the
 /// tokens after the URL's comma.
 func requirements(ofPackageAt ending: String, in manifest: String) -> [ArraySlice<Token>] {

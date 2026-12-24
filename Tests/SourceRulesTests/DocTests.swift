@@ -595,14 +595,7 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
   guard !products.isEmpty, !targets.isEmpty else {
     return ["read \(products.count) products and \(targets.count) targets in the manifest"]
   }
-  var held = products.flatMap { $0.targetNames(in: "targets") }
-  var read = 0
-  while read < held.count {
-    let taken = targets.filter { $0.name == held[read] }
-      .flatMap { $0.targetNames(in: "dependencies") + $0.targetNames(in: "plugins") }
-    held += taken.filter { !held.contains($0) }
-    read += 1
-  }
+  let held = targetsHeld(by: products, among: targets)
   return targets.filter {
     $0.kind != "plugin" && !held.contains($0.name)
       && $0.arguments["swiftSettings"]?.first?.code != "gated"
