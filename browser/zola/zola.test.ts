@@ -439,7 +439,7 @@ test("a page's and a section's markdown is written as HTML in the kit's prose", 
 
 test("the 404 is the site's words as its title over a link home in its words", async () => {
   const found = await built();
-  const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-text-link" href="https://check.test">Go to the home page</a></p>`;
+  const want = `<header class="cz-header">\n<h1 class="cz-title">The page you’re looking for can’t be found.</h1>\n</header>\n<p><a class="cui-text-link" href="https://check.test/">Go to the home page</a></p>`;
   assert.ok((found.get("404.html") ?? "").includes(want), 'not so: (found.get("404.html") ?? "").includes(want)');
 });
 
@@ -737,6 +737,8 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
     const found = await built(baseURL(address));
     const want = `<li><a href="${home}" class="cui-global-nav-wordmark">Cider</a></li>`;
     assert.ok((found.get("index.html") ?? "").includes(want), `index.html has no ${want}`);
+    const link = `<a class="cui-text-link" href="${home}">Go to the home page</a>`;
+    assert.ok((found.get("404.html") ?? "").includes(link), `404.html has no ${link}`);
   }
   for (const address of [
     "ftp://check.test",
@@ -852,7 +854,7 @@ test("every href of the theme is written by cui_href, or is Zola's of base_url, 
     `<a href="{{ page.permalink }}">`,
     `<a\nhref = '/x'>`,
     "<a href={{ section.permalink }}>",
-    `<a href="{{ get_url(path='/') }}">`,
+    `<a href="{{ get_url(path='/', trailing_slash=true) }}">`,
     "<a href = {% if page %}/x{% endif %}>",
     "<a href={# a comment #}{{ page.permalink }}>",
   ]) {
