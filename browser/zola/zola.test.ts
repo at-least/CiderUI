@@ -502,13 +502,14 @@ const oddEscaped = "&lt;b&gt;&quot;&amp;&#39;x";
 // what a page holds where one character of it, or each, is not escaped
 const oddRaw = /<b>|gt;"|&&|&'|'x/;
 
-// one call of each component, each of its arguments given the odd text where it writes it
+// each component called with the odd text for each argument where it writes it, and once more without the argument that
+// it writes another way when it is not given (the footer's line is no link with no href)
 const oddCalls: Readonly<Record<string, string>> = {
   cui_text: `{{ <cui_text text=${odd} /> }}`,
   cui_needs: `<p>{{ <cui_needs text="a text" message="a message" /> }}</p>`,
   cui_href: `{{ <cui_href href=${odd} of="a link" /> }}`,
   cui_globalnav: `{{ <cui_globalnav wordmark=${odd} home=${odd} links={[{"label": ${odd}, "href": ${odd}}]} aria_label=${odd} skip_label=${odd} open_aria_label=${odd} close_aria_label=${odd} /> }}`,
-  cui_footer: `{{ <cui_footer copyright=${odd} href=${odd} directory_aria_label=${odd} directory={[{"title": ${odd}, "links": [{"label": ${odd}, "href": ${odd}}]}]} /> }}`,
+  cui_footer: `{{ <cui_footer copyright=${odd} href=${odd} directory_aria_label=${odd} directory={[{"title": ${odd}, "links": [{"label": ${odd}, "href": ${odd}}]}]} /> }}{{ <cui_footer copyright=${odd} /> }}`,
   cui_list_row: `{% <cui_list> %}{{ <cui_list_row title=${odd} href=${odd} detail=${odd} aside=${odd} /> }}{% </cui_list> %}`,
 };
 
