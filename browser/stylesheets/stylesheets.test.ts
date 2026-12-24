@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { readBuilds, readSources } from "../harness/built.ts";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { readParts, root, sets } from "../harness/parts.ts";
@@ -127,6 +128,31 @@ test("a console part steps at the console's steps alone, each written as a side 
         `${path}: @media (${query}) is no side of a console step: write one of ${[...allowed].join(", ")} (decision 20), or add the step to browser/harness/want.ts's consoleSteps with its record`,
       );
     }
+  }
+});
+
+function schemeQueries(sheet: string): string[] {
+  return [...withoutCommentsAndStrings(sheet).matchAll(/@[^{};]*prefers-color-scheme[^{};]*/gi)].map(([at]) =>
+    at.trim(),
+  );
+}
+
+// the look tables draw the console's dark by the root's color-scheme, which no such query follows (browser/harness/document.ts)
+test("no sheet the console's is built from asks for the system's scheme, whose rule no dark look case would draw", () => {
+  assert.deepEqual(
+    schemeQueries("a{}@media screen and (Prefers-Color-Scheme:dark){a{color:red}}/* prefers-color-scheme */"),
+    ["@media screen and (Prefers-Color-Scheme:dark)"],
+  );
+  const build = readBuilds().find((one) => one.output === "dist/console.css");
+  assert.ok(build !== undefined, "readBuilds() builds no dist/console.css");
+  const sheets = Object.keys(readSources(build)).filter((path) => path.endsWith(".css"));
+  assert.ok(sheets.includes("styles/console.css"), `dist/console.css is built from ${sheets.join(", ")}`);
+  for (const path of sheets) {
+    assert.deepEqual(
+      schemeQueries(read(path)),
+      [],
+      `${path}: no dark look case draws a rule under this query: take it out and write the value as light-dark(<light>, <dark>), or read a --cui-c-console-* slot (styles/tokens.css), which is one`,
+    );
   }
 });
 
