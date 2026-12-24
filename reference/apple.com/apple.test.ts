@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../../browser/harness/parts.ts";
+import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import { imageRefusal, inImage } from "../image.ts";
 import { ident, isObject, readByOther, readsIn } from "../records.ts";
 import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
@@ -19,6 +20,7 @@ import {
   find,
   lacks,
   lines,
+  save,
   specOf,
   strip,
   widthsOf,
@@ -552,6 +554,37 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);
+});
+
+test("a reading that is null or clicked somewhere, or that nothing reads, writes no record, and another writes its own", (context) => {
+  const dir = scratchDirectory(context, "ciderui-apple-");
+  const page: Page = { url: "https://example.com/", widths: [390], probes: [{ name: "row", select: ".r" }] };
+  const raw = {
+    url: page.url,
+    finalUrl: page.url,
+    browser: "chromium 151 on linux",
+    date: "2026-10-19T00:00:00.000Z",
+    widths: { "390": { row: { styles: { color: "red" } } } },
+  };
+  const good = { raw, nulls: [], clicked: [] };
+  const reads = { apple: new Map([["own", new Set(["row"])]]), asc: new Map(), tokens: new Set<string>() };
+  const none = { ...reads, apple: new Map() };
+  const nulls = [{ width: 390, probe: "row", why: "gone" }];
+  const clicked = [{ width: 390, probe: "row", by: "opener", where: "around" }] as const;
+  for (const [measured, read, pass, what] of [
+    [{ ...good, nulls }, reads, false, "a probe read null: nothing written"],
+    [{ ...good, clicked }, reads, false, "a probe read what a later one had clicked: nothing written"],
+    [good, none, true, "no look table or sweep reads it: nothing written"],
+  ] as const) {
+    const ended = save("own", page, measured, read, dir);
+    assert.deepEqual([ended.pass, ended.lines.at(-2), ended.reading], [pass, `own: ${what}`, raw]);
+    assert.deepEqual(readdirSync(dir), [], what);
+  }
+  const path = join(dir, "own.ts");
+  const ended = save("own", page, good, reads, dir);
+  assert.deepEqual([ended.pass, ended.lines.at(-2)], [true, `own: wrote ${path}`]);
+  assert.deepEqual(readdirSync(dir), ["own.ts"]);
+  assert.match(readFileSync(path, "utf8"), /export const own = \{[^]*color: "red"/);
 });
 
 test("the probe's words name one page, and any others are refused with what it takes", () => {

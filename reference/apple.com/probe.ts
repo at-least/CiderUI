@@ -9,7 +9,7 @@ import { root } from "../../browser/harness/parts.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { endsAtText, place, wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
-import { ident, isObject, printReading, readsIn, writeRecord } from "../records.ts";
+import { type Ended, ident, isObject, type Reads, readsIn, tell, writeRecord } from "../records.ts";
 import { pageRecord, readBy, readingOf, recordsDir } from "./apple.ts";
 import { inPage } from "./page.ts";
 import { specs } from "./pages.ts";
@@ -238,6 +238,12 @@ interface Clicked {
   readonly probe: string;
   readonly by: string;
   readonly where: "around" | "inside";
+}
+
+interface Measured {
+  readonly raw: Readonly<Record<string, unknown>>;
+  readonly nulls: readonly Null[];
+  readonly clicked: readonly Clicked[];
 }
 
 class Reading {
@@ -535,7 +541,7 @@ export async function measure(
   page: Page,
   // told each step before it is taken, so a run the page ends names where it was
   say: (step: string) => void = () => undefined,
-): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[]; clicked: readonly Clicked[] }> {
+): Promise<Measured> {
   const browserName = page.browser ?? "chromium";
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -622,6 +628,30 @@ export function lines(
   ];
 }
 
+// writes the page's record into the folder, or says why it writes none
+export function save(name: string, page: Page, measured: Measured, reads: Reads, dir: string): Ended {
+  const { raw, nulls, clicked } = measured;
+  const all = lines(name, page, raw, nulls, clicked);
+  const ended = (pass: boolean, what: string): Ended => ({
+    pass,
+    lines: [...all.slice(0, -1), `${name}: ${what}`, ...all.slice(-1)],
+    reading: raw,
+  });
+  if (nulls.length > 0) {
+    return ended(false, "a probe read null: nothing written");
+  }
+  if (clicked.length > 0) {
+    return ended(false, "a probe read what a later one had clicked: nothing written");
+  }
+  const probes = reads.apple.get(ident(name));
+  if (probes === undefined) {
+    return ended(true, "no look table or sweep reads it: nothing written");
+  }
+  const path = join(dir, `${name}.ts`);
+  writeRecord(path, pageRecord(readingOf(name, raw), probes, readBy(page)));
+  return ended(true, `wrote ${path}`);
+}
+
 export function specOf(name: string): Page {
   const build = Object.hasOwn(specs, name) ? specs[name] : undefined;
   if (build === undefined) {
@@ -638,7 +668,7 @@ export function commandOf(args: readonly string[]): { readonly name: string } {
   return { name };
 }
 
-async function main(args: readonly string[]): Promise<boolean> {
+async function main(args: readonly string[]): Promise<Ended> {
   const { name } = commandOf(args);
   const page = specOf(name);
   const refusal = imageRefusal(
@@ -651,36 +681,19 @@ async function main(args: readonly string[]): Promise<boolean> {
     throw new Error(refusal);
   }
   const browser = await launchFor(page);
-  let measured: Awaited<ReturnType<typeof measure>>;
   try {
-    measured = await measure(browser, name, page, (step) => {
+    const measured = await measure(browser, name, page, (step) => {
       console.error(`apple.com: ${name}: ${step}`);
     });
+    return save(name, page, measured, readsIn(root), recordsDir);
   } finally {
     await browser.close();
   }
-  const { raw, nulls, clicked } = measured;
-  await printReading(raw);
-  const report = lines(name, page, raw, nulls, clicked);
-  const probes = readsIn(root).apple.get(ident(name));
-  if (nulls.length > 0) {
-    report.splice(-1, 0, `${name}: a probe read null: nothing written`);
-  } else if (clicked.length > 0) {
-    report.splice(-1, 0, `${name}: a probe read what a later one had clicked: nothing written`);
-  } else if (probes === undefined) {
-    report.splice(-1, 0, `${name}: no look table or sweep reads it: nothing written`);
-  } else {
-    const path = join(recordsDir, `${name}.ts`);
-    writeRecord(path, pageRecord(readingOf(name, raw), probes, readBy(page)));
-    report.splice(-1, 0, `${name}: wrote ${path}`);
-  }
-  console.error(report.join("\n"));
-  return nulls.length === 0 && clicked.length === 0;
 }
 
 if (import.meta.main) {
   try {
-    process.exit((await main(process.argv.slice(2))) ? 0 : 1);
+    process.exit((await tell(await main(process.argv.slice(2)))) ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

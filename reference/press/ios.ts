@@ -24,7 +24,7 @@ import {
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { answerInPage, answerOf, wrongAnswer } from "../answer.ts";
-import { booleanAt, numberAt, objectAt, printReading, textAt, tsLiteral, writeRecord } from "../records.ts";
+import { booleanAt, type Ended, numberAt, objectAt, tell, textAt, tsLiteral, writeRecord } from "../records.ts";
 import {
   type Added,
   askedOf,
@@ -146,6 +146,20 @@ export function unread(reading: PressReading, read: readonly Spec[]): string[] {
       }),
     ),
   );
+}
+
+// writes the record into the folder where that is asked, or says why the reading is none
+export function save(reading: PressReading, read: readonly Spec[], write: boolean, dir: string): Ended {
+  const faults = unread(reading, read);
+  if (faults.length > 0) {
+    return { pass: false, lines: [...faults, "ios: nothing written"], reading };
+  }
+  if (!write) {
+    return { pass: true, lines: ["ios: nothing written, as --write is not given"], reading };
+  }
+  const file = join(dir, "ios-records.ts");
+  writeRecord(file, recordText(reading));
+  return { pass: true, lines: [`ios: wrote ${file}`], reading };
 }
 
 // the control's own address, its port the run's, by its path alone
@@ -309,7 +323,7 @@ async function readPage(browser: Browser, spec: Spec): Promise<PageReading> {
   };
 }
 
-async function main(write: boolean, udid: string): Promise<boolean> {
+async function main(write: boolean, udid: string): Promise<Ended> {
   const server = createServer((request, response) => {
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end(control(request.url === "/listening"));
@@ -348,18 +362,7 @@ async function main(write: boolean, udid: string): Promise<boolean> {
   if (result === undefined) {
     throw new Error(`ios: ${lockedScreen}`);
   }
-  await printReading(result);
-  const faults = unread(result, read);
-  if (faults.length > 0) {
-    console.error([...faults, "ios: nothing written"].join("\n"));
-    return false;
-  }
-  if (write) {
-    const file = join(root, "reference", "press", "ios-records.ts");
-    writeRecord(file, recordText(result));
-    console.error(`ios: wrote ${file}`);
-  }
-  return true;
+  return save(result, read, write, import.meta.dirname);
 }
 
 export interface Command {
@@ -392,7 +395,7 @@ if (import.meta.main) {
     if (device === undefined) {
       process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
     }
-    process.exit((await main(write, device)) ? 0 : 1);
+    process.exit((await tell(await main(write, device))) ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

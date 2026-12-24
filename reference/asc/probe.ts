@@ -22,7 +22,7 @@ import {
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
-import { isObject, printReading, readsIn } from "../records.ts";
+import { type Ended, isObject, readsIn, tell } from "../records.ts";
 import {
   askedOf,
   fillPath,
@@ -120,7 +120,7 @@ export function cookieOf(entry: unknown): Cookie {
   };
 }
 
-async function login(): Promise<boolean> {
+async function login(): Promise<Ended> {
   const context = await chrome(loginWidth);
   await restoreCookies(context);
   const page = context.pages()[0] ?? (await context.newPage());
@@ -151,9 +151,7 @@ async function login(): Promise<boolean> {
   }, keepsEveryMs);
   await closed;
   clearInterval(keep);
-  const { pass, line } = loginEnd(last, cookiesFile, keepsEveryMs);
-  console.error(line);
-  return pass;
+  return loginEnd(last, cookiesFile, keepsEveryMs);
 }
 
 async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown> {
@@ -211,13 +209,6 @@ async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown>
   }
 }
 
-function report({ pass, lines }: { readonly pass: boolean; readonly lines: readonly string[] }): boolean {
-  for (const line of lines) {
-    console.error(line);
-  }
-  return pass;
-}
-
 const usage = "usage: node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>";
 
 type Command =
@@ -254,7 +245,7 @@ function refuseOffMac(words: string): void {
   }
 }
 
-async function main(args: readonly string[]): Promise<boolean> {
+async function main(args: readonly string[]): Promise<Ended> {
   const command = commandOf(args);
   switch (command.kind) {
     case "login": {
@@ -273,33 +264,28 @@ async function main(args: readonly string[]): Promise<boolean> {
         }
         return run(held, name, spec);
       });
-      const shown = isObject(read) ? printed(read) : undefined;
-      if (shown === undefined) {
-        console.error(`asc: ${name}: what was read is not printed: it holds what may be an id or an address`);
-      } else {
-        await printReading(shown);
-      }
-      return report(save(name, spec, read, readsIn(root), recordsDir));
+      const { pass, lines } = save(name, spec, read, readsIn(root), recordsDir);
+      const reading = isObject(read) ? printed(read) : undefined;
+      const unprinted = `asc: ${name}: what was read is not printed: it holds what may be an id or an address`;
+      return reading === undefined ? { pass, lines: [unprinted, ...lines] } : { pass, lines, reading };
     }
     case "save":
-      return report(
-        save(
-          command.name,
-          specOf(command.name),
-          privateJSON(readFileSync(command.file, "utf8"), command.file),
-          readsIn(root),
-          recordsDir,
-        ),
+      return save(
+        command.name,
+        specOf(command.name),
+        privateJSON(readFileSync(command.file, "utf8"), command.file),
+        readsIn(root),
+        recordsDir,
       );
     case "script":
       console.log(`await ${pageCall(command.name, specOf(command.name))}`);
-      return true;
+      return { pass: true, lines: [] };
   }
 }
 
 if (import.meta.main) {
   try {
-    process.exit((await main(process.argv.slice(2))) ? 0 : 1);
+    process.exit((await tell(await main(process.argv.slice(2)))) ? 0 : 1);
   } catch (error) {
     console.error(maskAddresses(error instanceof Error ? error.message : String(error)));
     process.exit(1);

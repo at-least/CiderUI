@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
@@ -178,15 +178,17 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   const again = "sign in again (node reference/asc/probe.ts --login)";
   assert.deepEqual(loginEnd(kept, "cookies.json", 5000), {
     pass: true,
-    line: `${what}; what changed after that, in the window's last 5s, is not kept`,
+    lines: [`${what}; what changed after that, in the window's last 5s, is not kept`],
   });
   assert.deepEqual(loginEnd({ ...kept, signedIn: false }, "cookies.json", 5000), {
     pass: false,
-    line: `${what}, but no page signed in to App Store Connect was open then: ${again}`,
+    lines: [`${what}, but no page signed in to App Store Connect was open then: ${again}`],
   });
   const none = {
     pass: false,
-    line: `asc: no cookie was kept: they are kept every 5s while the window is open, and it closed before there was one: ${again}`,
+    lines: [
+      `asc: no cookie was kept: they are kept every 5s while the window is open, and it closed before there was one: ${again}`,
+    ],
   };
   assert.deepEqual(loginEnd(undefined, "cookies.json", 5000), none);
   assert.deepEqual(loginEnd({ ...kept, cookies: 0, domains: 0 }, "cookies.json", 5000), none);
@@ -467,6 +469,44 @@ test("save writes the record of a result that passes, marked generated, and noth
     readFileSync(join(dir, "hover-row.ts"), "utf8"),
     / {4}title: \{\n {6}styles: \{\n {8}"font-size": "24px",/,
   );
+});
+
+// the program itself, on a page that no reader reads, so that none of the repository's records is written
+test("--save ends well with a result that passes, and fails with one that does not or is not whole, whose text it says nothing of", (context) => {
+  const dir = scratchDirectory(context, "ciderui-asc-");
+  const file = join(dir, "handed.json");
+  const reads = readsIn(root).asc;
+  const name = Object.keys(specs).find((one) => !reads.has(ident(one)) && specOf(one).probes !== undefined) ?? "";
+  const spec = specOf(name);
+  const read = Object.fromEntries(
+    (spec.probes ?? []).map(({ name: probe, props }) => [
+      probe,
+      { html: "p", styles: Object.fromEntries(props.map((prop) => [prop, "1px"])) },
+    ]),
+  );
+  const passing = handed(spec, spec.path, "probes", read, probeReader);
+  const ended = (text: string): unknown[] => {
+    writeFileSync(file, text);
+    const program = join(import.meta.dirname, "probe.ts");
+    const ran = spawnSync(process.execPath, [program, "--save", name, file], { encoding: "utf8" });
+    return [ran.status, ran.stdout, ran.stderr];
+  };
+  const [status, out, said] = ended(JSON.stringify(passing));
+  assert.deepEqual([status, out], [0, ""]);
+  assert.match(
+    String(said),
+    new RegExp(`^ok ${name}: .*\\n${name}: no look table or sweep reads it: nothing written\\n$`),
+  );
+  assert.deepEqual(ended(JSON.stringify({ ...passing, sha256: digest("x") })), [
+    1,
+    "",
+    `FAIL ${name}: the result is not what the page handed back (its digest differs)\n`,
+  ]);
+  assert.deepEqual(ended('{ "path": "/apps/1234567'), [
+    1,
+    "",
+    `${file} is not whole JSON; what it holds is the account's and is not said here\n`,
+  ]);
 });
 
 test("the tokens record holds each token a reader names, or one a literal ending in - starts, and no other", () => {

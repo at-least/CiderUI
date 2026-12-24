@@ -5,6 +5,7 @@ import type { Asked } from "../answer.ts";
 import {
   canonical,
   digestOf,
+  type Ended,
   ident,
   isObject,
   numberAt,
@@ -129,19 +130,21 @@ export function signedInAt(address: string): boolean {
   return url?.origin === origin && url.pathname !== "/" && !/^\/login(\/|$)/.test(url.pathname);
 }
 
-export function loginEnd(kept: Kept | undefined, file: string, everyMs: number): { pass: boolean; line: string } {
+export function loginEnd(kept: Kept | undefined, file: string, everyMs: number): Ended {
   const every = `${String(everyMs / 1000)}s`;
   const again = "sign in again (node reference/asc/probe.ts --login)";
   if (kept === undefined || kept.cookies === 0) {
     return {
       pass: false,
-      line: `asc: no cookie was kept: they are kept every ${every} while the window is open, and it closed before there was one: ${again}`,
+      lines: [
+        `asc: no cookie was kept: they are kept every ${every} while the window is open, and it closed before there was one: ${again}`,
+      ],
     };
   }
   const what = `asc: kept ${String(kept.cookies)} cookies of ${String(kept.domains)} domains, last at ${kept.at}, in ${file}`;
   return kept.signedIn
-    ? { pass: true, line: `${what}; what changed after that, in the window's last ${every}, is not kept` }
-    : { pass: false, line: `${what}, but no page signed in to App Store Connect was open then: ${again}` };
+    ? { pass: true, lines: [`${what}; what changed after that, in the window's last ${every}, is not kept`] }
+    : { pass: false, lines: [`${what}, but no page signed in to App Store Connect was open then: ${again}`] };
 }
 
 // what a run says as it begins to wait for the spec's elements, and where they did not come
@@ -429,13 +432,7 @@ export function recordOf(
   };
 }
 
-export function save(
-  name: string,
-  spec: Spec,
-  file: unknown,
-  reads: Reads,
-  dir: string,
-): { pass: boolean; lines: string[] } {
+export function save(name: string, spec: Spec, file: unknown, reads: Reads, dir: string): Ended {
   const { pass, lines, record } = recordOf(name, spec, file, reads, dir);
   if (record === undefined) {
     return { pass, lines };

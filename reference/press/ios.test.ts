@@ -1,8 +1,10 @@
 // What reference/press/MEASURED.md and browser/safari/safari.ts say of the finger's press, held to ios-records.ts.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { scratchDirectory } from "../../browser/harness/scratch.ts";
 import {
   commandOf,
   type PageReading,
@@ -10,7 +12,9 @@ import {
   props,
   type Reading,
   recordedUrl,
+  recordText,
   type State,
+  save,
   specs,
   tries,
   unread,
@@ -109,6 +113,32 @@ test("a try that found no button, put its finger on another element or left the 
       "NULL home tile.dark-button try 4: .dark a left the page, or the page was left, before it was read",
     ],
   );
+});
+
+test("a finger's reading is written where --write asks it and each try found its button, and is told whole each time", (context) => {
+  const dir = scratchDirectory(context, "ciderui-press-");
+  const file = join(dir, "ios-records.ts");
+  const read = specs(1);
+  const missed: PressReading = {
+    ...iosPress,
+    pages: { ...iosPress.pages, home: { ...page("home"), probes: { "tile.dark-button": [null] } } },
+  };
+  const [told] = unread(missed, read);
+  for (const write of [true, false]) {
+    assert.deepEqual(save(missed, read, write, dir), {
+      pass: false,
+      lines: [told, "ios: nothing written"],
+      reading: missed,
+    });
+  }
+  assert.deepEqual(save(iosPress, read, false, dir), {
+    pass: true,
+    lines: ["ios: nothing written, as --write is not given"],
+    reading: iosPress,
+  });
+  assert.deepEqual(readdirSync(dir), []);
+  assert.deepEqual(save(iosPress, read, true, dir), { pass: true, lines: [`ios: wrote ${file}`], reading: iosPress });
+  assert.equal(readFileSync(file, "utf8"), recordText(iosPress));
 });
 
 test("the control draws :active under a held finger on its page with ontouchstart every time, on its page with none never", () => {

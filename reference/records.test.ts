@@ -136,14 +136,24 @@ test("no page has two probes of one name, of which a record would hold the last 
   assert.deepEqual(twice, []);
 });
 
-test("what a run read is printed whole before the program exits, however long it is", () => {
+// tells a run that passed, whose reading is far longer than a pipe holds
+const telling = `import { tell } from ${JSON.stringify(join(import.meta.dirname, "records.ts"))};
+const rows = Array.from({ length: 50_000 }, (_, i) => \`row \${String(i)}\`);
+process.exit((await tell({ pass: true, lines: ["wrote a.ts", "a: 1 probe"], reading: { rows } })) ? 0 : 1);`;
+
+test("a run's reading is printed whole before the program exits, however long it is, and what it says of itself on stderr", () => {
   const reading = { rows: Array.from({ length: 50_000 }, (_, i) => `row ${String(i)}`) };
-  const script = `import { printReading } from ${JSON.stringify(join(import.meta.dirname, "records.ts"))};
-await printReading({ rows: Array.from({ length: 50_000 }, (_, i) => \`row \${String(i)}\`) });
-process.exit(0);`;
-  const ran = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-  assert.deepEqual([ran.status, ran.stderr], [0, ""]);
+  const ran = spawnSync(process.execPath, ["--input-type=module", "-e", telling], { encoding: "utf8" });
+  assert.deepEqual([ran.status, ran.stderr], [0, "wrote a.ts\na: 1 probe\n"]);
   assert.deepEqual(JSON.parse(ran.stdout), reading);
+});
+
+test("a run whose reading is cut by what reads it (| head) says what it wrote, and that the reading is not whole", () => {
+  const ran = spawnSync("sh", ["-c", '"$0" --input-type=module -e "$1" | head -c 1', process.execPath, telling], {
+    encoding: "utf8",
+  });
+  assert.equal(ran.stdout, "{");
+  assert.match(ran.stderr, /^wrote a\.ts\na: 1 probe\n[^]*Error: what was read is not printed whole: write EPIPE\n/);
 });
 
 test("a press probe writes its record again line for line, so a page read again changes the lines it changed alone", () => {

@@ -58,6 +58,7 @@
               "reference/apple.com/probe.ts",
               "reference/asc/asc.spec.ts",
               "reference/asc/probe.ts",
+              "reference/press/probe.spec.ts",
               "reference/press/probe.ts",
               "reference/tracking/probe.ts"
             ]

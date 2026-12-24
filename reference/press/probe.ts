@@ -2,14 +2,14 @@
 // rule or the press's draws the edge. It prints the whole reading in JSON on stdout and writes reference/press/records.ts
 // of it, in Playwright's image, by the command that a run outside it is refused with.
 import { join } from "node:path";
-import { chromium, type Page } from "@playwright/test";
+import { type Browser, chromium, type Page } from "@playwright/test";
 import { settle } from "../../browser/harness/input.ts";
 import { chromiumArgs, playwrightDriver } from "../../browser/harness/page.ts";
 import type { ApplePage } from "../../browser/harness/record.ts";
 import { refuseWords } from "../../scripts/words.ts";
 import { wrongAnswer } from "../answer.ts";
 import { imageRefusal, inImage } from "../image.ts";
-import { printReading, tsLiteral, writeRecord } from "../records.ts";
+import { type Ended, tell, tsLiteral, writeRecord } from "../records.ts";
 import {
   type Added,
   askedOf,
@@ -23,7 +23,7 @@ import {
   type Target,
 } from "./targets.ts";
 
-interface Spec {
+export interface Spec {
   readonly ident: string;
   readonly name: string;
   readonly url: string;
@@ -117,11 +117,10 @@ async function readTarget(page: Page, select: string): Promise<Read> {
   return { styles: rest, states: { hover, press } };
 }
 
-async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<string, Record<number, Read>> }> {
-  const browser = await chromium.launch({ args: [...chromiumArgs] });
+async function readSpec(browser: Browser, spec: Spec): Promise<Record<string, Record<number, Read>>> {
+  console.error(`press: ${spec.name}: loading ${spec.url}`);
+  const page = await browser.newPage({ viewport: { width: widths[0], height } });
   try {
-    console.error(`press: ${spec.name}: loading ${spec.url}`);
-    const page = await browser.newPage({ viewport: { width: widths[0], height } });
     const answer = await page.goto(spec.url, { waitUntil: "load", timeout: 120_000 });
     const wrong = wrongAnswer(`press: ${spec.name}`, askedOf(spec.url), {
       status: answer?.status(),
@@ -160,9 +159,9 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
         (probes[probe] ??= {})[width] = await readTarget(page, select);
       }
     }
-    return { browser: `chromium ${browser.version()} on ${process.platform}`, probes };
+    return probes;
   } finally {
-    await browser.close();
+    await page.close();
   }
 }
 
@@ -179,35 +178,47 @@ export function recordsText(pages: readonly { readonly ident: string; readonly p
   ].join("\n");
 }
 
-async function main(args: readonly string[]): Promise<void> {
+// reads each page and writes the record of them all into the folder: a page that cannot be read ends it before
+export async function run(browser: Browser, read: readonly Spec[], dir: string): Promise<Ended> {
+  const pages: { ident: string; page: ApplePage }[] = [];
+  for (const spec of read) {
+    const probes = await readSpec(browser, spec);
+    pages.push({
+      ident: spec.ident,
+      page: {
+        file: "reference/press/records.ts",
+        name: spec.name,
+        url: spec.url,
+        browser: `chromium ${browser.version()} on ${process.platform}`,
+        date: new Date().toISOString(),
+        readBy: readBy(spec.targets, spec.inject),
+        probes,
+      },
+    });
+  }
+  const path = join(dir, "records.ts");
+  writeRecord(path, recordsText(pages));
+  return { pass: true, lines: [`press: wrote ${path}`], reading: pages.map(({ page }) => page) };
+}
+
+async function main(args: readonly string[]): Promise<Ended> {
   const command = "node reference/press/probe.ts";
   refuseWords(args, `${command} with none, and it reads every button and writes its record`);
   const refusal = imageRefusal("press: the mouse's press", command, inImage());
   if (refusal !== undefined) {
     throw new Error(refusal);
   }
-  const pages: { ident: string; page: ApplePage }[] = [];
-  for (const spec of specs) {
-    const { browser, probes } = await readSpec(spec);
-    const read = {
-      name: spec.name,
-      url: spec.url,
-      browser,
-      date: new Date().toISOString(),
-      readBy: readBy(spec.targets, spec.inject),
-      probes,
-    };
-    pages.push({ ident: spec.ident, page: { file: "reference/press/records.ts", ...read } });
+  const browser = await chromium.launch({ args: [...chromiumArgs] });
+  try {
+    return await run(browser, specs, import.meta.dirname);
+  } finally {
+    await browser.close();
   }
-  await printReading(pages.map(({ page }) => page));
-  const path = join(import.meta.dirname, "records.ts");
-  writeRecord(path, recordsText(pages));
-  console.error(`press: wrote ${path}`);
 }
 
 if (import.meta.main) {
   try {
-    await main(process.argv.slice(2));
+    process.exit((await tell(await main(process.argv.slice(2)))) ? 0 : 1);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

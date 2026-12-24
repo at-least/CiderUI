@@ -108,16 +108,40 @@ export function readsIn(root: string): Reads {
 
 // what a run read, whole, on stdout, where what it says of itself is on stderr: a page that no table reads has no record,
 // and is compared with what is written of it from here. Resolved once it is written, as the program then exits
-export async function printReading(reading: unknown): Promise<void> {
+async function printReading(reading: unknown): Promise<void> {
   await new Promise<void>((resolve, reject) => {
+    // a reader that closes stdout (| head) is told as this event, which ends the program where nothing listens for it
+    process.stdout.once("error", (error: Error) => {
+      reject(new Error(`what was read is not printed whole: ${error.message}`, { cause: error }));
+    });
     process.stdout.write(`${JSON.stringify(reading, null, 2)}\n`, (error) => {
       if (error === null || error === undefined) {
         resolve();
-      } else {
-        reject(error);
       }
     });
   });
+}
+
+// how a run ended: what it says of itself, its record written or refused by then, and what it read, where that is printed
+export interface Ended {
+  readonly pass: boolean;
+  readonly lines: readonly string[];
+  readonly reading?: unknown;
+}
+
+// tells it, what it says last, and gives whether the run passed. The record is written before, as only a run that ended
+// is told: what reads the reading may close it and end the program
+export async function tell({ pass, lines, reading }: Ended): Promise<boolean> {
+  try {
+    if (reading !== undefined) {
+      await printReading(reading);
+    }
+  } finally {
+    for (const line of lines) {
+      console.error(line);
+    }
+  }
+  return pass;
 }
 
 export function isObject(value: unknown): value is Record<string, unknown> {
