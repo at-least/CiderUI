@@ -226,11 +226,13 @@ interface Null {
   readonly why: string;
 }
 
-// a probe that read, at a width, what a probe after it had clicked at an earlier one
+// a probe that read, at a width, what a probe after it had clicked at an earlier one: the element read or one around it,
+// or one inside it
 interface Clicked {
   readonly width: number;
   readonly probe: string;
   readonly by: string;
+  readonly where: "around" | "inside";
 }
 
 class Reading {
@@ -310,10 +312,19 @@ class Reading {
   // a probe's own click, or an earlier probe's, is what it was written to read after
   private async tellClicked(frame: Frame, probe: Probe, width: number): Promise<void> {
     const hit = await call(frame, "clickedBy", null);
+    if (!isObject(hit) || !Array.isArray(hit["around"]) || !Array.isArray(hit["inside"])) {
+      throw new Error("clickedBy gave no lists");
+    }
+    const { around, inside } = hit;
     const { probes } = this.page;
     for (const { name } of probes.slice(probes.indexOf(probe) + 1)) {
-      if (Array.isArray(hit) && hit.includes(name) && probe.afterClickOf !== name) {
-        this.clicked.push({ width, probe: probe.name, by: name });
+      if ((around.includes(name) || inside.includes(name)) && probe.afterClickOf !== name) {
+        this.clicked.push({
+          width,
+          probe: probe.name,
+          by: name,
+          where: around.includes(name) ? "around" : "inside",
+        });
       }
     }
   }
@@ -580,9 +591,9 @@ export function lines(
   const widths = widthsOf(page).join(", ");
   return [
     ...nulls.map(({ width, probe, why }) => `NULL ${String(width)}px ${probe}: ${why}`),
-    ...clicked.map(({ width, probe, by }) => {
+    ...clicked.map(({ width, probe, by, where }) => {
       const before = widthsBefore(page, probe, by);
-      return `CLICKED ${String(width)}px ${probe}: ${by} clicked what it reads, or what that is inside, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: "${by}"`;
+      return `CLICKED ${String(width)}px ${probe}: ${by} clicked ${where === "around" ? "what it reads, or what that is inside" : "something inside what it reads"}, at an earlier width: ${before.length === 0 ? "" : `read ${probe} with widths: [${before.join(", ")}], `}have ${by} click another like it, or say in ${probe} that it is read as the click left it, afterClickOf: "${by}"`;
     }),
     `${name}: ${String(page.probes.length)} probes at ${widths}px, ${String(nulls.length)} null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
   ];

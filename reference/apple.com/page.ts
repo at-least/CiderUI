@@ -10,7 +10,7 @@ type Style = string | { readonly viewBox: string | null; readonly shapes: readon
 
 interface InPage {
   readonly animationsWatched: () => unknown;
-  readonly clickedBy: () => string[];
+  readonly clickedBy: () => { readonly around: readonly string[]; readonly inside: readonly string[] };
   readonly elementAt: (point: readonly [number, number]) => Element | null;
   readonly place: (probe: Probe) => Promise<{ readonly head: string } | Missing>;
   readonly read: (probe: Probe) => Readonly<Record<string, unknown>>;
@@ -300,14 +300,25 @@ export function inPage(): InPage {
     return root instanceof ShadowRoot ? root.host : null;
   };
 
-  // the probes whose click hit the element read, or one it is inside
-  const clickedBy = (): string[] => {
-    const by: string[] = [];
-    for (let e: Element | null = tagged("data-cui-probe"); e; e = e.parentElement ?? hostOf(e)) {
-      const names: unknown = Reflect.get(e, "cuiClicked");
-      by.push(...(Array.isArray(names) ? names.map(String) : []));
+  // every element under it, those of the shadow roots under it too
+  const allUnder = (root: Element | ShadowRoot): Element[] =>
+    [...root.querySelectorAll("*")].flatMap((e) => [e, ...(e.shadowRoot ? allUnder(e.shadowRoot) : [])]);
+
+  const clicksOn = (e: Element): string[] => {
+    const names: unknown = Reflect.get(e, "cuiClicked");
+    return Array.isArray(names) ? names.map(String) : [];
+  };
+
+  // the probes whose click hit the element read or one it is inside, and those whose click hit one inside it: what a
+  // click opens there changes its height, or the state it is drawn in
+  const clickedBy = (): { readonly around: readonly string[]; readonly inside: readonly string[] } => {
+    const el = tagged("data-cui-probe");
+    const around: string[] = [];
+    for (let e: Element | null = el; e; e = e.parentElement ?? hostOf(e)) {
+      around.push(...clicksOn(e));
     }
-    return by;
+    const inside = [...allUnder(el), ...(el.shadowRoot ? allUnder(el.shadowRoot) : [])].flatMap(clicksOn);
+    return { around, inside };
   };
 
   const removeInjected = (): void => {

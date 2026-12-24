@@ -344,11 +344,11 @@ test("the bag's compact questions are read closed at every width, whichever of t
   });
 });
 
-test("what a click hit is told where an earlier probe reads it, or what is inside it, at a later width", async ({
+test("what a click hit is told where an earlier probe reads it, what is inside it or what is around it, at a later width", async ({
   browser,
 }) => {
   const markup = `<!doctype html><html><body>
-    <button id="b"><span id="in">in</span></button><p id="beside">beside</p>
+    <section><button id="b"><span id="in">in</span></button></section><p id="beside">beside</p>
     <div id="host"><template shadowrootmode="open"><i>i</i></template></div>
     <div id="pressed" style="position: fixed; top: 400px; left: 0; width: 100px; height: 100px"><u>u</u></div>
   </body></html>`;
@@ -362,25 +362,32 @@ test("what a click hit is told where an earlier probe reads it, or what is insid
     const { raw, nulls, clicked } = await measure(browser, "own", page);
     return lines("own", page, raw, nulls, clicked).slice(0, -1);
   };
-  const said = (name: string, by: string, widths = "900"): string =>
-    `CLICKED 390px ${name}: ${by} clicked what it reads, or what that is inside, at an earlier width: read ${name} with widths: [${widths}], have ${by} click another like it, or say in ${name} that it is read as the click left it, afterClickOf: "${by}"`;
+  const said = (name: string, by: string, widths = "900", what = "what it reads, or what that is inside"): string =>
+    `CLICKED 390px ${name}: ${by} clicked ${what}, at an earlier width: read ${name} with widths: [${widths}], have ${by} click another like it, or say in ${name} that it is read as the click left it, afterClickOf: "${by}"`;
   expect(
     await read([
       { name: "itself", select: "button", widths: [900, 390] },
       { name: "inside", select: "#in", widths: [900, 390] },
       { name: "beside", select: "#beside" },
+      { name: "around", select: "section", widths: [900, 390] },
+      { name: "around as it was left", select: "section", widths: [900, 390], afterClickOf: "by selector" },
       { name: "first width alone", select: "#in", widths: [900] },
       { name: "as it was left", select: "#in", afterClickOf: "by selector" },
+      { name: "the whole page", select: "body", widths: [900, 390] },
       { name: "in a shadow root", select: "#host >>> i" },
       { name: "under the point", select: "#pressed u" },
       { name: "by selector", click: "#b", select: "#b", widths: [900, 390] },
-      { name: "the host", click: "#host", select: "body", widths: [600, 390] },
-      { name: "by point", clickAt: at(50, 490), select: "body", widths: [600, 390] },
+      { name: "the host", click: "#host", select: "#beside", widths: [600, 390] },
+      { name: "by point", clickAt: at(50, 490), select: "#beside", widths: [600, 390] },
       { name: "read after its click", select: "#in" },
     ]),
   ).toEqual([
     said("itself", "by selector"),
     said("inside", "by selector"),
+    said("around", "by selector", "900", "something inside what it reads"),
+    ...["by selector", "the host", "by point"].map((by) =>
+      said("the whole page", by, "900", "something inside what it reads"),
+    ),
     said("in a shadow root", "the host", "900, 600"),
     said("under the point", "by point", "900, 600"),
   ]);
@@ -401,5 +408,5 @@ test("the bag's questions as they were read before, the one read being the one c
     ],
   };
   const { clicked } = await measure(browser, "own", page);
-  expect(clicked).toEqual([{ width: 390, probe: "compact.icon", by: "compact.open" }]);
+  expect(clicked).toEqual([{ width: 390, probe: "compact.icon", by: "compact.open", where: "around" }]);
 });

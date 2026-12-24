@@ -41,7 +41,9 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
 
 // the same text of the two alone, as a spec is read here with no page: another selector of the control, or of what is in
 // it, is known in the page, where probe.ts compares the elements and refuses the reading (its CLICKED lines)
-test("no probe reads the very selector a later one clicks, at a width after the click", () => {
+test("no probe reads the very selector a later one clicks, or the whole page around it, at a width after the click", () => {
+  // each holds whatever is clicked
+  const wholePage = ["html", "body"];
   const clicked = Object.entries(specs).flatMap(([name, build]) => {
     const page = build();
     const widths = widthsOf(page);
@@ -51,13 +53,18 @@ test("no probe reads the very selector a later one clicks, at a width after the 
         .slice(0, i)
         .filter(
           (probe) =>
-            clicking.click !== undefined && probe.select === clicking.click && probe.afterClickOf !== clicking.name,
+            (clicking.click ?? clicking.clickAt ?? clicking.tap) !== undefined &&
+            probe.select !== undefined &&
+            [clicking.click, ...wholePage].includes(probe.select) &&
+            probe.afterClickOf !== clicking.name,
         )
         .flatMap((probe) => {
           const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
           return after.length === 0
             ? []
-            : [`${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it`];
+            : [
+                `${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it or what is in it`,
+              ];
         });
     });
   });
@@ -77,15 +84,6 @@ test("a probe read as a later one's click left it names a probe after it that cl
     );
   });
   assert.deepEqual(wrong, []);
-});
-
-test("a probe names each property once", () => {
-  const twice = Object.entries(specs).flatMap(([name, build]) =>
-    build().probes.flatMap(({ name: probe, props = [] }) =>
-      props.filter((prop, i) => props.indexOf(prop) !== i).map((prop) => `${name}:${probe} ${prop}`),
-    ),
-  );
-  assert.deepEqual(twice, []);
 });
 
 test("a state or a pseudo-element of another name does not compile, as each would read the element at rest", () => {

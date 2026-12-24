@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { specs as applePages } from "./apple.com/pages.ts";
+import { specs as ascPages } from "./asc/pages.ts";
 import { recordText } from "./press/ios.ts";
 import { iosPress } from "./press/ios-records.ts";
 import { recordsText } from "./press/probe.ts";
@@ -114,6 +116,23 @@ look(import.meta.dirname, [
     0,
     "a literal in no tb() or token() call names none",
   );
+});
+
+test("no page has two probes of one name, of which a record would hold the last alone, nor a probe that names a property twice", () => {
+  const pages = [
+    ...Object.entries(applePages).map(([name, build]) => ({ name, probes: build().probes })),
+    ...Object.entries(ascPages).map(([name, { probes = [] }]) => ({ name, probes })),
+  ];
+  const repeated = (all: readonly string[]): string[] => [...new Set(all.filter((one, i) => all.indexOf(one) !== i))];
+  const twice = pages.flatMap(({ name, probes }) => [
+    ...repeated(probes.map((probe) => probe.name)).map(
+      (one) => `${name}: ${String(probes.filter((probe) => probe.name === one).length)} probes named ${one}`,
+    ),
+    ...probes.flatMap((probe) =>
+      repeated(probe.props ?? []).map((prop) => `${name}:${probe.name} names ${prop} twice`),
+    ),
+  ]);
+  assert.deepEqual(twice, []);
 });
 
 test("a press probe writes its record again line for line, so a page read again changes the lines it changed alone", () => {
