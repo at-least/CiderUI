@@ -152,6 +152,14 @@ test("a site's head block follows the feeds, and an empty description writes no 
   }
 });
 
+test("an empty word that no page writes does not stop the build", async () => {
+  const config = read("zola/test/site/config.toml");
+  const [head = "", rest = ""] = config.split(/^nav = \[\n(?:.*\},\n)+\]\n/m);
+  assert.notEqual(rest, "", "zola/test/site/config.toml has no nav to replace");
+  const found = await built({ "config.toml": `${head}nav = []\n${rest}\n[extra.words]\nskip = ""\n` });
+  assert.doesNotMatch(found.get("index.html") ?? "", /cui-skip/);
+});
+
 test("a feed of a name whose type the theme does not know is refused, naming the two it knows", async () => {
   const build = await buildSite(scratch, {
     "config.toml": `generate_feeds = true\nfeed_filenames = ["atom.xml", "feed.json"]\n${read("zola/test/site/config.toml")}`,
@@ -247,6 +255,10 @@ test("a component's throw names the word's key and the item's index", async () =
       "the global nav needs a link in [extra] nav",
     ],
     [templateCase(`{{ <cui_footer copyright="" /> }}`), "the footer needs label in [extra] copyright"],
+    [
+      templateCase(`{{ <cui_footer copyright="Example Inc." directory_aria_label="Directory" /> }}`),
+      "the footer needs [extra.words] directory when [extra] directory is set, and none without it",
+    ],
     [templateCase(`{% <cui_list> %} {% </cui_list> %}`), "cui_list needs rows"],
     [appendWords(`date = ""`), "a page's date needs [extra.words] date"],
     [
