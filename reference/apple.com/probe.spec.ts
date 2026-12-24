@@ -69,11 +69,18 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   ]);
 });
 
-// a site of our own: /gone answers 503, /moved is sent to /home, and /later goes there by its script
+// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script, and /once answers
+// 200 and then 503
 async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
   const body = "<!doctype html><main><p>text</p></main>";
   const later = `${body}<script>location.replace("/home")</script>`;
+  let onceAnswered = false;
   const server = createServer(({ url }, response) => {
+    if (url === "/once") {
+      response.writeHead(onceAnswered ? 503 : 200, { "content-type": "text/html" }).end(body);
+      onceAnswered = true;
+      return;
+    }
     if (url === "/moved") {
       response.writeHead(302, { location: "/home?from=moved" }).end();
     } else {
@@ -116,6 +123,20 @@ test("an error page and a page the site sent the probe to are refused, but where
     expect(await reads("/later", { waitMs: 500 })).toBe(sent("/later"));
     expect(await reads("/moved", { endsAt: /^http:\/\/127\.0\.0\.1:\d+\/home$/ })).toBe(`0 null at ${origin}/home`);
   });
+});
+
+test("a page that answers 200 and then 503, as it is loaded again for its color scheme or its touch screen, is refused", async ({
+  browser,
+}) => {
+  for (const more of [{ colorScheme: "dark" }, { touch: true }] as const) {
+    await atSite(async (origin) => {
+      const probes = [{ name: "text", select: "p", props: ["color"] }];
+      const page: Page = { url: `${origin}/once`, widths: [900], settleMs: 0, probes, ...more };
+      await expect(measure(browser, "home", page)).rejects.toThrow(
+        `home: ${origin}/once answered 503: nothing is read or written`,
+      );
+    });
+  }
 });
 
 test("a page asked in itself what its address answers gives the status and the address, as Safari's are asked", async ({
@@ -350,6 +371,7 @@ test("what a click hit is told where an earlier probe reads it, what is inside i
   const markup = `<!doctype html><html><body>
     <section><button id="b"><span id="in">in</span></button></section><p id="beside">beside</p>
     <div id="host"><template shadowrootmode="open"><i>i</i></template></div>
+    <div id="holds"><div id="opened"><template shadowrootmode="open"><b>b</b></template></div></div>
     <div id="pressed" style="position: fixed; top: 400px; left: 0; width: 100px; height: 100px"><u>u</u></div>
   </body></html>`;
   const read = async (probes: readonly Probe[]): Promise<string[]> => {
@@ -375,6 +397,8 @@ test("what a click hit is told where an earlier probe reads it, what is inside i
       { name: "itself", select: "button", widths: [900, 390] },
       { name: "inside", select: "#in", widths: [900, 390] },
       { name: "beside", select: "#beside" },
+      { name: "around a shadow root", select: "#holds", widths: [900, 390] },
+      { name: "a shadow root's host", select: "#opened", widths: [900, 390] },
       { name: "around", select: "section", widths: [900, 390] },
       { name: "around as it was left", select: "section", widths: [900, 390], afterClickOf: ["by selector"] },
       { name: "first width alone", select: "#in", widths: [900] },
@@ -384,14 +408,18 @@ test("what a click hit is told where an earlier probe reads it, what is inside i
       { name: "under the point", select: "#pressed u" },
       { name: "by selector", click: "#b", select: "#b", widths: [900, 390] },
       { name: "the host", click: "#host", select: "#beside", widths: [600, 390] },
+      { name: "in the root", click: "#opened b", select: "#beside", widths: [600, 390] },
       { name: "by point", clickAt: at(50, 490), select: "#beside", widths: [600, 390] },
       { name: "read after its click", select: "#in" },
     ]),
   ).toEqual([
     said("itself", "by selector"),
     said("inside", "by selector"),
+    ...["around a shadow root", "a shadow root's host"].map((name) =>
+      said(name, "in the root", "900", "something inside what it reads"),
+    ),
     said("around", "by selector", "900", "something inside what it reads"),
-    ...["by selector", "the host", "by point"].map((by, _, all) =>
+    ...["by selector", "the host", "in the root", "by point"].map((by, _, all) =>
       said("the whole page", by, "900", "something inside what it reads", all),
     ),
     said("in a shadow root", "the host", "900, 600"),
