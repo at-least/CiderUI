@@ -435,6 +435,63 @@ test("the components write the examples the theme alone writes", async () => {
   }
 });
 
+// a text with each character that HTML escapes, as Tera's source writes it and as every page writes it
+const odd = `"<b>\\"&'x"`;
+const oddEscaped = "&lt;b&gt;&quot;&amp;&#39;x";
+// what a page holds where one character of it, or each, is not escaped
+const oddRaw = /<b>|gt;"|&&|&'|'x/;
+
+// one call of each component, each of its arguments given the odd text where it writes it
+const oddCalls: Readonly<Record<string, string>> = {
+  cui_text: `{{ <cui_text text=${odd} /> }}`,
+  cui_globalnav: `{{ <cui_globalnav wordmark=${odd} home=${odd} links={[{"label": ${odd}, "href": ${odd}}]} aria_label=${odd} skip_label=${odd} open_aria_label=${odd} close_aria_label=${odd} /> }}`,
+  cui_footer: `{{ <cui_footer copyright=${odd} href=${odd} directory_aria_label=${odd} directory={[{"title": ${odd}, "links": [{"label": ${odd}, "href": ${odd}}]}]} /> }}`,
+  cui_list_row: `{% <cui_list> %}{{ <cui_list_row title=${odd} href=${odd} detail=${odd} aside=${odd} /> }}{% </cui_list> %}`,
+};
+
+test("a component escapes its values itself: a page's Markdown and a template get the same bytes", async () => {
+  for (const [, name = "", parameters = ""] of read("zola/templates/cui.html").matchAll(
+    /\{% component (\w+)\(([^)]*)\)/g,
+  )) {
+    for (const [, parameter = ""] of parameters.matchAll(/(\w+)(?:=[^,]*)?(?:,|$)/g)) {
+      assert.ok((oddCalls[name] ?? "").includes(` ${parameter}=`), `oddCalls gives ${name} no ${parameter}`);
+    }
+  }
+  const source = Object.entries(oddCalls)
+    .map(([name, call]) => `<div><!--begin ${name}-->\n${call}\n<!--end ${name}--></div>\n`)
+    .join("\n");
+  const found = await built({
+    "content/odd-markdown.md": `+++\ntitle = "Odd"\n+++\n\n${source}`,
+    "content/odd-template/_index.md": `+++\ntitle = "Odd"\ntemplate = "odd.html"\n+++\n`,
+    "templates/odd.html": source,
+  });
+  const written = (path: string, name: string): string => {
+    const markup = found.get(path)?.split(`<!--begin ${name}-->`)[1]?.split(`<!--end ${name}-->`)[0];
+    assert.ok(markup !== undefined, `${path} holds no ${name}`);
+    return markup;
+  };
+  for (const [name, call] of Object.entries(oddCalls)) {
+    const fromTemplate = written("odd-template/index.html", name);
+    assert.equal(
+      written("odd-markdown/index.html", name),
+      fromTemplate,
+      `${name}: Markdown's bytes, then a template's`,
+    );
+    assert.doesNotMatch(fromTemplate, oddRaw, name);
+    assert.equal(fromTemplate.split(oddEscaped).length, call.split(odd).length, `${name} writes each text it is given`);
+  }
+});
+
+test("a number and markup marked safe are written as a template always wrote them", async () => {
+  const found = await built({
+    "content/kinds/_index.md": `+++\ntitle = "Kinds"\ntemplate = "kinds.html"\n+++\n`,
+    "templates/kinds.html": `{% <cui_list> %}{{ <cui_list_row title={2026} href="/" /> }}{{ <cui_list_row title={"<i>S</i>" | safe} href="/" /> }}{% </cui_list> %}\n`,
+  });
+  for (const want of [`class="cui-list-title">2026</a>`, `class="cui-list-title"><i>S</i></a>`]) {
+    assert.ok((found.get("kinds/index.html") ?? "").includes(want), `kinds/index.html has no ${want}`);
+  }
+});
+
 test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", async () => {
   assert.equal(
     read("zola/theme.toml").match(/^min_version = "([^"]*)"$/m)?.[1],
