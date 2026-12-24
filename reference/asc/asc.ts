@@ -61,15 +61,22 @@ export function holdsIDOrAddress(text: string): boolean {
   return /(?<![\d.])\d{6,}/.test(text) || /[0-9a-f]{8}-[0-9a-f]{4}-|@/i.test(text);
 }
 
+// a path or a whole address as it may be printed: its ids masked, and a part that is a person's address, with no query
+// and no fragment, which may hold either in a form of their own
 export function maskPathIDs(path: string): string {
   return path
+    .replace(/[?#].*$/s, "")
+    .replace(/[^/]*(?:@|%40)[^/]*/gi, "<address>")
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
     .replace(/\d{6,}/g, "<app>");
 }
 
-// a program's words with each address in them masked: a load that fails is told by the browser with the whole address
+// a program's words with each address in them masked: a load that fails is told by the browser with the whole address.
+// What ends a sentence or a quotation after an address is no part of it
 export function maskAddresses(text: string): string {
-  return text.replace(/https?:\/\/\S+/g, maskPathIDs);
+  return text.replace(/(https?:\/\/\S+?)([.,:;"')\]}>]*)(?=\s|$)/g, (_, address: string, after: string) =>
+    [maskPathIDs(address), after].join(""),
+  );
 }
 
 export const origin = "https://appstoreconnect.apple.com";
@@ -219,7 +226,7 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
     );
   }
   if (shown(result["path"]) !== spec.path) {
-    fails.push(`read on ${shown(result["path"])}, not ${spec.path}`);
+    fails.push(`read on ${maskPathIDs(shown(result["path"]))}, not ${spec.path}`);
   }
   const entries = isObject(read) ? Object.entries(read) : [];
   if (!isObject(read)) {

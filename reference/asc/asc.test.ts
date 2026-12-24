@@ -116,7 +116,7 @@ test("a result is refused for each thing wrong with it", () => {
   assert.deepEqual(verify("overview", probeSpec, bad), {
     fails: [
       "the page ran another reader than reader.js with hand-back.js",
-      "read on /apps/123456/other, not /apps/<app>/overview",
+      "read on /apps/<app>/other, not /apps/<app>/overview",
       "title matched nothing",
       "it holds what may be the account's: an id or an address",
     ],
@@ -265,10 +265,22 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
   }
   assert.equal(maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/1234567/x"), "/teams/<team>/apps/<app>/x");
   assert.equal(maskPathIDs("/teams/ABCDEFAB-2222-3333-4444-55555555555F/x"), "/teams/<team>/x");
-  assert.equal(
-    maskAddresses("Timeout 120000ms exceeded: navigating to https://appstoreconnect.apple.com/apps/1234567/x, waiting"),
-    "Timeout 120000ms exceeded: navigating to https://appstoreconnect.apple.com/apps/<app>/x, waiting",
-  );
+  const page = "https://appstoreconnect.apple.com/apps";
+  for (const [said, masked] of [
+    [
+      `Timeout 120000ms exceeded: navigating to ${page}/1234567/x, waiting`,
+      `Timeout 120000ms exceeded: navigating to ${page}/<app>/x, waiting`,
+    ],
+    [`at ${page}/1234567?user=12345&key=AbC#name, waiting`, `at ${page}/<app>, waiting`],
+    [`navigating to "${page}#/people/a-name"\nCall log`, `navigating to "${page}"\nCall log`],
+    [
+      `${page}/users/owner@example.com/x and ${page}/users/owner%40example.com.`,
+      `${page}/users/<address>/x and ${page}/users/<address>.`,
+    ],
+    ["https://owner@example.com/a", "https://<address>/a"],
+  ] as const) {
+    assert.equal(maskAddresses(said), masked);
+  }
   assert.equal(fillPath("/teams/<team>/apps/<app>", { app: "1", team: "t" }, "ids.json"), "/teams/t/apps/1");
   assert.throws(() => fillPath("/apps/<app>", {}, "ids.json"), {
     message: `ids.json has no asc.app for /apps/<app>: ${idsForm}`,
@@ -493,6 +505,7 @@ test("save writes the record of a result that passes, marked generated, and noth
 test("--save ends well with a result that passes, and fails with one that does not or is not whole, whose text it says nothing of", (context) => {
   const dir = scratchDirectory(context, "ciderui-asc-");
   const file = join(dir, "handed.json");
+  const program = join(import.meta.dirname, "probe.ts");
   const reads = readsIn(root).asc;
   const name = Object.keys(specs).find((one) => !reads.has(ident(one)) && specOf(one).probes !== undefined) ?? "";
   const spec = specOf(name);
@@ -505,7 +518,6 @@ test("--save ends well with a result that passes, and fails with one that does n
   const passing = handed(spec, spec.path, "probes", read, probeReader);
   const ended = (text: string): unknown[] => {
     writeFileSync(file, text);
-    const program = join(import.meta.dirname, "probe.ts");
     const ran = spawnSync(process.execPath, [program, "--save", name, file], { encoding: "utf8" });
     return [ran.status, ran.stdout, ran.stderr];
   };
@@ -525,6 +537,14 @@ test("--save ends well with a result that passes, and fails with one that does n
     "",
     `${file} is not whole JSON; what it holds is the account's and is not said here\n`,
   ]);
+  const gone = spawnSync(process.execPath, [program, "--save", name, "https://a.test/apps/1234567?key=b"], {
+    encoding: "utf8",
+  });
+  assert.deepEqual(
+    [gone.status, gone.stdout, gone.stderr],
+    [1, "", "ENOENT: no such file or directory, open 'https://a.test/apps/<app>'\n"],
+    "an error is told with its addresses masked",
+  );
 });
 
 test("the tokens record holds each token a reader names, or one a literal ending in - starts, and no other", () => {
