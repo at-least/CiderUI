@@ -8,6 +8,19 @@
 {{ text | escape if text is string else text | str | escape }}
 {%- endcomponent cui_text %}
 
+{#- Every href of the theme is written by this one, the pages' too. `of` is what
+    gave the address, as its author finds it: a setting, or a row by its title;
+    Zola's error names the page. The second pattern reads the scheme, as the URL
+    standard's parser does once it has taken out what the first one refuses. An
+    address is no markup, so one marked safe is escaped too. -#}
+{% component cui_href(href, of) -%}
+{%- set address = href | str -%}
+{%- if address is matching(pat="^ |[\\x00-\\x1f\\x7f]") or address is not matching(pat="^((?i:https?|mailto|tel):|[^:/?#]*([/?#]|$))") -%}
+{{ throw(message="ciderui-zola: " ~ of ~ " needs another href than " ~ address | json_encode ~ ": write one of http:, https:, mailto: or tel:, or one with no scheme (/x/, news/, #x, ./a:b), with no space before it and no tab, line end or other control character in it") }}
+{%- endif -%}
+{{ address | escape }}
+{%- endcomponent cui_href %}
+
 {% component cui_menu_glyph() -%}
 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
 {%- endcomponent cui_menu_glyph %}
@@ -25,13 +38,13 @@
 <nav class="cui-global-nav" aria-label="{{ <cui_text text={aria_label} /> }}">
 <div class="cui-global-nav-content">
 <ul id="cui-global-nav-menu" class="cui-global-nav-list" popover="auto">
-<li><a href="{{ <cui_text text={home} /> }}" class="cui-global-nav-wordmark">{{ <cui_text text={wordmark} /> }}</a></li>
+<li><a href="{{ <cui_href href={home} of="base_url in config.toml" /> }}" class="cui-global-nav-wordmark">{{ <cui_text text={wordmark} /> }}</a></li>
 <li><button popovertarget="cui-global-nav-menu" popovertargetaction="hide" class="cui-global-nav-close" autofocus aria-label="{{ <cui_text text={close_aria_label} /> }}">{{ <cui_menu_glyph /> }}</button></li>
 {%- for link in links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
 {%- if not link.label %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
 {%- if not link.href %}{{ throw(message="ciderui-zola: nav[" ~ loop.index0 ~ "] needs href") }}{% endif %}
-<li><a href="{{ <cui_text text={link.href} /> }}" class="cui-global-nav-link">{{ <cui_text text={link.label} /> }}</a></li>
+<li><a href="{{ <cui_href href={link.href} of={"nav[" ~ loop.index0 ~ "]"} /> }}" class="cui-global-nav-link">{{ <cui_text text={link.label} /> }}</a></li>
 {%- endfor %}
 </ul>
 <button popovertarget="cui-global-nav-menu" class="cui-global-nav-open" aria-label="{{ <cui_text text={open_aria_label} /> }}">{{ <cui_menu_glyph /> }}</button>
@@ -59,7 +72,7 @@
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
 {%- if not link.label %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label") }}{% endif -%}
 {%- if not link.href %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs href") }}{% endif %}
-<li><a href="{{ <cui_text text={link.href} /> }}">{{ <cui_text text={link.label} /> }}</a></li>
+<li><a href="{{ <cui_href href={link.href} of={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "]"} /> }}">{{ <cui_text text={link.label} /> }}</a></li>
 {%- endfor %}
 </ul>
 </div>
@@ -67,7 +80,7 @@
 </nav>
 {%- endif %}
 <div class="cui-global-footer-legal">
-<p class="cui-global-footer-copyright">{% if href %}<a href="{{ <cui_text text={href} /> }}">{{ <cui_text text={copyright} /> }}</a>{% else %}{{ <cui_text text={copyright} /> }}{% endif %}</p>
+<p class="cui-global-footer-copyright">{% if href %}<a href="{{ <cui_href href={href} of="[extra] copyright" /> }}">{{ <cui_text text={copyright} /> }}</a>{% else %}{{ <cui_text text={copyright} /> }}{% endif %}</p>
 </div>
 </div>
 </footer>
@@ -83,5 +96,5 @@
 {% component cui_list_row(title, href, detail="", aside="") -%}
 {%- if not title %}{{ throw(message="ciderui-zola: cui_list_row needs a title") }}{% endif -%}
 {%- if not href %}{{ throw(message="ciderui-zola: cui_list_row needs an href") }}{% endif -%}
-<li class="cui-list-row"><div><a href="{{ <cui_text text={href} /> }}" class="cui-list-title">{{ <cui_text text={title} /> }}</a>{% if detail %}<p class="cui-list-detail">{{ <cui_text text={detail} /> }}</p>{% endif %}</div>{% if aside %}<div class="cui-list-aside">{{ <cui_text text={aside} /> }}</div>{% endif %}</li>
+<li class="cui-list-row"><div><a href="{{ <cui_href href={href} of={"cui_list_row " ~ title | json_encode} /> }}" class="cui-list-title">{{ <cui_text text={title} /> }}</a>{% if detail %}<p class="cui-list-detail">{{ <cui_text text={detail} /> }}</p>{% endif %}</div>{% if aside %}<div class="cui-list-aside">{{ <cui_text text={aside} /> }}</div>{% endif %}</li>
 {%- endcomponent cui_list_row %}

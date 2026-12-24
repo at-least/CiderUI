@@ -444,6 +444,7 @@ const oddRaw = /<b>|gt;"|&&|&'|'x/;
 // one call of each component, each of its arguments given the odd text where it writes it
 const oddCalls: Readonly<Record<string, string>> = {
   cui_text: `{{ <cui_text text=${odd} /> }}`,
+  cui_href: `{{ <cui_href href=${odd} of="a link" /> }}`,
   cui_globalnav: `{{ <cui_globalnav wordmark=${odd} home=${odd} links={[{"label": ${odd}, "href": ${odd}}]} aria_label=${odd} skip_label=${odd} open_aria_label=${odd} close_aria_label=${odd} /> }}`,
   cui_footer: `{{ <cui_footer copyright=${odd} href=${odd} directory_aria_label=${odd} directory={[{"title": ${odd}, "links": [{"label": ${odd}, "href": ${odd}}]}]} /> }}`,
   cui_list_row: `{% <cui_list> %}{{ <cui_list_row title=${odd} href=${odd} detail=${odd} aside=${odd} /> }}{% </cui_list> %}`,
@@ -570,6 +571,147 @@ test("the theme marks safe a list's rows and a page's and a section's content al
     assert.equal(problems.length, 1, planted);
     assert.match(problems[0] ?? "", /^planted\.html:3: /);
   }
+});
+
+const hrefRule =
+  "write one of http:, https:, mailto: or tel:, or one with no scheme (/x/, news/, #x, ./a:b), with no space before it and no tab, line end or other control character in it";
+
+test("an address of a scheme the theme does not know is refused with its page, its item and what to write", async () => {
+  const base = read("zola/test/site/config.toml");
+  const replaced = (old: string, replacement: string): Record<string, string> => {
+    const updated = base.replace(old, replacement);
+    assert.notEqual(updated, base, `zola/test/site/config.toml has no ${old}`);
+    return { "config.toml": updated };
+  };
+  const row = `{% <cui_list> %}{{ <cui_list_row title="A \\"row\\"" href="javascript:alert(1)" /> }}{% </cui_list> %}\n`;
+  const cases: [Record<string, string>, string, RegExp][] = [
+    [
+      replaced(`label = "Products", href = "/products/"`, `label = "Products", href = "javascript:alert(1)"`),
+      "nav[1]",
+      /Failed to render 404\.html\n/,
+    ],
+    [
+      replaced(`label = "News", href = "/news/" }] }`, `label = "News", href = "javascript:alert(1)" }] }`),
+      "directory[0].links[1]",
+      /Failed to render 404\.html\n/,
+    ],
+    [
+      replaced(`reserved.", href = "/writing/"`, `reserved.", href = "javascript:alert(1)"`),
+      "[extra] copyright",
+      /Failed to render 404\.html\n/,
+    ],
+    [
+      { "content/rows.md": `+++\ntitle = "Rows"\n+++\n\n${row}` },
+      `cui_list_row "A \\"row\\""`,
+      /Failed to render page content of '[^']*\/content\/rows\.md'\n/,
+    ],
+    [
+      { "content/rows.md": `+++\ntitle = "Rows"\ntemplate = "rows.html"\n+++\n`, "templates/rows.html": row },
+      `cui_list_row "A \\"row\\""`,
+      /Failed to render page '[^']*\/content\/rows\.md'\n/,
+    ],
+    [
+      { "content/rows/_index.md": `+++\ntitle = "Rows"\n+++\n\n${row}` },
+      `cui_list_row "A \\"row\\""`,
+      /Failed to render section content of '[^']*\/content\/rows\/_index\.md'\n/,
+    ],
+  ];
+  for (const [extra, item, page] of cases) {
+    const build = await buildSite(scratch, extra);
+    assert.ok(!build.ok, `${item}: zola build succeeded`);
+    const want = `ERROR Reason: error: ciderui-zola: ${item} needs another href than "javascript:alert(1)": ${hrefRule}\n`;
+    assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
+    assert.match(build.log, page);
+  }
+  const elsewhere = await buildSite(
+    scratch,
+    replaced(`base_url = "https://check.test"`, `base_url = "ftp://check.test"`),
+  );
+  assert.match(elsewhere.log, /ciderui-zola: base_url in config\.toml needs another href than "ftp:\/\/check\.test/);
+});
+
+test("the theme takes an address with no scheme and four schemes in either case, and no other as a browser reads it", async () => {
+  const base = read("zola/test/site/config.toml");
+  const navOf = (address: string): Record<string, string> => ({
+    // TOML's basic string and JSON's have one spelling
+    "config.toml": base.replace(`label = "News", href = "/news/"`, `label = "News", href = ${JSON.stringify(address)}`),
+  });
+  for (const address of [
+    "/x",
+    "news/",
+    "#x",
+    "?q=1",
+    "/a:b",
+    "#a:b",
+    "?a:b",
+    "./a:b",
+    "//check.test/x",
+    "a b",
+
+    "http://check.test/",
+    "https://check.test/",
+    "HTTPS://check.test/",
+    "mailto:a@check.test",
+    "MailTo:a@check.test",
+    "tel:+15550100",
+    "Tel:+15550100",
+  ]) {
+    const found = await built(navOf(address));
+    const want = `<li><a href="${address}" class="cui-global-nav-link">News</a></li>`;
+    assert.ok((found.get("index.html") ?? "").includes(want), `index.html has no ${want}`);
+  }
+  for (const address of [
+    "javascript:x",
+    "JavaScript:x",
+    "vbscript:x",
+    "data:text/html,x",
+    "ftp://check.test/",
+    "a:b",
+    ":x",
+    " javascript:x",
+    "\tjavascript:x",
+    "\u0001javascript:x",
+    "java\tscript:x",
+    "java\nscript:x",
+    "java\rscript:x",
+    "javascript\n:x",
+    " /x",
+    "\u0001/x",
+    "/x\ty",
+    "/x\n",
+    "\u00A0javascript:x",
+  ]) {
+    const build = await buildSite(scratch, navOf(address));
+    assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
+    assert.ok(
+      build.log.includes(`ciderui-zola: nav[0] needs another href than ${JSON.stringify(address)}: `),
+      `${JSON.stringify(address)}: ${build.log}`,
+    );
+  }
+});
+
+test("an address is escaped where a site marks it safe too", async () => {
+  const found = await built({
+    "content/marked/_index.md": `+++\ntitle = "Marked"\ntemplate = "marked.html"\n+++\n`,
+    "templates/marked.html": `{{ <cui_list_row title="Row" href={"a&colon;b" | safe} /> }}\n`,
+  });
+  assert.match(found.get("marked/index.html") ?? "", /<a href="a&amp;colon;b" /);
+});
+
+// href={…} and href="" are a component's argument and its default, which the component's own markup writes
+function hrefProblems(path: string, template: string): string[] {
+  return [...template.matchAll(/\bhref\s*=\s*(?!\{|""|"#main"|"\{\{ <cui_href )/g)].map(
+    ({ index }) =>
+      `${path}:${String(template.slice(0, index).split("\n").length)}: an href goes by no cui_href: write href="{{ <cui_href href={…} of="…" /> }}"`,
+  );
+}
+
+test("every href of the theme is written by cui_href", () => {
+  for (const name of readdirSync(join(root, "zola", "templates"))) {
+    assert.deepEqual(hrefProblems(name, read(`zola/templates/${name}`)), []);
+  }
+  assert.equal(hrefProblems("planted.html", `<a href="{{ page.permalink }}">`).length, 1);
+  assert.equal(hrefProblems("planted.html", `<a\nhref = '/x'>`).length, 1);
 });
 
 test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", async () => {
