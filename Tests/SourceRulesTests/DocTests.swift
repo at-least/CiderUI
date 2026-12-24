@@ -64,7 +64,12 @@ func documents() throws -> [String] {
 @Test(arguments: try documents())
 func everyNameADocumentCitesExists(document: String) throws {
   let names = try repositoryNames.get()
-  let stale = staleNames(in: try repositoryFile(document), swift: names.swift, other: names.other)
+  let text = try repositoryFile(document)
+  let unclosed = codeSpans(in: text).unclosed.map {
+    "\(document):\($0): a backtick with no other: the names after it are not read; close the span, which may begin before it in its paragraph"
+  }
+  #expect(unclosed == [])
+  let stale = staleNames(in: text, swift: names.swift, other: names.other)
   #expect(
     stale.map(\.description) == [],
     """
@@ -497,6 +502,19 @@ func publicTypes(in source: String) -> [String] {
 func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   let swift = SwiftNames(sources: ["public struct PillButton {\n  public init(label: Words) {}\n}"])
   #expect(staleNames(in: document, swift: swift, other: noOtherNames).map(\.description) == stale)
+}
+
+/// By the line of the one left over: which of a paragraph's was to be closed is nothing its text says.
+@Test(arguments: [
+  ("Cites `Words and `NoSuchThing`.", [1]),
+  ("Cites `Words`\nand `NoSuchThing.\n\nThen `Words`.", [2]),
+  ("| `Words | `NoSuchThing` |\n| `Words` |\n| `Words |", [1, 3]),
+  ("1. **Withdrawn by decision 2**: `NoSuchThing.\n2. **Live**: `NoSuchThing`.", [2]),
+  ("Cites ``NoSuchThing`.", [1]),
+  ("Cites ``a`b`` and `Words`.\n```text\n`\n```\n", []),
+])
+func aBacktickThatNoOtherClosesIsFoundByItsLine(document: String, lines: [Int]) {
+  #expect(codeSpans(in: document).unclosed == lines)
 }
 
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {

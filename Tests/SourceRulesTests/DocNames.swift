@@ -357,17 +357,29 @@ struct StaleName: Equatable, CustomStringConvertible {
   }
 }
 
-func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing)] {
-  var spans: [(Int, String, Citing)] = []
+/// What the backquotes of a document hold, and the line of each that no other closes in its paragraph or its table's row:
+/// from the one that is wanting on, every span is what stands between two names, so none after it is read.
+struct CodeSpans {
+  var spans: [(line: Int, span: String, citing: Citing)] = []
+  var unclosed: [Int] = []
+}
+
+func codeSpans(in markdown: String) -> CodeSpans {
+  var read = CodeSpans()
   var paragraph: [(line: Int, text: String, withdrawn: Bool)] = []
   var withdrawn = false
   var fenced = false
   func endParagraph() {
     let text = Array(paragraph.map(\.text).joined(separator: "\n"))
-    for (offset, span, citing) in clauseSpans(in: text) {
-      let line = paragraph[text[..<offset].filter { $0 == "\n" }.count]
-      if !line.withdrawn { spans.append((line.line, span, citing)) }
+    let (spans, unclosed) = codeSpansOf(text)
+    func line(at offset: Int) -> (line: Int, text: String, withdrawn: Bool) {
+      paragraph[text[..<offset].count { $0 == "\n" }]
     }
+    for (offset, span, citing) in clauseSpans(spans, in: text) {
+      let line = line(at: offset)
+      if !line.withdrawn { read.spans.append((line.line, span, citing)) }
+    }
+    if let unclosed { read.unclosed.append(line(at: unclosed).line) }
     paragraph = []
   }
   for (offset, line) in markdown.split(separator: "\n", omittingEmptySubsequences: false)
@@ -396,14 +408,18 @@ func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing
     }
     endParagraph()
     // a table's row is no sentence: no word of it says that a name is gone
-    if !withdrawn { spans += codeSpansOf(Array(text)).map { (offset + 1, $0.span, .live) } }
+    let row = codeSpansOf(Array(text))
+    if !withdrawn { read.spans += row.spans.map { (offset + 1, $0.span, .live) } }
+    if row.unclosed != nil { read.unclosed.append(offset + 1) }
   }
   endParagraph()
-  return spans
+  return read
 }
 
 /// A word that marks history marks its clause's names, not every name of a decision's long sentence.
-private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, citing: Citing)] {
+private func clauseSpans(
+  _ spans: [(offset: Int, end: Int, span: String)], in text: [Character]
+) -> [(offset: Int, span: String, citing: Citing)] {
   struct Clause {
     var words = ""
     var spans: [Int] = []
@@ -414,7 +430,6 @@ private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, c
         || words.contains(#/[Ww]ithdrawn|\b[Gg]one\b|\bunavailable\b/#)
     }
   }
-  let spans = codeSpansOf(text)
   var found: [(span: Int, marked: Bool)] = []
   var clauses = [Clause()]
   func close() {
@@ -473,7 +488,9 @@ private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, c
   }
 }
 
-private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: String)] {
+private func codeSpansOf(
+  _ text: [Character]
+) -> (spans: [(offset: Int, end: Int, span: String)], unclosed: Int?) {
   var spans: [(Int, Int, String)] = []
   var index = 0
   while let open = text[index...].firstIndex(of: "`") {
@@ -484,11 +501,11 @@ private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: 
     {
       close += 1
     }
-    guard close + fence <= text.count else { break }
+    guard close + fence <= text.count else { return (spans, open) }
     spans.append((open, close + fence, String(text[start..<close])))
     index = close + fence
   }
-  return spans
+  return (spans, nil)
 }
 
 let standardLibrary: Set<String> = ["fatalError"]
@@ -534,7 +551,7 @@ func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [S
   let withRefused = swift.merged(with: other.refused)
   let namePattern =
     #/^(\.?)([A-Za-z_][A-Za-z0-9_]*)(?:<[A-Za-z, ]*>)?((?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(([^()]*)\))?\??$/#
-  for (line, span, citing) in codeSpans(in: markdown) {
+  for (line, span, citing) in codeSpans(in: markdown).spans {
     if span.contains("\n") {
       stale.append(StaleName(line: line, span: span))
       continue
