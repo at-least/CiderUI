@@ -19,7 +19,7 @@
 {%- for p in section.pages %}
 {{- <cui_needs text={p.title} message={p.relative_path ~ " needs a title in its front matter"} /> -}}
 {%- if p.date %}{{ <cui_needs text={config.extra.words.date} message="a page's date needs [extra.words] date" /> }}{% endif %}
-{{ <cui_list_row title={p.title} href={p.permalink} detail={p.description or ""} aside={p.date | date(format=config.extra.words.date) if p.date else ""} /> }}
+  {{ <cui_list_row title={p.title} href={p.permalink} detail={p.description or ""} aside={p.date | date(format=config.extra.words.date) if p.date else ""} /> }}
 {%- endfor %}
 {% </cui_list> %}
 {%- endif %}

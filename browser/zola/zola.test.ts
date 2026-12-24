@@ -507,7 +507,9 @@ test("a section lists its pages under its heading, each with its link, descripti
   ]) {
     assert.ok(html.includes(want), `news/index.html has no ${want}`);
   }
-  assert.equal(html.split(`<li class="cui-list-row">`).length - 1, 5, "news/index.html lists its section's 5 pages");
+  // laid out as the list's example is, a row on a line of its own
+  const rows = taken(found, "news/index.html", /<ul class="cui-list">[\s\S]*?<\/ul>/);
+  assert.match(rows, /^<ul class="cui-list">(\n {2}<li class="cui-list-row">.*<\/li>){5}\n<\/ul>$/);
 });
 
 test("a page's and a section's markdown is written as HTML in the kit's prose", async () => {
@@ -558,16 +560,17 @@ const markupCases: readonly (readonly [string, string])[] = [
   ],
   [
     "browser/zola/list/examples/list.html",
-    `{% <cui_list> %}${[
-      `{{ <cui_list_row title="Software keyboard fails to appear in a playground app" href="#keyboard" detail="The on-screen keyboard does not appear when editing a text field in an app made and run in Swift Playgrounds. It happens in a new, empty app too, with no code of its own." aside="3 replies · 8m" /> }}`,
-      `{{ <cui_list_row title="Enrollment still pending after ten days" href="#enrollment" detail="Payment went through and the ID was sent the same day." aside="12 replies · 2h" /> }}`,
-      `{{ <cui_list_row title="Widgets stop refreshing after an update" href="#widgets" /> }}`,
-    ].join("\n")}{% </cui_list> %}`,
+    `{% <cui_list> %}\n${[
+      `  {{ <cui_list_row title="Software keyboard fails to appear in a playground app" href="#keyboard" detail="The on-screen keyboard does not appear when editing a text field in an app made and run in Swift Playgrounds. It happens in a new, empty app too, with no code of its own." aside="3 replies · 8m" /> }}`,
+      `  {{ <cui_list_row title="Enrollment still pending after ten days" href="#enrollment" detail="Payment went through and the ID was sent the same day." aside="12 replies · 2h" /> }}`,
+      `  {{ <cui_list_row title="Widgets stop refreshing after an update" href="#widgets" /> }}`,
+    ].join("\n")}\n{% </cui_list> %}`,
   ],
 ];
 
-// the template's indentation is not the example's
-function trimmed(html: string): string {
+// The Swift kit writes a part's example with no line end between its elements, and the theme's component writes each
+// element on a line: the two are compared with their lines joined, and an example of the theme's own part whole.
+function linesJoined(html: string): string {
   return html
     .split("\n")
     .map((line) => line.trim())
@@ -575,7 +578,7 @@ function trimmed(html: string): string {
 }
 
 // every case on one page: one build for all
-test("the components write the examples the theme alone writes", async () => {
+test("the components write the bytes of the theme's own examples, and the elements of the sets'", async () => {
   const page = markupCases.map(([example, source]) => `<!--begin ${example}-->\n${source}\n<!--end ${example}-->\n`);
   const found = await built({
     "content/parity/_index.md": `+++\ntitle = "Parity"\ntemplate = "parity.html"\n+++\n`,
@@ -586,7 +589,11 @@ test("the components write the examples the theme alone writes", async () => {
     const begun = html.split(`<!--begin ${example}-->`)[1];
     assert.ok(begun !== undefined, `${example}: no begin comment in the built page`);
     const [markup] = begun.split(`<!--end ${example}-->`);
-    assert.equal(trimmed(markup ?? ""), trimmed(read(example)), example);
+    if (example.startsWith("browser/zola/")) {
+      assert.equal(markup, `\n${read(example)}`, example);
+    } else {
+      assert.equal(linesJoined(markup ?? ""), linesJoined(read(example)), example);
+    }
   }
 });
 

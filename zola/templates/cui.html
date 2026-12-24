@@ -81,41 +81,40 @@
 {%- set directory_rule = "the footer needs [extra.words] directory when [extra] directory is set, and none without it" -%}
 {%- if directory %}{{ <cui_needs text={directory_aria_label} message={directory_rule} /> }}{% elif directory_aria_label %}{{ throw(message="ciderui-zola: " ~ directory_rule) }}{% endif -%}
 <footer class="cui-global-footer">
-<div class="cui-global-footer-content">
+  <div class="cui-global-footer-content">
 {%- if directory %}
-<nav class="cui-global-footer-directory" aria-label="{{ <cui_text text={directory_aria_label} /> }}">
+    <nav class="cui-global-footer-directory" aria-label="{{ <cui_text text={directory_aria_label} /> }}">
 {%- for section in directory %}
 {%- set section_index = loop.index0 -%}
 {{- <cui_needs text={section.title} message={"directory[" ~ section_index ~ "] needs title"} /> -}}
 {%- if not section.links %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "] needs links") }}{% endif -%}
 {%- set id = "cui-global-footer-section-" ~ loop.index %}
-<div class="cui-global-footer-section">
-<input class="cui-global-footer-toggle" type="checkbox" id="{{ id }}">
-<h3 class="cui-global-footer-title"><label for="{{ id }}">{{ <cui_text text={section.title} /> }}<svg aria-hidden="true" width="11" height="6" viewBox="0 0 11 6"><path d="M10.075.675 5.5 5.323.925.675" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></label></h3>
-<ul class="cui-global-footer-list">
+      <div class="cui-global-footer-section">
+        <input class="cui-global-footer-toggle" type="checkbox" id="{{ id }}">
+        <h3 class="cui-global-footer-title"><label for="{{ id }}">{{ <cui_text text={section.title} /> }}<svg aria-hidden="true" width="11" height="6" viewBox="0 0 11 6"><path d="M10.075.675 5.5 5.323.925.675" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></label></h3>
+        <ul class="cui-global-footer-list">
 {%- for link in section.links %}
 {%- if link.text is defined %}{{ throw(message="ciderui-zola: directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label, not text") }}{% endif -%}
 {{- <cui_needs text={link.label} message={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs label"} /> -}}
 {{- <cui_needs text={link.href} message={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "] needs href"} /> }}
-<li><a href="{{ <cui_href href={link.href} of={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "]"} /> }}">{{ <cui_text text={link.label} /> }}</a></li>
+          <li><a href="{{ <cui_href href={link.href} of={"directory[" ~ section_index ~ "].links[" ~ loop.index0 ~ "]"} /> }}">{{ <cui_text text={link.label} /> }}</a></li>
 {%- endfor %}
-</ul>
-</div>
+        </ul>
+      </div>
 {%- endfor %}
-</nav>
+    </nav>
 {%- endif %}
-<div class="cui-global-footer-legal">
-<p class="cui-global-footer-copyright">{% if href %}<a href="{{ <cui_href href={href} of="[extra] copyright" /> }}">{{ <cui_text text={copyright} /> }}</a>{% else %}{{ <cui_text text={copyright} /> }}{% endif %}</p>
-</div>
-</div>
+    <div class="cui-global-footer-legal">
+      <p class="cui-global-footer-copyright">{% if href %}<a href="{{ <cui_href href={href} of="[extra] copyright" /> }}">{{ <cui_text text={copyright} /> }}</a>{% else %}{{ <cui_text text={copyright} /> }}{% endif %}</p>
+    </div>
+  </div>
 </footer>
 {%- endcomponent cui_footer %}
 
 {% component cui_list() -%}
 {{- <cui_needs text={body} message="cui_list needs rows" /> -}}
-<ul class="cui-list">
-{{ body | safe }}
-</ul>
+{#- the line ends round the rows are the caller's, so a list whose tags stand on lines of their own has no blank line -#}
+<ul class="cui-list">{{ body | safe }}</ul>
 {%- endcomponent cui_list %}
 
 {% component cui_list_row(title, href, detail="", aside="") -%}
