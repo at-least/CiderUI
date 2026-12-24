@@ -9,7 +9,7 @@
     "@types/node": "24.19.5",
     "@wdio/logger": "10.2.0",
     "axe-core": "4.14.1",
-    "htmx.org": "2.0.10",
+    "htmx.org": "2.0.11",
     "lucide-static": "1.61.0",
     "tailwindcss": "4.3.3",
     "webdriver": "10.2.0"
