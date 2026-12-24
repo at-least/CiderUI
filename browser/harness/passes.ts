@@ -19,12 +19,16 @@ export const passName = ({ width, opened }: Pass): string =>
 export const openedParts = ":popover-open, details[open]";
 
 // how many it opened; a popover shown as manual closes no other, and a dialog shown as one is in the top layer, as
-// showModal() draws it, with the page beside it still read; a details' name dropped, so its group opens whole
+// showModal() draws it, with the page beside it still read. It has `open`, as showModal() sets it, and is not :modal,
+// whose rules no sweep reads. A details' name is dropped, so its group opens whole
 export function openEverything(): number {
   let opened = 0;
   for (const shown of document.querySelectorAll<HTMLElement>("[popover], dialog:not([open])")) {
     shown.popover = "manual";
     shown.showPopover();
+    if (shown instanceof HTMLDialogElement) {
+      shown.setAttribute("open", "");
+    }
     opened += 1;
   }
   for (const details of document.querySelectorAll("details")) {

@@ -52,7 +52,7 @@ test("a text too faint is found on the surface and in the pass that draw it so, 
     },
     {
       example: "console-dialog/dialog",
-      planted: ".cui-console-dialog-title{color:var(--cui-c-console-neutral-background-primary)}",
+      planted: ".cui-console-dialog[open] .cui-console-dialog-title{color:var(--cui-c-console-neutral-background-primary)}",
       found: ["on the card at 390px with everything opened: color-contrast (undecided: equalRatio) "],
     },
     {

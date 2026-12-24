@@ -185,7 +185,7 @@ test("a control inside a closed menu, sheet or dialog is read once it is opened"
     },
     {
       name: "console-dialog/confirm",
-      planted: "dialog .cui-console-button{min-height:20px;height:20px}dialog .cui-console-button::after{display:none}",
+      planted: "dialog[open] .cui-console-button{min-height:20px;height:20px}dialog[open] .cui-console-button::after{display:none}",
       want: "SHORT console-dialog/confirm at 390px with everything opened: button.cui-console-button box ",
     },
   ]) {

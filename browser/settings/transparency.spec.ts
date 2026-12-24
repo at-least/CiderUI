@@ -79,7 +79,7 @@ async function shownThrough(page: Page, set: Set, only?: string): Promise<{ foun
 
 test("a translucent dialog is found once it is opened", async ({ browser }) => {
   const page = await setPage(browser, "console");
-  await page.addStyleTag({ content: ".cui-console-dialog{background-color:rgb(255 255 255 / 0.8)}" });
+  await page.addStyleTag({ content: ".cui-console-dialog[open]{background-color:rgb(255 255 255 / 0.8)}" });
   const { found } = await shownThrough(page, "console", "console-dialog/dialog");
   await page.context().close();
   expect(found).toEqual(

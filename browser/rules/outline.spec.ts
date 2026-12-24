@@ -114,7 +114,7 @@ test("a control inside a closed dialog is read once the dialog is opened, its sh
   if (dialog === undefined) {
     throw new Error("no example console-dialog/dialog: name another with a button inside a closed dialog");
   }
-  const { reads } = await outlinesOf(browser, dialog, "dialog button:focus-visible{outline-color:transparent}");
+  const { reads } = await outlinesOf(browser, dialog, "dialog[open] button:focus-visible{outline-color:transparent}");
   expect(reads.flatMap((read) => outlineVerdict(read, []).failures).join("\n")).toContain(
     "console-dialog/dialog on page at 390px with everything opened: button.cui-console-button focused draws its outline",
   );
