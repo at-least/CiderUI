@@ -745,6 +745,19 @@ test("a tarball that npm needs to plan and its cache lacks is fetched into it on
   assert.doesNotMatch(printed, /^npm ci$/m);
 });
 
+test("what npm prints that is no JSON is shown with the command that printed it", (context) => {
+  const programs = scratchDirectory(context, "ciderui-npm-");
+  writeFileSync(join(programs, "npm"), "#!/bin/sh\necho 'npm is not itself'\n", { mode: 0o755 });
+  assert.throws(
+    () =>
+      outputOf("test", process.execPath, [join(root, "scripts", "packages.ts")], {
+        env: { PATH: programs },
+        bound: 60_000,
+      }),
+    /: packages: npm install --dry-run --prefer-offline --json --no-audit --no-fund printed what is no JSON: npm is not itself$/,
+  );
+});
+
 test("a script given a word it does not know refuses it, saying how it is called, before it does anything", () => {
   for (const [script, words, said] of [
     ["linux", ["aarch64"], "no word aarch64 is known: call scripts/linux.sh with none"],

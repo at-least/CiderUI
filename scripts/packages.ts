@@ -48,6 +48,14 @@ function plannedIn(answer: unknown): string[] {
   ].toSorted();
 }
 
+function answerOf(called: string, printed: string): unknown {
+  try {
+    return JSON.parse(printed);
+  } catch (error) {
+    throw new Error(`packages: ${called} printed what is no JSON: ${printed.trim()}`, { cause: error });
+  }
+}
+
 const shown = 5;
 
 // how node_modules differs from what package-lock.json pins, or nothing
@@ -63,7 +71,7 @@ function difference(checkout: string): string {
       `packages: ${called} could not compare node_modules with package-lock.json, and nothing was installed: ${stderr.trim()}`,
     );
   }
-  const planned = plannedIn(JSON.parse(stdout));
+  const planned = plannedIn(answerOf(called, stdout));
   const more = planned.length - shown;
   return [...planned.slice(0, shown), ...(more > 0 ? [`${String(more)} more`] : [])].join(", ");
 }
