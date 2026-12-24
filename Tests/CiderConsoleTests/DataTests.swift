@@ -62,6 +62,19 @@ func aChartsLastBarEndsInsideThePlot(count: Int) {
   #expect(end <= ConsoleChart.Layout.width, "\(count) bars end at \(end)")
 }
 
+@Test func noChartsBarEndsAfterTheNextOneBeginsAndEachHasAWidth() {
+  var wrong: [String] = []
+  for count in 1...2_000 {
+    let layout = ConsoleChart.Layout(count: count, peak: 1)
+    let width = layout.barWidth
+    let overlaps = (1..<count).count { layout.x(of: $0 - 1) + width > layout.x(of: $0) }
+    if overlaps > 0 || width <= 0 {
+      wrong.append("\(count) bars \(width) wide: \(overlaps) end after the next one begins")
+    }
+  }
+  #expect(wrong == [])
+}
+
 @Test(arguments: [(6, [3.0, 89, 80]), (7, [3.0, 89, 80])])
 func aChartsBarsShareThePlotOnceMoreThanSixWouldOverflowIt(count: Int, firstTwoXAndWidth: [Double])
 {

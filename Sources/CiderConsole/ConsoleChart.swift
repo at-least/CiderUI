@@ -89,8 +89,9 @@ public struct ConsoleChart: FlowPart {
       self.peak = peak
     }
 
-    /// Many bars share the plot by exact numbers: rounded to whole units some would overlap, then share a place, then
-    /// have no width.
+    /// Many bars share the plot by exact numbers, as whole units are too coarse for them: a gap one unit wider than the
+    /// next is more than a quarter of such a slot, and of more than 600 bars several would share a place and none have a
+    /// width.
     var isDense: Bool { slot < Self.narrowestWholeSlot }
 
     /// The line of the ground round a mark covers half a pixel inside each edge: all of a mark one unit high, and of a
@@ -99,9 +100,11 @@ public struct ConsoleChart: FlowPart {
       isDense || height == Self.lowestMark ? [Kit.chartMark, Kit.chartMarkThin] : [Kit.chartMark]
     }
 
+    /// In whole units no wider than those the slot holds, as two places next to each other may be no further apart.
     var barWidth: Double {
       isDense
-        ? slot * Self.barInDenseSlot : (slot * Self.barInSlot / Self.widestSlot).rounded()
+        ? slot * Self.barInDenseSlot
+        : min((slot * Self.barInSlot / Self.widestSlot).rounded(), slot.rounded(.down))
     }
 
     func x(of place: Int) -> Double {
