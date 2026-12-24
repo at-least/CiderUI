@@ -106,6 +106,11 @@ test("README's package line names the newest tag, so a site copying it gets the 
     .filter((tag) => tag !== "")
     .map(version)
     .reduce((best, tag) => (newer(tag, best) ? tag : best), [0, 0, 0]);
+  assert.notDeepEqual(
+    newest,
+    [0, 0, 0],
+    "this clone holds no version tag of HEAD's to read README's version against: run git fetch --tags (--unshallow too, in a shallow clone)",
+  );
   assert.ok(
     !newer(newest, readmeVersion),
     `README.md's \`from: "${readmeVersion.join(".")}"\` is older than the tag ${newest.join(".")}: write from: "${newest.join(".")}"`,
