@@ -22,11 +22,12 @@
     what gave the address, as its author finds it: a setting, or a component by
     its argument or its title; Zola's error names the page. The second pattern
     reads the scheme, as the URL standard's parser does once it has taken out
-    what the first one refuses. An address is no markup, so one marked safe is
+    what the first one refuses, its letters ASCII's alone (`-u`, as a long s
+    folds to s in Unicode). An address is no markup, so one marked safe is
     escaped too. -#}
 {% component cui_href(href, of) -%}
 {%- set address = href | str -%}
-{%- if address is matching(pat="^ |[\\x00-\\x1f\\x7f]") or address is not matching(pat="^((?i:https?|mailto|tel):|[^:/?#]*([/?#]|$))") -%}
+{%- if address is matching(pat="^ |[\\x00-\\x1f\\x7f]") or address is not matching(pat="^((?i-u:https?|mailto|tel):|[^:/?#]*([/?#]|$))") -%}
 {{ throw(message="ciderui-zola: " ~ of ~ " needs another href than " ~ address | json_encode ~ ": write one of http:, https:, mailto: or tel:, or one with no scheme (/x/, news/, #x, ./a:b), with no space before it and no tab, line end or other control character in it") }}
 {%- endif -%}
 {{ address | escape }}

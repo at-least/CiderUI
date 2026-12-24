@@ -815,6 +815,7 @@ test("the theme takes an address with no scheme and four schemes in either case,
     "/x\ty",
     "/x\n",
     "\u00A0javascript:x",
+    "http\u017F://check.test/",
   ]) {
     const build = await buildSite(scratch, navOf(address));
     assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
