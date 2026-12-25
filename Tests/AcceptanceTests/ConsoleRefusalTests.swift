@@ -227,11 +227,13 @@ func aTablesSwapOfNoIDOrAnEmptyOneTellsWhatTheBodyIsRefusedForOnce(slug: String?
     ("", "ConsoleTableBody id: ID: an id is one token"),
     (nil, "Tbody's hx gives preserve: true with no id"),
   ] as [(String?, String?)])
-func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalOfTheKits(slug: String?, ofTheTable: String?) {
+func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalAndTheRestOfTheBodysHx(
+  slug: String?, ofTheTable: String?
+) {
   let request = HxRequest.get("/jobs")
   let line = #line + 1
   let kept = ConsoleTableBody(id: slug.map { "\($0)" }, hx: Hx(request: request, preserve: true))
-  let sent = ConsoleTableBody(id: slug.map { "\($0)" })
+  let sent = ConsoleTableBody(id: slug.map { "\($0)" }, hx: Hx(request: request))
   let table = written(owner(of: kept))
   #expect(table.rendered.count == (ofTheTable == nil ? 0 : 1), "\(table.rendered)")
   #expect(
@@ -247,11 +249,11 @@ func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalOfTheKits(slug: String?, ofTheT
       ofPreserve.first?.isAt(
         #fileID, line,
         rule:
-          "ConsoleTableBody hx gives preserve: true, by which htmx keeps the page's body, and the table's bodySwap replaces that body: leave preserve: out"
+          "Hx swappingOOB: preserve: true in the Hx given has htmx keep the page's element, and the part that takes this Hx is swapped out of band into that element's place, by which htmx loses both: leave preserve: true out of the Hx given for the reply, and the part replaces the page's element, or leave the swapped part out of the reply, and the page's element stays"
       ) == true, "\(refusals)")
     #expect(refusals.count == 1 + others, "\(refusals)")
   }
-  // the swap alone of the hx:, and nothing at all of a body with no id
+  // the hx: with the swap and without preserve:, so a body that polls goes on, and nothing at all of a body with no id
   #expect(got.html == ofTheID.html, "\(got.html)")
 }
 
@@ -263,11 +265,13 @@ func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalOfTheKits(slug: String?, ofTheT
   for refusals in [got.checked, got.rendered] {
     #expect(refusals.count == 2, "\(refusals)")
     #expect(
-      refusals.first?.isAt(#fileID, line, rule: "ConsoleTableBody hx gives preserve: true") == true,
+      refusals.first?.isAt(
+        #fileID, line, rule: "Hx swappingOOB: this Hx already gives a swap out of band") == true,
       "\(refusals)")
     #expect(
       refusals.last?.isAt(
-        #fileID, line, rule: "Hx swappingOOB: this Hx already gives a swap out of band") == true,
+        #fileID, line, rule: "Hx swappingOOB: preserve: true in the Hx given has htmx keep")
+        == true,
       "\(refusals)")
   }
 }
