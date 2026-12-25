@@ -472,8 +472,18 @@ function partOf(name: string): string {
 const classesOf = (selector: string): string[] =>
   [...selector.matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name);
 
-// rule 4: past a selector's first element, only a class of the same part weighs anything outside :where(); a
-// pseudo-element can stand in none, and * weighs nothing
+function withoutWhereOrAttributes(compound: string): string {
+  const bare = withoutGroups(withoutGroups(compound, ":where(", ""), "[", "[]");
+  const inner = group(bare, "(");
+  return inner === undefined
+    ? bare
+    : `${inner.before}(${withoutWhereOrAttributes(inner.inside)})${withoutWhereOrAttributes(inner.after)}`;
+}
+
+// rule 4: past a selector's first element, what weighs outside :where() is a class of the same part, with its state and
+// its attributes. Another part's class, a class of no part and an id are found, beside that class and in its :not(),
+// :has() or :is() too, where an element's name alone is let through. A pseudo-element can stand in no :where(), and *
+// weighs nothing
 function insideWithWeight(css: string, of: (name: string) => string): string[] {
   const preludes = [...withoutCommentsAndStrings(css).matchAll(/[^{};]+(?=\{)/g)].map((match) => match[0].trim());
   return preludes.filter(
@@ -484,19 +494,24 @@ function insideWithWeight(css: string, of: (name: string) => string): string[] {
         if (first === undefined) {
           return false;
         }
+        const isOfThePart = ([, mark, name = ""]: RegExpExecArray): boolean =>
+          mark === "." && name.startsWith("cui-") && of(name) === of(first);
         return cut(selector, /[\s>+~]/)
           .slice(1)
-          .map((compound) => withoutGroups(withoutGroups(withoutGroups(compound, ":where(", ""), "[", "[]"), "(", "()"))
+          .map(withoutWhereOrAttributes)
           .some(
             (weighs) =>
               !/^\**(::.*|:before|:after)?$/.test(weighs) &&
-              !(weighs.startsWith(".cui-") && classesOf(weighs).every((name) => of(name) === of(first))),
+              !(
+                weighs.startsWith(".cui-") &&
+                [...weighs.matchAll(/([.#])((?:\\.|[\w-]|\P{ASCII})+)/gu)].every(isOfThePart)
+              ),
           );
       }),
   );
 }
 
-test("an element inside a part matched outside :where() is found, and a class of the part's own or a pseudo-element is not", () => {
+test("an element inside a part matched outside :where() is found, and an id or another class beside the part's own, which is not, nor its state or a pseudo-element", () => {
   // .cui-a and .cui-a-b are of the part a, .cui-b and .cui-b-c of b
   const of = (name: string): string => name.split("-")[1] ?? "";
   for (const found of [
@@ -515,6 +530,18 @@ test("an element inside a part matched outside :where() is found, and a class of
     ":where(.cui-a) .cui-b",
     ":is(.cui-a>.cui-b .cui-b-c,.cui-a)",
     ".cui-a .cui-a-b.cui-b",
+    ".cui-a .cui-a-b.other",
+    ".cui-a .cui-a-b.x-a",
+    ".cui-a .cui-a-b.\\[x\\]",
+    ".cui-a .cui-a-b.é",
+    ".cui-a .cui-a-b#id",
+    ".cui-a .cui-a-b:not(.cui-b)",
+    ".cui-a .cui-a-b:has(.cui-b)",
+    ".cui-a .cui-a-b:is(.cui-b,.cui-a-c)",
+    ".cui-a .cui-a-b:not(.other)",
+    ".cui-a .cui-a-b:has(>#id)",
+    ".cui-a .cui-a-b:is(#id)",
+    ".cui-a .cui-a-b:not(:hover):not(:where(.cui-b),:has(.cui-b))",
   ]) {
     assert.deepEqual(insideWithWeight(`@layer components{${found}{color:red}}`, of), [found]);
   }
@@ -523,7 +550,14 @@ test("an element inside a part matched outside :where() is found, and a class of
     ".cui-a :where(:is(th,td):first-child)",
     ".cui-a>*",
     ".cui-a+.cui-a::before",
+    ".cui-a .cui-a-b:hover",
+    ".cui-a .cui-a-b:focus-visible",
     ".cui-a .cui-a-b:not(:hover)",
+    ".cui-a .cui-a-b.cui-a-c:not(.cui-a-d):has(>.cui-a-e)",
+    ".cui-a .cui-a-b[data-c='.cui-b #id']:not([href=x.y])",
+    ".cui-a .cui-a-b:not(svg):has(>svg)",
+    ".cui-a .cui-a-b:where(.cui-b,.other,#id)",
+    ".cui-a .cui-a-b:not(:where(.cui-b,.other,#id))",
     ".cui-a :where(td)::before",
     ".cui-a :where(td):before",
     ".cui-a[data-b='c d']:hover",
