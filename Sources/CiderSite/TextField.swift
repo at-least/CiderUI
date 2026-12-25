@@ -19,6 +19,7 @@ public struct TextField: FlowPart {
     let name = FormName(id).named("TextField id", at: site)
     let label = label.named("TextField label", at: site)
     let `class` = `class`.map { $0.named("TextField class", at: site) }
+    let hx = hx?.named("TextField hx", at: site)
     let prefix = prefix.map {
       (
         words: $0.named("TextField prefix", at: site),

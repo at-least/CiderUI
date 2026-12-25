@@ -10,11 +10,11 @@ public struct ConsoleButton: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    let site = CallSite(fileID: fileID, line: line)
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: nil,
-      scriptData: scriptData,
-      site: CallSite(fileID: fileID, line: line))
+      destructive: destructive, id: id, class: `class`, aria: aria,
+      hx: hx?.named("ConsoleButton hx", at: site), confirm: nil, scriptData: scriptData, site: site)
   }
 
   /// Decision 125; a nil `confirm` asks nothing.
@@ -24,12 +24,13 @@ public struct ConsoleButton: PhrasingPart {
     aria: ARIA? = nil, hx: Hx, confirm: ConsoleConfirm?, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    let site = CallSite(fileID: fileID, line: line)
+    let hx = hx.named("ConsoleButton hx", at: site)
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria,
       hx: confirm?.asking(hx, fileID: fileID, line: line) ?? hx, confirm: confirm,
-      scriptData: scriptData,
-      site: CallSite(fileID: fileID, line: line))
+      scriptData: scriptData, site: site)
   }
 
   /// A button another part writes, its words refused under that part's `parameter` (decision 135).

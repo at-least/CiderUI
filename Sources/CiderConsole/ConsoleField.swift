@@ -14,6 +14,7 @@ public struct ConsoleField: FlowPart {
     let label = label.named("ConsoleField label", at: site)
     let id = id.named("ConsoleField id", at: site)
     let `class` = `class`.map { $0.named("ConsoleField class", at: site) }
+    let hx = hx?.named("ConsoleField hx", at: site)
     // decision 86: the id spells the name, as TextField's
     let name =
       name?.named("ConsoleField name", at: site) ?? FormName(id).named("ConsoleField id", at: site)

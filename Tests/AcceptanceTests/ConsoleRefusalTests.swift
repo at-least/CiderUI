@@ -1153,3 +1153,62 @@ private func owner(of page: ConsolePage) -> Document {
     }
   }
 }
+
+/// Decision 94: what an element refuses of the `hx:` a page gave a part, for its own id too, names no element.
+@Test func whatAnElementRefusesOfAPartsHxNamesTheConsolePartsParameter() {
+  let line: UInt = #line
+  let hx = Hx(swapOOB: .replace, preserve: true)
+  let noID = ["swapOOB: .replace with no id", "preserve: true with no id"]
+  let loss = ["both preserve: true, by which htmx keeps the page's element of this id"]
+  let ask = ConsoleConfirm(question: "Run it?", action: "Run")
+  let close = ConsoleButton(label: "Close", action: .submit())
+  let parts: [(name: String, part: any Flow, rules: [String])] = [
+    ("ConsoleButton", ConsoleButton(label: "Run", action: .link("/run"), hx: hx, line: line), noID),
+    (
+      "ConsoleButton",
+      ConsoleButton(label: "Run", action: .button(), hx: hx, confirm: ask, line: line), noID
+    ),
+    (
+      "ConsoleButton",
+      ConsoleButton(label: "Run", action: .button(), id: "run", hx: hx, confirm: nil, line: line),
+      loss
+    ),
+    ("ConsoleCheckbox", ConsoleCheckbox(label: "All", name: "all", hx: hx, line: line), noID),
+    (
+      "ConsoleCheckbox",
+      ConsoleCheckbox(ariaLabel: "All", name: "all", id: "all", hx: hx, line: line), loss
+    ),
+    (
+      "ConsoleDialog", ConsoleDialog(id: "ask", title: "Ask", action: close, hx: hx, line: line),
+      loss
+    ),
+    (
+      "ConsoleField",
+      ConsoleField(label: "Name", id: "name", control: .input(), hx: hx, line: line), loss
+    ),
+    (
+      "ConsoleField",
+      ConsoleField(label: "Text", id: "text", control: .textarea(), hx: hx, line: line), loss
+    ),
+    (
+      "ConsoleField",
+      ConsoleField(label: "Kind", id: "kind", control: .select(options: []), hx: hx, line: line),
+      loss
+    ),
+    ("ConsoleForm", ConsoleForm(hx: hx, confirm: ask, children: [], line: line), noID),
+    ("ConsoleForm", ConsoleForm(hx: hx, confirm: ask, id: "form", children: [], line: line), loss),
+    ("ConsoleTableBody", owner(of: ConsoleTableBody(hx: hx, line: line)), noID),
+    ("ConsoleTableBody", owner(of: ConsoleTableBody(id: "jobs", hx: hx, line: line)), loss),
+  ]
+  for (name, part, rules) in parts {
+    let got = written(part)
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == rules.count, "\(name): \(refusals)")
+      for rule in rules {
+        #expect(
+          refusals.contains { $0.isAt(#fileID, Int(line), rule: "\(name) hx: \(rule)") },
+          "\(name): \(refusals)")
+      }
+    }
+  }
+}

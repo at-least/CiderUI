@@ -37,6 +37,7 @@ public struct ConsoleDialog: FlowPart {
   ) -> [any Flow] {
     let (fileID, line) = (site.fileID, site.line)
     let `class` = `class`.map { $0.named("ConsoleDialog class", at: site) }
+    let hx = hx?.named("ConsoleDialog hx", at: site)
     let titleID = id.extended(by: "\(titleSuffix)", fileID: fileID, line: line)
     let bodyID = id.extended(by: "-body", fileID: fileID, line: line)
     var inside: [any Flow] = [

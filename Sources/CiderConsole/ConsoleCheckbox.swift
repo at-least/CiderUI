@@ -49,6 +49,7 @@ public struct ConsoleCheckbox: PhrasingPart {
     let name = name.named("ConsoleCheckbox name", at: site)
     let id = id?.named("ConsoleCheckbox id", at: site)
     let `class` = `class`.map { $0.named("ConsoleCheckbox class", at: site) }
+    let hx = hx?.named("ConsoleCheckbox hx", at: site)
     let box: [any Phrasing] = [
       Input(
         checked: checked, disabled: disabled, name: name, required: required, type: .checkbox,

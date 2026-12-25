@@ -8,7 +8,7 @@ import Testing
 /// Decision 94: each value a page gives a part is named for the element that takes it.
 private let checkedTypes: Set<String> = [
   "Words", "Words?", "ID", "ID?", "FormName", "FormName?", "LanguageTag", "[Class]", "URLValue",
-  "URLValue?", "Autocomplete?",
+  "URLValue?", "Autocomplete?", "Hx", "Hx?",
 ]
 
 /// The labels whose URL is compared with the others and given to no element, so none refuses it.
@@ -250,6 +250,21 @@ private func unchecked(_ text: String) throws -> [String] {
     }
     """)
   #expect(got == [])
+}
+
+/// A name given to the `Hx` that a part derives comes after `swappingOOB` has refused without it.
+@Test func anHxNamedAfterAPartDerivedAnotherFromItIsFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(hx: Hx, form: Hx, body: Hx? = nil) {
+        let asking = confirm.asking(hx, line: line).named("Part hx", at: site)
+        let form = confirm.asking(form.named("Part form", at: site), line: line)
+        let swap = body?.swappingOOB(.replace).named("Part body", at: site)
+      }
+    }
+    """)
+  #expect(got == ["hx", "body"])
 }
 
 @Test func twoValuesNamedForEachOthersParameterAreFound() throws {

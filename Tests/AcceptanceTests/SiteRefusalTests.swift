@@ -517,3 +517,35 @@ func aPostOfABlankURLIsWrittenWithNoForm(action: URLValue) {
       "\(refusals.map(\.withValue))")
   }
 }
+
+/// Decision 94: what an element refuses of the `hx:` a page gave a part, for its own id too, names no element.
+@Test func whatAnElementRefusesOfAPartsHxNamesTheSitePartsParameter() {
+  let line: UInt = #line
+  let hx = Hx(swapOOB: .replace, preserve: true)
+  let noID = ["swapOOB: .replace with no id", "preserve: true with no id"]
+  let loss = ["both preserve: true, by which htmx keeps the page's element of this id"]
+  let option = OptionGroup.Option(value: "s", title: "Small")
+  let parts: [(name: String, part: any Flow, rules: [String])] = [
+    ("PillButton", PillButton(label: "Buy", action: .link("/buy"), hx: hx, line: line), noID),
+    ("PillButton", PillButton(label: "Buy", action: .button(), hx: hx, line: line), noID),
+    (
+      "PillButton", PillButton(label: "Buy", action: .submit(), id: "buy", hx: hx, line: line), loss
+    ),
+    ("TextField", TextField(id: "email", label: "Email", hx: hx, line: line), loss),
+    (
+      "OptionGroup", OptionGroup(name: "size", value: nil, options: [option], hx: hx, line: line),
+      loss
+    ),
+  ]
+  for (name, part, rules) in parts {
+    let got = written(part)
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == rules.count, "\(name): \(refusals)")
+      for rule in rules {
+        #expect(
+          refusals.contains { $0.isAt(#fileID, Int(line), rule: "\(name) hx: \(rule)") },
+          "\(name): \(refusals)")
+      }
+    }
+  }
+}
