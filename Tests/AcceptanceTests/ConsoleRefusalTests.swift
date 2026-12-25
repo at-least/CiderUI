@@ -806,7 +806,12 @@ func aCheckboxOfABlankLabelIsRefusedNamingAriaLabel(label: Words) {
     #expect(refusals.count == 1, "\(refusals)")
     #expect(refusals.first?.isAt(#fileID, line, rule: rule) == true, "\(refusals)")
   }
-  #expect(got.html.contains(#"aria-label="Select SIGABRT""#), "got: \(got.html)")
+  // nothing written stands for the label
+  #expect(
+    got.html.hasPrefix(
+      #"<label class="cui-console-checkbox"><input name="issue" type="checkbox" class="cui-console-checkbox-input" aria-label="Select SIGABRT"><span"#
+    ), "got: \(got.html)")
+  #expect(got.html.hasSuffix("</svg></span></label>"), "got: \(got.html)")
 }
 
 /// Decision 108: words stand beside the box all the same, so ConsoleCheckbox(ariaLabel:name:) is not what was meant.
@@ -824,7 +829,7 @@ func aCheckboxLabelThatJoinsBlankWordsHasTypedHTMLsRefusalAlone(blank: Words) {
   #expect(got.html.contains(" - Acme</label>"), "got: \(got.html)")
 }
 
-/// TypedHTML's page check refuses a box of no name too, which is the same mistake.
+/// TypedHTML's page check refuses a box of no name, and takes the kit's refusal in the label's place for one.
 @Test(arguments: [nil, ARIA(describedby: ["note"])])
 func aCheckboxOfABlankLabelThatNothingNamesIsRefusedOnce(aria: ARIA?) {
   let line = #line + 1
