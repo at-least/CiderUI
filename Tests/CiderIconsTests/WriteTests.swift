@@ -94,3 +94,11 @@ func aFaceWhoseFileNameASwiftStringCannotHoldIsRefused(name: String) {
     try fontsSource(faces: [FontFace(name: name, bytes: Data([0]))])
   }
 }
+
+@Test func anErrorThatAProgramsWorkThrowsIsItsOwnWordsOnStderrAndStatus1() async {
+  let ended = await #expect(processExitsWith: .exitCode(1), observing: [\.standardErrorContent]) {
+    runAsProgram { throw SpecError(description: "no folder fonts") }
+  }
+  #expect(
+    ended.map { String(decoding: $0.standardErrorContent, as: UTF8.self) } == "no folder fonts\n")
+}

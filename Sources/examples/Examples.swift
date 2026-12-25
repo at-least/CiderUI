@@ -5,7 +5,11 @@ import TypedHTML
 
 @main
 enum WriteExamples {
-  static func main() throws {
+  static func main() {
+    runAsProgram(writeExamples)
+  }
+
+  private static func writeExamples() throws {
     let arguments = CommandLine.arguments.dropFirst()
     guard arguments.count <= 1 else {
       FileHandle.standardError.write(Data("usage: swift run examples [<directory>]\n".utf8))

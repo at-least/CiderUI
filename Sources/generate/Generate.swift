@@ -3,7 +3,11 @@ import Repository
 
 @main
 enum Generate {
-  static func main() throws {
+  static func main() {
+    runAsProgram(writeGeneratedFiles)
+  }
+
+  private static func writeGeneratedFiles() throws {
     // Every file is made before any is written, so a refusal leaves the tree as it was.
     let outputs = try generatedFiles.map { (path: $0.path, made: try $0.make()) }
     for (path, made) in outputs {

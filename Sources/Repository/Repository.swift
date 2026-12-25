@@ -65,3 +65,15 @@ package func writeIfChanged(_ text: String, to file: URL) throws -> Bool {
   try bytes.write(to: file, options: .atomic)
   return true
 }
+
+/// What the `main()` of a program of this repository does with the work it is there for: an error that the work throws is
+/// written to stderr in its own words and ends the program with status 1. Thrown out of `main()` it would end it as a crash,
+/// "Fatal error: Error raised at top level" and a stack.
+package func runAsProgram(_ work: () throws -> Void) {
+  do {
+    try work()
+  } catch {
+    FileHandle.standardError.write(Data("\(error)\n".utf8))
+    exit(1)
+  }
+}
