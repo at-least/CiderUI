@@ -11,12 +11,10 @@ is written for agents.
   then the test steps whose `reads` hold a change; its last line names the steps it skipped and the ones it left to the
   other system. Run once before a commit. A step that comes to read another path has it added to its `reads`.
   `one-gate format` rewrites the layout and sorts the imports.
-- `one-gate test --all`, every step of the system it runs on, runs at a push to main: Linux's on GitHub's machine
-  (`.github/workflows/gate.yml`), in the container `one-gate.Dockerfile` makes, and macOS's on the mini, by its
-  `one-gate test-main`; by hand only for a version (Tagging a version). `one-gate passed` reads the notes those runs leave. A change made
-  on the Mac that touches what a step left to Linux reads (the browsers, the cross-compile, the compile-fail fixtures,
-  CiderLint's whole fixture) is pushed to a branch `mac/<subject>` first, which GitHub runs too, and main fast-forwards
-  to it once Linux passed.
+- `one-gate test --all`, every step of the system it runs on, runs on the tip of main: Linux's at each push, on GitHub's
+  machine (`.github/workflows/gate.yml`), in the container `one-gate.Dockerfile` makes, and macOS's by night, by
+  `fleet gates` on a Mac, as OneGate leaves Linux's to GitHub where that workflow stands; by hand only for a version
+  (Tagging a version). `one-gate passed` reads the notes those runs leave.
 - Whoever writes a change runs what it touched (`one-gate test`, or its format, build, rule checks, its own tests and
   their neighbours) and names in `Gate:` the tests that ran and their count (a `swift test --filter` that matches
   nothing passes too). `npm ci` first in a
@@ -110,5 +108,5 @@ its output and status; a file it writes there stays there:
 - `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
 - The gate's `unit-mac` and `plugin-mac` steps, which a `one-gate test` on boss leaves to the Mac, and on the Mac's Swift
   the steps that run on both systems, the build and the Swift tests among them: `on-mini one-gate test` runs them before
-  the change lands, and the mini's `one-gate test-main` once it is on main. `compile-fail` and `plugin` are Linux's alone
+  the change lands, and `fleet gates` by night once it is on main. `compile-fail` and `plugin` are Linux's alone
   (decision 91).
