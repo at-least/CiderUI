@@ -98,15 +98,17 @@ is written for agents.
 
 ## On macOS
 
-CiderUI is developed on boss, in `~/projects/cider-ui`. What only the mini can do is run from a checkout there by
-`on-mini <program> …`, which runs the program on the mini on what the checkout holds, committed or not, and gives back
-its output and status; a file it writes there stays there:
+CiderUI's checkout is on boss, in `~/projects/cider-ui`, where work is read and given out; boss builds, tests and gates
+nothing. Linux's half of the gate, the browsers in Docker and the cross-compile among it, runs on a worker: in a fleet
+round's clone, or from the checkout by `on-worker <program> …` (`on-worker one-gate test`). What only the mini can do is
+run from the checkout by `on-mini <program> …`. Each of the two runs the program on its machine, on what the checkout
+holds, committed or not, and gives back its output and status; a file it writes there stays there. What the mini is for:
 
 - `npm run safari`.
 - The probes that read Safari or the Mac's system font: `node reference/press/ios.ts`, and
   `node reference/tracking/probe.ts`'s `safari`, `ios` and `chrome` runs.
 - `node reference/asc/probe.ts`, as the signed-in Chrome profile it reads is the mini's.
-- The gate's `unit-mac` and `plugin-mac` steps, which a `one-gate test` on boss leaves to the Mac, and on the Mac's Swift
-  the steps that run on both systems, the build and the Swift tests among them: `on-mini one-gate test` runs them before
-  the change lands, and `fleet gates` by night once it is on main. `compile-fail` and `plugin` are Linux's alone
+- The gate's `unit-mac` and `plugin-mac` steps, which a `one-gate test` on a worker leaves to the Mac, and on the Mac's
+  Swift the steps that run on both systems, the build and the Swift tests among them: `on-mini one-gate test` runs them
+  before the change lands, and `fleet gates` by night once it is on main. `compile-fail` and `plugin` are Linux's alone
   (decision 91).
