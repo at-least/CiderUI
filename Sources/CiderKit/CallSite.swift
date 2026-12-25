@@ -93,3 +93,10 @@ extension Class {
     named(parameter.description, fileID: site.fileID, line: site.line)
   }
 }
+
+extension Hx {
+  /// Before `confirming` and `swappingOOB`, which refuse under the name that the `Hx` has by then.
+  package func named(_ parameter: StaticString, at site: CallSite) -> Hx {
+    named(parameter.description, fileID: site.fileID, line: site.line)
+  }
+}

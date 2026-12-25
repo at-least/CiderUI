@@ -129,11 +129,11 @@ import TypedHTML
   let got = written(part)
   #expect(
     got.checked.contains {
-      $0.isAt(#fileID, line, rule: "Tbody's hx gives swapOOB: .replace with no id")
+      $0.isAt(#fileID, line, rule: "ConsoleTableBody hx: swapOOB: .replace with no id")
     }, "\(got.checked)")
   #expect(
     got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "Tbody's hx gives swapOOB: .replace with no id")
+      $0.isAt(#fileID, line, rule: "ConsoleTableBody hx: swapOOB: .replace with no id")
     }, "\(got.rendered)")
   #expect(!got.html.isEmpty)
 }
@@ -225,7 +225,7 @@ func aTablesSwapOfNoIDOrAnEmptyOneTellsWhatTheBodyIsRefusedForOnce(slug: String?
   arguments: [
     ("jobs", nil), ("2026", "ConsoleTableBody id: ID stands beside hx: Hx(preserve: true)"),
     ("", "ConsoleTableBody id: ID: an id is one token"),
-    (nil, "Tbody's hx gives preserve: true with no id"),
+    (nil, "ConsoleTableBody hx: preserve: true with no id"),
   ] as [(String?, String?)])
 func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalAndTheRestOfTheBodysHx(
   slug: String?, ofTheTable: String?
@@ -249,12 +249,13 @@ func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalAndTheRestOfTheBodysHx(
       ofPreserve.first?.isAt(
         #fileID, line,
         rule:
-          "Hx swappingOOB: preserve: true in the Hx given has htmx keep the page's element, and the part that takes this Hx is swapped out of band into that element's place, by which htmx loses both: leave preserve: true out of the Hx given for the reply, and the part replaces the page's element, or leave the swapped part out of the reply, and the page's element stays"
+          "ConsoleTableBody hx: preserve: true in the Hx given has htmx keep the page's element, and the part that takes this Hx is swapped out of band into that element's place, by which htmx loses both: leave preserve: true out of the Hx given for the reply, and the part replaces the page's element, or leave the swapped part out of the reply, and the page's element stays"
       ) == true, "\(refusals)")
     #expect(refusals.count == 1 + others, "\(refusals)")
   }
   // the hx: with the swap and without preserve:, so a body that polls goes on, and nothing at all of a body with no id
   #expect(got.html == ofTheID.html, "\(got.html)")
+  #expect(got.html.contains(#"hx-get="/jobs""#) == (slug != nil), "\(got.html)")
 }
 
 /// Decision 124: what the `hx:` is refused for by itself is told beside it, once.
@@ -270,7 +271,7 @@ func aTablesSwapOfABodyThatHtmxKeepsHasOneRefusalAndTheRestOfTheBodysHx(
       "\(refusals)")
     #expect(
       refusals.last?.isAt(
-        #fileID, line, rule: "Hx swappingOOB: preserve: true in the Hx given has htmx keep")
+        #fileID, line, rule: "ConsoleTableBody hx: preserve: true in the Hx given has htmx keep")
         == true,
       "\(refusals)")
   }
