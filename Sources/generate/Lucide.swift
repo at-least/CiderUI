@@ -101,14 +101,22 @@ func readLucide() throws -> LucideSpec {
     throw SpecError(description: "node_modules/lucide-static is not installed: run npm ci")
   }
   let icons = try String(contentsOfFile: package + "icon-nodes.json", encoding: .utf8)
-  let manifest = try Data(contentsOf: URL(fileURLWithPath: package + "package.json"))
-  let version: String
+  let manifest = try String(contentsOfFile: package + "package.json", encoding: .utf8)
+  return LucideSpec(version: try lucideVersion(manifest), icons: try lucideIcons(icons))
+}
+
+func lucideVersion(_ json: String) throws -> String {
   do {
-    version = try JSONDecoder().decode(PackageVersion.self, from: manifest).version
+    return try JSONDecoder().decode(PackageVersion.self, from: Data(json.utf8)).version
+  } catch DecodingError.dataCorrupted(let context) where context.codingPath.isEmpty {
+    throw SpecError(
+      description:
+        "node_modules/lucide-static/package.json is not JSON: install it again with npm ci")
   } catch is DecodingError {
-    throw SpecError(description: "node_modules/lucide-static/package.json names no version")
+    throw SpecError(
+      description:
+        "node_modules/lucide-static/package.json names no version: install it again with npm ci")
   }
-  return LucideSpec(version: version, icons: try lucideIcons(icons))
 }
 
 /// Of a package.json, or of a package's entry in package-lock.json.

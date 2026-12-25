@@ -124,3 +124,27 @@ func theGeneratorRefusesWhatItCannotWrite(json: String, want: String) {
   let error = #expect(throws: SpecError.self) { try lucideIcons(json) }
   #expect(error?.description == want)
 }
+
+@Test(arguments: [
+  (
+    #"{"name": "lucide-static", "vers"#,
+    "node_modules/lucide-static/package.json is not JSON: install it again with npm ci"
+  ),
+  ("", "node_modules/lucide-static/package.json is not JSON: install it again with npm ci"),
+  (
+    #"{"name": "lucide-static"}"#,
+    "node_modules/lucide-static/package.json names no version: install it again with npm ci"
+  ),
+  (
+    #"{"version": 1}"#,
+    "node_modules/lucide-static/package.json names no version: install it again with npm ci"
+  ),
+  (
+    #"["1.0.0"]"#,
+    "node_modules/lucide-static/package.json names no version: install it again with npm ci"
+  ),
+])
+func aLucidePackageThatIsNotJSONIsToldFromOneThatNamesNoVersion(json: String, want: String) {
+  let error = #expect(throws: SpecError.self) { try lucideVersion(json) }
+  #expect(error?.description == want)
+}
