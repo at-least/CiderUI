@@ -392,10 +392,10 @@ extension ConsoleChart {
   @available(
     *, unavailable,
     message:
-      "the chart lays out its bars and writes its scale from them: leave plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { \"peak \\($0)\" }"
+      "the chart lays out its bars and writes its scale from them: leave scale and plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { \"peak \\($0)\" }"
   )
   public init(
-    ariaLabel: Words, scale: Scale? = nil, empty: Words? = nil, axis: Axis, plot: Plot,
+    ariaLabel: Words, scale: Scale? = nil, empty: Words? = nil, axis: Axis, plot: Plot? = nil,
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     fatalError("unavailable")

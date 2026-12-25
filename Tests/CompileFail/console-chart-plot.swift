@@ -1,4 +1,4 @@
-// error: the chart lays out its bars and writes its scale from them: leave plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { "peak \($0)" }
+// error: the chart lays out its bars and writes its scale from them: leave scale and plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { "peak \($0)" }
 import CiderConsole
 import TypedHTML
 

@@ -67,6 +67,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-chart-plot | compiled: the page gave the plot's geometry before decision 117 | no → yes |
 | console-chart-plot-by-itself | compiled: the page gave the plot's geometry before decision 117 | no → yes |
 | console-chart-scale | compiled: the page wrote the scale's words before decision 117 | no → yes |
+| console-chart-scale-without-plot | missing argument for parameter 'plot' in call | no → yes |
 | console-chart-without-aria-label | same | yes → yes |
 | console-chart-without-axis | missing argument for parameter 'axis' in call | no → yes |
 | console-checkbox-aria-label-and-aria | extra argument 'ariaLabel' in call | no → yes |
