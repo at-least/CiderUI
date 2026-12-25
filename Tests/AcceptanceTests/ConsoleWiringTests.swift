@@ -333,6 +333,17 @@ func aTablesSwapIsItsOwnBodyButForTheSwap(body: ConsoleTableBody) throws {
   #expect(got.hasSuffix("</svg></span></label></p>"), "got: \(got)")
 }
 
+@Test func aCheckboxWhoseWordsStandElsewhereWritesWhatElseThePageGivesIt() {
+  let box = ConsoleCheckbox(
+    ariaLabel: "Select SIGABRT", name: "issue", disabled: true, required: true, id: "sigabrt",
+    class: ["page-class"], hx: Hx(request: .post("/select")))
+  let got = P(children: [box]).render().html
+  #expect(
+    got.contains(
+      #"<input disabled name="issue" required type="checkbox" id="sigabrt" class="cui-console-checkbox-input page-class" aria-label="Select SIGABRT" hx-post="/select">"#
+    ), "got: \(got)")
+}
+
 @Test func anErrorConsoleMessageIsAnAlert() {
   #expect(
     ConsoleMessage(content: .line(["Failed."]), isError: true).render().html
