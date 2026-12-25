@@ -38,6 +38,7 @@ if files.isEmpty { stop(usage) }
 var lines: [String] = []
 for (path, reading) in files {
   do {
+    // One file is held whole with its tokens, and let go before the next is read; of each, its refusals alone are kept.
     let source = try String(contentsOfFile: path, encoding: .utf8)
     let findings =
       switch reading {

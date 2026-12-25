@@ -182,12 +182,13 @@ package func testFindings(_ source: String) -> [SourceFinding] {
   // by scalars, as the lexer counts lines: "\r\n" is one Character
   let lines = source.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false)
   let segments = lex(source).filter { $0.kind == .string }.flatMap { $0.literalSegments() }
+  let quoting = Set(segments.filter { $0.text.contains(plantedMarker) }.map(\.line))
   let marked = Set(
     lines.indices.filter { index in
       lines[index].reversed().drop(while: \.properties.isWhitespace)
         .starts(with: plantedMarker.unicodeScalars.reversed())
-        && !segments.contains { $0.line == index + 1 && $0.text.contains(plantedMarker) }
-    }.map { $0 + 1 })
+    }.map { $0 + 1 }
+  ).subtracting(quoting)
   return segments.filter { !marked.contains($0.line) }.flatMap { segment in
     unknownNames(in: segment.text).map {
       SourceFinding(line: segment.line, problem: "\"\($0)\"", fix: unknownFix(for: $0))

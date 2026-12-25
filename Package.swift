@@ -83,7 +83,7 @@ let package = Package(
     .testTarget(
       name: "SourceRulesTests",
       dependencies: [
-        "CiderLintRules", "Repository", sourceRules,
+        "ciderui-lint", "CiderLintRules", "Repository", sourceRules,
       ], swiftSettings: gated),
   ]
 )
