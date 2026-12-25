@@ -16,6 +16,7 @@
   .cui-console-list-row {
     position: relative;
     display: block;
+    align-content: center;
     min-height: 44px;
     padding: 0.4375rem 1rem;
     color: var(--cui-c-console-neutral-label-primary);

@@ -521,6 +521,22 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
+  Example(console: "list", id: "title") {
+    [
+      Div(
+        class: ["max-w-md"],
+        children: [
+          ConsoleList(rows: [
+            ConsoleList.Row(title: "Shop App"),
+            ConsoleList.Row(title: "Orders API"),
+            ConsoleList.Row(
+              title:
+                "The nightly backup of the orders database to the second region, kept for thirty days and checked by a full restore each week"
+            ),
+          ])
+        ])
+    ]
+  },
   Example(console: "list", id: "content") {
     [
       Div(
