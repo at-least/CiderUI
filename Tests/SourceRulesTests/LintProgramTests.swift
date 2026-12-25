@@ -22,9 +22,7 @@ private final class Marker {}
   ),
 ])
 func aRunsMemoryDoesNotFollowTheFilesItReads(before: [String], said: String) throws {
-  let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
-    .appending(path: "ciderui-lint-\(UUID())")
-  try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+  let folder = try newFolder()
   defer { try? FileManager.default.removeItem(at: folder) }
   let comment = "/*" + String(repeating: "x", count: 1 << 20) + "*/\n"
   let code = (0..<100).map {
@@ -51,6 +49,93 @@ func aRunsMemoryDoesNotFollowTheFilesItReads(before: [String], said: String) thr
     run.peak < bound,
     "ciderui-lint held \(run.peak >> 20) MB, over \(bound >> 20), of \(files.count) files of \(text.count >> 10) kB: hold one file at a time in Sources/ciderui-lint/main.swift"
   )
+}
+
+struct WrongCommandLine {
+  let words: [String]
+  let said: String
+}
+
+private let anOptionAmongHundredsOfFiles: [String] =
+  (0..<200).map { "Page\($0).swift" } + ["-v"] + (0..<200).map { "Row\($0).swift" }
+
+private let wrongCommandLines: [WrongCommandLine] = [
+  WrongCommandLine(
+    words: [],
+    said:
+      "no word is given: it reads the files it is given and looks for none, so it would pass with none read"
+  ),
+  WrongCommandLine(
+    words: ["--tests"],
+    said:
+      "\"--tests\", word 1 of 1, has no file after it: it reads the files it is given and looks for none, so it would pass with none read"
+  ),
+  WrongCommandLine(
+    words: ["--dependency", "Shared", "Site"],
+    said:
+      "no file is among the 3 words given, which are --dependency and the names after it: it reads the files it is given and looks for none, so it would pass with none read"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency"],
+    said:
+      "\"--dependency\", word 2 of 2, has no target after it: a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "--dependency", "Shared", "Site", "Skip.swift"],
+    said:
+      "\"--dependency\", word 2 of 6, has no target after it: a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "Shared"],
+    said:
+      "\"--dependency\", word 2 of 3, has no dependent after its target \"Shared\": a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "Shared", "--dependency", "Names", "Site", "Skip.swift"],
+    said:
+      "\"--dependency\", word 2 of 7, has no dependent after its target \"Shared\": a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["--tests", "Markup.swift", "--dependency", "Shared", "Site", "Skip.swift"],
+    said:
+      "\"--dependency\", word 3 of 6, after --tests: a test target's files are read alone"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--tests", "Markup.swift"],
+    said:
+      "\"--tests\", word 2 of 3, is not the first word: a test target's files are read alone"
+  ),
+  WrongCommandLine(
+    words: ["--test", "Markup.swift"],
+    said:
+      "\"--test\", word 1 of 2, is none of its options, --tests and --dependency: a word that begins with \"-\" is read as one, so a path that does is given as \"./--test\""
+  ),
+  WrongCommandLine(
+    words: anOptionAmongHundredsOfFiles,
+    said:
+      "\"-v\", word 201 of 401, is none of its options, --tests and --dependency: a word that begins with \"-\" is read as one, so a path that does is given as \"./-v\""
+  ),
+]
+
+/// Who changes Plugins/CiderLint/plugin.swift reads the line in a site's build, where the command does not stand: so it
+/// says which word is wrong and where among the words, and never the words whole.
+@Test(arguments: wrongCommandLines)
+func aWrongCommandLineIsRefusedByTheWordThatIsWrong(_ wrong: WrongCommandLine) throws {
+  let folder = try newFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let run = try runMeasured(wrong.words, in: folder)
+  #expect(run.status == 2, "\(run.said)")
+  #expect(
+    run.said
+      == "ciderui-lint: \(wrong.said); call ciderui-lint (--tests <path>... | <path>... [--dependency <target> <dependent> <path>...]...)\n"
+  )
+}
+
+private func newFolder() throws -> URL {
+  let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+    .appending(path: "ciderui-lint-\(UUID())")
+  try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+  return folder
 }
 
 private struct MeasuredRun {

@@ -17,23 +17,60 @@ func stop(_ message: String) -> Never {
   exit(2)
 }
 
-let usage =
-  "usage: ciderui-lint (--tests <path>... | <path>... [--dependency <target> <dependent> <path>...]...)"
+/// Its reader changes Plugins/CiderLint/plugin.swift and sees the line in a site's build, where the command itself does not
+/// stand and may be of thousands of words: so it names the one that is wrong and its place, and not the others.
+func refuse(_ mistake: String) -> Never {
+  stop(
+    "ciderui-lint: \(mistake); call ciderui-lint (--tests <path>... | <path>... [--dependency <target> <dependent> <path>...]...)"
+  )
+}
+
+extension ArraySlice<String> {
+  /// The next word as a name, or `nil` where none is left or the next is an option of the program's.
+  fileprivate mutating func popName() -> String? {
+    first == "--tests" || first == "--dependency" ? nil : popFirst()
+  }
+}
+
+let alone = "a test target's files are read alone"
+let twoNames =
+  "a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+let noneRead =
+  "it reads the files it is given and looks for none, so it would pass with none read"
 var files: [(path: String, reading: Reading)] = []
 var words = CommandLine.arguments.dropFirst()
+let count = words.count
 let tests = words.first == "--tests"
 if tests { words.removeFirst() }
 var reading = tests ? Reading.tests : .site
-while let word = words.popFirst() {
+while let place = words.indices.first, let word = words.popFirst() {
+  // The program's own name is the argument at 0, so a word's index is its place.
+  let given = "\"\(word)\", word \(place) of \(count),"
   switch word {
-  case "--dependency" where !tests:
-    guard let target = words.popFirst(), let dependent = words.popFirst() else { stop(usage) }
+  case "--dependency":
+    if tests { refuse("\(given) after --tests: \(alone)") }
+    guard let target = words.popName() else {
+      refuse("\(given) has no target after it: \(twoNames)")
+    }
+    guard let dependent = words.popName() else {
+      refuse("\(given) has no dependent after its target \"\(target)\": \(twoNames)")
+    }
     reading = .dependency(target: target, dependent: dependent)
-  case _ where word.hasPrefix("-"): stop(usage)
+  case "--tests": refuse("\(given) is not the first word: \(alone)")
+  case _ where word.hasPrefix("-"):
+    refuse(
+      "\(given) is none of its options, --tests and --dependency: a word that begins with \"-\" is read as one, so a path that does is given as \"./\(word)\""
+    )
   default: files.append((word, reading))
   }
 }
-if files.isEmpty { stop(usage) }
+if files.isEmpty {
+  if count == 0 { refuse("no word is given: \(noneRead)") }
+  if tests { refuse("\"--tests\", word 1 of 1, has no file after it: \(noneRead)") }
+  refuse(
+    "no file is among the \(count) words given, which are --dependency and the names after it: \(noneRead)"
+  )
+}
 // Nothing is written before every file is judged, so an unreadable one stops the run with its error alone.
 var lines: [String] = []
 for (path, reading) in files {

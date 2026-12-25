@@ -140,8 +140,8 @@ clean=$fixture/Sources/Site/Clean.swift
 refuses() { # <a word of the command line>...
   local status=0 said
   said=$("$lint" "$@" 2>&1) || status=$?
-  if [[ "$status" != 2 || "$said" != "usage: "* ]]; then
-    echo "plugin: ciderui-lint $* exited $status and said \"$said\", where it is to refuse the words with its usage and exit 2" >&2
+  if [[ "$status" != 2 || "$said" != "ciderui-lint: \"--"*"; call ciderui-lint ("* ]]; then
+    echo "plugin: ciderui-lint $* exited $status and said \"$said\", where it is to name the word that is wrong, then its usage, and exit 2" >&2
     exit 1
   fi
 }
