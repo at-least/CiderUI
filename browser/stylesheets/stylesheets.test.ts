@@ -218,7 +218,7 @@ test("no rule of the console's sheet is under the system's scheme, where no dark
 
 // the element with the class `name`, in any state and wherever it stands: nothing inside it, and no pseudo-element
 function isBlock(selector: string, name: string): boolean {
-  const last = cut(selector, /[\s>+~]/).at(-1) ?? "";
+  const last = cutOutsideBrackets(selector, /[\s>+~]/).at(-1) ?? "";
   const element = /^:where\((.*)\)$/.exec(last)?.[1] ?? last;
   return !element.includes("::") && (element.startsWith("&") || classesOf(element)[0] === name);
 }
@@ -229,7 +229,7 @@ const isSpace = (value: string | undefined): boolean =>
 
 // whether a declaration may put zero above or below the block
 function resetsMargin(property: string, value: string): boolean {
-  const [first, second, third] = cut(value.replace(/!\s*important$/i, ""), /\s/);
+  const [first, second, third] = cutOutsideBrackets(value.replace(/!\s*important$/i, ""), /\s/);
   switch (property.toLowerCase()) {
     case "all":
       return true;
@@ -257,7 +257,8 @@ function marginResets(sheet: string, name: string): string[] {
     } else if (char === "}" || char === ";") {
       const [property = "", ...value] = text.split(":");
       const rules = enclosing.filter((prelude) => !prelude.startsWith("@"));
-      const own = rules.length > 0 && rules.every((list) => selectorsOf(list).some((one) => isBlock(one, name)));
+      const own =
+        rules.length > 0 && rules.every((list) => selectorsWithIsExpanded(list).some((one) => isBlock(one, name)));
       if (own && resetsMargin(property.trim(), value.join(":").trim())) {
         found.push(text.trim().replaceAll(/\s+/g, " "));
       }
@@ -326,7 +327,7 @@ interface OffLook {
 // state, or that gives one a --cui-<part>-…-disabled, which the part's own disabled rule reads
 function offLooks(sheet: string): { readonly rule: string; readonly look: OffLook }[] {
   return [...sheet.matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, list = "", declarations = ""]) =>
-    selectorsOf(list).flatMap((rule) => {
+    selectorsWithIsExpanded(list).flatMap((rule) => {
       const setsOff = /(?:^|;)\s*--cui-[\w-]+-disabled\s*:/.test(declarations);
       const isOff = rule.includes(":disabled") || rule.includes("[aria-");
       if (!rule.includes("[data-") || !(setsOff || isOff)) {
@@ -397,8 +398,7 @@ test("pill-button's child fallback adds no specificity (rule 4)", () => {
   );
 });
 
-/** The first group of `text` that begins with `opening` inside no other bracket: what is before, in and after it. */
-function group(text: string, opening: string): { before: string; inside: string; after: string } | undefined {
+function firstOuterGroup(text: string, opening: string): { before: string; inside: string; after: string } | undefined {
   let depth = 0;
   let start: number | undefined;
   for (let at = 0; at < text.length; at += 1) {
@@ -424,12 +424,11 @@ function group(text: string, opening: string): { before: string; inside: string;
 }
 
 function withoutGroups(text: string, opening: string, left: string): string {
-  const found = group(text, opening);
+  const found = firstOuterGroup(text, opening);
   return found === undefined ? text : found.before + left + withoutGroups(found.after, opening, left);
 }
 
-/** `text` cut at each character `separator` matches inside no bracket. */
-function cut(text: string, separator: RegExp): string[] {
+function cutOutsideBrackets(text: string, separator: RegExp): string[] {
   const pieces: string[] = [];
   let depth = 0;
   let piece = "";
@@ -449,17 +448,17 @@ function cut(text: string, separator: RegExp): string[] {
   return [...pieces, piece].map((one) => one.trim()).filter((one) => one !== "");
 }
 
-/** The selectors of a list, one with an `:is(…)` as each selector it stands for. */
-function selectorsOf(list: string): string[] {
-  return cut(list, /,/).flatMap((selector) => {
-    const either = group(selector, ":is(");
+function selectorsWithIsExpanded(list: string): string[] {
+  return cutOutsideBrackets(list, /,/).flatMap((selector) => {
+    const either = firstOuterGroup(selector, ":is(");
     return either === undefined
       ? [selector]
-      : selectorsOf(either.inside).flatMap((one) => selectorsOf(either.before + one + either.after));
+      : selectorsWithIsExpanded(either.inside).flatMap((one) =>
+          selectorsWithIsExpanded(either.before + one + either.after),
+        );
   });
 }
 
-/** The part a class is of: the longest name it begins with, or the part whose stylesheet names it (`cui-console-tab`). */
 function partOf(name: string): string {
   const parts = readParts();
   const [named] = parts
@@ -474,7 +473,7 @@ const classesOf = (selector: string): string[] =>
 
 function withoutWhereOrAttributes(compound: string): string {
   const bare = withoutGroups(withoutGroups(compound, ":where(", ""), "[", "[]");
-  const inner = group(bare, "(");
+  const inner = firstOuterGroup(bare, "(");
   return inner === undefined
     ? bare
     : `${inner.before}(${withoutWhereOrAttributes(inner.inside)})${withoutWhereOrAttributes(inner.after)}`;
@@ -489,14 +488,14 @@ function insideWithWeight(css: string, of: (name: string) => string): string[] {
   return preludes.filter(
     (prelude) =>
       !prelude.startsWith("@") &&
-      selectorsOf(prelude).some((selector) => {
+      selectorsWithIsExpanded(prelude).some((selector) => {
         const [first] = classesOf(selector);
         if (first === undefined) {
           return false;
         }
         const isOfThePart = ([, mark, name = ""]: RegExpExecArray): boolean =>
           mark === "." && name.startsWith("cui-") && of(name) === of(first);
-        return cut(selector, /[\s>+~]/)
+        return cutOutsideBrackets(selector, /[\s>+~]/)
           .slice(1)
           .map(withoutWhereOrAttributes)
           .some(

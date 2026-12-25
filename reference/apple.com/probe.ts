@@ -231,9 +231,7 @@ interface Null {
   readonly why: string;
 }
 
-// a probe that read, at a width, what a probe after it had clicked at an earlier one: the element read or one around it,
-// or one inside it
-interface Clicked {
+interface ClickedByLaterProbe {
   readonly width: number;
   readonly probe: string;
   readonly by: string;
@@ -243,13 +241,13 @@ interface Clicked {
 interface Measured {
   readonly raw: Readonly<Record<string, unknown>>;
   readonly nulls: readonly Null[];
-  readonly clicked: readonly Clicked[];
+  readonly clicked: readonly ClickedByLaterProbe[];
 }
 
 class Reading {
   private readonly taken = new Set<string>();
   readonly nulls: Null[] = [];
-  readonly clicked: Clicked[] = [];
+  readonly clicked: ClickedByLaterProbe[] = [];
 
   private readonly name: string;
   private readonly page: Page;
@@ -593,13 +591,13 @@ export async function measure(
   }
 }
 
-// the widths the first of two probes is read at before the second's click, which is at the first width that has it
-function widthsBefore(page: Page, probe: string, by: string): number[] {
+// the click's own width is among them, as a probe reads a width before the ones after it click there
+function widthsReadBeforeClick(page: Page, probe: string, clickedBy: string): number[] {
   const isReadAt = (name: string, width: number): boolean =>
     page.probes.find((one) => one.name === name)?.widths?.includes(width) ?? true;
   const widths = widthsOf(page);
   return widths
-    .slice(0, widths.findIndex((width) => isReadAt(by, width)) + 1)
+    .slice(0, widths.findIndex((width) => isReadAt(clickedBy, width)) + 1)
     .filter((width) => isReadAt(probe, width));
 }
 
@@ -608,13 +606,13 @@ export function lines(
   page: Page,
   raw: Readonly<Record<string, unknown>>,
   nulls: readonly Null[],
-  clicked: readonly Clicked[],
+  clicked: readonly ClickedByLaterProbe[],
 ): string[] {
   const widths = widthsOf(page).join(", ");
   return [
     ...nulls.map(({ width, probe, why }) => `NULL ${String(width)}px ${probe}: ${why}`),
     ...clicked.map(({ width, probe, by, where }) => {
-      const before = widthsBefore(page, probe, by);
+      const before = widthsReadBeforeClick(page, probe, by);
       const left = [
         ...(page.probes.find((one) => one.name === probe)?.afterClickOf ?? []),
         ...clicked.filter((one) => one.probe === probe).map((one) => one.by),

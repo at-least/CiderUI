@@ -559,8 +559,8 @@ export function tableText(rows: readonly Tracking[]): string {
   ].join("\n");
 }
 
-// the records derive and tables read, by name; tables reads every verify record too
 export const deriveReads = { safari: "safari-measure", chrome: "chrome-measure" } as const;
+// tables reads every verify record too
 export const tablesReads = { ...deriveReads, ios: "ios-measure", inter: "safari-inter" } as const;
 
 interface TableRuns {
