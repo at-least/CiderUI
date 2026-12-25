@@ -9,9 +9,12 @@ const sheets = sheetFiles("zola");
 
 // decision 116; the kit's classes and the theme's own, which are cz-
 export function readSiteClasses(): ReadonlySet<string> {
-  const css = sheets.map((path) => readFileSync(join(root, path), "utf8"));
-  const own = css.flatMap((sheet) => [...sheet.matchAll(/\.(cz-[\w-]+)/g)].map(([, name = ""]) => name));
-  return new Set([...css.flatMap(drawnNames), ...own]);
+  return new Set(
+    sheets.flatMap((path) => {
+      const css = readFileSync(join(root, path), "utf8");
+      return [...drawnNames(css, path), ...[...css.matchAll(/\.(cz-[\w-]+)/g)].map(([, name = ""]) => name)];
+    }),
+  );
 }
 
 const tag = /<(\/?)([a-z][a-z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;

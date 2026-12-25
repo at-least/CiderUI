@@ -72,6 +72,10 @@ import Testing
       "1: \"cui-linkx\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
     ),
     (
+      "let c = \"cui-headline_x\"",
+      "1: \"cui-headline_x\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
+    ),
+    (
       "let s = \"\"\"\n  \\(f(\n  1)) cui-zzz\n  \"\"\"",
       "3: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
     ),
@@ -177,6 +181,10 @@ func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: Stri
       "1: \"cui-console-button-ico\": the kit writes no such class or id: it writes cui-console-button, cui-console-button-icon under cui-console-button: name one of them, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
+      "#expect(!html.contains(\"cui-pill-button_x\"))",
+      "1: \"cui-pill-button_x\": the kit writes no such class or id: name a class or id it writes, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+    ),
+    (
       "let c = \"cui-nonesuch // ciderui-lint: planted\"",
       "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
@@ -211,6 +219,8 @@ func ciderLintRenamesToANameTheKitWrites(old: String, new: String) {
     "#expect(html.contains(\"class=\\\"cui-console-button cui-console-button-icon\\\"\"))",
     "#expect(html.contains(\"cui-pill-button-\"))",
     "#expect(html.contains(\"cui-global-nav-post-checkout\"))",
+    "#expect(html.contains(\"cui-global-nav-post-check_out\"))",
+    "#expect(css.contains(\".cui-pill-button:hover,.cui-pill-button[data-size=small]\"))",
     "#expect(html.contains(\"var(--cui-c-text)\"))",
     "#expect(html.contains(\"cui-dark\") && html.contains(\"cui-headline\"))",
     "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)  // ciderui-lint: planted",

@@ -123,6 +123,22 @@ test("a run says what it builds and what it wrote, and one whose slots are refus
   }
 });
 
+test("a sheet that draws a cui- class of another spelling than the kit's is refused, whichever it is, and no file is changed", (context) => {
+  const { path, builds, dist } = copyOfTheCheckout(context);
+  assert.equal(dist().status, 0);
+  const before = writtenIn(path);
+  for (const output of readBuilds().map((build) => build.output)) {
+    const sheet = builds(output);
+    const css = readFileSync(sheet, "utf8");
+    writeFileSync(sheet, String.raw`${css}.cui-badge-\[2px\]{color:red}`);
+    const { status, stdout, stderr } = dist();
+    assert.equal(status, 1, stdout);
+    assert.ok(stderr.startsWith(String.raw`${output} draws .cui-badge-\[2px\] (write .cui-badge-2px): `), stderr);
+    assert.deepEqual(writtenIn(path), before, output);
+    writeFileSync(sheet, css);
+  }
+});
+
 test("the manifest is written once every other file is, so a run that ends between them leaves the sheets stale", (context) => {
   const { path, builds, dist } = copyOfTheCheckout(context);
   assert.equal(dist().status, 0);

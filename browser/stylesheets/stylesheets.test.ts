@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
-import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
+import { drawnNames, kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { readExamples, readParts, root, sets } from "../harness/parts.ts";
 import { slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
@@ -721,12 +721,47 @@ test("CiderLint's table of each slot's utility is the one the built sheets give"
 });
 
 test("the kit's names are each class a sheet draws and each cui- name a Kit.swift writes, an interpolated one as its prefix", () => {
-  const names = kitNames(
-    [".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}.cui-a_c{}"],
-    ['static let a = "cui-x"', 'static func b(_ p: String) -> String { "cui-y-\\(p)" }'],
-  );
-  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-a_c", "cui-x", "cui-y-"]);
+  const names = kitNames(drawnNames(".cui-a,.cui-a-b:hover{color:var(--cui-c-text)}.cui-a{}", "site.css"), [
+    { path: "a/Kit.swift", swift: 'static let a = "cui-x"' },
+    { path: "b/Kit.swift", swift: 'static func b(_ p: String) -> String { "cui-y-\\(p)" }' },
+  ]);
+  assert.deepEqual(names, ["cui-a", "cui-a-b", "cui-x", "cui-y-"]);
   assert.match(kitNamesSwift(names), /^ {2}"cui-y-",$/m, "a prefix is a row of the table");
+});
+
+test("a cui- class or name of another spelling than the kit's is refused whole, with the one to write", () => {
+  const rule =
+    "a name of the kit's is lower-case letters, digits and hyphens and ends in a letter or a digit, as one that ends in - is a prefix to CiderLint";
+  const drawn = (css: string) => (): string[] => drawnNames(css, "dist/site.css");
+  for (const [name, written] of [
+    ["cui-a_c", "cui-a-c"],
+    ["cui-a-", "cui-a"],
+    ["cui-aBar", "cui-a-bar"],
+    [String.raw`cui-badge-\[2px\]`, "cui-badge-2px"],
+    [String.raw`cui-w-1\/2`, "cui-w-1-2"],
+    [String.raw`cui-w\31 0`, "cui-w0"],
+    ["cui-é", "cui-<name>"],
+    ["cui-", "cui-<name>"],
+  ] as const) {
+    assert.throws(drawn(`.cui-a.${name}:hover,.cui-b{color:red}`), {
+      message: `dist/site.css draws .${name} (write .${written}): ${rule}; change it in the stylesheet that draws it and wherever else it is named`,
+    });
+  }
+  assert.throws(drawn(".cui-a_c{}.cui-B{}"), /draws \.cui-a_c \(write \.cui-a-c\), \.cui-B \(write \.cui-b\): /);
+  assert.deepEqual(
+    drawn(String.raw`.group-\[\.cui-a_c\]\:x,.md\:cui-a_c{content:".cui-a_c"}/*.cui-a_c*/.cui-a>.cui-b{}`)(),
+    ["cui-a", "cui-b"],
+    "a dot behind a backslash, a string's and a comment's begin no class",
+  );
+  for (const [name, written] of [
+    ["cui-x-", '"cui-x"'],
+    ["cui-x_y", '"cui-x-y"'],
+    ["cui-x cui-y", "each name in a string of its own"],
+  ] as const) {
+    assert.throws(() => kitNames([], [{ path: "a/Kit.swift", swift: `static let a = "${name}"` }]), {
+      message: `a/Kit.swift writes "${name}" (write ${written}): ${rule}`,
+    });
+  }
 });
 
 test("CiderLint's table of the kit's names is the one the built sheets and Kit.swift give", () => {
@@ -734,7 +769,7 @@ test("CiderLint's table of the kit's names is the one the built sheets and Kit.s
     read(kitNamesPath),
     kitNamesSwift(
       kitNames(
-        sets.map((set) => read(`dist/${set}.css`)),
+        sets.flatMap((set) => drawnNames(read(`dist/${set}.css`), `dist/${set}.css`)),
         readKitSources(),
       ),
     ),

@@ -144,7 +144,7 @@ function kitClasses(): Set<string> {
   return new Set(
     [...sets, "zola" as const]
       .flatMap(sheetFiles)
-      .flatMap((sheet) => drawnNames(readFileSync(join(root, sheet), "utf8"))),
+      .flatMap((sheet) => drawnNames(readFileSync(join(root, sheet), "utf8"), sheet)),
   );
 }
 

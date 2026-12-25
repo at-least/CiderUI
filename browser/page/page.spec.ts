@@ -343,7 +343,13 @@ test("a site's own utilities draw the colors of the set its page links", async (
 // each class ConsolePage(scheme:) may write on <html>, and none
 const consoleSchemes = [
   "",
-  ...(/enum ConsoleScheme\b[^}]*\}[^}]*\}/.exec(readKitSources().join("\n"))?.[0].match(/cui-[a-z-]+/g) ?? []),
+  ...(/enum ConsoleScheme\b[^}]*\}[^}]*\}/
+    .exec(
+      readKitSources()
+        .map(({ swift }) => swift)
+        .join("\n"),
+    )?.[0]
+    .match(/cui-[a-z-]+/g) ?? []),
 ];
 
 test("a site's own dark: utility applies on a console page that is drawn dark, whatever sets it so, and on no other", async ({

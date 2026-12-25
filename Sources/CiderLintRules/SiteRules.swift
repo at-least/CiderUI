@@ -25,15 +25,21 @@ private func literalFindings(_ literal: Token, withKit: (String) -> String) -> [
     for raw in segment.text.split(whereSeparator: isSeparator) {
       let word = String(raw)
       if let at = word.firstRange(of: "cui-") {
-        let name = word[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" }
         findings.append(
           SourceFinding(
             line: segment.line, problem: "\"\(word)\"",
-            fix: fix(for: word, name: String(name), withKit: withKit)))
+            fix: fix(
+              for: word, name: className(beginning: word[at.lowerBound...]), withKit: withKit)
+          ))
       }
     }
   }
   return findings
+}
+
+/// The name the text begins with, as far as a class's name goes: `cui-badge_x` is one name, no `cui-badge`.
+private func className(beginning text: Substring) -> String {
+  String(text.prefix { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
 }
 
 private func isSeparator(_ character: Character) -> Bool {
@@ -205,7 +211,7 @@ func unknownNames(in text: String) -> [String] {
   var found: [String] = []
   var rest = text[...]
   while let at = rest.firstRange(of: "cui-") {
-    let name = String(rest[at.lowerBound...].prefix { $0.isLetter || $0.isNumber || $0 == "-" })
+    let name = className(beginning: rest[at.lowerBound...])
     let variable = rest[..<at.lowerBound].hasSuffix("--")
     rest = rest[at.upperBound...]
     if variable || isKits(name) { continue }

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { manifestPath, readBuilds, readBuiltHash, readSources } from "../browser/harness/built.ts";
-import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browser/harness/lint.ts";
+import { drawnNames, kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browser/harness/lint.ts";
 import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
 import { slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
@@ -63,19 +63,20 @@ export function runDist(): void {
       }
       const from = join(work, `${String(i)}.css`);
       tailwind(input, from, empty);
-      return { build, from, sources, css: readFileSync(from, "utf8") };
+      const css = readFileSync(from, "utf8");
+      return { build, from, sources, css, drawn: drawnNames(css, build.output) };
     });
     const setSheets = sets.map((set) => {
       const sheet = built.find(({ build }) => build.output === `dist/${set}.css`);
       if (sheet === undefined) {
         throw new Error(`dist: no build writes dist/${set}.css (browser/harness/built.ts's builds)`);
       }
-      return { name: `${set}.css`, css: sheet.css };
+      return { name: `${set}.css`, css: sheet.css, drawn: sheet.drawn };
     });
     const table = slotTable(readFileSync(join(root, "styles", "theme.css"), "utf8"), setSheets);
     const names = kitNamesSwift(
       kitNames(
-        setSheets.map(({ css }) => css),
+        setSheets.flatMap(({ drawn }) => drawn),
         readKitSources(),
       ),
     );

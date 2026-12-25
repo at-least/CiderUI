@@ -2,26 +2,69 @@
 // name the kit's Kit.swift files write, a name followed there by an interpolation kept as a prefix (its trailing -).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withoutCommentsAndStrings } from "./css.ts";
 import { root } from "./parts.ts";
 
 export const kitNamesPath = "Sources/CiderLintRules/KitNames.generated.swift";
 
 export const kitSources = ["Sources/CiderSite/Kit.swift", "Sources/CiderConsole/Kit.swift"] as const;
 
-export function drawnNames(css: string): string[] {
-  return [...css.matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name);
+const spelling = /^cui-[a-z0-9-]*[a-z0-9]$/;
+const spellingInWords =
+  "a name of the kit's is lower-case letters, digits and hyphens and ends in a letter or a digit, as one that ends in - is a prefix to CiderLint";
+
+const escape = /\\(?:[\da-fA-F]{1,6}\s?|([\s\S]))/gu;
+
+function respelled(name: string): string {
+  const written = name
+    .replaceAll(escape, "$1")
+    .replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replace(/-$/, "");
+  return spelling.test(written) ? written : "cui-<name>";
 }
 
-export function kitNames(sheets: readonly string[], sources: readonly string[]): string[] {
-  const drawn = sheets.flatMap(drawnNames);
-  const written = sources.flatMap((swift) =>
-    [...swift.matchAll(/"(cui-[a-z0-9-]+)(?:"|\\\()/g)].map(([, name = ""]) => name),
+/** The cui- classes `css` draws, each as far as CSS reads its name; one of another spelling than the kit's is refused. */
+export function drawnNames(css: string, sheet: string): string[] {
+  // an escape is passed over first: the . of Tailwind's .group-\[\.cui-a\]\:underline begins no class
+  const found = withoutCommentsAndStrings(css).matchAll(
+    /\\[\s\S]|\.(cui-(?:[\w-]|\P{ASCII}|\\(?:[\da-fA-F]{1,6}\s?|[\s\S]))*)/gu,
   );
+  const names = [...new Set([...found].flatMap(([, name]) => name ?? []))];
+  const others = names.filter((name) => !spelling.test(name));
+  if (others.length > 0) {
+    throw new Error(
+      `${sheet} draws ${others.map((name) => `.${name} (write .${respelled(name)})`).join(", ")}: ${spellingInWords}; change it in the stylesheet that draws it and wherever else it is named`,
+    );
+  }
+  return names;
+}
+
+interface KitSource {
+  readonly path: string;
+  readonly swift: string;
+}
+
+export function kitNames(drawn: readonly string[], sources: readonly KitSource[]): string[] {
+  const written = sources.flatMap(({ path, swift }) => {
+    const names = [...swift.matchAll(/"(cui-[^"\\]*)"/g)].map(([, name = ""]) => name);
+    const others = names.filter((name) => !spelling.test(name));
+    if (others.length > 0) {
+      const each = others.map(
+        (name) =>
+          `"${name}" (write ${/[\s,]/.test(name) ? "each name in a string of its own" : `"${respelled(name)}"`})`,
+      );
+      throw new Error(`${path} writes ${each.join(", ")}: ${spellingInWords}`);
+    }
+    const prefixes = [...swift.matchAll(/"(cui-[a-z0-9-]+)\\\(/g)].map(([, name = ""]) => name);
+    return [...names, ...prefixes];
+  });
   return [...new Set([...drawn, ...written])].toSorted((a, b) => Number(a > b) - Number(a < b));
 }
 
-export function readKitSources(): string[] {
-  return kitSources.map((path) => readFileSync(join(root, path), "utf8"));
+export function readKitSources(): KitSource[] {
+  return kitSources.map((path) => ({ path, swift: readFileSync(join(root, path), "utf8") }));
 }
 
 export function kitNamesSwift(names: readonly string[]): string {
