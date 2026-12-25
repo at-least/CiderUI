@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Decision 104: a site's target taking CiderLint fails its build on a cui- name and on a theme slot's utility, each
-# line naming what to write, and on nothing else. TypedHTML decision 60: a target building with CiderSite that applies
-# TypedHTMLLint without CiderLint fails at its name: line, as typedhtml-kit.txt names CiderLint. A target taking
-# CiderLint fails on a cui- name in a target that takes TypedHTML, directly or through another target alone, and not the
-# kit, and that it depends on, directly or not, at that file and line, and its lint runs again when that file alone
-# changed. A target that reaches the kit is not read, nor one that does not take TypedHTML, and a test target reads its
-# own files alone. A test target applying both builds with a cui- class the kit writes and a planted one on a marked
-# line; one naming a class the kit renamed fails at it. A class of the kit's is refused in each way Spelt writes one out,
-# by CiderLint, and Made makes one from text, by TypedHTMLLint, as no part looks for one. A program that takes the kit's
-# four products and imports no Foundation links, as nothing but the kit asks the linker for what the kit calls.
+# Decision 104, held on Tests/LintFixture: its sources say what each target is there for, wanted() has the lines that each
+# build is to be refused with, and each further check says what it wants where it stands below.
 # Usage: scripts/plugin.sh [<target>]: every check, the gate's plugin step on Linux, or the refusals of one target of
 # Tests/LintFixture alone. Its plugin-mac step names Site, which shows what is the Mac's own (decision 91).
 set -euo pipefail
