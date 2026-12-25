@@ -93,18 +93,8 @@ if [[ -z "$only" ]]; then
 fi
 # The fixture's Package.resolved is git's, so the container builds the fixture on the pins macOS did; the lint read
 # here is the kit's only where its TypedHTML pin is the kit's.
-typedhtml() {
-  local version pinned
-  version=$(sed -n '/"identity" : "typed-html"/,/"version"/s/.*"version" : "\(.*\)".*/\1/p' "$1")
-  if [[ -z "$version" ]]; then
-    pinned=$(sed -n 's/.*"identity" : "\(.*\)".*/\1/p' "$1" | paste -sd ' ' -)
-    echo "plugin: $1 pins no version of a package whose \"identity\" is typed-html (it pins: ${pinned:-none}): where one of those is TypedHTML, write that identity, as it stands there, in place of typed-html in the sed pattern of typedhtml() in scripts/plugin.sh; where none is, run swift package resolve --package-path $(dirname "$1")" >&2
-    return 1
-  fi
-  echo "$version"
-}
-kits_pin=$(typedhtml Package.resolved)
-fixtures_pin=$(typedhtml "$fixture/Package.resolved")
+kits_pin=$(scripts/typedhtml-pin.sh Package.resolved)
+fixtures_pin=$(scripts/typedhtml-pin.sh "$fixture/Package.resolved")
 if [[ "$kits_pin" != "$fixtures_pin" ]]; then
   echo "plugin: the fixture resolved TypedHTML $fixtures_pin, the kit $kits_pin: bring the older one up, swift package update for the kit or swift package update --package-path $fixture for the fixture" >&2
   exit 1

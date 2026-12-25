@@ -977,6 +977,7 @@ test("a script given a word it does not know refuses it, saying how it is called
     ["plugin", ["Shared"], "no target Shared of Tests/LintFixture holds a refusal: name one of Site Page Shop"],
     ["plugin", ["Page Shop"], "no target Page Shop of Tests/LintFixture holds a refusal"],
     ["plugin", ["Site", "Page"], "Page after Site: call scripts/plugin.sh with one target's name"],
+    ["typedhtml-pin", ["a", "b"], "given 2 words: call scripts/typedhtml-pin.sh with one Package.resolved"],
     ["compile-fail", ["a", "b"], "b after a: call scripts/compile-fail.sh with one fixture's name"],
   ] as const) {
     // no program of a PATH but the shell's own: a script that went on would fail otherwise
@@ -1011,6 +1012,32 @@ test("a script given a word it does not know refuses it, saying how it is called
     });
     assert.deepEqual([ran.status, ran.stderr], [1, `${said}\n`], script);
   }
+});
+
+test("a Package.resolved that pins no TypedHTML is refused with what it does pin, and one that does is answered its version", (context) => {
+  const folder = scratchDirectory(context, "ciderui-pins-");
+  const resolved = join(folder, "Package.resolved");
+  const ran = (...pins: readonly (readonly [identity: string, version: string])[]): readonly unknown[] => {
+    // as SwiftPM writes it, a space on both sides of each colon
+    writeFileSync(
+      resolved,
+      JSON.stringify(
+        { pins: pins.map(([identity, version]) => ({ identity, state: { version } })), version: 3 },
+        null,
+        2,
+      ).replaceAll('": ', '" : '),
+    );
+    const { status, stdout, stderr } = spawnSync(join(root, "scripts", "typedhtml-pin.sh"), [resolved], {
+      encoding: "utf8",
+    });
+    return [status, stdout, stderr];
+  };
+  const refused = (pinned: string): string =>
+    `typedhtml-pin: ${resolved} pins no version of a package whose "identity" is typed-html (it pins: ${pinned}): where one of those is TypedHTML, write that identity, as it stands there, in place of typed-html in the sed pattern of scripts/typedhtml-pin.sh; where none is, run swift package resolve --package-path ${folder}\n`;
+  assert.deepEqual(ran(), [1, "", refused("none")]);
+  assert.deepEqual(ran(["typed-markup", "1.2.3"]), [1, "", refused("typed-markup")]);
+  assert.deepEqual(ran(["swift-nio", "2.0.0"], ["typed-markup", "1.2.3"]), [1, "", refused("swift-nio typed-markup")]);
+  assert.deepEqual(ran(["swift-nio", "2.0.0"], ["typed-html", "1.2.3"]), [0, "1.2.3\n", ""]);
 });
 
 // the scripts that one starts with, its own and those that what it imports imports

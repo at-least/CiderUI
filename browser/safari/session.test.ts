@@ -942,6 +942,32 @@ test("a safaridriver that still runs after its kill and the wait for its end is 
   );
 });
 
+test("a session's end whose safaridriver still runs after its kill and the wait for its end says so on stderr, with its number", async (t) => {
+  const driver = await standInDriver(t);
+  const browser = await driver.open({ target: "mac" }, ample)();
+  // webdriver kills by the number, and isRunning asks by it with the signal 0, which goes on to the system
+  const signal = process.kill.bind(process);
+  const kill = t.mock.method(process, "kill", (pid: number, name?: string | number): boolean => {
+    if (name === 0) {
+      return signal(pid, name);
+    }
+    // a kill that ends nothing, and the clock of the wait moved past its bound at each look from then on
+    let now = performance.now();
+    t.mock.method(performance, "now", () => (now += 10_001));
+    return true;
+  });
+  const printed = t.mock.method(console, "error", () => {});
+  await endSession(browser);
+  const said = printed.mock.calls.map((call) => call.arguments.join(" "));
+  const killed = kill.mock.calls.map((call) => call.arguments).filter(([, name]) => name !== 0);
+  t.mock.restoreAll();
+  // the package webdriver starts one by refuses the next test's while this one runs
+  await endSession(browser);
+  assert.deepEqual(killed, [[driver.pids[0], "SIGKILL"]], "the kills of the safaridriver");
+  assert.deepEqual(said, [`safari: safaridriver, pid ${String(driver.pids[0])}, still runs 10s after it was killed`]);
+  assert.deepEqual(driver.pids.filter(isRunning), [], "it runs on after a kill that is the system's own");
+});
+
 test("a session's start and end write nothing to stdout, which is a program's result alone, and what safaridriver writes to its stderr is seen on stderr", async (t) => {
   const driver = await standInDriver(t);
   const program = safaridriverProgram(
