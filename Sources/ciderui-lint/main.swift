@@ -49,6 +49,11 @@ while let place = words.indices.first, let word = words.popFirst() {
   switch word {
   case "--dependency":
     if tests { refuse("\(given) after --tests: \(alone)") }
+    if files.isEmpty {
+      refuse(
+        "\(given) has no file of the site's own target before it: a dependency's files are read after those, and with none given the site's own would pass unread"
+      )
+    }
     guard let target = words.popName() else {
       refuse("\(given) has no target after it: \(twoNames)")
     }
@@ -66,10 +71,7 @@ while let place = words.indices.first, let word = words.popFirst() {
 }
 if files.isEmpty {
   if count == 0 { refuse("no word is given: \(noneRead)") }
-  if tests { refuse("\"--tests\", word 1 of 1, has no file after it: \(noneRead)") }
-  refuse(
-    "no file is among the \(count) words given, which are --dependency and the names after it: \(noneRead)"
-  )
+  refuse("\"--tests\", word 1 of 1, has no file after it: \(noneRead)")
 }
 // Nothing is written before every file is judged, so an unreadable one stops the run with its error alone.
 var lines: [String] = []

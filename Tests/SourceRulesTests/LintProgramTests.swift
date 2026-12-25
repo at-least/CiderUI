@@ -71,9 +71,14 @@ private let wrongCommandLines: [WrongCommandLine] = [
       "\"--tests\", word 1 of 1, has no file after it: it reads the files it is given and looks for none, so it would pass with none read"
   ),
   WrongCommandLine(
+    words: ["--dependency", "Shared", "Site", "Skip.swift"],
+    said:
+      "\"--dependency\", word 1 of 4, has no file of the site's own target before it: a dependency's files are read after those, and with none given the site's own would pass unread"
+  ),
+  WrongCommandLine(
     words: ["--dependency", "Shared", "Site"],
     said:
-      "no file is among the 3 words given, which are --dependency and the names after it: it reads the files it is given and looks for none, so it would pass with none read"
+      "\"--dependency\", word 1 of 3, has no file of the site's own target before it: a dependency's files are read after those, and with none given the site's own would pass unread"
   ),
   WrongCommandLine(
     words: ["Page.swift", "--dependency"],

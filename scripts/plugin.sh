@@ -122,7 +122,7 @@ if [[ -n "$only" ]]; then
   fails_on_its_lines "$only"
   lines=$(wanted "$only")
   count=$(grep -c . <<<"$lines")
-  echo "plugin: the build of the fixture's $only failed on the $count lines wanted and on nothing else; as $only was named, no other target was built and no other check made"
+  echo "plugin: the build of the fixture's $only failed on the $count lines wanted and on nothing else, and the fixture and the kit both pin TypedHTML $kits_pin; as $only was named, no other target was built and no other check made"
   exit 0
 fi
 for target in "${targets[@]}"; do fails_on_its_lines "$target"; done
@@ -160,4 +160,4 @@ if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<
   echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread's lint ran again on a change of Later alone, whose class it refused; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML, or of Cards, which reaches the kit, both of which Shop depends on; the fixture and the kit both pin TypedHTML $kits_pin; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread built, and its lint ran again on a change of Later alone, whose class it refused; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"
