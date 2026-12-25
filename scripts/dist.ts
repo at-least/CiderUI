@@ -6,7 +6,7 @@ import { manifestPath, readBuilds, readBuiltHash, readSources } from "../browser
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../browser/harness/lint.ts";
 import { root, sets } from "../browser/harness/parts.ts";
 import { sweepDir } from "../browser/harness/sheets.ts";
-import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
+import { slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../browser/harness/slots.ts";
 import { outputOf } from "./programs.ts";
 import { refuseWords } from "./words.ts";
 
@@ -26,10 +26,7 @@ function tailwind(input: string, output: string, empty: string): void {
 const read = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 function slotTable(themeCSS: string, setSheets: readonly { readonly name: string; readonly css: string }[]): string {
-  const { utilities, refusals } = slotUtilities(
-    themeColors(themeCSS),
-    ...setSheets.map(({ name, css }) => slotBindings(css, name)),
-  );
+  const { utilities, refusals } = slotUtilities(themeColors(themeCSS), ...setSheets);
   if (refusals.length > 0) {
     throw new Error(`dist: the sets' slots: ${refusals.join("; ")}`);
   }

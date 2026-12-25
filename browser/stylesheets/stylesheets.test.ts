@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
 import { readExamples, readParts, root, sets } from "../harness/parts.ts";
-import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
+import { slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
 
 function read(path: string): string {
@@ -589,8 +589,8 @@ const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary
 const binding = ":root{--cui-set-text-secondary:var(--cui-c-text-2)}";
 
 function refusals(themeCSS: string, ...built: string[]): string[] {
-  const sheets = built.map((css, i) => slotBindings(css, ["site.css", "console.css"][i] ?? ""));
-  return [...sheets.flatMap((one) => one.refusals), ...slotUtilities(themeColors(themeCSS), ...sheets).refusals];
+  const sheets = built.map((css, i) => ({ name: ["site.css", "console.css"][i] ?? "", css }));
+  return slotUtilities(themeColors(themeCSS), ...sheets).refusals;
 }
 
 test("a theme color a set binds to no slot is refused, a fallback no binding", () => {
@@ -641,11 +641,16 @@ test("a theme color is read through spaces and comments, a commented declaration
 });
 
 test("a set's binding is read through the spaces around its value", () => {
+  const { utilities, refusals: refused } = slotUtilities(
+    themeColors("@theme inline{--text-color-a:var(--cui-set-a);--text-color-b:var(--cui-set-b)}"),
+    { name: "site.css", css: ":root{--cui-set-a: var(--cui-c-x) ;--cui-set-b:var(--cui-c-y)}" },
+  );
+  assert.deepEqual(refused, []);
   assert.deepEqual(
-    slotBindings(":root{--cui-set-a: var(--cui-c-x) ;--cui-set-b:var(--cui-c-y)}", "site.css").bindings,
+    utilities,
     new Map([
-      ["--cui-set-a", "--cui-c-x"],
-      ["--cui-set-b", "--cui-c-y"],
+      ["text-(--cui-c-x)", "text-a"],
+      ["text-(--cui-c-y)", "text-b"],
     ]),
   );
 });
@@ -678,7 +683,9 @@ test("two utilities for one prefix and slot are refused, in a set or between the
   );
   assert.deepEqual(
     refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-z)}"),
-    ["site.css: --cui-set-a is bound to two slots, --cui-c-x and --cui-c-z"],
+    [
+      "site.css: --cui-set-a is bound to two slots, --cui-c-x and --cui-c-z: give one of them the value of both places and leave --cui-set-a bound to it alone",
+    ],
   );
 });
 
@@ -691,25 +698,21 @@ test("a set's variable bound to a slot and to anything else is refused, whicheve
   assert.deepEqual(refusals(theme, `${binding}/*;--cui-set-text-secondary:red*/`), []);
 });
 
+const builtSheets = (): { name: string; css: string }[] =>
+  sets.map((set) => ({ name: `${set}.css`, css: read(`dist/${set}.css`) }));
+
 test("each set binds every theme color theme.css reads to one slot, and no slot has two utilities, in a set or both", () => {
   const colors = themeColors(read("styles/theme.css"));
   assert.ok(colors.length > 0, "theme.css names no color utility reading a --cui-set-* variable");
-  const built = sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`));
-  for (const one of built) {
-    assert.deepEqual([...one.refusals, ...slotUtilities(colors, one).refusals], [], one.sheet);
-  }
-  const both = slotUtilities(colors, ...built);
-  assert.deepEqual(both.refusals, [], "the two sets together");
+  const both = slotUtilities(colors, ...builtSheets());
+  assert.deepEqual(both.refusals, []);
   assert.equal(both.utilities.get("text-(--cui-c-text)"), "text-body");
   assert.equal(both.utilities.get("border-(--cui-c-console-field-border)"), "border-border");
   assert.equal(both.utilities.get("bg-(--cui-c-console-card)"), "bg-alt");
 });
 
 test("CiderLint's table of each slot's utility is the one the built sheets give", () => {
-  const { utilities } = slotUtilities(
-    themeColors(read("styles/theme.css")),
-    ...sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`)),
-  );
+  const { utilities } = slotUtilities(themeColors(read("styles/theme.css")), ...builtSheets());
   assert.equal(
     read(slotTablePath),
     slotTableSwift(utilities),

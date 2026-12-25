@@ -106,11 +106,21 @@ test("a run says what it builds and what it wrote, and one whose slots are refus
   const css = readFileSync(sheet, "utf8");
   const bound = /--cui-set-[\w-]+:var\(--cui-c-[\w-]+\)/.exec(css)?.[0];
   assert.ok(bound !== undefined, "dist/console.css binds no --cui-set-* variable to a slot: plant the fault elsewhere");
-  writeFileSync(sheet, css.replaceAll(bound, ""));
-  const refused = dist();
-  assert.equal(refused.status, 1, refused.stdout);
-  assert.match(refused.stderr, /^dist: the sets' slots: no --cui-c-\* slot is bound to --cui-set-[\w-]+, which /);
-  assert.deepEqual(writtenIn(path), before);
+  const [setVar = "", slot = ""] = bound.split(/:var\(|\)/);
+  for (const [planted, refusal] of [
+    [css.replaceAll(bound, ""), `no --cui-c-* slot is bound to ${setVar}, which `],
+    [`${css}.x{${setVar}:red}`, `console.css: ${setVar} is bound to ${slot} and to red, which is no --cui-c-* slot: `],
+    [
+      `${css}.x{${setVar}:var(--cui-c-planted)}`,
+      `console.css: ${setVar} is bound to two slots, ${slot} and --cui-c-planted: `,
+    ],
+  ] as const) {
+    writeFileSync(sheet, planted);
+    const refused = dist();
+    assert.equal(refused.status, 1, `not refused: ${refusal}${refused.stdout}`);
+    assert.ok(refused.stderr.startsWith(`dist: the sets' slots: ${refusal}`), refused.stderr);
+    assert.deepEqual(writtenIn(path), before, refusal);
+  }
 });
 
 test("the manifest is written once every other file is, so a run that ends between them leaves the sheets stale", (context) => {

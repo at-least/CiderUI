@@ -55,17 +55,19 @@ export function themeColors(themeCSS: string): ThemeColor[] {
   );
 }
 
-interface Bindings {
-  readonly sheet: string;
-  readonly bindings: ReadonlyMap<string, string>;
-  readonly refusals: readonly string[];
+interface BuiltSheet {
+  readonly name: string;
+  readonly css: string;
 }
 
-export function slotBindings(builtCSS: string, sheet: string): Bindings {
+function slotBindings({ name: sheet, css }: BuiltSheet): {
+  bindings: ReadonlyMap<string, string>;
+  refusals: readonly string[];
+} {
   const bindings = new Map<string, string>();
   const others = new Map<string, string>();
   const refusals: string[] = [];
-  for (const [, setVar = "", declared = ""] of withoutComments(builtCSS).matchAll(
+  for (const [, setVar = "", declared = ""] of withoutComments(css).matchAll(
     /[{;]\s*(--cui-set-[\w-]+)\s*:\s*([^;}]+)/g,
   )) {
     const value = declared.trim();
@@ -76,7 +78,9 @@ export function slotBindings(builtCSS: string, sheet: string): Bindings {
     }
     const other = bindings.get(setVar);
     if (other !== undefined && other !== slot) {
-      refusals.push(`${sheet}: ${setVar} is bound to two slots, ${other} and ${slot}`);
+      refusals.push(
+        `${sheet}: ${setVar} is bound to two slots, ${other} and ${slot}: give one of them the value of both places and leave ${setVar} bound to it alone`,
+      );
     }
     bindings.set(setVar, slot);
   }
@@ -89,23 +93,25 @@ export function slotBindings(builtCSS: string, sheet: string): Bindings {
       );
     }
   }
-  return { sheet, bindings, refusals };
+  return { bindings, refusals };
 }
 
-// over several sets' bindings: a site's own sheet is drawn on either
+// over several sets' sheets: a site's own sheet is drawn on either. `refusals` holds each fault of the slots, those of one
+// sheet's bindings among them, so that nobody who reads the utilities has a second list to ask for
 export function slotUtilities(
   colors: readonly ThemeColor[],
-  ...sets: readonly Bindings[]
+  ...sheets: readonly BuiltSheet[]
 ): { utilities: Map<string, string>; refusals: string[] } {
   const utilities = new Map<string, string>();
-  const refusals: string[] = [];
-  const where = sets.map((one) => one.sheet).join(" and ");
-  for (const one of sets) {
+  const bound = sheets.map((sheet) => ({ name: sheet.name, ...slotBindings(sheet) }));
+  const refusals = bound.flatMap((one) => one.refusals);
+  const where = sheets.map((one) => one.name).join(" and ");
+  for (const { name, bindings } of bound) {
     for (const color of colors) {
-      const slot = one.bindings.get(color.setVar);
+      const slot = bindings.get(color.setVar);
       if (slot === undefined) {
         refusals.push(
-          `no --cui-c-* slot is bound to ${color.setVar}, which theme.css's ${color.themeVar} reads: bind one in ${one.sheet}, or take the variable out of theme.css`,
+          `no --cui-c-* slot is bound to ${color.setVar}, which theme.css's ${color.themeVar} reads: bind one in ${name}, or take the variable out of theme.css`,
         );
         continue;
       }
