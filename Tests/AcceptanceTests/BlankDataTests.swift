@@ -58,9 +58,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
       part: OptionGroup(
         name: id, value: record.name,
         options: [OptionGroup.Option(value: record.name, title: words, detail: words)]),
-      refused: [
-        "OptionGroup name: \(emptyID)", "OptionGroup name: FormName: a form control's name",
-      ]),
+      refused: ["OptionGroup name: \(emptyID)"]),
     BlankPart(
       part: Page(lang: lang, title: words, main: []).document,
       refused: ["Page lang: LanguageTag: a language tag"]),
@@ -75,7 +73,7 @@ private func everyPart(of record: Record) -> [BlankPart] {
       part: TextField(
         id: id, label: words, value: record.name, validity: .error(words), help: words,
         prefix: words),
-      refused: ["TextField id: \(emptyID)", "TextField id: FormName: a form control's name"]),
+      refused: ["TextField id: \(emptyID)"]),
     BlankPart(
       part: TextLink(href: href, id: id, children: [record.name]),
       refused: ["TextLink id: \(emptyID)"], pageRules: ["with no accessible name"]),
