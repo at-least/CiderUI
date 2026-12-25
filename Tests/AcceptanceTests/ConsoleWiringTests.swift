@@ -259,12 +259,13 @@ func aTablesSwapIsItsOwnBodyButForTheSwap(body: ConsoleTableBody) throws {
   #expect(
     got.hasPrefix(#"<figure class="cui-console-chart" aria-label="Events: 4">"#), "got: \(got)")
   #expect(
-    got.contains(#"<span class="cui-console-chart-scale" aria-hidden="true">4 a day</span>"#),
-    "got: \(got)")
+    got.contains(
+      #"<span class="cui-console-chart-scale" aria-hidden="true">4 a day</span><div class="cui-console-chart-plot">"#
+    ), "got: \(got)")
   #expect(
     got.contains(
-      #"<span class="cui-console-chart-scale" aria-hidden="true" data-at="half">2</span>"#),
-    "got: \(got)")
+      #"</svg></div><span class="cui-console-chart-scale" aria-hidden="true" data-at="half">2</span><div class="cui-console-chart-axis""#
+    ), "got: \(got)")
   #expect(!got.contains("cui-console-chart-empty"), "got: \(got)")
   #expect(!got.contains("None yet."), "got: \(got)")
   #expect(rendered.refusals == [])

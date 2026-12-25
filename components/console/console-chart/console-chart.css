@@ -1,10 +1,14 @@
 @layer components {
   .cui-console-chart {
     --cui-console-chart-ground: var(--cui-console-ground, var(--cui-c-console-neutral-background-primary));
+    /* the bars' plot, and beside it the middle line's number: a column with nothing in it has no width */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .cui-console-chart-plot {
     position: relative;
+    grid-column: 1;
   }
 
   .cui-console-chart-svg {
@@ -43,23 +47,22 @@
   }
 
   .cui-console-chart-scale {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 1;
-    padding: 0 4px;
+    grid-column: 1;
+    margin-bottom: 4px;
     font-size: 11px;
     font-weight: 600;
     line-height: 13px;
     font-variant-numeric: tabular-nums;
     letter-spacing: normal;
+    text-align: end;
+    overflow-wrap: anywhere;
     color: var(--cui-c-console-neutral-label-secondary);
-    background-color: var(--cui-console-chart-ground);
-    pointer-events: none;
 
     &[data-at="half"] {
-      top: 50%;
-      transform: translateY(-50%);
+      grid-column: 2;
+      align-self: center;
+      margin-bottom: 0;
+      padding-inline-start: 4px;
     }
   }
 
@@ -76,6 +79,7 @@
   }
 
   .cui-console-chart-axis {
+    grid-column: 1;
     display: flex;
     justify-content: space-between;
     margin-top: 6px;

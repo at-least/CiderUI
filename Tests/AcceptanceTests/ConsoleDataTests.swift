@@ -209,9 +209,8 @@ func aChartsMiddleLineHasTheWholeNumberThatStandsThereOrIsNotDrawn(peak: Int, ha
   let got = chart([1, 2, 3, 4, 5, 6, 7])
   #expect(
     got
-      == #"<figure class="cui-console-chart" aria-label="Events"><div class="cui-console-chart-plot">"#
+      == #"<figure class="cui-console-chart" aria-label="Events"><span class="cui-console-chart-scale" aria-hidden="true">peak 7</span><div class="cui-console-chart-plot">"#
       + #"<svg xmlns="http://www.w3.org/2000/svg" class="cui-console-chart-grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/></svg>"#
-      + #"<span class="cui-console-chart-scale" aria-hidden="true">peak 7</span>"#
       + #"<svg xmlns="http://www.w3.org/2000/svg" height="140" viewBox="0 0 600 140" preserveAspectRatio="none" class="cui-console-chart-svg">"#
       + #"<g class="cui-console-chart-bar"><title>1</title><rect x="3" y="121" width="80" height="19" class="cui-console-chart-mark"/></g>"#
       + #"<g class="cui-console-chart-bar"><title>2</title><rect x="89" y="101" width="80" height="39" class="cui-console-chart-mark"/></g>"#

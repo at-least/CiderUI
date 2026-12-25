@@ -16,18 +16,19 @@ public struct ConsoleChart: FlowPart {
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     let peak = bars.map(\.value).max() ?? 0
     let layout = Layout(count: bars.count, peak: peak)
+    var peakLine: [any Flow] = []
+    var middleNumber: [any Flow] = []
     var inside: [any Flow] = []
     if let peakLabel, peak > 0 {
       let peakWords = peakLabel(peak).named("ConsoleChart peakLabel", at: site)
       let half = layout.countAtMiddleLine
-      inside += [
-        Self.grid(middleLine: half != nil, site),
+      inside.append(Self.grid(middleLine: half != nil, site))
+      peakLine.append(
         Span(
           class: [Kit.chartScale], aria: hidden, children: [peakWords], fileID: fileID,
-          line: line),
-      ]
+          line: line))
       if let half {
-        inside.append(
+        middleNumber.append(
           Span(
             class: [Kit.chartScale], aria: hidden,
             dataset: [DataAttribute(name: "at", value: "half", fileID: fileID, line: line)],
@@ -61,14 +62,15 @@ public struct ConsoleChart: FlowPart {
     content = [
       Figure(
         class: [Kit.chart], aria: ARIA(label: ariaLabel, fileID: fileID, line: line),
-        children: [
-          Div(class: [Kit.chartPlot], children: inside, fileID: fileID, line: line),
+        children: peakLine + [
+          Div(class: [Kit.chartPlot], children: inside, fileID: fileID, line: line)
+        ] + middleNumber + [
           Div(
             class: [Kit.chartAxis], aria: hidden,
             children: [
               Span(children: [axis.start], fileID: axis.site.fileID, line: axis.site.line),
               Span(children: [axis.end], fileID: axis.site.fileID, line: axis.site.line),
-            ], fileID: fileID, line: line),
+            ], fileID: fileID, line: line)
         ], fileID: fileID, line: line)
     ]
   }

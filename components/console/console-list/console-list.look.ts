@@ -156,8 +156,8 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: ".cui-console-chart-scale",
-        want: kit("a chart's scale in a row on the list's ground, as on a card's", {
-          "background-color": "oklch(0.968 0.001 286.4)",
+        want: kit("a chart's scale in a row on the list, with no ground of its own, as on a card", {
+          "background-color": "rgba(0, 0, 0, 0)",
         }),
       },
       {

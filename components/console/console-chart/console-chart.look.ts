@@ -29,13 +29,27 @@ export const table = look(import.meta.dirname, [
       {
         target: `${chart}-scale`,
         want: kit(
-          "the fitted secondary label (App Store Connect's rgb(136, 136, 136) is 3.5:1 on white, decision 21) on the ground, at the plot's trailing top (the HIG keeps the leading edge clean)",
-          { color: "oklch(0.359 0.012 285.8 / 0.76)", "background-color": "oklch(1 0 0)", right: "0px", top: "0px" },
+          "the fitted secondary label (App Store Connect's rgb(136, 136, 136) is 3.5:1 on white, decision 21), with no ground of its own, as it lies over no bar and no line",
+          { color: "oklch(0.359 0.012 285.8 / 0.76)", "background-color": "rgba(0, 0, 0, 0)" },
         ),
       },
       {
+        target: `${chart}-scale`,
+        want: kit(
+          "the peak's words in a line of their own over the plot, at its trailing end (the HIG keeps the leading edge clean)",
+          { "box-y": "0px", "box-height": "13px", "text-align": "end" },
+        ),
+      },
+      {
+        target: `${chart}-plot`,
+        want: kit("under the peak's 13px line and a gap of 4px", { "box-y": "17px" }),
+      },
+      {
         target: `${chart}-scale[data-at="half"]`,
-        want: kit("the half scale on the middle gridline", { "box-top": "63.5px" }),
+        want: kit(
+          "the middle line's number centred on that line, 70px down the plot, in a column beside it, 4px off the plot (its width is the font's: browser/chart/chart.spec.ts)",
+          { "box-y": "80.5px", "box-height": "13px", "padding-left": "4px" },
+        ),
       },
       {
         target: `${chart}-axis`,
@@ -62,10 +76,6 @@ export const table = look(import.meta.dirname, [
       {
         target: `${chart}-svg`,
         want: kit("its height the kit's, the svg's 140 (decision 117)", { "box-height": "140px", display: "block" }),
-      },
-      {
-        target: `${chart}-svg`,
-        want: kit("as wide as its plot", { "box-width": { 1200: "576px", 390: "390px" } }),
       },
       {
         target: `${chart}-svg`,
@@ -110,6 +120,34 @@ export const table = look(import.meta.dirname, [
           { "box-width": { 1200: "2.875px", 390: "1.9375px" }, stroke: "none" },
         ),
       },
+      ...["svg", "grid", "axis"].map((name) => ({
+        target: `${chart}-${name}`,
+        want: kit("as wide as the chart, which has no number at its middle line and so no column for one", {
+          "box-width": { 1200: "576px", 390: "390px" },
+        }),
+      })),
+    ],
+  },
+  {
+    name: "chart whose last bars are the highest",
+    example: "month",
+    widths: [1200, 390],
+    checks: [
+      {
+        target: `${chart}-plot`,
+        want: kit("under the peak's 13px line and a gap of 4px", { "box-y": "17px", "box-height": "140px" }),
+      },
+      {
+        target: `${chart}-scale[data-at="half"]`,
+        want: kit("a number of four digits on one line, centred on the middle line", {
+          "box-y": "80.5px",
+          "box-height": "13px",
+        }),
+      },
+      {
+        target: `${chart}-bar:last-of-type ${chart}-mark`,
+        want: kit("the highest bar whole beside the scale: 136 of the plot's 140", { "box-height": "136px" }),
+      },
     ],
   },
   {
@@ -143,7 +181,9 @@ export const table = look(import.meta.dirname, [
       },
       {
         target: `${chart}-scale`,
-        want: kit("in a card, the scale on the card's ground", { "background-color": "oklch(0.968 0.001 286.4)" }),
+        want: kit("in a card, the scale on the card, with no ground of its own", {
+          "background-color": "rgba(0, 0, 0, 0)",
+        }),
       },
     ],
   },
@@ -163,6 +203,13 @@ export const table = look(import.meta.dirname, [
           "justify-content": "center",
         }),
       },
+      {
+        target: `${chart}-plot`,
+        want: kit("at the chart's top and as wide as it, where there is no scale", {
+          "box-y": "0px",
+          "box-width": "576px",
+        }),
+      },
     ],
   },
   {
@@ -174,7 +221,7 @@ export const table = look(import.meta.dirname, [
       { target: `${chart}-grid`, want: kit(derived, { stroke: "oklch(0.879 0.015 286.1 / 0.13)" }) },
       {
         target: `${chart}-scale`,
-        want: kit(derived, { color: "oklch(0.879 0.015 286.1 / 0.63)", "background-color": "oklch(0 0 0)" }),
+        want: kit(derived, { color: "oklch(0.879 0.015 286.1 / 0.63)" }),
       },
       { target: `${chart}-mark`, want: kit(derived, { fill: "oklch(0.512 0.203 260.5)" }) },
     ],
