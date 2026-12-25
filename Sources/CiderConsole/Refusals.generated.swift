@@ -71,7 +71,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     label: Words,
     action: Action,
@@ -206,7 +206,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     label: Words,
     action: Action,
@@ -482,7 +482,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     label: Words,
     name: FormName,
@@ -536,7 +536,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     ariaLabel: Words,
     name: FormName,
@@ -555,7 +555,7 @@ extension ConsoleCheckbox {
 }
 
 extension ConsoleCode {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     id: String?,
     class: [Class] = [],
@@ -680,7 +680,7 @@ extension ConsoleContent.Back {
 }
 
 extension ConsoleDialog {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     id: String,
     title: Words,
@@ -837,7 +837,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     label: Words,
     error: Words? = nil,
@@ -911,7 +911,7 @@ extension ConsoleField {
 }
 
 extension ConsoleForm {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     hx: Hx,
     confirm: ConsoleConfirm,
@@ -963,7 +963,7 @@ extension ConsoleLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     href: URLValue,
     download: String? = nil,
@@ -1004,7 +1004,7 @@ extension ConsoleList.Row {
 }
 
 extension ConsoleMessage {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     content: Content,
     isError: Bool = false,
@@ -1079,7 +1079,7 @@ extension ConsoleMessage {
 }
 
 extension ConsoleMessage {
-  @available(*, unavailable, message: "preservedID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "preservedID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     content: Content,
     isError: Bool = false,
@@ -1571,7 +1571,7 @@ extension ConsoleTableColumn {
 }
 
 extension ConsoleTableBody {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     id: String?,
     class: [Class] = [],

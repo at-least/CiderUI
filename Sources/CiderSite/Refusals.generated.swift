@@ -15,7 +15,7 @@ extension Accordion.Item {
 }
 
 extension DescriptionList {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     items: [Item],
     id: String?,
@@ -218,7 +218,7 @@ extension GlobalNav.Link {
 }
 
 extension Message {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     content: Content,
     isError: Bool = false,
@@ -267,7 +267,7 @@ extension Message {
 }
 
 extension OptionGroup {
-  @available(*, unavailable, message: "name takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "name takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     name: String,
     value: String?,
@@ -418,7 +418,7 @@ extension PillButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     label: Words,
     action: Action,
@@ -533,7 +533,7 @@ extension PillButton {
 }
 
 extension TextField {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     id: String,
     type: Kind? = nil,
@@ -722,7 +722,7 @@ extension TextLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   public init(
     href: URLValue,
     id: String?,

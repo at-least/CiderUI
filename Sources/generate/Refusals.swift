@@ -131,8 +131,9 @@ struct Refusals: Sendable {
     case "Words":
       return stringForWordsMessage(label: label)
     case "ID":
+      // Each is the id of an element that the part writes, so a page makes it at this call, and a row's of the row's key.
       return
-        "\(label) takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token"
+        "\(label) takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)"
     case "URLValue":
       return
         "\(label) takes a URLValue, not a String: write URLValue(text) for a URL made at run time"
