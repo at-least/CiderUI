@@ -49,7 +49,7 @@ test("the pictures named are every Pictures-changed: line's, none naming none, a
   assert.equal(named(message("")), undefined);
 });
 
-test("a branch of one commit is told in the words of any other, and one that names nothing the line to write", () => {
+test("a branch of one commit is told in the words of any other, and one that names nothing the line to write and that it is the one", () => {
   const changed = new Set([btn390, btn900]);
   assert.equal(wrongOf(changed, line(changed)), "");
   assert.equal(wrongOf(new Set(), "Pictures-changed: none"), "");
@@ -58,10 +58,13 @@ test("a branch of one commit is told in the words of any other, and one that nam
     wrongOf(changed, `Pictures-changed: ${btn390}`),
     `1 changed and named by no commit: write Pictures-changed: ${btn900} in the message of the commit that changes them, or of HEAD`,
   );
-  assert.equal(wrongOf(new Set(), ""), "the commit names no Pictures-changed: line: write Pictures-changed: none");
+  assert.equal(
+    wrongOf(new Set(), ""),
+    "c1, the one commit, names no Pictures-changed: line: write Pictures-changed: none in its message",
+  );
 });
 
-test("a branch passes where each changed picture is named by one of its commits, whichever, and fails where none names it", () => {
+test("a branch passes where each changed picture is named by one of its commits, whichever, and fails where none names it, told where the line goes", () => {
   const changed = new Set([btn390, btn900]);
   assert.equal(wrongOf(changed, `Pictures-changed: ${btn390}`, `Pictures-changed: ${btn900}`, ""), "");
   assert.equal(wrongOf(changed, line(changed), "Pictures-changed: none"), "");
@@ -71,7 +74,7 @@ test("a branch passes where each changed picture is named by one of its commits,
   );
   assert.equal(
     wrongOf(changed, "", ""),
-    `the commit names no Pictures-changed: line: write Pictures-changed: ${btn390}, ${btn900}`,
+    `no commit names a Pictures-changed: line: write Pictures-changed: ${btn390}, ${btn900} in the message of the commit that changes them, or of HEAD`,
   );
 });
 

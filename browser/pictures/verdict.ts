@@ -130,6 +130,8 @@ export interface Verdict {
   readonly drawnBack: string;
 }
 
+const whichMessage = "in the message of the commit that changes them, or of HEAD";
+
 // drawnOnASide holds every picture of the base's and of HEAD's, as HEAD names them
 export function verdict(
   changed: ReadonlySet<string>,
@@ -142,15 +144,18 @@ export function verdict(
   }
   const { pictures, parts } = said(commits);
   if (pictures === undefined) {
-    return { wrong: `the commit names no ${trailer}: line: write ${line(changed)}`, drawnBack: "" };
+    const [first, ...others] = commits;
+    const wrong =
+      first !== undefined && others.length === 0
+        ? `${first.id}, the one commit, names no ${trailer}: line: write ${line(changed)} in its message`
+        : `no commit names a ${trailer}: line: write ${line(changed)} ${whichMessage}`;
+    return { wrong, drawnBack: "" };
   }
   const unnamed = [...changed].filter((one) => !pictures.has(one));
   const wrong =
     unnamed.length === 0
       ? []
-      : [
-          `${String(unnamed.length)} changed and named by no commit: write ${line(new Set(unnamed))} in the message of the commit that changes them, or of HEAD`,
-        ];
+      : [`${String(unnamed.length)} changed and named by no commit: write ${line(new Set(unnamed))} ${whichMessage}`];
   const drawnBack: string[] = [];
   for (const [picture, ids] of pictures) {
     if (changed.has(picture)) {
