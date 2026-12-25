@@ -180,20 +180,49 @@ func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   #expect(!got.html.isEmpty)
 }
 
-@Test func anOptionGroupNameWithASpaceIsRefused() {
-  let line = #line + 1
-  let part = OptionGroup(
-    name: "stor age", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")])
-  let got = written(part)
-  #expect(
-    got.checked.contains {
-      $0.isAt(#fileID, line, rule: "OptionGroup name: ID: an id is one token", value: "stor age")
-    }, "\(got.checked)")
-  #expect(
-    got.rendered.contains {
-      $0.isAt(#fileID, line, rule: "OptionGroup name: ID: an id is one token", value: "stor age")
-    }, "\(got.rendered)")
-  #expect(!got.html.isEmpty)
+/// Decision 94: a value that every radio takes is one value, so a mistake in it is refused once however many options there
+/// are, and by the group itself where there is none (decision 131).
+@Test(arguments: [0, 2, 3])
+func aMistakeInAValueThatEachRadioTakesIsRefusedOnce(options count: Int) {
+  let options = (0..<count).map { OptionGroup.Option(value: "\($0)", title: "\($0) GB") }
+  let line: UInt = #line
+  let group = { (name: ID, `class`: [Class], hx: Hx?) in
+    OptionGroup(name: name, value: nil, options: options, class: `class`, hx: hx, line: line)
+  }
+  let badHx = Hx(target: .inherit, line: line)
+  let noID = "OptionGroup name: ID: an id is one token"
+  let twoNames = ("OptionGroup class: Class: a Class is one class name", "a b" as String?)
+  let inherits = ("Hx: .inherit names what an ancestor's list names", nil as String?)
+  var groups: [(OptionGroup, [(rule: String, value: String?)])] = [
+    (group("stor age", [], nil), [(noID, "stor age")]),
+    (group("", [], nil), [(noID, "")]),
+    (
+      group("isindex", [], nil),
+      [("OptionGroup name: FormName: a form control's name", "isindex")]
+    ),
+    (group("size", ["a b"], nil), [twoNames]),
+    (group("size", [], badHx), [inherits]),
+    (group("stor age", ["a b"], badHx), [(noID, "stor age"), twoNames, inherits]),
+  ]
+  if count > 0 {
+    // an element's rule, which no element is there to have where there is no option
+    groups.append(
+      (
+        group("size", [], Hx(swapOOB: .replace, preserve: true)),
+        [("OptionGroup hx: both preserve: true, by which htmx keeps the page's element", nil)]
+      ))
+  }
+  for (part, rules) in groups {
+    let got = written(part)
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == rules.count, "\(refusals.map(\.withValue))")
+      for (rule, value) in rules {
+        #expect(
+          refusals.contains { $0.isAt(#fileID, Int(line), rule: rule, value: value) },
+          "\(rule): \(refusals.map(\.withValue))")
+      }
+    }
+  }
 }
 
 /// Decision 94: the ids are the group's own, made of its `name:`, so what is refused of one begins with that.
@@ -475,39 +504,6 @@ func aPostOfABlankURLIsWrittenWithNoForm(action: URLValue) {
   #expect(
     got == #"<button type="button" class="cui-pill-button" data-variant="secondary">Buy</button>"#,
     "got: \(got)")
-}
-
-@Test func anOptionGroupOfNoOptionsRefusesABadName() {
-  let line = #line + 1
-  let part = OptionGroup(name: "", value: nil, options: [])
-  let got = written(part)
-  let refusal = "OptionGroup name: ID: an id is one token"
-  #expect(
-    got.checked.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.checked)")
-  #expect(
-    got.rendered.contains { $0.isAt(#fileID, line, rule: refusal, value: "") }, "\(got.rendered)")
-}
-
-@Test func anOptionGroupOfNoOptionsRefusesAReservedFormNameABadClassAndABadHx() {
-  let hxLine = #line + 1
-  let hx = Hx(target: .inherit)
-  let line = #line + 1
-  let part = OptionGroup(name: "isindex", value: nil, options: [], class: ["a b"], hx: hx)
-  let got = written(part)
-  let formRefusal = "OptionGroup name: FormName: a form control's name"
-  let classRefusal = "OptionGroup class: Class: a Class is one class name"
-  let hxRefusal = "Hx: .inherit names what an ancestor's list names"
-  for refusals in [got.checked, got.rendered] {
-    #expect(
-      refusals.contains { $0.isAt(#fileID, line, rule: formRefusal, value: "isindex") },
-      "\(refusals.map(\.withValue))")
-    #expect(
-      refusals.contains { $0.isAt(#fileID, line, rule: classRefusal, value: "a b") },
-      "\(refusals.map(\.withValue))")
-    #expect(
-      refusals.contains { $0.isAt(#fileID, hxLine, rule: hxRefusal) },
-      "\(refusals.map(\.withValue))")
-  }
 }
 
 /// TypedHTML decision 61: a value refused under a part's parameter (an id from a row of data, a class) is the refusal's

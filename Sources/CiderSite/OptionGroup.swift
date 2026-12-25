@@ -11,7 +11,7 @@ public struct OptionGroup: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let name = name.named("OptionGroup name", at: site)
-    let formName = FormName(name).named("OptionGroup name", at: site)
+    let formName = FormName(name)
     let `class` = `class`.map { $0.named("OptionGroup class", at: site) }
     let hx = hx?.named("OptionGroup hx", at: site)
     // Decision 74: a value no option has checks none; of two options of one value, the first. By bytes, as a browser sends
@@ -21,8 +21,6 @@ public struct OptionGroup: FlowPart {
       options.firstIndex { $0.value.utf8.elementsEqual(value.utf8) }
     }
     let radios: [any Flow] = options.enumerated().map { place, option in
-      // Named again at the radio, where an hx: with preserve: true stands beside it, and not at the label: of a name: that is
-      // no ID, an extended id that has a name of its own says the refusal twice.
       let id = name.extended(by: "-\(place)", fileID: fileID, line: line)
       var title: [any Phrasing] = [option.title]
       if let detail = option.detail {
@@ -35,7 +33,7 @@ public struct OptionGroup: FlowPart {
           Input(
             checked: place == checked, disabled: disabled, name: formName,
             required: required,
-            type: .radio, value: option.value, id: id.named("OptionGroup name", at: site),
+            type: .radio, value: option.value, id: id,
             class: [Kit.optionGroupInput] + `class`, hx: hx, fileID: fileID, line: line),
           Label(
             for: id, class: [Kit.optionGroupLabel],
@@ -44,14 +42,12 @@ public struct OptionGroup: FlowPart {
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     }
-    // with no option, no input takes the name, form name, classes or hx to refuse them
-    let unused: [any Flow] =
-      options.isEmpty
-      ? [KitRefusal(refusing: name), KitRefusal(refusing: formName)]
-        + `class`.map { KitRefusal(refusing: $0) }
-        + (hx.map { [KitRefusal(refusing: $0, fileID: fileID, line: line)] } ?? [])
-      : []
-    content = radios + unused
+    // Decision 131: with no option no input takes them, and a mistake that a radio tells too is told once.
+    let refused: [KitRefusal] =
+      [KitRefusal(refusing: name), KitRefusal(refusing: formName)]
+      + `class`.map { KitRefusal(refusing: $0) }
+      + (hx.map { [KitRefusal(refusing: $0, fileID: fileID, line: line)] } ?? [])
+    content = radios + [refused]
   }
 
   public struct Option: Sendable {
