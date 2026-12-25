@@ -7,10 +7,11 @@ error says now, under `-warnings-as-errors`. A row holds only what the fixture c
 mistake's refusal was added (by decision 107, or by the later decision that added it), "same" where none was needed or
 none can be, and whether the first error named the fix then and names it now, with the reason where it cannot.
 `scripts/compile-fail.sh` holds each fixture's first error to its first line, each fixture to a row and each row to a
-fixture, and prints how many name the fix. A first error names the fix when it says what to write, or when the change
-is plain from it alone: wrap a value in a list, drop an argument, take a label it names, call a function, write the
-type it names as the given one is written, or give a missing parameter whose value is a literal (a `String`, `Words`,
-an `ID`, a URL). `init(…)` stands for the label list the compiler prints before an unavailable init's message.
+fixture, and each unavailable declaration of the kit that is written by hand to a fixture whose first error comes from
+it, and prints how many name the fix. A first error names the fix when it says what to write, or when the change is
+plain from it alone: wrap a value in a list, drop an argument, take a label it names, call a function, write the type it
+names as the given one is written, or give a missing parameter whose value is a literal (a `String`, `Words`, an `ID`, a
+URL). `init(…)` stands for the label list the compiler prints before an unavailable init's message.
 
 A new mistake gets a fixture and a row here, its refusal added before the code that makes it (AGENTS.md).
 
@@ -35,6 +36,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-children | same | yes → yes |
 | console-button-command-for-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
 | console-button-command-from-string | compiled: a command was a `String` (decision 93), and wrote any word | no → yes |
+| console-button-command-from-string-variable | cannot convert value of type 'String' to expected argument type 'ButtonCommand' | no → yes |
 | console-button-command-type | compiled: the kit's enum before TypedHTML's `ButtonCommand` (its decision 55) | no → yes |
 | console-button-confirm-without-hx | missing argument for parameter 'hx' in call | no → yes |
 | console-button-confirm-without-label | compiled: a button of no words for a script of the page's to name | no → yes |
@@ -62,6 +64,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-chart-empty-from-string | compiled: empty: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-chart-peak-label-words | cannot convert value of type 'String' to expected argument type '(Int) -> Words' | no → yes |
 | console-chart-plot | compiled: the page gave the plot's geometry before decision 117 | no → yes |
+| console-chart-plot-by-itself | compiled: the page gave the plot's geometry before decision 117 | no → yes |
 | console-chart-scale | compiled: the page wrote the scale's words before decision 117 | no → yes |
 | console-chart-without-aria-label | same | yes → yes |
 | console-chart-without-axis | missing argument for parameter 'axis' in call | no → yes |
@@ -105,6 +108,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
 | console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
+| console-field-input-max | extra argument 'max' in call | no → yes |
 | console-field-input-min | extra arguments at positions #2, #3 in call | no → yes |
 | console-field-input-number | compiled: a number was a kind of the input, of no bounds | no → yes |
 | console-field-input-number-bounds | compiled: a number was a kind of the input, its bounds the kind's | no → yes |
@@ -142,6 +146,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-message-role | same | yes → yes |
 | console-message-text | extra argument 'text' in call | no → yes |
 | console-message-without-content | missing argument for parameter 'content' in call | no → yes |
+| console-page-check | value of type 'ConsolePage' has no member 'check' | no → yes |
 | console-page-content-list | cannot convert value of type '[P]' to expected argument type 'ConsoleContent' | no → yes |
 | console-page-lang-from-string | cannot convert value of type 'String' to expected argument type 'LanguageTag' | no → yes |
 | console-page-render | value of type 'ConsolePage' has no member 'render' | no → yes |
@@ -199,6 +204,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | global-footer-as-footer | extraneous argument labels 'copyright:href:' in call | no → yes |
 | globalfooter-without-href | missing argument for parameter 'href' in call | no → yes |
 | globalnav-link-action-from-string | cannot convert value of type 'String' to expected argument type 'GlobalNav.Action' | no → yes |
+| globalnav-link-from-string-variable | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
 | globalnav-link-href | extra argument 'href' in call | no → yes |
 | globalnav-link-without-action | missing argument for parameter 'action' in call | no → yes |
 | globalnav-links-list | incorrect argument label in call (have 'wordmark:home:links:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:', expected 'wordmark:home:link:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:') | no → yes |
@@ -282,6 +288,10 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | type-style-as-class | same | no → no: `H1` is TypedHTML's: naming it takes an unavailable init taking `[TypeStyle]` beside each of its elements' (806); the error names both types, and a style's class is its `class` |
 | type-style-as-class-member | same | no → no: `Class` is TypedHTML's: an unavailable member per rung of both ladders would clash in a file importing both sets (`body` is both) |
 | type-style-h1 | type 'TypeStyle' has no member 'h1' | no → yes |
+| type-style-h3 | type 'TypeStyle' has no member 'h3' | no → yes |
+| type-style-h4 | type 'TypeStyle' has no member 'h4' | no → yes |
+| type-style-h5 | type 'TypeStyle' has no member 'h5' | no → yes |
+| type-style-h6 | type 'TypeStyle' has no member 'h6' | no → yes |
 | type-style-heading-level | type 'TypeStyle' has no member 'h2' | no → yes |
 | words-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 

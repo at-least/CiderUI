@@ -406,11 +406,6 @@ extension ConsoleChart {
     message: "the chart draws its own plot: leave plot out, each bar ConsoleChart.Bar(title:value:)"
   )
   public struct Plot: Sendable {
-    @available(
-      *, unavailable,
-      message:
-        "the chart draws its own plot: leave plot out, each bar ConsoleChart.Bar(title:value:)"
-    )
     public init(
       viewBox: ViewBox, height: SVGLength, class: [Class] = [], fileID: StaticString = #fileID,
       line: UInt = #line
@@ -425,11 +420,6 @@ extension ConsoleChart {
       "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the whole number at its middle line, where one belongs there"
   )
   public struct Scale: Sendable {
-    @available(
-      *, unavailable,
-      message:
-        "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the whole number at its middle line, where one belongs there"
-    )
     public init(peak: Words, half: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       fatalError("unavailable")
     }
