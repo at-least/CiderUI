@@ -211,6 +211,38 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     suffix.render().html.contains(#"<input name="suffix" pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
 }
 
+/// Each form hands the three on by itself, whatever its bounds.
+@Test(
+  arguments: [
+    (
+      .number(
+        1...1000, value: "100", placeholder: "Up to 1000", autocomplete: .field(.transactionAmount)
+      ), #" max="1000" min="1""#
+    ),
+    (
+      .number(
+        1..., value: "100", placeholder: "Up to 1000", autocomplete: .field(.transactionAmount)),
+      #" min="1""#
+    ),
+    (
+      .number(
+        ...9, value: "100", placeholder: "Up to 1000", autocomplete: .field(.transactionAmount)),
+      #" max="9""#
+    ),
+    (
+      .number(value: "100", placeholder: "Up to 1000", autocomplete: .field(.transactionAmount)), ""
+    ),
+  ] as [(ConsoleField.Control, String)])
+func aNumberOfEachFormWritesItsValuePlaceholderAndAutocomplete(
+  control: ConsoleField.Control, bounds: String
+) {
+  let got = ConsoleField(label: "Amount", id: "n", control: control).render().html
+  #expect(
+    got.contains(
+      #"<input autocomplete="transaction-amount"\#(bounds) name="n" placeholder="Up to 1000" type="number" value="100" id="n""#
+    ), "got: \(got)")
+}
+
 @Test func aConsoleFieldWritesAutofocusOnEachControl() {
   let search = ConsoleField(
     label: "Serial", id: "serial", control: .input(type: .search), autofocus: true)
