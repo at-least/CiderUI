@@ -42,9 +42,9 @@ func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [
   }
 }
 
-/// Each string the tokens name the value `name` by: `name.named("…"`, `name?.named("…"`, `FormName(name).named("…"`,
-/// `name.map { …$0.named("…"` and, of a value that is no list, `(name, named: "…"`. A name given by a word is what
-/// `constants` holds for it.
+/// Each string the tokens name the value `name` by: `name.named("…"`, `name?.named("…"`, `name.map { …$0.named("…"` and, of
+/// a value that is no list, `(name, named: "…"`. A name given by a word is what `constants` holds for it. What is made of a
+/// named value keeps the name, `FormName(id)` and `id.extended(by:)`, and is not named for it.
 private func names(
   givenTo name: String, in tokens: [Token], isList: Bool, constants: [String: String] = [:]
 ) -> Set<String> {
@@ -60,17 +60,13 @@ private func names(
   return names
 }
 
-/// Whether the expression that ends before `end` is the value `name`, a conversion of it alone, or a closure's `$0`
-/// that stands for it.
+/// Whether the expression that ends before `end` is the value `name`, or a closure's `$0` that stands for it.
 private func isValue(_ name: String, before end: Int, in tokens: [Token]) -> Bool {
   let last = end - 1
   guard last >= 0 else { return false }
   let isMember = last > 0 && [".", "?."].contains(tokens[last - 1].code)
   switch tokens[last].code {
   case name: return !isMember
-  case ")":
-    return last >= 3 && tokens[last - 1].code == name && tokens[last - 2].code == "("
-      && tokens[last - 3].kind == .word
   case "$0":
     var depth = 0
     var open = last
@@ -170,7 +166,6 @@ private func namedForms(of value: String, type: String, as name: String) -> [Str
   switch type {
   case "[Class]":
     return ["\(value).map { $0.\(call) }"]
-  case "ID": return ["\(value).\(call)", "FormName(\(value)).\(call)"]
   case "Autocomplete?":
     return ["\(value)?.named(\"\(name)\", at: site, forInputOf: type, spelling: \"…\")"]
   case _ where type.hasSuffix("?"): return ["\(value)?.\(call)", "\(value).map { $0.\(call) }"]
@@ -311,7 +306,7 @@ private func unchecked(_ text: String) throws -> [String] {
   #expect(got == ["label", "id"])
 }
 
-/// Each way the kit's parts name a value: through an optional, by a conversion, in a closure over it, by a helper's
+/// Each way the kit's parts name a value: through an optional, in a closure over it, by a helper's
 /// parameter of another name and by one's default.
 @Test func aValueNamedInEachOfTheFormsThePartsWriteIsNotFound() throws {
   let got = try unchecked(
@@ -319,7 +314,7 @@ private func unchecked(_ text: String) throws -> [String] {
     public struct Part: FlowPart {
       public init(title: Words?, id: ID, help: Words? = nil, label: Words, class: [Class] = []) {
         self.title = title?.named("Part title", at: site)
-        let name = FormName(id).named("Part id", at: site)
+        let id = id.named("Part id", at: site)
         let help = help.map { (words: $0.named("Part help", at: site), id: 1) }
         content = Self.content(label, class: `class`, site: site)
       }

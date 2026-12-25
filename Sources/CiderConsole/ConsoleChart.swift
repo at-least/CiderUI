@@ -35,9 +35,9 @@ public struct ConsoleChart: FlowPart {
       }
     }
     let empty = empty?.named("ConsoleChart empty", at: site)
-    if peak > 0 {
-      inside += empty.map { [KitRefusal(refusing: $0)] } ?? []
-    } else {
+    // Decision 131: with a bar above zero no element takes it, and a mistake that its line tells too is told once.
+    inside += empty.map { [KitRefusal(refusing: $0)] } ?? []
+    if peak <= 0 {
       inside += site.optionalP(Kit.chartEmpty, words: empty)
     }
     // preserveAspectRatio none: the bars stretch to the plot's box, as the grid's lines do

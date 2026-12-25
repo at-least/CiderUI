@@ -19,7 +19,8 @@ private func blankRecord(url: String) -> Record {
 /// A part written from the record, and the words of each refusal its blank values bring.
 private struct BlankPart {
   let part: any Node
-  /// What the inits refused, which `check()` and `render().refusals` return.
+  /// What the inits refused, which `check()` and `render().refusals` return: each listed as often as it is told, which is once
+  /// for each value, though several of the part's elements take it or another made of it (decision 94).
   let refused: [String]
   /// The page's own rules the blank values break, which `check()` alone returns.
   var pageRules: [String] = []
@@ -50,14 +51,21 @@ private func everyPart(of record: Record) -> [BlankPart] {
         wordmark: words, home: href, link: GlobalNav.Link(label: words, action: .link(href)),
         otherLinks: [GlobalNav.Link(label: words, action: .post(href))], ariaLabel: words,
         skipLabel: words, openAriaLabel: words, closeAriaLabel: words),
-      refused: ["GlobalNav home \(blankURL)", "GlobalNav.Link action's URL \(blankURL)"]),
+      refused: [
+        "GlobalNav home \(blankURL)",
+        // of each link's own URL
+        "GlobalNav.Link action's URL \(blankURL)", "GlobalNav.Link action's URL \(blankURL)",
+      ]),
     BlankPart(
       part: Message(content: .line([record.name]), id: id),
       refused: ["Message id: \(emptyID)"]),
     BlankPart(
       part: OptionGroup(
         name: id, value: record.name,
-        options: [OptionGroup.Option(value: record.name, title: words, detail: words)]),
+        options: [
+          OptionGroup.Option(value: record.name, title: words, detail: words),
+          OptionGroup.Option(value: record.name, title: words),
+        ]),
       refused: ["OptionGroup name: \(emptyID)"]),
     BlankPart(
       part: Page(lang: lang, title: words, main: []).document,
@@ -134,7 +142,8 @@ private func everyPart(of record: Record) -> [BlankPart] {
       refused: []),
     BlankPart(
       part: ConsoleDialog(
-        id: id, title: words, action: ConsoleButton(label: words, action: .submit())),
+        id: id, title: words, children: [P(children: [record.name])],
+        action: ConsoleButton(label: words, action: .submit())),
       refused: ["ConsoleDialog id: \(emptyID)"]),
     BlankPart(part: ConsoleDisclosure(title: words, children: []), refused: []),
     BlankPart(
@@ -183,9 +192,12 @@ func everyPartWrittenFromBlankDataIsWrittenAndListsEachRefusal(url: String) {
   for blank in everyPart(of: blankRecord(url: url)) {
     let got = written(blank.part)
     let name = type(of: blank.part)
-    for words in blank.refused {
-      #expect(got.checked.contains { $0.description.contains(words) }, "\(name): \(got.checked)")
-      #expect(got.rendered.contains { $0.description.contains(words) }, "\(name): \(got.rendered)")
+    for words in Set(blank.refused) {
+      let times = blank.refused.count { $0 == words }
+      for refusals in [got.checked, got.rendered] {
+        let told = refusals.count { $0.description.contains(words) }
+        #expect(told == times, "\(name), \(words): \(refusals)")
+      }
     }
     // no refusal but the blank values' own
     for words in blank.pageRules {

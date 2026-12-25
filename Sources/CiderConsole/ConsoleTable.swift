@@ -115,26 +115,26 @@ public struct ConsoleTableBodySwap: FlowPart {
   public let content: [any Flow]
 
   init(_ body: ConsoleTableBody, rows: [Tr], tableSite: CallSite) {
+    let swap = body.swap
+    // Decision 131: a body of no id is not written, so no element takes these; what a written one tells too is told once.
+    let refused =
+      body.class.map { KitRefusal(refusing: $0) }
+      + [KitRefusal(refusing: swap, fileID: body.site.fileID, line: body.site.line)]
     guard body.id != nil else {
-      var refused: [KitRefusal] = []
+      var ofTheTable: [KitRefusal] = []
       // at the table's line, as a body the page gave none of has the kit's
       tableSite.refuse(
         "ConsoleTable bodySwap: the table's body has no id, by which htmx finds the body to swap: give the table body: ConsoleTableBody(id:), of one id in the page and in the reply",
-        into: &refused)
-      content = [refused, Self.refusals(of: body)]
+        into: &ofTheTable)
+      content = [ofTheTable, refused]
       return
     }
     content = [
       Template(
-        children: [body.tbody(rows: rows, hx: body.swap)], fileID: tableSite.fileID,
-        line: tableSite.line)
+        children: [body.tbody(rows: rows, hx: swap)], fileID: tableSite.fileID,
+        line: tableSite.line),
+      refused,
     ]
-  }
-
-  /// Decision 131: what TypedHTML refuses of a body that is not written, which no element takes.
-  private static func refusals(of body: ConsoleTableBody) -> [KitRefusal] {
-    body.class.map { KitRefusal(refusing: $0) }
-      + [KitRefusal(refusing: body.swap, fileID: body.site.fileID, line: body.site.line)]
   }
 }
 

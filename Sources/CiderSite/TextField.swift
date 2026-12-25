@@ -16,7 +16,7 @@ public struct TextField: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let id = id.named("TextField id", at: site)
-    let name = FormName(id).named("TextField id", at: site)
+    let name = FormName(id)
     let label = label.named("TextField label", at: site)
     let `class` = `class`.map { $0.named("TextField class", at: site) }
     let hx = hx?.named("TextField hx", at: site)

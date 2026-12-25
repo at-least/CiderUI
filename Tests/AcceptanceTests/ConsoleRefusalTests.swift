@@ -1154,6 +1154,47 @@ private func owner(of page: ConsolePage) -> Document {
   }
 }
 
+/// Decision 94: words that a part writes in more than one place, a page's `<title>` and a stacked row's labels among them,
+/// are one value, so a mistake in them is refused once, under their parameter and in no words of the whole they stand in.
+@Test func wordsThatSeveralElementsTakeAreRefusedOnce() {
+  let line: UInt = #line
+  let blank = "Words are empty or whitespace"
+  let sidebar = { (wordmark: Words) in
+    ConsoleSidebar(
+      wordmark: wordmark, home: "/",
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(label: "Jobs", href: "/jobs")),
+      ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close",
+      line: line)
+  }
+  let page = { (title: Words, sidebar: ConsoleSidebar?) in
+    ConsolePage(lang: "en", content: ConsoleContent(sidebar: sidebar, title: title, line: line))
+      .document
+  }
+  let table = ConsoleTable(
+    column: ConsoleTableColumn(label: "Job") { $0 },
+    otherColumns: [ConsoleTableColumn(label: "", line: line) { $0 }], rows: ["backup", "report"])
+  let title = "ConsoleContent title: \(blank)"
+  let wordmark = "ConsoleSidebar wordmark: \(blank)"
+  let parts: [(part: any Node, rules: [String])] = [
+    (table, ["ConsoleTableColumn label: \(blank)"]),
+    (page(" ", nil), [title]),
+    (page(" ", sidebar("Acme")), [title]),
+    (page("Jobs", sidebar(" ")), [wordmark]),
+    (page(" ", sidebar("")), [title, wordmark]),
+  ]
+  for (part, rules) in parts {
+    let got = written(part)
+    for refusals in [got.checked, got.rendered] {
+      #expect(refusals.count == rules.count, "\(refusals)")
+      for rule in rules {
+        #expect(
+          refusals.contains { Int($0.line) == Int(line) && $0.description.contains(rule) },
+          "\(rule): \(refusals)")
+      }
+    }
+  }
+}
+
 /// Decision 94: what an element refuses of the `hx:` a page gave a part, for its own id too, names no element.
 @Test func whatAnElementRefusesOfAPartsHxNamesTheConsolePartsParameter() {
   let line: UInt = #line
