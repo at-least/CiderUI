@@ -158,7 +158,7 @@ func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: Stri
   arguments: [
     (
       "#expect(!footer.contains(\"cui-global-footer-links\"))",
-      "1: \"cui-global-footer-links\": the kit writes no such class or id: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-legal under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-global-footer-links\": the kit writes no such class or id: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-legal under cui-global-footer: name one of them, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "let c = \"cui-btn-full-width\"",
@@ -170,23 +170,23 @@ func ciderLintTellsATargetWithoutTheKitWhatItCanWrite(source: String, want: Stri
     ),
     (
       "let c = \"cui-btn-nonesuch\"",
-      "1: \"cui-btn-nonesuch\": the kit renamed cui-btn cui-pill-button and writes no cui-pill-button-nonesuch: it writes cui-pill-button, cui-pill-button-full-width under cui-pill-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-btn-nonesuch\": the kit renamed cui-btn cui-pill-button and writes no cui-pill-button-nonesuch: it writes cui-pill-button, cui-pill-button-full-width under cui-pill-button: name one of them, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "kitProblems(in: #\"<a class=\\\"cui-console-button-ico\\\">\"#)",
-      "1: \"cui-console-button-ico\": the kit writes no such class or id: it writes cui-console-button, cui-console-button-icon under cui-console-button: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-console-button-ico\": the kit writes no such class or id: it writes cui-console-button, cui-console-button-icon under cui-console-button: name one of them, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "let c = \"cui-nonesuch // ciderui-lint: planted\"",
-      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "let c = \"\"\"\n  <a class=\"cui-nonesuch\"> // ciderui-lint: planted\n  \"\"\"",
-      "2: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "2: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
     (
       "let c = \"cui-nonesuch\"  // ciderui-lint: planted, said nobody",
-      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+      "1: \"cui-nonesuch\": the kit writes no such class or id: name a class or id it writes, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
     ),
   ])
 func ciderLintRefusesInATestANameTheKitDoesNotWrite(source: String, want: String) {

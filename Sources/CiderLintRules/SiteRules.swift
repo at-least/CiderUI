@@ -221,7 +221,9 @@ func isKits(_ name: String) -> Bool {
 }
 
 private func unknownFix(for name: String) -> String {
-  let planted = "or, where the test names it on purpose, end its line with \(plantedMarker)"
+  // The first: the kit writes no such name and a site's own sources may hold none, so no page has it.
+  let planted =
+    "or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with \(plantedMarker)"
   if let (old, new) = renamed(name) {
     let renamed = new + name.dropFirst(old.count)
     return isKits(renamed)

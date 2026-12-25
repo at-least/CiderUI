@@ -53,7 +53,7 @@ wanted() { # <target>: each line its build is to refuse, as <path>:<line>: error
       ;;
     StaleTests)
       printf '%s\n' \
-        "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-legal under cui-global-footer: name one of them, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
+        "$fixture/Tests/StaleTests/Absent.swift:3: error: \"cui-footer-links\": the kit renamed cui-footer cui-global-footer and writes no cui-global-footer-links: it writes cui-global-footer, cui-global-footer-content, cui-global-footer-copyright, cui-global-footer-legal under cui-global-footer: name one of them, or, where the test asserts it absent, delete that assertion, which can never fail, or, where the test names it on purpose, end its line with // ciderui-lint: planted"
       ;;
     Spelt)
       printf '%s\n' \
