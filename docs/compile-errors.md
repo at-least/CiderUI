@@ -117,6 +117,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-number-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
 | console-field-number-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
 | console-field-number-half-open | no exact matches in call to static method 'number' | no → yes |
+| console-field-number-max | extra argument 'max' in call | no → yes |
 | console-field-number-min | no exact matches in call to static method 'number' | no → yes |
 | console-field-number-pattern | extra argument 'pattern' in call | yes → yes |
 | console-field-number-pattern-without-bounds | extraneous argument label 'pattern:' in call | no → yes |
