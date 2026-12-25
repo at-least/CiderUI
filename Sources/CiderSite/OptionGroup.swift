@@ -21,6 +21,8 @@ public struct OptionGroup: FlowPart {
       options.firstIndex { $0.value.utf8.elementsEqual(value.utf8) }
     }
     let radios: [any Flow] = options.enumerated().map { place, option in
+      // Named again at the radio, where an hx: with preserve: true stands beside it, and not at the label: of a name: that is
+      // no ID, an extended id that has a name of its own says the refusal twice.
       let id = name.extended(by: "-\(place)", fileID: fileID, line: line)
       var title: [any Phrasing] = [option.title]
       if let detail = option.detail {
@@ -33,9 +35,8 @@ public struct OptionGroup: FlowPart {
           Input(
             checked: place == checked, disabled: disabled, name: formName,
             required: required,
-            type: .radio, value: option.value, id: id, class: [Kit.optionGroupInput] + `class`,
-            hx: hx,
-            fileID: fileID, line: line),
+            type: .radio, value: option.value, id: id.named("OptionGroup name", at: site),
+            class: [Kit.optionGroupInput] + `class`, hx: hx, fileID: fileID, line: line),
           Label(
             for: id, class: [Kit.optionGroupLabel],
             children: [

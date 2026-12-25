@@ -196,6 +196,28 @@ func aGlobalNavLinkOfNoURLIsRefused(_ action: GlobalNav.Action) {
   #expect(!got.html.isEmpty)
 }
 
+/// Decision 94: the ids are the group's own, made of its `name:`, so what is refused of one begins with that.
+@Test func anOptionGroupThatHtmxKeepsByIDsThatAreNoNamesInCSSIsRefusedUnderItsName() {
+  let line = #line + 1
+  let part = OptionGroup(
+    name: "2026", value: nil,
+    options: [
+      OptionGroup.Option(value: "256", title: "256GB"),
+      OptionGroup.Option(value: "512", title: "512GB"),
+    ], hx: Hx(preserve: true))
+  let got = written(part)
+  for refusals in [got.checked, got.rendered] {
+    #expect(refusals.count == 2, "\(refusals.map(\.withValue))")
+    for (refusal, id) in zip(refusals, ["2026-0", "2026-1"]) {
+      #expect(
+        refusal.isAt(
+          #fileID, line, rule: "OptionGroup name: ID stands beside hx: Hx(preserve: true)",
+          value: id
+        ), "\(refusal.withValue)")
+    }
+  }
+}
+
 @Test func anOptionOfAnEmptyTitleIsRefusedOnItsLine() {
   let line = #line + 1
   let part = owner(of: OptionGroup.Option(value: "256", title: ""))
