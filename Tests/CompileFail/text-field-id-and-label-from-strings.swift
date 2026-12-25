@@ -1,0 +1,5 @@
+// error: each of these that is given a String takes another type: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token; an id made of a row's key is ("row-" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? "what shows when it is blank"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }
+import CiderSite
+
+let (id, label) = ("email", "Email")
+let field = TextField(id: id, label: label)

@@ -59,6 +59,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-without-label | same | yes → yes |
 | console-card-children-not-a-list | same | yes → yes |
 | console-card-title-from-string | same | yes → yes |
+| console-chart-axis-from-strings | no exact matches in call to initializer | no → yes |
 | console-chart-bar-fill | same | yes → yes |
 | console-chart-bar-geometry | compiled: a bar took its geometry before decision 117 | no → yes |
 | console-chart-empty-from-string | compiled: empty: took a String, an empty one left out and a blank one an empty line | no → yes |
@@ -76,6 +77,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-checkbox-without-label | same | yes → yes |
 | console-code-dataset | extra argument 'dataset' in call | no → yes |
 | console-color-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleColor' | no → yes |
+| console-confirm-action-and-detail-from-strings | no exact matches in call to initializer | no → yes |
 | console-confirm-color | extra argument 'color' in call | no → yes |
 | console-confirm-dataset-on-a-form | compiled: a form asked so before decision 132, and could be given the question without the data | no → yes |
 | console-confirm-detail-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
@@ -116,6 +118,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-input-number-pattern | compiled: a number was a kind of the input, and its pattern refused only as the page was written | no → yes |
 | console-field-input-text | type 'ConsoleField.InputKind?' has no member 'text' | no → yes |
 | console-field-invalid | same | yes → yes |
+| console-field-label-and-error-from-strings | no exact matches in call to initializer | no → yes |
 | console-field-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
 | console-field-number-autocomplete-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleField.Autocomplete' | no → yes |
 | console-field-number-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
@@ -133,6 +136,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-form-without-hx | missing argument for parameter 'hx' in call | no → yes |
 | console-kit-class | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | console-link-download-bool | extra argument 'download' in call | no → yes |
+| console-link-href-from-id | same | yes → yes |
 | console-list-row-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-message-blocks-in-line | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | no → yes |
 | console-message-class-hx-preserve | argument 'hx' must precede argument 'class' | no → yes |
@@ -180,6 +184,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-table-body-children | same | yes → yes |
 | console-table-body-property | value of type 'ConsoleTable<String>' has no member 'body' | no → yes |
 | console-table-cell-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
+| console-table-cell-href-and-detail-from-strings | no exact matches in call to initializer | no → yes |
 | console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
 | console-table-cell-returns-int | same | yes → yes |
 | console-table-column-figure-label | compiled: the Bool had its former label (decision 97) | no → yes |
@@ -273,6 +278,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | text-field-error-and-invalid | same | yes → yes |
 | text-field-error-string | extra argument 'error' in call | no → yes |
 | text-field-help-from-string | compiled: help: took a String, an empty one writing an empty line (decision 113) | no → yes |
+| text-field-id-and-label-from-strings | no exact matches in call to initializer | no → yes |
 | text-field-id-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
 | text-field-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
 | text-field-name | same | yes → yes |

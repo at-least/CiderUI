@@ -58,12 +58,12 @@ struct Refusals: Sendable {
   ) throws -> [String] {
     let parameters = partInit.parameters
     var twins: [String] = []
-    func twin(_ message: String, parameters replaced: [Parameter]) {
+    func twin(_ message: String, parameters replaced: [Parameter], isDisfavored: Bool = false) {
       let list = replaced.map { "    " + $0.written(qualifying: partInit.type, types: types) }
       twins.append(
         """
           @available(*, unavailable, message: \(swiftLiteral(message)))
-          public init(
+        \(isDisfavored ? "  @_disfavoredOverload\n" : "")  public init(
         \(list.joined(separator: ",\n"))
           ) {
             fatalError("unavailable")
@@ -71,14 +71,33 @@ struct Refusals: Sendable {
 
         """)
     }
-    // required, so the twin matches only a call that passes a String
     for (place, parameter) in parameters.enumerated() {
       guard let message = stringMessage(parameter) else { continue }
       var replaced = parameters
-      let optional = parameter.type.hasSuffix("?")
-      replaced[place] = Parameter(
-        label: parameter.label, type: optional ? "String?" : "String", defaultText: "")
+      replaced[place] = parameter.takingAString
       twin(message, parameters: replaced)
+    }
+    // Of a call that gives a String to two parameters or more, which is none of those twins'. Each text here is a String or
+    // the parameter's own type and nothing else, so another mistake keeps the compiler's words: Words by a type that both
+    // are, any other by a twin of each. The compiler reads a literal given for one of those as a String too, so the message
+    // says "each of these that is given a String" and blames none given rightly. Disfavored, or a call of one String would
+    // be these twins' too.
+    let texts = parameters.filter { stringMessage($0) != nil }
+    var sides = [parameters.map(\.takingAStringForWords)]
+    for (place, parameter) in parameters.enumerated()
+    where texts.contains(parameter) && !parameter.isWords {
+      sides += sides.map { side in
+        var replaced = side
+        replaced[place] = parameter.takingAString
+        return replaced
+      }
+    }
+    let words = texts.count { $0.isWords }
+    for side in sides
+    where words + zip(side, parameters).count(where: { $0 != $1 && !$1.isWords }) > 1 {
+      twin(
+        "each of these that is given a String takes another type: \(stringMessages(texts))",
+        parameters: side, isDisfavored: true)
     }
     for (place, first) in parameters.enumerated() {
       let others = "other" + first.label.prefix(1).uppercased() + first.label.dropFirst() + "s"
@@ -120,6 +139,17 @@ struct Refusals: Sendable {
       twin(substitution.message, parameters: replaced)
     }
     return twins
+  }
+
+  /// The parameters of one type share its sentence, which the console's sidebar would say five times.
+  private func stringMessages(_ texts: [Parameter]) -> String {
+    var types: [String] = []
+    for text in texts where !types.contains(text.type) { types.append(text.type) }
+    return types.compactMap { type in
+      let labels = texts.filter { $0.type == type }.map(\.label)
+      let named = labels.count == 1 ? labels[0] : "each of \(labels.joined(separator: ", "))"
+      return stringMessage(Parameter(label: named, type: type))
+    }.joined(separator: "; ")
   }
 
   private func stringMessage(_ parameter: Parameter) -> String? {
@@ -471,6 +501,22 @@ struct Parameter: Equatable {
         "String", "Words", "ID", "FormName", "LanguageTag", "URLValue", "Bool", "Int", "Double",
         "StaticString",
       ].contains(type)
+  }
+
+  var isWords: Bool { type == "Words" || type == "Words?" }
+
+  /// Required, so the twin matches only a call that passes a String.
+  var takingAString: Parameter {
+    Parameter(label: label, type: type.hasSuffix("?") ? "String?" : "String")
+  }
+
+  /// Of `Words`, a type that `String` and `Words` are and no other of the standard library's or TypedHTML's; any other
+  /// parameter as it is.
+  var takingAStringForWords: Parameter {
+    guard isWords else { return self }
+    let text = "any ExpressibleByStringInterpolation & Phrasing"
+    return Parameter(
+      label: label, type: type == "Words" ? text : "(\(text))?", defaultText: defaultText)
   }
 
   /// A type an outer type declares, named bare in a nested type's init (`Action` in `GlobalNav.Link`), is not in scope
