@@ -697,6 +697,14 @@ func gatedHasTheBackstop(manifest: String) -> Bool {
     """#, false
   ),
   (
+    #"let gated = strict, other = [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
+    false
+  ),
+  (
+    #"let gated = [.define("A"), .unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])], other = strict"#,
+    true
+  ),
+  (
     #"let other = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
     false
   ),
