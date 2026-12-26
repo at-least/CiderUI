@@ -968,7 +968,7 @@ test("a safaridriver that still runs after its kill and the wait for its end is 
 test("a session's end whose safaridriver still runs after its kill and the wait for its end says so on stderr by its run's name, with its number, after what refused the end", async (t) => {
   const driver = await standInDriver(t);
   const browser = await driver.open({ target: "mac" }, ample)();
-  // webdriver kills by the number, and isRunning asks by it with the signal 0, which goes on to the system
+  // webdriver kills by the number, and hasProcess asks by it with the signal 0, which goes on to the system
   const signal = process.kill.bind(process);
   const kill = t.mock.method(process, "kill", (pid: number, name?: string | number): boolean => {
     if (name === 0) {
