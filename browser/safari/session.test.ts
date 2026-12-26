@@ -10,7 +10,7 @@ import { connect } from "node:net";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { heldSessions } from "../../scripts/safari.ts";
+import { heldSessions, safariDriven } from "../../scripts/safari.ts";
 import { type Driver, WindowRefused } from "../harness/driver.ts";
 import { kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
@@ -544,7 +544,7 @@ test("the next case's session is opened once the last one's safaridriver has end
 test("a run asked to stop ends the session it has open, or is opening, and its safaridriver, and opens no other", async (t) => {
   const driver = await standInDriver(t);
   for (const when of ["open", "being opened"] as const) {
-    const { held, end } = heldSessions();
+    const { held, end } = heldSessions(safariDriven);
     const opening = held.session(driver.open({ target: "mac" }, ample), endIfOpen);
     if (when === "open") {
       await opening;
@@ -563,14 +563,14 @@ test("a run asked to stop ends the session it has open, or is opening, and its s
 });
 
 test("a run asked to stop with no session, or with its last one ended, has none to end, and one that hangs is given up", async (t) => {
-  await heldSessions().end();
+  await heldSessions(safariDriven).end();
   const driver = await standInDriver(t);
-  const { held, end } = heldSessions();
+  const { held, end } = heldSessions(safariDriven);
   await endSession(await held.session(driver.open({ target: "mac" }, ample), endIfOpen));
   await end();
   assert.equal(driver.log.filter((line) => line === "end session").length, 1, "the ends asked of one session");
   const printed = t.mock.method(console, "error", () => {});
-  const hanging = heldSessions(50);
+  const hanging = heldSessions(safariDriven, 50);
   await hanging.held.session(
     async () => Promise.resolve("a session"),
     async () => new Promise(() => {}),
@@ -580,11 +580,21 @@ test("a run asked to stop with no session, or with its last one ended, has none 
     String(printed.mock.calls.at(-1)?.arguments[0]),
     /^safari: the end of its session had not come after 0\.05s: safaridriver may run on/,
   );
+  const other = heldSessions({ run: "asc", program: "Google Chrome", left: "a Chrome may run on" });
+  await other.held.session(
+    async () => Promise.resolve("a session"),
+    async () => Promise.reject(new Error("no answer")),
+  );
+  await other.end();
+  assert.equal(
+    String(printed.mock.calls.at(-1)?.arguments[0]),
+    "asc: the end of its session failed: no answer: a Chrome may run on",
+  );
 });
 
 test("a run asked to stop whose session does not open says so, and nothing of a safaridriver that may run on", async (t) => {
   const printed = t.mock.method(console, "error", () => {});
-  const { held, end } = heldSessions();
+  const { held, end } = heldSessions(safariDriven);
   const never = async (): Promise<void> => Promise.reject(new Error("a session that never opened was ended"));
   const opening = Promise.withResolvers<string>();
   const opened = held.session(async () => opening.promise, never);
@@ -597,7 +607,7 @@ test("a run asked to stop whose session does not open says so, and nothing of a 
     ["safari: the session being opened did not open: no safaridriver"],
   );
   // one that had not opened before the run was asked to stop has been told of already
-  const before = heldSessions();
+  const before = heldSessions(safariDriven);
   await assert.rejects(before.held.session(async () => Promise.reject(new Error("no safaridriver")), never));
   await before.end();
   assert.equal(printed.mock.callCount(), 1);
@@ -611,11 +621,11 @@ test("a run stopped by a signal, sent twice as npm hands it on, ends its session
       "--input-type=module",
       "-e",
       `import { once } from "node:events";
-      import { recordTarget, stopSignals, untilStopped } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "safari.ts")).href)};
+      import { recordTarget, safariDriven, stopSignals, untilStopped } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "safari.ts")).href)};
       const recorded = { record: ${JSON.stringify(record)}, target: "mac", reads: "no case", now: () => new Date(),
         checkout: { head: "c0ffee", tree: "7ee", changed: false } };
       const giveBack = () => { throw new Error("no osascript"); };
-      await recordTarget(recorded, () => untilStopped(stopSignals, giveBack, async (held) => {
+      await recordTarget(recorded, () => untilStopped(stopSignals, safariDriven, giveBack, async (held) => {
         await held.session(async () => "a session", async () => {
           console.log("ending");
           await once(process.stdin, "data");

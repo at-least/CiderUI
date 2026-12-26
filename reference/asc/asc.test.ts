@@ -10,6 +10,7 @@ import { wrongAnswer } from "../answer.ts";
 import { canonical, ident, isObject, readByOther, readsIn } from "../records.ts";
 import {
   askedOf,
+  atSignIn,
   digest,
   fillPath,
   fullBrowser,
@@ -39,7 +40,7 @@ import {
   waitLine,
 } from "./asc.ts";
 import { ascReadAgain, type Spec, specs } from "./pages.ts";
-import { commandOf, cookieOf, specOf } from "./probe.ts";
+import { commandOf, cookieOf, cookiesOf, specOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 
 const probeSpec: Spec = {
@@ -107,6 +108,22 @@ test("a result the page handed back passes, its ok line naming what was read", (
   );
 });
 
+const unsaid =
+  " with a query, a fragment, an id or an address after or in it, not said here as it may be the account's";
+
+test("a result read on the spec's page but for what is masked says that it holds more than is said", () => {
+  for (const path of ["/apps/<app>/overview?tab=general", "/apps/<app>/overview#top", "/apps/123456/overview"]) {
+    const verdict = verify("overview", probeSpec, handed(probeSpec, path, "probes", validProbes, probeReader));
+    assert.equal(
+      "fails" in verdict ? verdict.fails[0] : verdict.ok,
+      `read on /apps/<app>/overview${unsaid}, not /apps/<app>/overview`,
+      path,
+    );
+  }
+  const other = verify("overview", probeSpec, handed(probeSpec, "/apps", "probes", validProbes, probeReader));
+  assert.deepEqual(other, { fails: ["read on /apps, not /apps/<app>/overview"] });
+});
+
 test("a result is refused for each thing wrong with it", () => {
   const tampered = { ...handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader), sha256: digest("x") };
   assert.deepEqual(verify("overview", probeSpec, tampered), {
@@ -116,7 +133,7 @@ test("a result is refused for each thing wrong with it", () => {
   assert.deepEqual(verify("overview", probeSpec, bad), {
     fails: [
       "the page ran another reader than reader.js with hand-back.js",
-      "read on /apps/<app>/other, not /apps/<app>/overview",
+      `read on /apps/<app>/other${unsaid}, not /apps/<app>/overview`,
       "title matched nothing",
       "it holds what may be the account's: an id or an address",
     ],
@@ -174,6 +191,16 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   ] as const) {
     assert.equal(signedInAt(address), signedIn, address);
   }
+  for (const [address, there] of [
+    ["https://appstoreconnect.apple.com/login?targetUrl=%2Fapps", true],
+    ["https://idmsa.apple.com/appleauth/auth", true],
+    ["https://appstoreconnect.apple.com/", false],
+    ["https://appstoreconnect.apple.com/logins", false],
+    ["https://developer.apple.com/login", false],
+    ["chrome://newtab/", false],
+  ] as const) {
+    assert.equal(atSignIn(address), there, address);
+  }
   const kept = { cookies: 14, domains: 3, at: "2026-12-24T10:42:05.000Z", signedIn: true };
   const what = "asc: kept 14 cookies of 3 domains, last at 2026-12-24T10:42:05.000Z, in cookies.json";
   const again = "sign in again (node reference/asc/probe.ts --login)";
@@ -195,14 +222,19 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   assert.deepEqual(loginEnd({ ...kept, cookies: 0, domains: 0 }, "cookies.json", 5000), none);
 });
 
-test("a sign-in whose window was closed before Chrome was quit stands as its last page was", () => {
+test("a sign-in stands as its last page was once that is closed, whatever other tab is open", () => {
   const [apps, login] = ["https://appstoreconnect.apple.com/apps", "https://appstoreconnect.apple.com/login"];
   const looks: readonly [open: readonly string[], signedIn: boolean][] = [
     [[], false],
     [[login], false],
     [[login, apps], true],
     [[], true],
-    [[login], false],
+    [["chrome://newtab/"], true],
+    [["about:blank", "https://developer.apple.com/"], true],
+    [["chrome://newtab/", login], false],
+    [["chrome://newtab/"], false],
+    [[apps], true],
+    [["https://idmsa.apple.com/appleauth/auth"], false],
     [[], false],
   ];
   let before = false;
@@ -213,10 +245,10 @@ test("a sign-in whose window was closed before Chrome was quit stands as its las
 });
 
 test("a page that a hand puts in its state says what the hand does: as the run waits, where nothing came, and in the command that reads it again", () => {
-  const unsaid = Object.entries(specs)
+  const handless = Object.entries(specs)
     .filter(([, { probes = [], byHand }]) => byHand === undefined && probes.some(({ select }) => /hover/.test(select)))
     .map(([name]) => name);
-  assert.deepEqual(unsaid, [], "each reads what the pointer is on: say in its byHand where the pointer rests");
+  assert.deepEqual(handless, [], "each reads what the pointer is on: say in its byHand where the pointer rests");
   const row = specOf("hover-row");
   const hand = "rest the pointer on a row of the table";
   assert.equal(
@@ -278,6 +310,11 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
       `${page}/users/<address>/x and ${page}/users/<address>.`,
     ],
     ["https://owner@example.com/a", "https://<address>/a"],
+    [`at ${page}?email=owner@example.com`, `at ${page}`],
+    ["the team ABCDEFAB-2222-3333-4444-55555555555F, owner@example.com", "the team <team>, <address>"],
+    ['no page "/apps/1234567/x" in 120000ms', 'no page "/apps/<app>/x" in 120000ms'],
+    ["open '/jobs/20261226-03/a.json'", "open '/jobs/20261226-03/a.json'"],
+    ["in node_modules/@playwright/test@1.62.1", "in node_modules/@playwright/test@1.62.1"],
   ] as const) {
     assert.equal(maskAddresses(said), masked);
   }
@@ -354,7 +391,7 @@ test("the tokens record holds the tokens named and every one a literal ending in
   assert.equal(tokensRecord(read, new Set()), undefined);
   assert.throws(() => tokensRecord(read, new Set(["a-", "font-size", "d-"])), {
     message:
-      'tb(tokens, "font-size"): the reading has no --tb-font-size: name another where it is called, or write the value kit(reason)\ntoken("d-"): no token of the reading begins --tb-d-: name another beginning where it is called',
+      '"font-size", which a tb(tokens, { … }) or a token("font-size") names: the reading has no --tb-font-size: name another there, or write the value of a tb() as kit(reason, { … })\ntoken("d-"): no token of the reading begins --tb-d-: name another beginning where it is called',
   });
 });
 
@@ -478,7 +515,7 @@ test("a result that fails is no record, one that passes its readers' record, one
     lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
   });
   const passed = recordOf("hover-row", probeSpec, valid, reads, "dir");
-  assert.equal(passed.pass, true);
+  assert.equal(passed.pass, true, passed.lines.join("\n"));
   const { record } = passed;
   assert.ok(record !== undefined, "a passing result read by a reader is no record");
   assert.equal(record.path, join("dir", "hover-row.ts"));
@@ -492,10 +529,13 @@ test("save writes the record of a result that passes, marked generated, and noth
   const dir = scratchDirectory(context, "ciderui-asc-");
   const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
   const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
-  assert.equal(save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir).pass, false);
+  assert.deepEqual(save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir), {
+    pass: false,
+    lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
+  });
   assert.deepEqual(readdirSync(dir), []);
   const passed = save("hover-row", probeSpec, valid, reads, dir);
-  assert.equal(passed.pass, true);
+  assert.equal(passed.pass, true, passed.lines.join("\n"));
   assert.equal(passed.lines.at(-1), `hover-row: wrote ${join(dir, "hover-row.ts")}`);
   assert.deepEqual(readdirSync(dir), ["hover-row.ts"]);
   const [first = ""] = readFileSync(join(dir, "hover-row.ts"), "utf8").split("\n");
@@ -573,12 +613,19 @@ test("the tokens record holds each token a reader names, or one a literal ending
 
 test("a kept cookie's null partitionKey is dropped, a string one kept, and one with no name refused", () => {
   const kept = { name: "a", value: "b", domain: ".apple.com", path: "/", expires: -1, sameSite: "Lax" };
-  assert.deepEqual(cookieOf({ ...kept, partitionKey: null }), kept);
-  assert.deepEqual(cookieOf({ ...kept, partitionKey: "https://apple.com" }), {
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: null }, "c.json"), kept);
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: "https://apple.com" }, "c.json"), {
     ...kept,
     partitionKey: "https://apple.com",
   });
-  assert.throws(() => cookieOf({ value: "b", domain: ".apple.com", path: "/" }), /sign in again/);
+  assert.deepEqual(cookiesOf(JSON.stringify([kept]), "c.json"), [kept]);
+  for (const [text, message] of [
+    ['[{"name":"a","value":"secr', "c.json is not whole JSON; what it holds is the account's and is not said here"],
+    ["{}", "c.json is not a list of cookies"],
+    ['[{"value":"b"}]', "c.json holds a cookie with no name, value, domain or path"],
+  ] as const) {
+    assert.throws(() => cookiesOf(text, "c.json"), { message }, text);
+  }
 });
 
 // read before the reader asked for a full version: a page read again leaves the list, and none is added to it

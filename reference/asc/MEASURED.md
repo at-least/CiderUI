@@ -4,9 +4,8 @@ Apple's own console, for a site that is one (an error tracker: its tables, statu
 
 The October results were read by hand, the spec's script run by Claude in Chrome's javascript tool; `--run` reads through Playwright in a Chrome profile outside the repository that the owner signed in to (`--login`). The command line is `probe.ts`'s; a result is written only once it passes its check (`asc.ts`'s `verify`: its digests, its path and window, every probe matched, nothing of the account), and only as the records a look table or a sweep reads, `records/<spec>.ts` and `records/tokens.ts`: the whole results the Go probe kept, `results/<spec>.go`, are in git history at 66eef66f. An element is recorded by its tag, classes and role, never its text, link or label; the app's and the team's ids are `<app>` and `<team>`. Read only: the pages were reached by their own links and the address bar; nothing was typed, dismissed, saved or submitted.
 
-`pages.ts` holds each page's spec: its path, its window's width, what is read and, in its comments, the state the page is put in by hand; a record holds its reading's browser, width and date. The first were read 2026-10-22 (17:02 to 17:07 UTC) in Chrome 154 on Linux, its window 1920 by 954 at 2 device pixels. What neither says:
+`pages.ts` holds each page's spec: its path, its window's width, what is read and, in its `byHand`, what a hand does before it is read; a record holds its reading's browser, width and date. The first were read 2026-10-22 (17:02 to 17:07 UTC) in Chrome 154 on Linux, its window 1920 by 954 at 2 device pixels. What neither says:
 
-- `media` is read with the App Previews and Screenshots tab clicked.
 - `head` has no record: it was read 2026-10-29 (19:38 UTC) in Chrome 156 on the owner's Mac, 1920 by 907 at 2 device pixels. The places the part takes beside what it reads were read before its probes and are not in its result: the name 272px to 499px across, the tabs from 518px, the row 92px to 145px down, the content from 169px.
 
 ## Read again 2026-11-13
@@ -55,4 +54,4 @@ The analytics overview, the newer look, steps at the toolkit's own widths, not t
 - Other statuses' colors: one app, its builds' green and its version's yellow.
 - Xcode Cloud; Users and Access (its table the builds' component); the sales, payments and business pages, not opened.
 
-A spec no look table or sweep reads is read and checked, and nothing is written; a probe or a token a reader names that the page did not hand back fails the run. `asc.test.ts` holds every record to its readers: each page a reader imports, each probe one it names.
+A spec no look table or sweep reads is read and checked, and nothing is written; a probe or a token a reader names that the page did not hand back fails the run. `asc.test.ts` holds every record to its readers, each page a reader imports and each probe one it names, and to its spec: its path, its width and what each probe is read by.

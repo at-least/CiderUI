@@ -73,11 +73,16 @@ export function maskPathIDs(path: string): string {
 }
 
 // a program's words with each address in them masked: a load that fails is told by the browser with the whole address.
-// What ends a sentence or a quotation after an address is no part of it
+// What ends a sentence or a quotation after an address is no part of it. Outside of an address a person's, a team's id
+// and an app's that a path holds are masked, and no other number, which may be a time or a size
 export function maskAddresses(text: string): string {
-  return text.replace(/(https?:\/\/\S+?)([.,:;"')\]}>]*)(?=\s|$)/g, (_, address: string, after: string) =>
-    [maskPathIDs(address), after].join(""),
-  );
+  return text
+    .replace(/(https?:\/\/\S+?)([.,:;"')\]}>]*)(?=\s|$)/g, (_, address: string, after: string) =>
+      [maskPathIDs(address), after].join(""),
+    )
+    .replace(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi, "<address>")
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
+    .replace(/(?<=\/apps\/)\d{6,}/g, "<app>");
 }
 
 export const origin = "https://appstoreconnect.apple.com";
@@ -86,10 +91,12 @@ export const origin = "https://appstoreconnect.apple.com";
 export function askedOf(filled: string): Asked {
   return {
     url: origin + filled,
-    mend: () => "sign in again (node reference/asc/probe.ts --login)",
+    mend: () => signInAgain,
     shown: maskPathIDs,
   };
 }
+
+export const signInAgain = "sign in again (node reference/asc/probe.ts --login)";
 
 const idsForm = 'write it as { "asc": { "app": "<digits>", "team": "<uuid>" } }';
 
@@ -138,20 +145,25 @@ export function signedInAt(address: string): boolean {
   return url?.origin === origin && url.pathname !== "/" && !/^\/login(\/|$)/.test(url.pathname);
 }
 
-// the last look at an open page counts where no page is open any more: a window closed before Chrome was quit had been
-// signed in as it was then
+// where App Store Connect sends the signed-out: its own /login, or Apple's sign-in on a host of its own
+export function atSignIn(address: string): boolean {
+  const url = URL.parse(address);
+  return (url?.origin === origin && /^\/login(\/|$)/.test(url.pathname)) || url?.origin === "https://idmsa.apple.com";
+}
+
+// a page of App Store Connect's or of the sign-in's tells which it is, and any other (a new tab, another site) nothing:
+// where none tells, as where none is open any more, the last look stands
 export function stillSignedIn(open: readonly string[], before: boolean): boolean {
-  return open.length === 0 ? before : open.some(signedInAt);
+  return open.some(signedInAt) || (before && !open.some(atSignIn));
 }
 
 export function loginEnd(kept: Kept | undefined, file: string, everyMs: number): Ended {
   const every = `${String(everyMs / 1000)}s`;
-  const again = "sign in again (node reference/asc/probe.ts --login)";
   if (kept === undefined || kept.cookies === 0) {
     return {
       pass: false,
       lines: [
-        `asc: no cookie was kept: they are kept every ${every} while the window is open, and it closed before there was one: ${again}`,
+        `asc: no cookie was kept: they are kept every ${every} while the window is open, and it closed before there was one: ${signInAgain}`,
       ],
     };
   }
@@ -160,7 +172,7 @@ export function loginEnd(kept: Kept | undefined, file: string, everyMs: number):
     ? { pass: true, lines: [`${what}; what changed after that, in the window's last ${every}, is not kept`] }
     : {
         pass: false,
-        lines: [`${what}, but no page was signed in to App Store Connect when one was last open: ${again}`],
+        lines: [`${what}, but no page was signed in to App Store Connect when one was last open: ${signInAgain}`],
       };
 }
 
@@ -227,7 +239,12 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
     );
   }
   if (shown(result["path"]) !== spec.path) {
-    fails.push(`read on ${maskPathIDs(shown(result["path"]))}, not ${spec.path}`);
+    const masked = maskPathIDs(shown(result["path"]));
+    const unsaid =
+      masked === shown(result["path"])
+        ? ""
+        : " with a query, a fragment, an id or an address after or in it, not said here as it may be the account's";
+    fails.push(`read on ${masked}${unsaid}, not ${spec.path}`);
   }
   const entries = isObject(read) ? Object.entries(read) : [];
   if (!isObject(read)) {
@@ -395,7 +412,7 @@ export function tokensRecord(reading: Reading, literals: ReadonlySet<string>): s
         .map((literal) =>
           literal.endsWith("-")
             ? `token("${literal}"): no token of the reading begins --tb-${literal}: name another beginning where it is called`
-            : `tb(tokens, "${literal}"): the reading has no --tb-${literal}: name another where it is called, or write the value kit(reason)`,
+            : `"${literal}", which a tb(tokens, { … }) or a token("${literal}") names: the reading has no --tb-${literal}: name another there, or write the value of a tb() as kit(reason, { … })`,
         )
         .join("\n"),
     );

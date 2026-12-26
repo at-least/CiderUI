@@ -109,42 +109,76 @@ export function holdLight(marker: string, appearance: Appearance, owner: string)
 // run switches the Mac's appearance, and a Safari session quits a Safari another runs
 export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tests.lock");
 
-// a child lockf holds it until this process's pipe to it closes, so a SIGKILL releases it too; in a process group of
-// its own, so a ^C does not end it before this run's handler has given the appearance back
-export async function holdLock(path: string, waiting: (line: string) => void): Promise<() => Promise<void>> {
-  if (endOf("safari", "/usr/bin/lockf", ["-k", "-t", "0", path, "/usr/bin/true"]).status !== 0) {
-    waiting(`safari: waiting for another run on this Mac's screen to finish (${path}: macOS UI tests share it)`);
-  }
-  const holder = spawn("/usr/bin/lockf", ["-k", path, "/bin/sh", "-c", "echo held; exec cat >/dev/null"], {
-    detached: true,
-    stdio: ["pipe", "pipe", "inherit"],
-  });
-  const exited = new Promise<void>((resolve) => {
-    holder.once("exit", () => {
-      resolve();
-    });
-  });
-  await new Promise<void>((resolve, reject) => {
-    holder.stdout.once("data", () => {
-      resolve();
-    });
-    holder.once("error", reject);
-    holder.once("exit", (code) => {
-      reject(new Error(`safari: lockf ${path} exited ${String(code)} before it held the lock`));
-    });
-  });
-  return async () => {
-    holder.stdin.end();
-    await exited;
-  };
+// what a run drives on the screen, for the words it is told by
+export interface Driven {
+  // the run's name, which its lines on the screen, the lock and its end begin with
+  readonly run: string;
+  readonly program: string;
+  // what may run on where a session's end failed or did not come, and what to do about it
+  readonly left: string;
 }
 
-interface Screen {
+export const safariDriven: Driven = {
+  run: "safari",
+  program: "Safari",
+  left: "safaridriver may run on, and hold Safari from the next run: look with pgrep -l safaridriver",
+};
+
+export interface Screen {
+  // macOS's lockf, or a program that takes its words
+  readonly lockf: string;
   readonly lock: string;
   readonly marker: string;
   readonly appearance: Appearance;
   readonly held: "light" | "as it is";
   readonly owner: string;
+  readonly driven: Driven;
+}
+
+interface ScreenLock {
+  // once lockf has the lock; rejected where lockf ended before
+  readonly held: Promise<void>;
+  // ends the hold, or the wait for it, and comes back once lockf has gone
+  readonly release: () => Promise<void>;
+}
+
+// a child lockf holds it until this process's pipe to it closes, so a SIGKILL releases it too; in a process group of
+// its own, so a ^C does not end it before this run's handler has given the appearance back
+export function holdLock(
+  { lockf, lock, driven }: Pick<Screen, "lockf" | "lock" | "driven">,
+  waiting: (line: string) => void,
+): ScreenLock {
+  if (endOf(driven.run, lockf, ["-k", "-t", "0", lock, "/usr/bin/true"]).status !== 0) {
+    waiting(`${driven.run}: waiting for another run on this Mac's screen to finish (${lock}: macOS UI tests share it)`);
+  }
+  const holder = spawn(lockf, ["-k", lock, "/bin/sh", "-c", "echo held; exec cat >/dev/null"], {
+    detached: true,
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  const held = Promise.withResolvers<undefined>();
+  const gone = Promise.withResolvers<undefined>();
+  let holds = false;
+  holder.stdout.once("data", () => {
+    holds = true;
+    held.resolve(undefined);
+  });
+  holder.once("error", held.reject);
+  // it comes after the error of one that could not be started too
+  holder.once("close", (code) => {
+    held.reject(new Error(`${driven.run}: lockf ${lock} exited ${String(code)} before it held the lock`));
+    gone.resolve(undefined);
+  });
+  return {
+    held: held.promise,
+    release: async () => {
+      holder.stdin.end();
+      // one that waits for the lock reads no end of its pipe
+      if (!holds) {
+        holder.kill();
+      }
+      await gone.promise;
+    },
+  };
 }
 
 // not Safari's user agent, which names a frozen iOS version
@@ -166,7 +200,10 @@ export interface HeldScreen {
 const sessionEndBound = 15_000;
 
 // the screen as a run holds it, and what ends the session that is open on it, or being opened, once and for all
-export function heldSessions(bound = sessionEndBound): {
+export function heldSessions(
+  driven: Driven,
+  bound = sessionEndBound,
+): {
   readonly held: HeldScreen;
   readonly end: () => Promise<void>;
 } {
@@ -177,13 +214,13 @@ export function heldSessions(bound = sessionEndBound): {
     [heldScreen]: true,
     session: async (open, end) => {
       if (ending !== undefined) {
-        throw new Error("safari: no session is opened, as the run was asked to stop");
+        throw new Error(`${driven.run}: no session is opened, as the run was asked to stop`);
       }
       const opened = open();
-      // one that does not open says itself what became of its safaridriver, which no end is asked of
+      // one that does not open says itself what became of its program, which no end is asked of
       endLast = async () =>
         opened.then(end, (error: unknown) => {
-          console.error(`safari: the session being opened did not open: ${messageOf(error)}`);
+          console.error(`${driven.run}: the session being opened did not open: ${messageOf(error)}`);
         });
       try {
         return await opened;
@@ -204,9 +241,7 @@ export function heldSessions(bound = sessionEndBound): {
     ]);
     late.abort();
     if (ended !== "") {
-      console.error(
-        `safari: the end of its session ${ended}: safaridriver may run on, and hold Safari from the next run: look with pgrep -l safaridriver`,
-      );
+      console.error(`${driven.run}: the end of its session ${ended}: ${driven.left}`);
     }
   };
   return { held, end: async () => (ending ??= endInTime()) };
@@ -217,24 +252,25 @@ export function heldSessions(bound = sessionEndBound): {
 // already, and one that nobody listened for would end the program with the session open
 export async function untilStopped<T>(
   signals: readonly NodeJS.Signals[],
+  driven: Driven,
   giveBack: () => void,
   work: (held: HeldScreen) => Promise<T>,
 ): Promise<T> {
-  const { held, end } = heldSessions();
+  const { held, end } = heldSessions(driven);
   const stopped = Promise.withResolvers<never>();
   let stopping: Promise<never> | undefined;
   const stop = (signal: NodeJS.Signals): void => {
     if (stopping !== undefined) {
-      console.error(`safari: ${signal}: the run is ending already`);
+      console.error(`${driven.run}: ${signal}: the run is ending already`);
       return;
     }
-    console.error(`safari: ${signal}: ending its session, then the run`);
+    console.error(`${driven.run}: ${signal}: ending its session, then the run`);
     const kept = failureOf(giveBack);
     if (kept !== undefined) {
-      console.error(`safari: the appearance is not given back yet: ${kept}`);
+      console.error(`${driven.run}: the appearance is not given back yet: ${kept}`);
     }
     stopping = end().then(() => {
-      throw new Error(`safari: stopped by ${signal}`);
+      throw new Error(`${driven.run}: stopped by ${signal}`);
     });
     void stopping.catch(stopped.reject);
   };
@@ -255,37 +291,54 @@ export async function untilStopped<T>(
   }
 }
 
+// the work on the screen this run holds. The error that ended it, the signal's among them, stands first in what is thrown,
+// and an appearance that could not be given back is said after it
 export async function onScreen<T>(
   screen: Screen,
   exitOn: readonly NodeJS.Signals[],
   work: (held: HeldScreen) => Promise<T>,
 ): Promise<T> {
+  const { driven } = screen;
   let giveBack = (): void => undefined;
   let release = async (): Promise<void> => Promise.resolve();
-  try {
-    return await untilStopped(
-      exitOn,
-      () => {
-        giveBack();
-      },
-      async (held) => {
-        // exiting closes the pipe to the lock's holder, which releases it
-        release = await holdLock(screen.lock, (line) => {
-          console.error(line);
-        });
-        restoreLeft(screen.marker, screen.appearance);
-        if (screen.held === "light") {
-          giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
-        }
-        return work(held);
-      },
-    );
-  } finally {
-    try {
-      giveBack();
-    } finally {
-      await release();
+  let stopped = false;
+  const onHeld = async (held: HeldScreen): Promise<T> => {
+    const lock = holdLock(screen, (line) => {
+      console.error(line);
+    });
+    ({ release } = lock);
+    await lock.held;
+    // the lock may come as the signal does, when nobody is left to give back what is begun here
+    if (stopped) {
+      throw new Error(`${driven.run}: nothing is begun on the screen, as the run was asked to stop`);
     }
+    restoreLeft(screen.marker, screen.appearance);
+    if (screen.held === "light") {
+      giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
+    }
+    return work(held);
+  };
+  const atStop = (): void => {
+    stopped = true;
+    giveBack();
+  };
+  try {
+    const [ended] = await Promise.allSettled([untilStopped(exitOn, driven, atStop, onHeld)]);
+    const kept = failureOf(() => {
+      giveBack();
+    });
+    if (kept !== undefined) {
+      const said = `${driven.run}: the Mac's appearance is not given back: ${kept}: the next run on this screen gives it back, as ${screen.marker} stands`;
+      throw ended.status === "rejected"
+        ? new Error(`${messageOf(ended.reason)}\n${said}`, { cause: ended.reason })
+        : new Error(said);
+    }
+    if (ended.status === "rejected") {
+      throw ended.reason;
+    }
+    return ended.value;
+  } finally {
+    await release();
   }
 }
 
@@ -303,16 +356,28 @@ function report(target: Target, tally: Tally, seconds: number): void {
   );
 }
 
+// the screen of a run that drives Safari; one that drives another program puts its own `driven` in place
 export function macScreen(owner: string, held: Screen["held"]): Screen {
-  return { lock: screenLockPath, marker: appearanceMarker, appearance: macAppearance, held, owner };
+  return {
+    lockf: "/usr/bin/lockf",
+    lock: screenLockPath,
+    marker: appearanceMarker,
+    appearance: macAppearance,
+    held,
+    owner,
+    driven: safariDriven,
+  };
 }
 
 export function macScreenLocked(): boolean {
   return screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]));
 }
 
-export const lockedScreen =
-  "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown";
+export function lockedFor(program: string): string {
+  return `the screen is locked: ${program} draws no frame and takes no input until it is unlocked and shown`;
+}
+
+export const lockedScreen = lockedFor(safariDriven.program);
 
 interface Arguments {
   readonly device?: string;
