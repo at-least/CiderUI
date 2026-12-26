@@ -27,7 +27,7 @@ import { isRunning } from "../browser/harness/scratch.ts";
 import { partsPattern } from "../browser/harness/tables.ts";
 import { buildTestSite } from "../browser/zola/site.ts";
 import { runDist } from "./dist.ts";
-import { endOf, failureOf, messageOf, outputOf } from "./programs.ts";
+import { endOf, failureOf, messageOf, outputOf, type Start } from "./programs.ts";
 
 // pinned by digest at @playwright/test's version: its browsers and fonts the same on every machine
 export const image =
@@ -111,12 +111,6 @@ const containerCommand = keepWhileTheCheckoutExists(workdir, 60);
 
 const toInstall = "the browsers run in Playwright's image, which needs Docker on this machine";
 
-// docker's "no such object" is the answer, not an error to print
-function inspect(format: string): string {
-  const { status, stdout } = endOf("pw", "docker", ["inspect", "--format", format, container], { toInstall });
-  return status === 0 ? stdout.trim() : "";
-}
-
 // each use of the container is a method of what openContainer returns, so none is done before it runs
 export interface Container {
   readonly name: string;
@@ -155,12 +149,6 @@ export function runArguments(checkout: string): string[] {
   ];
 }
 
-// a checkout removed and made again at its path (OneGate's background worktree made anew, a worktree's name used
-// again) has the old container's name, and that container's mount still holds the removed, empty folder
-function mountsTheCheckout(): boolean {
-  return endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`]).status === 0;
-}
-
 // s that a run asked to end is given for its report, before what is left of it is killed
 const endingBound = 10;
 
@@ -192,8 +180,9 @@ echo "what still ran after $2s was killed"`;
   return ["sh", "-c", script, "pw-end-run", `${environment.runDir}=${runDir}`, String(bound), runDir];
 }
 
-// ms that Docker may take to end a run, to write a file of its directory or to copy one out of it, twice what the program
-// that ends a run gives it: one that Docker does not answer would never end, and the run with it
+// ms that Docker may take to answer what it is asked, twice what the program that ends a run gives it: one that Docker
+// does not answer would never end, and the run with it. The longest of ordinary use, the removal of ten old runs' folders
+// of 58 MB each, took 0.14 s
 const answerBound = (ending: number): number => 2 * ending * 1000;
 
 // SIGHUP: the terminal or the ssh connection a run was started from is gone
@@ -301,6 +290,20 @@ export function openHere(checkout: string, ending = endingBound): Container {
 }
 
 export function openContainer(ending = endingBound): Container {
+  // every program of Docker's that is waited for is started here, but docker run, which may fetch the image for minutes
+  // and shows how far it is, and is started once Docker has answered
+  const bound = answerBound(ending);
+  const docker = (args: readonly string[], start: Pick<Start, "input"> = {}): string =>
+    outputOf("pw", "docker", args, { ...start, bound });
+  // docker's "no such object" is the answer, not an error to print
+  const inspect = (format: string): string => {
+    const { status, stdout } = endOf("pw", "docker", ["inspect", "--format", format, container], { toInstall, bound });
+    return status === 0 ? stdout.trim() : "";
+  };
+  // a checkout removed and made again at its path (OneGate's background worktree made anew, a worktree's name used
+  // again) has the old container's name, and that container's mount still holds the removed, empty folder
+  const mountsTheCheckout = (): boolean =>
+    endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`], { bound }).status === 0;
   // a container started by an older pw, with another command, is replaced
   const wanted = `true ${image} ${JSON.stringify(containerCommand)}`;
   const state = "{{.State.Running}} {{.Config.Image}} {{json .Config.Cmd}}";
@@ -311,7 +314,7 @@ export function openContainer(ending = endingBound): Container {
       console.log(
         `pw: ${container} replaced: it was "${running}"${running === wanted ? " with its checkout gone from its mount" : ""}, wanted "${wanted}"; its earlier runs' output goes with it`,
       );
-      outputOf("pw", "docker", ["rm", "-f", container]);
+      docker(["rm", "-f", container]);
     }
     const started = endOf("pw", "docker", runArguments(root), { shows: "errors" });
     // another run of this checkout may have started it first
@@ -329,28 +332,21 @@ export function openContainer(ending = endingBound): Container {
       const envArgs = variables.flatMap(([key, value]) => ["--env", `${key}=${value}`]);
       return statusOrEnded(
         () => spawn("docker", ["exec", ...envArgs, container, ...startCommand(args)], { stdio: "inherit" }),
-        () =>
-          outputOf("pw", "docker", ["exec", container, ...endCommand(runDir, ending)], {
-            bound: answerBound(ending),
-          }),
+        () => docker(["exec", container, ...endCommand(runDir, ending)]),
         `docker rm -f ${container} ends it, with every run's output there`,
       );
     },
     copyFrom(path, to) {
-      return failureOf(() =>
-        outputOf("pw", "docker", ["cp", `${container}:${path}`, to], { bound: answerBound(ending) }),
-      );
+      return failureOf(() => docker(["cp", `${container}:${path}`, to]));
     },
     remove(...paths) {
-      return failureOf(() => outputOf("pw", "docker", ["exec", container, "rm", "-rf", ...paths]));
+      return failureOf(() => docker(["exec", container, "rm", "-rf", ...paths]));
     },
-    temporaries: () => outputOf("pw", "docker", ["exec", container, "ls", "/tmp"]).split("\n"),
+    temporaries: () => docker(["exec", container, "ls", "/tmp"]).split("\n"),
     write(path, text) {
       const dir = path.slice(0, path.lastIndexOf("/"));
       const program = ["sh", "-c", 'mkdir -p "$1" && cat > "$2"', "_", dir, path];
-      return failureOf(() =>
-        outputOf("pw", "docker", ["exec", "-i", container, ...program], { input: text, bound: answerBound(ending) }),
-      );
+      return failureOf(() => docker(["exec", "-i", container, ...program], { input: text }));
     },
   };
 }

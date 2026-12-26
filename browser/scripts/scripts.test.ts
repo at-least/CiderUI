@@ -177,7 +177,16 @@ interface StandIns {
   // a shell's lines in the place of npx, which runs Playwright
   readonly npx: string;
   // a stand-in for docker, for a run that is not in Playwright's image; without it the run is in the image
-  readonly docker?: "begins once told" | "never answers what ends a run" | "never answers once the run has ended";
+  readonly docker?:
+    | "begins once told"
+    | "never answers what ends a run"
+    | "never answers once the run has ended"
+    | "never answers inspect"
+    | "never answers test"
+    | "never answers ls";
+  // what the run's process does with scripts/pw.ts as `pw` and the s that a run asked to end is given as `ending`;
+  // without it, npm run pw's run
+  readonly does?: string;
   // s that a run asked to end is given
   readonly ending?: number;
   // what stands in the temporary directory before the run, each a folder that holds a file
@@ -198,9 +207,14 @@ const { existsSync, writeFileSync } = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const there = (word) => word.replaceAll("/tmp/", ${JSON.stringify(`${temporary}/`)}).replace(/^\\/tmp$/, ${JSON.stringify(temporary)});
 const wait = (until) => { while (!until()) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10); };
+// until what asked is gone, which a test that failed has killed
+const asker = process.ppid;
+const neverAnswer = () => wait(() => process.ppid !== asker);
 const [verb, ...words] = process.argv.slice(2);
 const isOver = ${JSON.stringify(`${begun}-and-over`)};
-if (${JSON.stringify(docker)}.endsWith("once the run has ended") && existsSync(isOver)) wait(() => false);
+if (${JSON.stringify(docker)}.endsWith("once the run has ended") && existsSync(isOver)) neverAnswer();
+// the verb, or the program that docker exec is to run
+if ([verb, words[1]].some((word) => ${JSON.stringify(docker)} === "never answers " + word)) neverAnswer();
 const run = (program, args, env = {}) => {
   const { status, signal } = spawnSync(program, args.map(there), { env: { ...process.env, ...env }, stdio: "inherit" });
   if (words.includes("pw-run")) writeFileSync(isOver, "");
@@ -220,7 +234,7 @@ if (verb === "inspect") {
   }
   words.shift();
   if (words[0] === "test") process.exit(0);
-  if (words.includes("pw-end-run") && ${JSON.stringify(docker)}.startsWith("never")) wait(() => false);
+  if (words.includes("pw-end-run") && ${JSON.stringify(docker)}.endsWith("what ends a run")) neverAnswer();
   if (words.includes("pw-run") && ${JSON.stringify(docker)}.startsWith("begins")) {
     console.log("docker: asked to begin the run");
     wait(() => existsSync(${JSON.stringify(begun)}));
@@ -228,6 +242,9 @@ if (verb === "inspect") {
   run(words[0], words.slice(1), env);
 }
 `;
+
+const playwrightRun = `const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
+process.exit((await pw.playwright(run, { head: "c0ffee" }, new Date(), ending)).status);`;
 
 // A test of npm run pw's run with stand-ins for the programs it starts, which it is handed here alone, so that none of
 // them runs where the browsers never do
@@ -237,7 +254,7 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
       ? false
       : "the browsers run in Playwright's image alone, which is Linux: what ends them reads /proc, and has GNU's grep";
   test(name, { skip }, async (context) =>
-    body(({ npx, docker, ending, planted = [] }) => {
+    body(({ npx, docker, ending, planted = [], does = playwrightRun }) => {
       const scratch = scratchDirectory(context, "ciderui-standin-");
       const programs = join(scratch, "programs");
       const temporary = join(scratch, "temporary");
@@ -262,9 +279,9 @@ function testOfARun(name: string, body: (start: (standIns: StandIns) => StandInR
         [
           "--input-type=module",
           "-e",
-          `import { playwright } from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
-          const run = { caller: "pw", args: ["browser/none"], firefox: false, testSite: "none" };
-          process.exit((await playwright(run, { head: "c0ffee" }, new Date(), ${String(ending)})).status);`,
+          `import * as pw from ${JSON.stringify(pathToFileURL(join(root, "scripts", "pw.ts")).href)};
+          const ending = ${String(ending)};
+          ${does}`,
         ],
         {
           env: {
@@ -416,6 +433,47 @@ testOfARun(
     );
   },
 );
+
+testOfARun(
+  "the folder of a stopped run that docker no longer removes is left at the bound, and why is said",
+  async (start) => {
+    // as npm run pictures does with its container
+    const { run, watched } = start({
+      npx: `trap 'exit 130' INT
+echo "npx: started"
+for i in $(seq 400); do sleep 0.05; done`,
+      docker: "never answers once the run has ended",
+      ending: 1,
+      does: `const box = pw.openContainer(ending);
+const status = await box.playwright([], "/tmp/a-run", {});
+console.log("not removed: " + box.remove("/tmp/a-run"));
+process.exit(status);`,
+    });
+    await watched.says("npx: started");
+    run.kill("SIGTERM");
+    assert.equal(await watched.ends(), 130, watched.printed());
+    assert.match(
+      watched.printed(),
+      /^not removed: pw: docker exec ciderui-pw-[0-9a-f]{12} rm -rf \/tmp\/a-run had not ended after 2s and was ended, saying nothing$/m,
+    );
+  },
+);
+
+for (const [docker, asked] of [
+  ["never answers inspect", "inspect --format .*"],
+  ["never answers test", "exec ciderui-pw-[0-9a-f]{12} test -e /src/ciderui/.git"],
+  ["never answers ls", "exec ciderui-pw-[0-9a-f]{12} ls /tmp"],
+] as const) {
+  testOfARun(`a run before which docker ${docker} does not begin, and says what was asked`, async (start) => {
+    const { watched } = start({ npx: `echo "it ran"`, docker, ending: 1 });
+    assert.equal(await watched.ends(), 1, watched.printed());
+    assert.match(
+      watched.printed(),
+      new RegExp(`pw: docker ${asked} had not ended after 2s and was ended, saying nothing$`, "m"),
+    );
+    assert.doesNotMatch(watched.printed(), /it ran/);
+  });
+}
 
 // the second as a shell and docker exec give it, by the status alone
 for (const npx of ["kill -KILL $$", "exit 137"]) {
