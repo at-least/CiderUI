@@ -93,12 +93,12 @@
           "check": "program-waits",
           "why": "scripts/pw.ts and scripts/safari.ts start a program that goes on beside them, by spawn; one that they wait for they start by scripts/programs.ts, as every script does",
           "refuse-lines": {
-            "pattern": "\\b(spawnSync|execSync|execFileSync|execFile)\\b",
+            "pattern": "^(?!import \\{ (type ChildProcess, )?spawn \\} from \"node:child_process\";$).*[\"'](node:)?child_process[\"']",
             "among": ["scripts"],
             "endings": [".ts"],
             "except": ["scripts/programs.ts"]
           },
-          "fix": "call outputOf (scripts/programs.ts), or endOf where the caller judges the program's status itself"
+          "fix": "write import { spawn } from \"node:child_process\"; or import { type ChildProcess, spawn } from \"node:child_process\"; and nothing else of that module; start a program that the script waits for by outputOf (scripts/programs.ts), or by endOf where the caller judges its status itself"
         },
         {
           "check": "pictures-changed",
