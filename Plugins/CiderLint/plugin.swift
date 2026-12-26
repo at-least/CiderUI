@@ -15,7 +15,7 @@ struct CiderLint: BuildToolPlugin {
         let files = dependency.sourceFiles(withSuffix: "swift").map(\.url)
         // One in C has none, and ciderui-lint refuses a dependency of which it is given no file.
         guard !files.isEmpty else { continue }
-        arguments += ["--dependency", named(dependency), named(module)] + files.map(\.path)
+        arguments += ["--dependency", dependency.name, module.name] + files.map(\.path)
         inputs += files
       }
     }
@@ -28,12 +28,6 @@ struct CiderLint: BuildToolPlugin {
         outputFiles: [])
     ]
   }
-}
-
-/// SwiftPM lets a target's name begin with "-", which ciderui-lint reads as an option; its module's name begins with "_"
-/// there.
-private func named(_ target: any SourceModuleTarget) -> String {
-  target.name.hasPrefix("-") ? target.moduleName : target.name
 }
 
 /// The targets the module depends on, directly or not, that take TypedHTML, directly or not, as another names no `Class`

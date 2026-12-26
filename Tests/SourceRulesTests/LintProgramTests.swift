@@ -168,16 +168,6 @@ private let wrongCommandLines: [WrongCommandLine] = [
       "\"\", word 4 of 5, is empty and stands where the dependent is to be named: a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
   ),
   WrongCommandLine(
-    words: ["Page.swift", "--dependency", "--test", "Site", "Skip.swift"],
-    said:
-      "\"--test\", word 3 of 5, is none of its options, --tests and --dependency, and stands where the target is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
-  ),
-  WrongCommandLine(
-    words: ["Page.swift", "--dependency", "Shared", "-Site", "Skip.swift"],
-    said:
-      "\"-Site\", word 4 of 5, is none of its options, --tests and --dependency, and stands where the dependent is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
-  ),
-  WrongCommandLine(
     words: ["--tests", "Markup.swift", "--dependency", "Shared", "Site", "Skip.swift"],
     said:
       "\"--dependency\", word 3 of 6, after --tests: a test target's files are read alone"
@@ -211,6 +201,23 @@ func aWrongCommandLineIsRefusedByTheWordThatIsWrong(_ wrong: WrongCommandLine) t
     run.said
       == "ciderui-lint: \(wrong.said); call ciderui-lint (--tests <path>... | <path>... [--dependency <target> <dependent> <path>...]...)\n"
   )
+}
+
+/// SwiftPM takes a target whose name begins with "-", and a refusal names it as the manifest does.
+@Test func aTargetWhoseNameBeginsWithAHyphenIsNamedAsItIsGiven() throws {
+  let folder = try newFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  try Data("let page = 1\n".utf8).write(to: folder.appending(path: "Page.swift"))
+  try Data("let planted = \"cui-skip\"\n".utf8).write(to: folder.appending(path: "Skip.swift"))
+  for (target, dependent) in [("-Shared", "Site"), ("Shared", "-Site"), ("--test", "-v")] {
+    let run = try runMeasured(
+      ["Page.swift", "--dependency", target, dependent, "Skip.swift"], in: folder)
+    #expect(run.status == 1, "\(run.said)")
+    #expect(
+      run.said
+        == "Skip.swift:1: error: \"cui-skip\": ciderui's class or id, written by its parts alone: take it out of \(target) and use GlobalNav in a target that depends on CiderSite or CiderConsole, as \(target) does not (\(dependent) depends on \(target), directly or through another target)\n"
+    )
+  }
 }
 
 private func newFolder() throws -> URL {

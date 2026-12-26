@@ -140,57 +140,25 @@ refuses() { # <a word of the command line>...
 refuses "$clean" --tests "$clean"
 refuses --tests "$clean" --dependency Shared Shop "$clean"
 # A copy, as a file of the checkout is not the script's to change; two folders deep, where the manifest's ../.. is the kit
-# too. Its Reread takes no part of the kit, so the run builds the lint, TypedHTML and little else.
+# too. Its -Reread takes no part of the kit, so the run builds the lint, TypedHTML and little else.
 copy=.build/lint-reread
 rm -rf "$copy"
 cp -R "$fixture" "$copy"
-reread() { swift build --package-path "$copy" --scratch-path .build/lint-reread-build --target Reread 2>&1; }
+reread() { swift build --package-path "$copy" --scratch-path .build/lint-reread-build --target=-Reread 2>&1; }
 if ! built=$(reread); then
   grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
-  echo "plugin: Reread of $copy, the fixture's copy, does not build, where neither it nor Later, which it depends on, holds a refusal, and Drawn, which it depends on too, has no Swift file: Plugins/CiderLint/plugin.swift is to leave such a one out" >&2
+  echo "plugin: -Reread of $copy, the fixture's copy, does not build, where neither it nor -Later, which it depends on, holds a refusal, and Drawn, which it depends on too, has no Swift file: Plugins/CiderLint/plugin.swift is to leave such a one out" >&2
   exit 1
 fi
 printf 'public import TypedHTML\npublic let later: Class = "cui-skip"\n' >"$copy/Sources/Later/Later.swift"
 if built=$(reread); then
-  echo "plugin: Reread of $copy built again after Later, which it depends on, came to hold \"cui-skip\": the files Plugins/CiderLint/plugin.swift reads of the targets depended on are to be the command's inputFiles too" >&2
-  exit 1
-fi
-if ! grep -qF "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<<"$built"; then
-  grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
-  echo "plugin: Reread of $copy failed on something else than the \"cui-skip\" written into Later.swift, its line 2" >&2
-  exit 1
-fi
-# TypedHTML's lint takes no target whose name begins with "-", so a manifest without it stands in the copy for this check.
-cat >"$copy/Package.swift" <<'MANIFEST'
-// swift-tools-version: 6.2
-import PackageDescription
-
-let package = Package(
-  name: "lint-fixture",
-  platforms: [.macOS(.v15)],
-  dependencies: [
-    .package(name: "cider-ui", path: "../.."),
-    .package(url: "https://github.com/at-least/typed-html.git", from: "0.23.0"),
-  ],
-  targets: [
-    .target(
-      name: "-Reread", dependencies: ["-Later"], path: "Sources/Reread",
-      plugins: [.plugin(name: "CiderLint", package: "cider-ui")]),
-    .target(
-      name: "-Later", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
-      path: "Sources/Later"),
-  ]
-)
-MANIFEST
-printf 'import _Later\n\nlet reread = later\n' >"$copy/Sources/Reread/Reread.swift"
-if built=$(swift build --package-path "$copy" --scratch-path .build/lint-reread-build 2>&1); then
-  echo "plugin: $copy built with its targets named -Reread and -Later, where Later.swift holds \"cui-skip\"" >&2
+  echo "plugin: -Reread of $copy built again after -Later, which it depends on, came to hold \"cui-skip\": the files Plugins/CiderLint/plugin.swift reads of the targets depended on are to be the command's inputFiles too" >&2
   exit 1
 fi
 refused=$(grep -F "$PWD/$copy/Sources/Later/Later.swift:2: error: \"cui-skip\": " <<<"$built" || true)
-if [[ "$refused" != *"(_Reread depends on _Later, "* ]]; then
-  grep -E 'error|warning|^ciderui-lint' <<<"$built" | cut -c1-400 >&2
-  echo "plugin: $copy with its targets named -Reread and -Later did not fail on the \"cui-skip\" of Later.swift, its line 2: Plugins/CiderLint/plugin.swift is to give ciderui-lint the module's name of a target whose own begins with \"-\"" >&2
+if [[ "$refused" != *": take it out of -Later "*"(-Reread depends on -Later, "* ]]; then
+  grep -E 'error|warning' <<<"$built" | cut -c1-400 >&2
+  echo "plugin: -Reread of $copy did not fail on the \"cui-skip\" written into Later.swift, its line 2, with both targets named as the manifest names them, \"-\" first" >&2
   exit 1
 fi
-echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML, or of Cards, which reaches the kit, both of which Shop depends on; the fixture and the kit both pin TypedHTML $kits_pin; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and Reread built, which depends on Drawn, a target with no Swift file, and its lint ran again on a change of Later alone, whose class it refused, and refused too with the names of both targets begun with \"-\"; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"
+echo "plugin: the fixture's build failed on Planted.swift's cui- class and slot utility, the cui- names of Shared and Names, which Site and Shop depend on, and of Badges, which Shop does, Absent.swift's renamed class and Page's missing CiderLint alone, and on nothing of Mail, which does not take TypedHTML, or of Cards, which reaches the kit, both of which Shop depends on; the fixture and the kit both pin TypedHTML $kits_pin; each way Spelt writes a class of the kit's out and Made makes one was refused; SiteTests built, Served linked with no Foundation, and -Reread built, which depends on Drawn, a target with no Swift file, and its lint ran again on a change of -Later alone, whose class it refused by the names of both targets, which begin with \"-\"; ciderui-lint refused --tests after a path and --dependency after --tests with its usage"

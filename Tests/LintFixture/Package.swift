@@ -78,22 +78,25 @@ let package = Package(
       ],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    // Two names that begin with "-", as SwiftPM takes them: each lint is given them by their targets, and imports name their
+    // modules, _Reread and _Later.
     .target(
-      name: "Reread", dependencies: ["Drawn", "Later"],
+      name: "-Reread", dependencies: ["Drawn", "-Later"], path: "Sources/Reread",
       swiftSettings: strict,
       plugins: [
         .plugin(name: "TypedHTMLLint", package: "typed-html"),
         .plugin(name: "CiderLint", package: "cider-ui"),
       ]),
     .target(
-      name: "Later", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
+      name: "-Later", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
+      path: "Sources/Later",
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
     // Written in C, so it has no Swift file for a lint to read.
     .target(
       name: "Drawn", dependencies: [.product(name: "TypedHTML", package: "typed-html")]),
     .target(
-      name: "Badges", dependencies: ["Later"],
+      name: "Badges", dependencies: ["-Later"],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
     .target(name: "Mail", swiftSettings: strict),

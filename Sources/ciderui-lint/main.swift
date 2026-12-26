@@ -33,18 +33,13 @@ func cited(_ word: String, at place: Int, in words: ArraySlice<String>) -> Strin
 
 extension ArraySlice<String> {
   /// The next word as the name of the target or of the dependent, which `whose` says, or `nil` where none is left or the
-  /// next is an option of the program's.
+  /// next is an option of the program's. Any other that begins with "-" is a name, as SwiftPM takes such a target.
   fileprivate mutating func popName(of whose: String) -> String? {
     if first == "--tests" || first == "--dependency" { return nil }
     guard let place = indices.first, let name = popFirst() else { return nil }
     let given = cited(name, at: place, in: self)
     if name.isEmpty {
       refuse("\(given) is empty and stands where the \(whose) is to be named: \(twoNames)")
-    }
-    if name.hasPrefix("-") {
-      refuse(
-        "\(given) is none of its options, --tests and --dependency, and stands where the \(whose) is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
-      )
     }
     return name
   }
