@@ -603,6 +603,10 @@ test("the probe's words name one step, and a word too many or a flag that is non
     });
   }
   assert.throws(() => commandOf([]), /^Error: no command is given: usage: /);
+  assert.throws(
+    () => commandOf(["run", "ios", "measure", "--ios-device=A1", "--ios-device=A2"]),
+    /: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
+  );
 });
 
 test("an iPhone's run is refused where its flag names no iPhone, and what is no mode before an iPhone is made for it", () => {

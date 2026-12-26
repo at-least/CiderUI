@@ -295,6 +295,9 @@ test("a run on the iPhone one-gate simulator gave is the iPhone's alone, and no 
   });
   assert.throws(() => parseArguments(["--mac", `${deviceFlag}U-1`]), /names the iPhone of an --ios run/);
   assert.throws(() => parseArguments([deviceFlag]), /names the iPhone of an --ios run/);
+  assert.throws(() => parseArguments([`${deviceFlag}U-1`, "--ios", `${deviceFlag}U-2`]), {
+    message: `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which one-gate simulator gives it: it names one, and here are ${deviceFlag}U-1 and ${deviceFlag}U-2: run it without them`,
+  });
 });
 
 test("an --ios run without an iPhone runs again under one-gate simulator, which makes the iPhone and hands its id", () => {

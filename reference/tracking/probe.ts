@@ -233,11 +233,11 @@ export type Command =
 export function commandOf(args: readonly string[]): Command {
   const words = args.filter((arg) => !arg.startsWith(deviceFlag));
   const [step, browser, mode, ...rest] = words;
-  const flags = args.length - words.length;
+  const flagged = args.length > words.length;
   if (
     (step === "run" || step === "analyze") &&
     rest.length === 0 &&
-    flags <= Number(step === "run" && browser === "ios")
+    (!flagged || (step === "run" && browser === "ios"))
   ) {
     const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
     const device = givenDevice(args);

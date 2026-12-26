@@ -28,9 +28,13 @@ export const deviceFlag = "--ios-device=";
 
 const deviceIsGiven = `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which one-gate simulator gives it`;
 
-// the iPhone `one-gate simulator` gave this run, if it was given one
+// the iPhone `one-gate simulator` gave this run, if it was given one: every script that runs on an iPhone asks here
 export function givenDevice(args: readonly string[]): string | undefined {
-  const device = args.find((arg) => arg.startsWith(deviceFlag))?.slice(deviceFlag.length);
+  const given = args.filter((arg) => arg.startsWith(deviceFlag));
+  if (given.length > 1) {
+    throw new Error(`${deviceIsGiven}: it names one, and here are ${given.join(" and ")}: run it without them`);
+  }
+  const device = given[0]?.slice(deviceFlag.length);
   if (device === "") {
     throw new Error(`${deviceIsGiven}: run it without the flag`);
   }

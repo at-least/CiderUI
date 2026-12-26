@@ -376,7 +376,7 @@ export interface Command {
 
 export function commandOf(args: readonly string[]): Command {
   const words = args.filter((arg) => !arg.startsWith(deviceFlag));
-  if (words.length > 1 || (words[0] ?? "--write") !== "--write" || args.length - words.length > 1) {
+  if (words.length > 1 || (words[0] ?? "--write") !== "--write") {
     throw noCommand(args, "usage: node reference/press/ios.ts [--write]");
   }
   const device = givenDevice(args);

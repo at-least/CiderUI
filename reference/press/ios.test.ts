@@ -59,16 +59,15 @@ test("the iPhone's probe takes --write and its iPhone, and refuses any other wor
   assert.deepEqual(commandOf([]), { write: false });
   assert.deepEqual(commandOf(["--write"]), { write: true });
   assert.deepEqual(commandOf(["--ios-device=A1", "--write"]), { write: true, device: "A1" });
-  for (const words of [
-    ["--wirte"],
-    ["--write", "home"],
-    ["--write", "--write"],
-    ["--ios-device=A1", "--ios-device=A2"],
-  ]) {
+  for (const words of [["--wirte"], ["--write", "home"], ["--write", "--write"]]) {
     assert.throws(() => commandOf(words), {
       message: `"${words.join(" ")}" is no command: usage: node reference/press/ios.ts [--write]`,
     });
   }
+  assert.throws(
+    () => commandOf(["--ios-device=A1", "--ios-device=A2"]),
+    /: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
+  );
 });
 
 test("the iPhone's record holds the pages, addresses, buttons and tries that its probe reads", () => {
