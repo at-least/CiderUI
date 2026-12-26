@@ -62,13 +62,16 @@ export function holdsIDOrAddress(text: string): boolean {
   return /(?<![\d.])\d{6,}/.test(text) || /[0-9a-f]{8}-[0-9a-f]{4}-|@/i.test(text);
 }
 
+// each team's id in a text: for replace alone, as test keeps its place in a pattern with g between calls
+const teamIDs = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
 // a path or a whole address as it may be printed: its ids masked, and a part that is a person's address, with no query
 // and no fragment, which may hold either in a form of their own
 export function maskPathIDs(path: string): string {
   return path
     .replace(/[?#].*$/s, "")
     .replace(/[^/]*(?:@|%40)[^/]*/gi, "<address>")
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
+    .replace(teamIDs, "<team>")
     .replace(/\d{6,}/g, "<app>");
 }
 
@@ -81,7 +84,7 @@ export function maskAddresses(text: string): string {
       [maskPathIDs(address), after].join(""),
     )
     .replace(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi, "<address>")
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
+    .replace(teamIDs, "<team>")
     .replace(/(?<=\/apps\/)\d{6,}/g, "<app>");
 }
 
@@ -142,7 +145,7 @@ export interface Kept {
 // between
 export function signedInAt(address: string): boolean {
   const url = URL.parse(address);
-  return url?.origin === origin && url.pathname !== "/" && !/^\/login(\/|$)/.test(url.pathname);
+  return url?.origin === origin && url.pathname !== "/" && !atSignIn(address);
 }
 
 // where App Store Connect sends the signed-out: its own /login, or Apple's sign-in on a host of its own
