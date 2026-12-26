@@ -838,6 +838,24 @@ test("a cui- class or name of another spelling than the kit's is refused whole, 
       message: `a/Kit.swift writes "${name}" (write ${written}): ${rule}`,
     });
   }
+  assert.throws(() => kitNames([], [{ path: "a/Kit.swift", swift: String.raw`"cui-a\nb" "cui-c\u{e9}d\"_e"` }]), {
+    message: String.raw`a/Kit.swift writes "cui-a\nb" (write "cui-a-b"), "cui-c\u{e9}d\"_e" (write "cui-c-d-e"): ${rule}`,
+  });
+});
+
+test("what a Kit.swift writes before an interpolation is refused where CiderLint would read it as no prefix", () => {
+  for (const [prefix, written] of [
+    ["cui-a_b-", "cui-a-b-"],
+    ["cui-aBar-", "cui-a-bar-"],
+    ["cui-a", "cui-a-"],
+    [String.raw`cui-a\tb-`, "cui-a-b-"],
+    ["cui-", "cui-<name>-"],
+  ] as const) {
+    const swift = String.raw`"cui-x" "cui-y-\(p)" "${prefix}\(p.map { "\($0)" })-b"`;
+    assert.throws(() => kitNames([], [{ path: "a/Kit.swift", swift }]), {
+      message: String.raw`a/Kit.swift writes "${prefix}\(…)" (write "${written}\(…)"): a name of the kit's is lower-case letters, digits and hyphens, and what stands before an interpolation ends in -, as CiderLint reads it as a prefix`,
+    });
+  }
 });
 
 test("CiderLint's table of the kit's names is the one the built sheets and Kit.swift give", () => {

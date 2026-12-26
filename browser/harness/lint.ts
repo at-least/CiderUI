@@ -46,18 +46,34 @@ interface KitSource {
   readonly swift: string;
 }
 
+const swiftEscape = /\\(?:u\{[^}]*\}|[\s\S])/g;
+
 export function kitNames(drawn: readonly string[], sources: readonly KitSource[]): string[] {
   const written = sources.flatMap(({ path, swift }) => {
-    const names = [...swift.matchAll(/"(cui-[^"\\]*)"/g)].map(([, name = ""]) => name);
+    // to the string's end, or to its first interpolation, where what is read is a prefix
+    const read = [...swift.matchAll(/"(cui-(?:[^"\\]|\\[^(])*)("|\\\()/g)].map(([, text = "", end]) => ({
+      text,
+      isPrefix: end !== '"',
+    }));
+    const names = read.filter(({ isPrefix }) => !isPrefix).map(({ text }) => text);
     const others = names.filter((name) => !spelling.test(name));
     if (others.length > 0) {
       const each = others.map(
         (name) =>
-          `"${name}" (write ${/[\s,]/.test(name) ? "each name in a string of its own" : `"${respelled(name)}"`})`,
+          `"${name}" (write ${/[\s,]/.test(name) ? "each name in a string of its own" : `"${respelled(name.replaceAll(swiftEscape, "-"))}"`})`,
       );
       throw new Error(`${path} writes ${each.join(", ")}: ${spellingInWords}`);
     }
-    const prefixes = [...swift.matchAll(/"(cui-[a-z0-9-]+)\\\(/g)].map(([, name = ""]) => name);
+    const prefixes = read.filter(({ isPrefix }) => isPrefix).map(({ text }) => text);
+    const noPrefixes = prefixes.filter((prefix) => !(prefix.endsWith("-") && spelling.test(prefix.slice(0, -1))));
+    if (noPrefixes.length > 0) {
+      const each = noPrefixes.map(
+        (prefix) => String.raw`"${prefix}\(…)" (write "${respelled(prefix.replaceAll(swiftEscape, "-"))}-\(…)")`,
+      );
+      throw new Error(
+        `${path} writes ${each.join(", ")}: a name of the kit's is lower-case letters, digits and hyphens, and what stands before an interpolation ends in -, as CiderLint reads it as a prefix`,
+      );
+    }
     return [...names, ...prefixes];
   });
   return [...new Set([...drawn, ...written])].toSorted((a, b) => Number(a > b) - Number(a < b));
