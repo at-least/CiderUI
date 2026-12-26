@@ -395,7 +395,7 @@ export function tokensRecord(reading: Reading, literals: ReadonlySet<string>): s
         .map((literal) =>
           literal.endsWith("-")
             ? `token("${literal}"): no token of the reading begins --tb-${literal}: name another beginning where it is called`
-            : `tb(tokens, "${literal}"): the reading has no --tb-${literal}: name another where it is called, or write the value kit(reason)`,
+            : `"${literal}", which a tb(tokens, { … }) or a token("${literal}") names: the reading has no --tb-${literal}: name another there, or write the value of a tb() as kit(reason, { … })`,
         )
         .join("\n"),
     );

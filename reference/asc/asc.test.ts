@@ -354,7 +354,7 @@ test("the tokens record holds the tokens named and every one a literal ending in
   assert.equal(tokensRecord(read, new Set()), undefined);
   assert.throws(() => tokensRecord(read, new Set(["a-", "font-size", "d-"])), {
     message:
-      'tb(tokens, "font-size"): the reading has no --tb-font-size: name another where it is called, or write the value kit(reason)\ntoken("d-"): no token of the reading begins --tb-d-: name another beginning where it is called',
+      '"font-size", which a tb(tokens, { … }) or a token("font-size") names: the reading has no --tb-font-size: name another there, or write the value of a tb() as kit(reason, { … })\ntoken("d-"): no token of the reading begins --tb-d-: name another beginning where it is called',
   });
 });
 
