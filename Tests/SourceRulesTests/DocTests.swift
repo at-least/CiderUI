@@ -603,7 +603,7 @@ func aDocumentsFormThatWouldHideNamesIsRefusedByItsLine(document: String, refusa
     first.wholeMatch(of: #/\/\/ swift-tools-version: ([0-9]+\.[0-9]+)/#), "\(first)"
   ).output.1
   let promised = try repositoryFile("README.md")
-    .matches(of: #/with Swift ([0-9]+\.[0-9]+)/#).map(\.output.1)
+    .matches(of: #/with Swift ([0-9]+(?:\.[0-9]+)*)/#).map(\.output.1)
   #expect(
     promised == [named],
     "README.md is to say once \"with Swift \(named)\", the oldest that Package.swift's first line takes"

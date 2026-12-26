@@ -119,11 +119,6 @@ test("README's package line names the newest tag, so a site copying it gets the 
 test("each version README names is the one the repository takes", () => {
   const readme = read("README.md");
   const versions = [
-    {
-      inReadme: /with Swift ([\d.]+) and the standard library/,
-      from: "Package.swift",
-      at: /swift-tools-version: ([\d.]+)/,
-    },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"tailwindcss": "([\d.]+)"/ },
     { inReadme: /Tailwind ([\d.]+)'s CLI/, from: "package.json", at: /"@tailwindcss\/cli": "([\d.]+)"/ },
     { inReadme: /\(([\d.]+) or later\) in the same look/, from: "zola/theme.toml", at: /^min_version = "([\d.]+)"$/m },
