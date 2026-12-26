@@ -1,4 +1,4 @@
-// error: each of these that is given a String takes another type: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }
+// error: each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }
 import CiderConsole
 
 let (path, platform) = ("/releases/2.12", "iOS")

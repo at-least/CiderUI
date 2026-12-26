@@ -2,6 +2,14 @@ public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
+/// What a call may give in the place of `Words`, which the twins of a call that gives several texts take (decision 107):
+/// a page names it nowhere. `Phrasing` would not do, as TypedHTML has a `Substring`'s conformance to it unavailable, which
+/// the compiler matches all the same and then refuses beside the twin.
+public protocol TextInPlaceOfWords {}
+extension String: TextInPlaceOfWords {}
+extension Substring: TextInPlaceOfWords {}
+extension Words: TextInPlaceOfWords {}
+
 // A page that writes TypedHTML's `Dl`, `Footer` or `Link` where it means the kit's part is told the part.
 
 extension Dl {

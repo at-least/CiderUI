@@ -9,6 +9,8 @@ struct Refusals: Sendable {
   let requiredPhrases: [String: String]
   let substitutions: [Substitution]
   var wordsCases: [WordsCase] = []
+  /// The set's protocol in its Refusals.swift that `String`, `Substring` and `Words` alone are.
+  var textInPlaceOfWords = "TextInPlaceOfWords"
 
   var sourcesPath: String { generate.sourcesPath(of: module) }
   var generatedPath: String { "\(sourcesPath)/Refusals.generated.swift" }
@@ -77,18 +79,18 @@ struct Refusals: Sendable {
       replaced[place] = parameter.takingAString
       twin(message, parameters: replaced)
     }
-    // Of a call that gives a String to two parameters or more, which is none of those twins'. Each text here is a String or
-    // the parameter's own type and nothing else, so another mistake keeps the compiler's words: Words by a type that both
-    // are, any other by a twin of each. The compiler reads a literal given for one of those as a String too, so the message
-    // says "each of these that is given a String" and blames none given rightly. Disfavored, or a call of one String would
-    // be these twins' too.
+    // Of a call that gives a String to two parameters or more, or a Substring to one, which is none of those twins'. Each
+    // text here is a String, a Substring or the parameter's own type and nothing else, so another mistake keeps the
+    // compiler's words: Words by a protocol that the three are, any other by a twin of each side. The compiler reads a
+    // literal given for one of those as a String too, so the message says "each of these that is given a String or a
+    // Substring" and blames none given rightly. Disfavored, or a call of one String would be these twins' too.
     let texts = parameters.filter { stringMessage($0) != nil }
-    var sides = [parameters.map(\.takingAStringForWords)]
+    var sides = [parameters.map { $0.takingATextForWords(textInPlaceOfWords) }]
     for (place, parameter) in parameters.enumerated()
     where texts.contains(parameter) && !parameter.isWords {
       sides += sides.map { side in
         var replaced = side
-        replaced[place] = parameter.takingAString
+        replaced[place] = parameter.takingAStringOrASubstring
         return replaced
       }
     }
@@ -96,7 +98,7 @@ struct Refusals: Sendable {
     for side in sides
     where words + zip(side, parameters).count(where: { $0 != $1 && !$1.isWords }) > 1 {
       twin(
-        "each of these that is given a String takes another type: \(stringMessages(texts))",
+        "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): \(stringMessages(texts))",
         parameters: side, isDisfavored: true)
     }
     for (place, first) in parameters.enumerated() {
@@ -461,7 +463,7 @@ let refusals = [
         written: [Parameter(label: "content", type: "[any Flow]")],
         message: "content is ConsoleContent(title:children:): the page's title, then its children"
       ),
-    ]),
+    ], textInPlaceOfWords: "ConsoleTextInPlaceOfWords"),
 ]
 
 struct SourceFile: Sendable {
@@ -510,11 +512,16 @@ struct Parameter: Equatable {
     Parameter(label: label, type: type.hasSuffix("?") ? "String?" : "String")
   }
 
-  /// Of `Words`, a type that `String` and `Words` are and no other of the standard library's or TypedHTML's; any other
-  /// parameter as it is.
-  var takingAStringForWords: Parameter {
+  /// Required, as `takingAString` is.
+  var takingAStringOrASubstring: Parameter {
+    let text = "any StringProtocol"
+    return Parameter(label: label, type: type.hasSuffix("?") ? "(\(text))?" : text)
+  }
+
+  /// Of `Words`, a value of the protocol; any other parameter as it is.
+  func takingATextForWords(_ textInPlaceOfWords: String) -> Parameter {
     guard isWords else { return self }
-    let text = "any ExpressibleByStringInterpolation & Phrasing"
+    let text = "any \(textInPlaceOfWords)"
     return Parameter(
       label: label, type: type == "Words" ? text : "(\(text))?", defaultText: defaultText)
   }

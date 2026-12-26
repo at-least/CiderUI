@@ -48,11 +48,11 @@ extension GlobalFooter {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
-    copyright: any ExpressibleByStringInterpolation & Phrasing,
-    href: String?,
+    copyright: any TextInPlaceOfWords,
+    href: (any StringProtocol)?,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -166,34 +166,34 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
-    wordmark: any ExpressibleByStringInterpolation & Phrasing,
+    wordmark: any TextInPlaceOfWords,
     home: URLValue,
     link: Link,
     otherLinks: [Link] = [],
-    ariaLabel: any ExpressibleByStringInterpolation & Phrasing,
-    skipLabel: any ExpressibleByStringInterpolation & Phrasing,
-    openAriaLabel: any ExpressibleByStringInterpolation & Phrasing,
-    closeAriaLabel: any ExpressibleByStringInterpolation & Phrasing,
+    ariaLabel: any TextInPlaceOfWords,
+    skipLabel: any TextInPlaceOfWords,
+    openAriaLabel: any TextInPlaceOfWords,
+    closeAriaLabel: any TextInPlaceOfWords,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
-    wordmark: any ExpressibleByStringInterpolation & Phrasing,
-    home: String,
+    wordmark: any TextInPlaceOfWords,
+    home: any StringProtocol,
     link: Link,
     otherLinks: [Link] = [],
-    ariaLabel: any ExpressibleByStringInterpolation & Phrasing,
-    skipLabel: any ExpressibleByStringInterpolation & Phrasing,
-    openAriaLabel: any ExpressibleByStringInterpolation & Phrasing,
-    closeAriaLabel: any ExpressibleByStringInterpolation & Phrasing,
+    ariaLabel: any TextInPlaceOfWords,
+    skipLabel: any TextInPlaceOfWords,
+    openAriaLabel: any TextInPlaceOfWords,
+    closeAriaLabel: any TextInPlaceOfWords,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -365,12 +365,12 @@ extension OptionGroup.Option {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     value: String,
-    title: any ExpressibleByStringInterpolation & Phrasing,
-    detail: (any ExpressibleByStringInterpolation & Phrasing)? = nil,
+    title: any TextInPlaceOfWords,
+    detail: (any TextInPlaceOfWords)? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -409,11 +409,11 @@ extension Page {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   @_disfavoredOverload
   public init(
-    lang: String,
-    title: any ExpressibleByStringInterpolation & Phrasing,
+    lang: any StringProtocol,
+    title: any TextInPlaceOfWords,
     head: [any Metadata] = [],
     beforeMain: [any Flow] = [],
     main: [any Flow],
@@ -510,16 +510,16 @@ extension PillButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   @_disfavoredOverload
   public init(
-    label: any ExpressibleByStringInterpolation & Phrasing,
+    label: any TextInPlaceOfWords,
     action: Action,
     icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,
-    id: String?,
+    id: (any StringProtocol)?,
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
@@ -726,17 +726,17 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     id: ID,
     type: Kind? = nil,
-    label: any ExpressibleByStringInterpolation & Phrasing,
+    label: any TextInPlaceOfWords,
     value: String? = nil,
     autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: (any ExpressibleByStringInterpolation & Phrasing)? = nil,
-    prefix: (any ExpressibleByStringInterpolation & Phrasing)? = nil,
+    help: (any TextInPlaceOfWords)? = nil,
+    prefix: (any TextInPlaceOfWords)? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -752,17 +752,17 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
-    id: String,
+    id: any StringProtocol,
     type: Kind? = nil,
-    label: any ExpressibleByStringInterpolation & Phrasing,
+    label: any TextInPlaceOfWords,
     value: String? = nil,
     autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: (any ExpressibleByStringInterpolation & Phrasing)? = nil,
-    prefix: (any ExpressibleByStringInterpolation & Phrasing)? = nil,
+    help: (any TextInPlaceOfWords)? = nil,
+    prefix: (any TextInPlaceOfWords)? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -879,11 +879,11 @@ extension TextLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String takes another type: href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
   @_disfavoredOverload
   public init(
-    href: String,
-    id: String?,
+    href: any StringProtocol,
+    id: (any StringProtocol)?,
     class: [Class] = [],
     children: [any Phrasing],
     fileID: StaticString = #fileID,

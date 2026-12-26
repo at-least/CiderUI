@@ -109,6 +109,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-autocomplete-from-string | compiled: autocomplete: took any String (decision 114) | no → yes |
 | console-field-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
 | console-field-autocomplete-of-a-bare-field | compiled: a field's name was a case of an enum of the part's own (decision 114) | no → yes |
+| console-field-error-from-optional-substring | the refusal of a `String`, whose `Words(text)` takes no `Substring`, then TypedHTML's that a `Substring` is no text | no → yes |
 | console-field-error-from-string | compiled: error: took a String, an empty one writing an empty line the input's `aria-describedby` named (decision 128) | no → yes |
 | console-field-input-autofocus | extra argument 'autofocus' in call | no → yes |
 | console-field-input-max | extra argument 'max' in call | no → yes |
@@ -280,8 +281,10 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | text-field-error-string | extra argument 'error' in call | no → yes |
 | text-field-help-from-string | compiled: help: took a String, an empty one writing an empty line (decision 113) | no → yes |
 | text-field-id-and-label-from-strings | no exact matches in call to initializer | no → yes |
+| text-field-id-and-label-from-substrings | no exact matches in call to initializer | no → yes |
 | text-field-id-from-string | cannot convert value of type 'String' to expected argument type 'ID' | no → yes |
 | text-field-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
+| text-field-label-from-substring | the refusal of a `String`, whose `Words(text)` takes no `Substring`, then TypedHTML's that a `Substring` is no text | no → yes |
 | text-field-name | same | yes → yes |
 | text-field-password | type 'TextField.Kind' has no member 'password' | no → yes |
 | text-field-placeholder | same | yes → yes |
