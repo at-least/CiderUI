@@ -85,6 +85,9 @@ test("Package.swift's name is the last part of the kit's address, the package: a
   );
 });
 
+const lacksTags =
+  "this clone holds no version tag of HEAD's to read README's version against: run git fetch --tags (--unshallow too, in a shallow clone)";
+
 test("README's package line names the newest tag, so a site copying it gets the kit as it is", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const named = readme.match(/at-least\/cider-ui\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
@@ -106,11 +109,7 @@ test("README's package line names the newest tag, so a site copying it gets the 
     .filter((tag) => tag !== "")
     .map(version)
     .reduce((best, tag) => (newer(tag, best) ? tag : best), [0, 0, 0]);
-  assert.notDeepEqual(
-    newest,
-    [0, 0, 0],
-    "this clone holds no version tag of HEAD's to read README's version against: run git fetch --tags (--unshallow too, in a shallow clone)",
-  );
+  assert.notDeepEqual(newest, [0, 0, 0], lacksTags);
   assert.ok(
     !newer(newest, readmeVersion),
     `README.md's \`from: "${readmeVersion.join(".")}"\` is older than the tag ${newest.join(".")}: write from: "${newest.join(".")}"`,
@@ -143,7 +142,46 @@ test("each version README names is the one the repository takes", () => {
 
 // A site writes the kit's version of that step and TypedHTML's beside it, so both are of one manifest: that of the
 // version's tag; before it is tagged, that of the commit that wrote the version here, as AGENTS.md's "Tagging a version"
-// has it; and before that is committed, the tree's.
+// has it; and before that is committed, the tree's. The commit at a shallow clone's edge seems to have written every line.
+function manifestOf(kit: string, checkout = root): { readonly from: string; readonly manifest: string } {
+  const ask = (...args: readonly string[]): string => git(args, "readme", { checkout });
+  const isTagged = ask("tag", "--list", kit) === kit;
+  assert.ok(isTagged || ask("rev-parse", "--is-shallow-repository") === "false", lacksTags);
+  const written = ask("log", "--reverse", "--format=%H", `-Scider-ui.git", from: "${kit}"`, "--", "README.md");
+  const commit = isTagged ? kit : (written.split("\n")[0] ?? "");
+  return commit === ""
+    ? { from: "the tree's Package.swift", manifest: readFileSync(join(checkout, "Package.swift"), "utf8") }
+    : { from: `Package.swift at ${commit}`, manifest: ask("show", `${commit}:Package.swift`) };
+}
+
+test("the manifest of a version is its tag's, before the tag that of the commit that wrote it in README, and a shallow clone that has no tag of it is refused", (context) => {
+  const scratch = scratchDirectory(context, "ciderui-manifest-");
+  const [origin, clone] = [join(scratch, "origin"), join(scratch, "clone")];
+  mkdirSync(origin);
+  const at =
+    (checkout: string) =>
+    (...args: readonly string[]): string =>
+      git(["-c", "user.name=test", "-c", "user.email=test@localhost", ...args], "test", { checkout });
+  const own = at(origin);
+  own("init", "--quiet", "--initial-branch", "main");
+  const commit = (manifest: string): void => {
+    writeFileSync(join(origin, "README.md"), 'cider-ui.git", from: "0.2.0"\n');
+    writeFileSync(join(origin, "Package.swift"), manifest);
+    own("add", "--all");
+    own("commit", "--quiet", "--message", manifest);
+  };
+  commit("the version's");
+  commit("a later one");
+  assert.equal(manifestOf("0.2.0", origin).manifest, "the version's");
+  assert.deepEqual(manifestOf("0.3.0", origin), { from: "the tree's Package.swift", manifest: "a later one" });
+  // a clone by a path is never shallow
+  at(scratch)("clone", "--quiet", "--depth", "1", `file://${origin}`, clone);
+  assert.throws(() => manifestOf("0.2.0", clone), { message: lacksTags });
+  own("tag", "0.2.0", "HEAD~1");
+  at(clone)("fetch", "--quiet", "--tags");
+  assert.deepEqual(manifestOf("0.2.0", clone), { from: "Package.swift at 0.2.0", manifest: "the version's" });
+});
+
 test("README's step 1 pairs the kit's version with the TypedHTML that this version of the kit takes", () => {
   const step = read("README.md").match(
     /, from ([\d.]+), and TypedHTML's, .*typed-html\.git`, at ([\d.]+) or a later patch of it/,
@@ -153,15 +191,7 @@ test("README's step 1 pairs the kit's version with the TypedHTML that this versi
     kit !== undefined && paired !== undefined,
     'README.md\'s step 1 of "From the old addresses" pairs no version of the kit with one of TypedHTML: mend the pattern of this test',
   );
-  const isTagged = git(["tag", "--list", kit], "readme").trim() === kit;
-  const written = git(
-    ["log", "--reverse", "--format=%H", `-Scider-ui.git", from: "${kit}"`, "--", "README.md"],
-    "readme",
-  );
-  const commit = isTagged ? kit : written.trim().split("\n")[0];
-  const isCommitted = commit !== undefined && commit !== "";
-  const from = isCommitted ? `Package.swift at ${commit}` : "the tree's Package.swift";
-  const manifest = isCommitted ? git(["show", `${commit}:Package.swift`], "readme") : read("Package.swift");
+  const { from, manifest } = manifestOf(kit);
   const taken = manifest.match(/typed-html\.git", \.upToNextMinor\(from: "([\d.]+)"\)/)?.[1];
   assert.ok(taken !== undefined, `${from} takes no TypedHTML .upToNextMinor: mend the pattern of this test`);
   assert.equal(

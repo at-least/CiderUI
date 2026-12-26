@@ -158,10 +158,11 @@ export async function auditTexts(
     await page.evaluate((shown) => {
       document.body.innerHTML = shown;
     }, markup);
-    await page.evaluate(spellMarks);
     await eachPass(driver, sweepWidths, async (pass) => {
       const at = `${name} at ${passName(pass)}`;
       const within = pass.opened ? openedParts : "body";
+      // in each pass, as the kit's script writes the confirm dialog's texts when it is opened
+      await page.evaluate(spellMarks);
       await page.evaluate(spellPlaceholders);
       // at each width, which may give it a ground or take it
       await page.evaluate(markEmpty);

@@ -3,7 +3,7 @@ import { readShipped, sweepDocument } from "./document.ts";
 import { exampleName } from "./letoff.ts";
 import { playwrightDriver } from "./page.ts";
 import { readExamples } from "./parts.ts";
-import { eachPass, openEverything, openedParts, passName } from "./passes.ts";
+import { confirmScript, eachPass, openEverything, openedParts, passName } from "./passes.ts";
 
 test("a box is kept checked where it shows words or a control at a width, one that fades them in too, its label marked with them, and any other is left as it was", async ({
   browser,
@@ -98,6 +98,17 @@ test("the confirm dialog is opened as the kit's script fills it for the page's f
     "1200px with everything opened": opened,
     "390px with everything opened": opened,
   });
+});
+
+test("a page with two confirm dialogs is refused as one, and neither is opened", async ({ browser }) => {
+  const page = await browser.newPage();
+  const dialog = `<dialog data-confirm-dialog><h2 class="cui-console-dialog-title"></h2><p></p><button value="ok" hidden></button></dialog>`;
+  await page.setContent(`${dialog}${dialog}<button hx-confirm="Go?" data-confirm-action="Go">Go</button>`);
+  await expect(page.evaluate(openEverything, confirmScript)).rejects.toThrow(
+    "2 confirm dialogs on one page, whose script opens the first alone (decision 135): write one, by ConsolePage(confirmDialog:)",
+  );
+  expect(await page.locator("dialog[open]").count()).toBe(0);
+  await page.close();
 });
 
 test("a confirm dialog that nothing asks through, or that the script does not open, is an error", async ({

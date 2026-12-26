@@ -340,17 +340,29 @@ test("a site's own utilities draw the colors of the set its page links", async (
   }
 });
 
+// the cui- classes that a file's enum writes: from its first line to the first brace that closes at the line's start, as
+// swift-format, which the gate holds the kit's sources to, indents every other one, or that line alone where it closes it
+function classesOfEnum(swift: string, name: string): string[] {
+  const written = new RegExp(String.raw`^(?:\w+ )*enum ${name}\b(?:.*\}$|[^]*?^\})`, "m").exec(swift)?.[0] ?? "";
+  return written.match(/cui-[a-z-]+/g) ?? [];
+}
+
+test("an enum's classes are read to its own end, whatever braces stand in it, and none past it", () => {
+  const after = `enum Other {\n  var \`class\`: Class {\n    "cui-other"\n  }\n}\n`;
+  for (const [own, classes] of [
+    [
+      `public enum Scheme: Sendable {\n  case light\n\n  var isDark: Bool {\n    switch self {\n    case .light: false\n    }\n  }\n\n  var \`class\`: Class {\n    switch self {\n    case .light: "cui-light"\n    }\n  }\n}\n`,
+      ["cui-light"],
+    ],
+    [`enum Scheme: String {\n  case light = "cui-light"\n  case dim = "cui-dim"\n}\n`, ["cui-light", "cui-dim"]],
+    [`enum Scheme: String { case light = "cui-light" }\n`, ["cui-light"]],
+  ] as const) {
+    expect(classesOfEnum(own + after, "Scheme"), own).toEqual(classes);
+  }
+});
+
 // each class ConsolePage(scheme:) may write on <html>, and none
-const consoleSchemes = [
-  "",
-  ...(/enum ConsoleScheme\b[^}]*\}[^}]*\}/
-    .exec(
-      readKitSources()
-        .map(({ swift }) => swift)
-        .join("\n"),
-    )?.[0]
-    .match(/cui-[a-z-]+/g) ?? []),
-];
+const consoleSchemes = ["", ...readKitSources().flatMap(({ swift }) => classesOfEnum(swift, "ConsoleScheme"))];
 
 test("a site's own dark: utility applies on a console page that is drawn dark, whatever sets it so, and on no other", async ({
   browser,
