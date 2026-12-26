@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { withoutCommentsAndStrings } from "../harness/css.ts";
 import { drawnNames, kitNames, kitNamesPath, kitNamesSwift, readKitSources } from "../harness/lint.ts";
-import { readExamples, readParts, root, sets } from "../harness/parts.ts";
+import { readExamples, readParts, readThemeParts, root, sets } from "../harness/parts.ts";
 import { slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 import { consoleSteps } from "../harness/want.ts";
 
@@ -17,6 +17,16 @@ function partStylesheets(): string[] {
   assert.ok(paths.length > 0, "the repository holds no part's stylesheet");
   return paths;
 }
+
+// the Zola theme's own, whose parts are the site set's look too (decision 116)
+function themeStylesheets(): string[] {
+  const paths = globSync("zola/css/*.css", { cwd: root });
+  assert.ok(paths.length > 0, "zola/css holds no stylesheet");
+  return paths;
+}
+
+// what a page links: each set's sheet, and the theme's beside the site set's
+const shippedSheets = [...sets.map((set) => `dist/${set}.css`), "zola/static/ciderui-zola.css"];
 
 // rule 5: a touch screen never matches (hover: hover), but may match a query that negates it or offers another beside it
 function needsHover(prelude: string): boolean {
@@ -83,9 +93,9 @@ test("a query a touch screen may match holds no :hover, and a brace in a string 
   assert.deepEqual(hoverOutsideItsQuery(`@media (hover:hover){a::before{content:"}"}b:hover{color:red}}`), []);
 });
 
-test("every :hover a set ships sits inside (hover: hover) (rule 5)", () => {
-  for (const set of sets) {
-    assert.deepEqual(hoverOutsideItsQuery(read(`dist/${set}.css`)), [], `dist/${set}.css`);
+test("every :hover a set or the Zola theme ships sits inside (hover: hover) (rule 5)", () => {
+  for (const path of shippedSheets) {
+    assert.deepEqual(hoverOutsideItsQuery(read(path)), [], path);
   }
 });
 
@@ -121,15 +131,13 @@ test("a rule in no layer and an !important are found, in a query or a layer, and
 });
 
 test("nothing of a part, or of the Zola theme's own sheets, is unlayered or !important (rule 1)", () => {
-  const theme = globSync("zola/css/*.css", { cwd: root });
-  assert.ok(theme.length > 0, "zola/css holds no stylesheet");
-  for (const path of [...partStylesheets(), ...theme]) {
+  for (const path of [...partStylesheets(), ...themeStylesheets()]) {
     assert.deepEqual(pastTheLayers(read(path)), [], path);
   }
 });
 
-test("no part's stylesheet opens with a comment", () => {
-  for (const path of partStylesheets()) {
+test("no part's stylesheet, nor one of the Zola theme's, opens with a comment", () => {
+  for (const path of [...partStylesheets(), ...themeStylesheets()]) {
     assert.ok(!read(path).trimStart().startsWith("/*"), `${path} opens with a comment`);
   }
 });
@@ -321,9 +329,24 @@ test("a margin of zero above or below a part's own block is found in any propert
   }
 });
 
-test("no part resets its own block's margin, which a container's spacing sets", () => {
-  for (const path of partStylesheets()) {
-    const name = `cui-${basename(path, ".css")}`;
+// the class of the part's own block: cui- and the part's name, before which a part of the Zola theme that stands in one
+// of the kit's names that one too (cui-global-footer-directory)
+function blockOf(path: string): string {
+  const part = basename(path, ".css");
+  if (path.startsWith("components/")) {
+    return `cui-${part}`;
+  }
+  const block = classesOf(read(path)).find((name) => name === `cui-${part}` || name.endsWith(`-${part}`));
+  assert.ok(block !== undefined, `${path} draws no class cui-${part}, nor one that ends in -${part}, for its block`);
+  return block;
+}
+
+test("no part, of a set or of the Zola theme, resets its own block's margin, which a container's spacing sets", () => {
+  assert.equal(blockOf("zola/css/directory.css"), "cui-global-footer-directory");
+  assert.equal(blockOf("zola/css/list.css"), "cui-list");
+  const theme = readThemeParts().map((part) => `zola/css/${part}.css`);
+  for (const path of [...partStylesheets(), ...theme]) {
+    const name = blockOf(path);
     assert.deepEqual(
       marginResets(read(path), name),
       [],
@@ -382,9 +405,7 @@ function undrawnOff(sheet: string, markup: string): string[] {
   const asksForAll = (one: OffLook, other: OffLook): boolean =>
     other.attributes.every(([name, value]) => one.attributes.some(([has, is]) => has === name && is === value));
   return looks
-    .filter(
-      (one) => !drawn.some((had) => had.includes(one) && had.every((other) => asksForAll(one.look, other.look))),
-    )
+    .filter((one) => !drawn.some((had) => had.includes(one) && had.every((other) => asksForAll(one.look, other.look))))
     .map(({ rule }) => rule);
 }
 
@@ -507,11 +528,14 @@ function selectorsWithIsExpanded(list: string): string[] {
 }
 
 function partOf(name: string): string {
-  const parts = readParts();
+  const parts = [
+    ...readParts().map((part) => ({ name: part.name, sheet: `${part.dir}/${part.name}.css` })),
+    ...readThemeParts().map((part) => ({ name: part, sheet: `zola/css/${part}.css` })),
+  ];
   const [named] = parts
     .filter((part) => name === `cui-${part.name}` || name.startsWith(`cui-${part.name}-`))
     .toSorted((a, b) => b.name.length - a.name.length);
-  const drawn = named ?? parts.find((part) => read(`${part.dir}/${part.name}.css`).includes(`.${name} {`));
+  const drawn = named ?? parts.find((part) => read(part.sheet).includes(`.${name} {`));
   return drawn?.name ?? name;
 }
 
@@ -622,12 +646,18 @@ test("a class is of the part whose name it begins with, the longest of them, or 
   assert.equal(partOf("cui-console-sidebar-menu-item"), "console-sidebar");
   assert.equal(partOf("cui-prose"), "prose");
   assert.equal(partOf("cui-console-tab"), "console-tabs");
+  assert.equal(
+    partOf("cui-global-footer-directory"),
+    "global-footer",
+    "the theme's directory stands in the kit's footer",
+  );
+  assert.equal(partOf("cui-list-row"), "list");
   assert.equal(partOf("cui-headline"), "cui-headline", "a type's class is of no part");
 });
 
-test("each set matches what is inside a part, another part's class too, behind :where() (rule 4)", () => {
-  for (const set of sets) {
-    assert.deepEqual(insideWithWeight(read(`dist/${set}.css`), partOf), [], `dist/${set}.css`);
+test("each set and the Zola theme match what is inside a part, another part's class too, behind :where() (rule 4)", () => {
+  for (const path of shippedSheets) {
+    assert.deepEqual(insideWithWeight(read(path), partOf), [], path);
   }
 });
 
