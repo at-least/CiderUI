@@ -564,7 +564,6 @@ export async function measure(
     if (wrong !== undefined) {
       throw new Error(wrong);
     }
-    const final = new URL(answer.url);
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
       const count = page.probes.filter((probe) => probe.widths?.includes(width) ?? true).length;
@@ -576,7 +575,7 @@ export async function measure(
     return {
       raw: {
         url: page.url,
-        finalUrl: `${final.protocol}//${final.host}${final.pathname === "" ? "/" : final.pathname}`,
+        finalUrl: place(answer.url),
         browser: `${browserName} ${browser.version()} on ${process.platform}`,
         date,
         widths: Object.fromEntries(

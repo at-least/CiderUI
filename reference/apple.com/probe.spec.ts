@@ -46,6 +46,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   };
   const { raw, nulls, clicked } = await measure(browser, "own", page);
   expect(Object.keys(raw)).toEqual(["url", "finalUrl", "browser", "date", "widths"]);
+  expect(raw["finalUrl"]).toMatch(/^data:text\/html,/);
   const widths = raw["widths"];
   expect(typeof widths === "object" && widths !== null ? Object.keys(widths) : []).toEqual(["390", "900"]);
   expect(widths).toMatchObject({

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerOf, endsAtText, wrongAnswer } from "./answer.ts";
+import { answerOf, endsAtText, place, wrongAnswer } from "./answer.ts";
 
 const mend = (reached: string): string => `write ${reached}`;
 const asked = { url: "https://www.apple.com/tw/", mend };
@@ -34,6 +34,19 @@ test("an answer that is not ok, and a page at another host or path than the one 
   ];
   for (const [page, status, url, want] of cases) {
     assert.equal(wrongAnswer("tw", page, { status, url }), want, `${String(status)} ${url}`);
+  }
+});
+
+test("an address is said without its query, its fragment and what signs in to it, and one of no host as it is written", () => {
+  for (const [address, want] of [
+    ["https://a.example", "https://a.example/"],
+    ["https://a.example:8443/b/?c=1#d", "https://a.example:8443/b/"],
+    ["https://user:word@a.example/b", "https://a.example/b"],
+    ["about:blank", "about:blank"],
+    ["about:blank?a#b", "about:blank"],
+    ["data:text/html,<p>", "data:text/html,<p>"],
+  ] as const) {
+    assert.equal(place(address), want);
   }
 });
 
