@@ -2,9 +2,7 @@ import { boxProps, flexProps, linkProps, type Page, pageProps, typeProps } from 
 
 // Signed out. The site draws one list for a wide window (`.desktop-view`) and another to its phone width
 // (`.mobile-view`), each hidden at the other's widths.
-// Its record is the Mac's, of 2026-11-11, the one that was not read in Playwright's image. Read there on 2026-12-24,
-// each style was the same, and the boxes of row, row.second, row.stat and mrow were 25px lower at six places in all, as
-// other topics stood first, with a line fewer: the record would change by what a forum's topics say.
+// A probe whose size follows what a forum's topics say has no `box`, or the record would change with the topics.
 export function forumsList(): Page {
   const desktop = ".content-list-wrapper.desktop-view article.article-entry";
   const mobile = ".content-list-wrapper.mobile-view article.article-entry";
