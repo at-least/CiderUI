@@ -6,12 +6,14 @@
 //	--run <spec>         the spec's page read (pages.ts), printed in JSON on stdout, and its record written
 //	<spec>               the script that reads the spec's page, to paste into its console by hand
 //	--save <spec> <file> the record written from what that script handed back (a tokens spec downloads its file)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
 import { macRefusal } from "../../scripts/mac.ts";
+import { messageOf } from "../../scripts/programs.ts";
 import {
   type Driven,
   type HeldScreen,
@@ -38,6 +40,7 @@ import {
   privateJSON,
   recordsDir,
   save,
+  signInAgain,
   stillSignedIn,
   waitLine,
 } from "./asc.ts";
@@ -91,23 +94,35 @@ async function chrome(width: number): Promise<BrowserContext> {
 
 // Apple's session cookies have no expiry and Chrome drops them on quit, so --login keeps them and each launch restores
 // them
-async function restoreCookies(context: BrowserContext): Promise<void> {
-  const text = textOf(cookiesFile);
-  const cookies = text === undefined ? undefined : privateJSON(text, cookiesFile);
-  if (Array.isArray(cookies)) {
-    await context.addCookies(cookies.map(cookieOf));
+async function restoreCookies(context: BrowserContext, file: string): Promise<void> {
+  const text = textOf(file);
+  await context.addCookies(text === undefined ? [] : cookiesOf(text, file));
+}
+
+export function cookiesOf(text: string, file: string): Cookie[] {
+  const cookies = privateJSON(text, file);
+  if (!Array.isArray(cookies)) {
+    throw new Error(`${file} is not a list of cookies`);
   }
+  return cookies.map((entry) => cookieOf(entry, file));
+}
+
+// whole or not at all: a run ended as it writes leaves the file that was there
+function keepCookies(cookies: readonly Cookie[], file: string): void {
+  const next = `${file}.next`;
+  writeFileSync(next, JSON.stringify(cookies), { mode: 0o600 });
+  renameSync(next, file);
 }
 
 // Chrome hands back an unpartitioned cookie's partitionKey as null, which addCookies refuses
-export function cookieOf(entry: unknown): Cookie {
+export function cookieOf(entry: unknown, file: string): Cookie {
   const field = (key: string): unknown => (isObject(entry) ? entry[key] : undefined);
   const name = field("name");
   const value = field("value");
   const domain = field("domain");
   const path = field("path");
   if (typeof name !== "string" || typeof value !== "string" || typeof domain !== "string" || typeof path !== "string") {
-    throw new Error(`${cookiesFile}: a cookie with no name, value, domain or path: sign in again (--login)`);
+    throw new Error(`${file} holds a cookie with no name, value, domain or path`);
   }
   const expires = field("expires");
   const httpOnly = field("httpOnly");
@@ -127,23 +142,31 @@ export function cookieOf(entry: unknown): Cookie {
   };
 }
 
-async function login(): Promise<Ended> {
-  const context = await chrome(loginWidth);
-  await restoreCookies(context);
-  const page = context.pages()[0] ?? (await context.newPage());
-  await page.goto(origin);
-  console.error(`asc: sign in to ${origin} in the window, then quit Chrome`);
-  const closed = new Promise<void>((resolve) => {
+// the sign-in a person makes in the window, its cookies kept in the file every few ms until Chrome is quit
+export async function login(context: BrowserContext, file: string, everyMs: number): Promise<Ended> {
+  const closed = new Promise<"closed">((resolve) => {
     context.once("close", () => {
-      resolve();
+      resolve("closed");
     });
   });
-  let last: Kept | undefined;
-  // while the window is open: closing a macOS Chrome window leaves the process alive, closing nothing
-  const keep = setInterval(() => {
-    context.cookies().then(
-      (cookies) => {
-        writeFileSync(cookiesFile, JSON.stringify(cookies), { mode: 0o600 });
+  try {
+    await restoreCookies(context, file).catch((error: unknown) => {
+      console.error(
+        `asc: ${maskAddresses(messageOf(error))}: it is left out, and the sign-in begins with no cookie of it: signing in writes the file anew`,
+      );
+    });
+    const page = context.pages()[0] ?? (await context.newPage());
+    await page.goto(origin);
+    console.error(`asc: sign in to ${origin} in the window, then quit Chrome`);
+    let last: Kept | undefined;
+    // while the window is open: closing a macOS Chrome window leaves the process alive, closing nothing
+    for (;;) {
+      if ((await Promise.race([closed, setTimeout(everyMs, "open")])) === "closed") {
+        return loginEnd(last, file, everyMs);
+      }
+      try {
+        const cookies = await context.cookies();
+        keepCookies(cookies, file);
         last = {
           cookies: cookies.length,
           domains: new Set(cookies.map(({ domain }) => domain)).size,
@@ -153,15 +176,13 @@ async function login(): Promise<Ended> {
             last?.signedIn ?? false,
           ),
         };
-      },
-      (error: unknown) => {
-        console.error(`asc: the cookies were not kept: ${error instanceof Error ? error.message : String(error)}`);
-      },
-    );
-  }, keepsEveryMs);
-  await closed;
-  clearInterval(keep);
-  return loginEnd(last, cookiesFile, keepsEveryMs);
+      } catch (error) {
+        console.error(`asc: the cookies were not kept: ${maskAddresses(messageOf(error))}`);
+      }
+    }
+  } finally {
+    await context.close();
+  }
 }
 
 async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown> {
@@ -176,7 +197,9 @@ async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown>
     async (opened) => opened.close(),
   );
   try {
-    await restoreCookies(context);
+    await restoreCookies(context, cookiesFile).catch((error: unknown) => {
+      throw new Error(`${messageOf(error)}: ${signInAgain}`, { cause: error });
+    });
     const page = context.pages()[0] ?? (await context.newPage());
     say(`loading ${origin}${spec.path}`);
     const answer = await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
@@ -260,7 +283,7 @@ async function main(args: readonly string[]): Promise<Ended> {
   switch (command.kind) {
     case "login": {
       refuseOffMac("--login");
-      return login();
+      return login(await chrome(loginWidth), cookiesFile, keepsEveryMs);
     }
     case "run": {
       const { name } = command;
@@ -298,7 +321,7 @@ if (import.meta.main) {
   try {
     process.exit((await tell(await main(process.argv.slice(2)))) ? 0 : 1);
   } catch (error) {
-    console.error(maskAddresses(error instanceof Error ? error.message : String(error)));
+    console.error(maskAddresses(messageOf(error)));
     process.exit(1);
   }
 }

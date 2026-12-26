@@ -10,6 +10,7 @@ import { wrongAnswer } from "../answer.ts";
 import { canonical, ident, isObject, readByOther, readsIn } from "../records.ts";
 import {
   askedOf,
+  atSignIn,
   digest,
   fillPath,
   fullBrowser,
@@ -39,7 +40,7 @@ import {
   waitLine,
 } from "./asc.ts";
 import { ascReadAgain, type Spec, specs } from "./pages.ts";
-import { commandOf, cookieOf, specOf } from "./probe.ts";
+import { commandOf, cookieOf, cookiesOf, specOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 
 const probeSpec: Spec = {
@@ -174,6 +175,16 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   ] as const) {
     assert.equal(signedInAt(address), signedIn, address);
   }
+  for (const [address, there] of [
+    ["https://appstoreconnect.apple.com/login?targetUrl=%2Fapps", true],
+    ["https://idmsa.apple.com/appleauth/auth", true],
+    ["https://appstoreconnect.apple.com/", false],
+    ["https://appstoreconnect.apple.com/logins", false],
+    ["https://developer.apple.com/login", false],
+    ["chrome://newtab/", false],
+  ] as const) {
+    assert.equal(atSignIn(address), there, address);
+  }
   const kept = { cookies: 14, domains: 3, at: "2026-12-24T10:42:05.000Z", signedIn: true };
   const what = "asc: kept 14 cookies of 3 domains, last at 2026-12-24T10:42:05.000Z, in cookies.json";
   const again = "sign in again (node reference/asc/probe.ts --login)";
@@ -195,14 +206,19 @@ test("a sign-in ends well where its cookies were kept with a page of App Store C
   assert.deepEqual(loginEnd({ ...kept, cookies: 0, domains: 0 }, "cookies.json", 5000), none);
 });
 
-test("a sign-in whose window was closed before Chrome was quit stands as its last page was", () => {
+test("a sign-in stands as its last page was once that is closed, whatever other tab is open", () => {
   const [apps, login] = ["https://appstoreconnect.apple.com/apps", "https://appstoreconnect.apple.com/login"];
   const looks: readonly [open: readonly string[], signedIn: boolean][] = [
     [[], false],
     [[login], false],
     [[login, apps], true],
     [[], true],
-    [[login], false],
+    [["chrome://newtab/"], true],
+    [["about:blank", "https://developer.apple.com/"], true],
+    [["chrome://newtab/", login], false],
+    [["chrome://newtab/"], false],
+    [[apps], true],
+    [["https://idmsa.apple.com/appleauth/auth"], false],
     [[], false],
   ];
   let before = false;
@@ -213,10 +229,10 @@ test("a sign-in whose window was closed before Chrome was quit stands as its las
 });
 
 test("a page that a hand puts in its state says what the hand does: as the run waits, where nothing came, and in the command that reads it again", () => {
-  const unsaid = Object.entries(specs)
+  const handless = Object.entries(specs)
     .filter(([, { probes = [], byHand }]) => byHand === undefined && probes.some(({ select }) => /hover/.test(select)))
     .map(([name]) => name);
-  assert.deepEqual(unsaid, [], "each reads what the pointer is on: say in its byHand where the pointer rests");
+  assert.deepEqual(handless, [], "each reads what the pointer is on: say in its byHand where the pointer rests");
   const row = specOf("hover-row");
   const hand = "rest the pointer on a row of the table";
   assert.equal(
@@ -576,12 +592,19 @@ test("the tokens record holds each token a reader names, or one a literal ending
 
 test("a kept cookie's null partitionKey is dropped, a string one kept, and one with no name refused", () => {
   const kept = { name: "a", value: "b", domain: ".apple.com", path: "/", expires: -1, sameSite: "Lax" };
-  assert.deepEqual(cookieOf({ ...kept, partitionKey: null }), kept);
-  assert.deepEqual(cookieOf({ ...kept, partitionKey: "https://apple.com" }), {
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: null }, "c.json"), kept);
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: "https://apple.com" }, "c.json"), {
     ...kept,
     partitionKey: "https://apple.com",
   });
-  assert.throws(() => cookieOf({ value: "b", domain: ".apple.com", path: "/" }), /sign in again/);
+  assert.deepEqual(cookiesOf(JSON.stringify([kept]), "c.json"), [kept]);
+  for (const [text, message] of [
+    ['[{"name":"a","value":"secr', "c.json is not whole JSON; what it holds is the account's and is not said here"],
+    ["{}", "c.json is not a list of cookies"],
+    ['[{"value":"b"}]', "c.json holds a cookie with no name, value, domain or path"],
+  ] as const) {
+    assert.throws(() => cookiesOf(text, "c.json"), { message }, text);
+  }
 });
 
 // read before the reader asked for a full version: a page read again leaves the list, and none is added to it

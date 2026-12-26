@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { isObject } from "../records.ts";
 import { pageCall, recordOf, verify } from "./asc.ts";
 import type { Spec } from "./pages.ts";
+import { login } from "./probe.ts";
 
 test.skip(({ browserName }) => browserName !== "chromium", "App Store Connect is read in Chrome");
 
@@ -69,4 +71,79 @@ test("a browser that is not Google Chrome is told to open the page in it", async
   await expect(page.evaluate(pageCall("builds", spec))).rejects.toThrow(
     "the records are read in Google Chrome, and this browser is another: open the page in Google Chrome",
   );
+});
+
+test("signing in begins anew over a cookies file that cannot be read, which it says, and writes the file whole", async ({
+  browser,
+}, info) => {
+  const file = info.outputPath("cookies.json");
+  for (const [text, fault] of [
+    ['[{"name":"a","value":"secr', "is not whole JSON; what it holds is the account's and is not said here"],
+    ["{}", "is not a list of cookies"],
+  ] as const) {
+    writeFileSync(file, text);
+    const own = await browser.newContext();
+    await own.route("**/*", async (route) =>
+      route.fulfill({ contentType: "text/html", headers: { "set-cookie": "s=1; Path=/; Secure" }, body: "<p>Apps" }),
+    );
+    const said: string[] = [];
+    const print = console.error;
+    console.error = (line: string): void => {
+      said.push(line);
+      // signed in, as a person would be, once the program asks for it, and quit once the file is written after that: what
+      // was written before, with the first page open, tells of no sign-in
+      if (line.startsWith("asc: sign in to ")) {
+        void own
+          .pages()[0]
+          ?.goto("https://appstoreconnect.apple.com/apps")
+          .then(() => {
+            writeFileSync(file, "");
+          })
+          .then(async () => expect.poll(() => readFileSync(file, "utf8")).toContain('"name":"s"'))
+          .then(async () => own.close());
+      }
+    };
+    const ended = await login(own, file, 50).finally(() => {
+      console.error = print;
+    });
+    expect(ended, text).toMatchObject({
+      pass: true,
+      lines: [expect.stringMatching(/^asc: kept 1 cookies of 1 domains/)],
+    });
+    expect(said[0]).toBe(
+      `asc: ${file} ${fault}: it is left out, and the sign-in begins with no cookie of it: signing in writes the file anew`,
+    );
+    expect(readdirSync(join(file, "..")), "a file half written is left").toEqual(["cookies.json"]);
+  }
+});
+
+test("a sign-in that cannot write its cookies says so at each try, and closes its Chrome where its page does not load", async ({
+  browser,
+}, info) => {
+  const own = await browser.newContext();
+  await own.route("**/*", async (route) => route.fulfill({ contentType: "text/html", body: "<p>Apps" }));
+  const said: string[] = [];
+  const print = console.error;
+  console.error = (line: string): void => {
+    said.push(line);
+    if (said.filter((one) => one.startsWith("asc: the cookies were not kept: ")).length === 2) {
+      void own.close();
+    }
+  };
+  const nowhere = info.outputPath("nowhere", "cookies.json");
+  const ended = await login(own, nowhere, 50).finally(() => {
+    console.error = print;
+  });
+  expect(ended).toMatchObject({ pass: false, lines: [expect.stringMatching(/^asc: no cookie was kept: /)] });
+  expect(said[1]).toContain(
+    `asc: the cookies were not kept: ENOENT: no such file or directory, open '${nowhere}.next'`,
+  );
+  const unloaded = await browser.newContext();
+  let closed = false;
+  unloaded.once("close", () => {
+    closed = true;
+  });
+  await unloaded.route("**/*", async (route) => route.abort());
+  await expect(login(unloaded, nowhere, 50)).rejects.toThrow(/net::ERR_FAILED/);
+  expect(closed, "the Chrome of a sign-in that failed is closed").toBe(true);
 });
