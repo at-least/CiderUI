@@ -14,15 +14,147 @@ import { buildSite, buildTestSite, pages, readTestSitePublicDir, sitePages } fro
 
 const scratch = scratchDirectory({ after }, "ciderui-zola-test-");
 
-async function built(extra: Readonly<Record<string, string>> = {}): Promise<Map<string, string>> {
-  const build = await buildSite(scratch, extra);
-  assert.ok(build.ok, `zola build:\n${build.log}`);
-  return pages(build.publicDir);
-}
-
 function read(path: string): string {
   return readFileSync(join(root, path), "utf8");
 }
+
+// a blank that is no plain space, and a control character, each by its number: a message shows them as nothing
+function visible(text: string): string {
+  return text.replaceAll(
+    /(?![ \n])[\p{C}\p{Z}]/gu,
+    (one) => `\\u${(one.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")}`,
+  );
+}
+
+const shownAround = 400;
+
+// what a text has where it holds `part`, and at its start where it does not, with the length of what is left out
+function around(text: string, part: string): string {
+  const at = Math.max(0, text.indexOf(part));
+  const start = Math.max(0, at - shownAround);
+  const end = Math.min(text.length, at + part.length + shownAround);
+  const cut = (length: number): string => (length === 0 ? "" : `[${String(length)} characters cut]`);
+  return visible(`${cut(start)}${text.slice(start, end)}${cut(text.length - end)}`);
+}
+
+// the longest piece of `want` that the text holds
+function longestHeld(text: string, want: string): string {
+  let held = "";
+  for (let start = 0; start + held.length < want.length; start += 1) {
+    let longer = want.slice(start, start + held.length + 1);
+    while (longer.length > held.length && text.includes(longer)) {
+      held = longer;
+      longer = want.slice(start, start + held.length + 1);
+    }
+  }
+  return held;
+}
+
+// `input` names the text and what it was made of
+function assertHolds(text: string, want: string, input: string): void {
+  if (!text.includes(want)) {
+    const held = longestHeld(text, want);
+    const wanted = visible(want).replaceAll("\n", String.raw`\n`);
+    assert.fail(
+      `${input} has, where it is nearest to what is wanted:\n${around(text, held)}\nwant in it ${wanted}\nof which it holds no more than ${JSON.stringify(visible(held))}`,
+    );
+  }
+}
+
+function assertLacks(text: string, unwanted: string, input: string): void {
+  assert.ok(!text.includes(unwanted), `${input} has:\n${around(text, unwanted)}\nwant no ${unwanted} in it`);
+}
+
+function headOf(html: string): string {
+  return html.slice(0, html.indexOf("<body"));
+}
+
+function pageOf(found: ReadonlyMap<string, string>, path: string): string {
+  const html = found.get(path);
+  assert.ok(html !== undefined, `no page ${path} was built, but ${[...found.keys()].join(", ")}`);
+  return html;
+}
+
+// the files given to a build, each by the lines that the test site's own has not (+) and those it alone has (-)
+function givenFiles(extra: Readonly<Record<string, string>>): string {
+  const files = Object.entries(extra).flatMap(([path, text]) => {
+    const own = join("zola", "test", "site", path);
+    const ownLines = existsSync(join(root, own)) ? read(own).split("\n") : [];
+    const givenLines = text.split("\n");
+    return [
+      `${path}:`,
+      ...ownLines.filter((line) => !givenLines.includes(line)).map((line) => `- ${line}`),
+      ...givenLines.filter((line) => !ownLines.includes(line)).map((line) => `+ ${line}`),
+    ];
+  });
+  return files.length === 0 ? "the test site as it is" : visible(`the test site with\n${files.join("\n")}`);
+}
+
+async function builtDir(extra: Readonly<Record<string, string>> = {}): Promise<string> {
+  const build = await buildSite(scratch, extra);
+  assert.ok(build.ok, `zola build failed with:\n${visible(build.log)}\nwant it to build ${givenFiles(extra)}`);
+  return build.publicDir;
+}
+
+async function built(extra: Readonly<Record<string, string>> = {}): Promise<Map<string, string>> {
+  return pages(await builtDir(extra));
+}
+
+// The whole message is wanted: one that only starts with the words names another setting. Gives the build's log.
+async function assertRefused(extra: Readonly<Record<string, string>>, message: string): Promise<string> {
+  const { ok, log } = await buildSite(scratch, extra);
+  const want = `ERROR Reason: error: ciderui-zola: ${message}\n`;
+  assert.ok(
+    !ok && log.includes(want),
+    `zola build ${ok ? "succeeded" : "failed"} with:\n${visible(log)}\nwant the reason ${visible(want)}given ${givenFiles(extra)}`,
+  );
+  return log;
+}
+
+test("a text that lacks what is wanted is told by its input, by what it has nearest to it and by what is wanted, and a long one is cut", () => {
+  const cell = (text: string): string => `<td class="aside">${text}</td>`;
+  assert.throws(
+    () => {
+      assertHolds(`${"a".repeat(1000)}${cell("8m")}${"z".repeat(500)}`, cell("9m"), "x.html");
+    },
+    {
+      message: `x.html has, where it is nearest to what is wanted:\n[600 characters cut]${"a".repeat(400)}${cell("8m")}${"z".repeat(393)}[107 characters cut]\nwant in it ${cell("9m")}\nof which it holds no more than "<td class=\\"aside\\">"`,
+    },
+  );
+  assert.throws(
+    () => {
+      assertHolds("one\u200B\n", "one\n", "x.toml");
+    },
+    {
+      message: String.raw`x.toml has, where it is nearest to what is wanted:
+one\u200B
+
+want in it one\n
+of which it holds no more than "one"`,
+    },
+  );
+  assert.throws(
+    () => {
+      assertLacks("<p>one</p>", "<p>", "x.html");
+    },
+    { message: "x.html has:\n<p>one</p>\nwant no <p> in it" },
+  );
+});
+
+test("the files given to a build are told by the lines that differ from the test site's, a blank by its number", () => {
+  assert.equal(givenFiles({}), "the test site as it is");
+  const config = read("zola/test/site/config.toml").replace(`title = "Cider"`, `title = "\u200B"`);
+  assert.equal(
+    givenFiles({ "config.toml": config, "content/new.md": "+++\n+++" }),
+    String.raw`the test site with
+config.toml:
+- title = "Cider"
++ title = "\u200B"
+content/new.md:
++ +++
++ +++`,
+  );
+});
 
 const title = /<title>[^<]+<\/title>/;
 const description = /<meta name="description" content="[^"]+">/;
@@ -37,33 +169,32 @@ const htmlTag = /<html[^>]*>/;
 test("every page of the test site is whole", async () => {
   const found = await built();
   assert.equal(found.size, sitePages);
-  assert.ok(
-    !(found.get("index.html") ?? "").includes("cz-header"),
-    "index.html writes a header when its title is empty",
-  );
+  assertLacks(pageOf(found, "index.html"), "cz-header", "index.html, whose title is empty,");
   const classes = readSiteClasses();
   for (const [path, html] of found) {
     const body = html.slice(html.indexOf("<body"));
     const text = body.replaceAll(listing, "").replaceAll(tag, " ");
-    for (const [ok, what] of [
-      [title.test(html), "a title"],
-      [description.test(html), "a description"],
-      [stylesheets.test(html), "dist/site.css, then the theme's stylesheet"],
-      [!(htmlTag.exec(html)?.[0] ?? "class").includes("class"), "a light page: an <html> with nothing set on it"],
-      [html.includes(`<html lang="en">`), "the site's language on <html>"],
-      [html.includes(`<meta charset="utf-8">`), "its charset said, UTF-8"],
+    for (const [ok, what, got] of [
+      [title.test(html), "a title", headOf(html)],
+      [description.test(html), "a description", headOf(html)],
+      [stylesheets.test(html), "dist/site.css, then the theme's stylesheet", headOf(html)],
       [
-        html.includes(`<meta name="viewport" content="width=device-width, initial-scale=1">`),
-        "a viewport of the device's width",
+        !(htmlTag.exec(html)?.[0] ?? "class").includes("class"),
+        "a light page: an <html> with nothing set on it",
+        around(html, htmlTag.exec(html)?.[0] ?? ""),
       ],
-      [
-        html.includes(`<main id="main" tabindex="-1" class="cz-main">`),
-        "a main the skip link lands on, in the theme's column",
-      ],
-      [!tera.test(text), "no Tera showing"],
-      [!markdown.test(text), "no markdown showing"],
+      [!tera.test(text), "no Tera showing", around(text, tera.exec(text)?.[0] ?? "")],
+      [!markdown.test(text), "no markdown showing", around(text, markdown.exec(text)?.[0] ?? "")],
     ] as const) {
-      assert.ok(ok, `${path}: wants ${what}`);
+      assert.ok(ok, `${path} has:\n${got}\nwant ${what}`);
+    }
+    for (const [want, what] of [
+      [`<html lang="en">`, "the site's language on <html>"],
+      [`<meta charset="utf-8">`, "its charset said, UTF-8"],
+      [`<meta name="viewport" content="width=device-width, initial-scale=1">`, "a viewport of the device's width"],
+      [`<main id="main" tabindex="-1" class="cz-main">`, "a main the skip link lands on, in the theme's column"],
+    ] as const) {
+      assertHolds(html, want, `${path}, which wants ${what},`);
     }
     assert.deepEqual(markupProblems(html, classes), [], path);
   }
@@ -88,25 +219,24 @@ test("README's setup is the test site's", () => {
     "git submodule add https://github.com/at-least/cider-ui themes/ciderui\n",
     `theme = "ciderui/zola"\n`,
   ]) {
-    assert.ok(readme.includes(line), `README.md has no line ${line}`);
+    assertHolds(readme, line, "README.md");
   }
-  assert.ok(
-    read("zola/test/site/config.toml").includes(`theme = "ciderui/zola"\n`),
-    "the test site names another theme",
-  );
+  assertHolds(read("zola/test/site/config.toml"), `theme = "ciderui/zola"\n`, "zola/test/site/config.toml");
 });
 
 test("the stylesheets served are the kit's and the theme's", async () => {
-  const build = await buildSite(scratch);
-  assert.ok(build.ok, build.log);
+  const publicDir = await builtDir();
   for (const [served, source] of [
     ["ciderui.css", "dist/site.css"],
     ["ciderui-zola.css", "zola/static/ciderui-zola.css"],
     ["fonts/inter-roman-latin.woff2", "fonts/inter-roman-latin.woff2"],
   ] as const) {
+    const got = readFileSync(join(publicDir, served));
+    const want = readFileSync(join(root, source));
+    const same = want.findIndex((byte, index) => got[index] !== byte);
     assert.ok(
-      readFileSync(join(build.publicDir, served)).equals(readFileSync(join(root, source))),
-      `the site's ${served} is not ${source}`,
+      got.equals(want),
+      `the site's ${served} has ${String(got.length)} bytes, want the ${String(want.length)} of ${source}: they differ from byte ${String(same === -1 ? want.length : same)} on`,
     );
   }
 });
@@ -127,28 +257,34 @@ test("a site's head block follows the feeds, and an empty description writes no 
     "content/custom.md": `+++\ntitle = "Custom"\ndescription = ""\ntemplate = "head.html"\n+++\n\nCustom body.\n`,
     "content/bare.md": `+++\ntitle = "Bare"\ndescription = ""\n+++\n`,
   });
-  const custom = found.get("custom/index.html");
-  assert.ok(custom !== undefined, "custom/index.html was not built");
-  assert.ok(!(found.get("bare/index.html") ?? "").includes("cz-prose"), "bare/index.html writes cz-prose, empty");
+  const custom = pageOf(found, "custom/index.html");
+  assertLacks(pageOf(found, "bare/index.html"), "cz-prose", "bare/index.html, which has no body,");
+  const wantInHead = (want: string): string => `custom/index.html has the head:\n${headOf(custom)}\nwant in it ${want}`;
   const sheets = stylesheets.exec(custom);
-  assert.ok(sheets !== null, "custom/index.html lacks the theme's stylesheets");
+  assert.ok(sheets !== null, wantInHead("dist/site.css, then the theme's stylesheet"));
   const sheetsEnd = sheets.index + sheets[0].length;
   const headEnd = custom.indexOf("</head>");
   const atomAt = custom.indexOf(atom);
   const rssAt = custom.indexOf(rss);
   const canonicalAt = custom.indexOf(canonical);
-  assert.ok(atomAt > sheetsEnd && atomAt < headEnd, "the atom feed's link after the stylesheets, in the head");
-  assert.ok(rssAt > atomAt && rssAt < headEnd, "the rss feed's link after the atom's, in the head");
-  assert.ok(canonicalAt > rssAt && canonicalAt < headEnd, "{% block head %} after the feeds, in the head");
+  assert.ok(atomAt > sheetsEnd && atomAt < headEnd, wantInHead(`${atom} after the stylesheets`));
+  assert.ok(rssAt > atomAt && rssAt < headEnd, wantInHead(`${rss} after the atom feed's link`));
+  assert.ok(
+    canonicalAt > rssAt && canonicalAt < headEnd,
+    wantInHead(`${canonical}, {% block head %}'s, after the feeds`),
+  );
   for (const empty of ["custom/index.html", "bare/index.html", "products/index.html", "404.html"]) {
-    const html = found.get(empty);
-    assert.ok(html !== undefined, `${empty} was not built`);
-    assert.ok(!html.includes(`<meta name="description"`), `${empty} writes a description meta tag, empty`);
+    assertLacks(pageOf(found, empty), `<meta name="description"`, `${empty}, which has no description,`);
   }
-  assert.ok(description.test(found.get("index.html") ?? ""), "index.html lost its own description");
+  const home = pageOf(found, "index.html");
+  assert.ok(
+    description.test(home),
+    `index.html has the head:\n${headOf(home)}\nwant in it the description of its own front matter`,
+  );
   const classes = readSiteClasses();
   for (const [path, html] of found) {
-    assert.ok(html.includes(atom) && html.includes(rss), `${path} lacks the atom or the rss feed's link`);
+    assertHolds(html, atom, path);
+    assertHolds(html, rss, path);
     assert.deepEqual(markupProblems(html, classes), [], path);
   }
 });
@@ -162,20 +298,21 @@ test("an empty word that no page writes does not stop the build", async () => {
 });
 
 test("a feed of a name whose type the theme does not know is refused, naming the two it knows", async () => {
-  const build = await buildSite(scratch, {
+  const files = {
     "config.toml": `generate_feeds = true\nfeed_filenames = ["atom.xml", "feed.json"]\n${read("zola/test/site/config.toml")}`,
     "templates/feed.json": "{}\n",
-  });
-  assert.ok(!build.ok, "zola build succeeded");
-  const want = `ERROR Reason: error: ciderui-zola: feed_filenames in config.toml holds "feed.json", whose type the theme does not know: write atom.xml or rss.xml\n`;
-  assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
+  };
+  await assertRefused(
+    files,
+    `feed_filenames in config.toml holds "feed.json", whose type the theme does not know: write atom.xml or rss.xml`,
+  );
 });
 
 // Zola gives a page's template no section
 test("a page with no description takes the site's", async () => {
   const raw = read("zola/test/site/content/writing.md");
   const own = `description = "Every element the markdown writes, in the theme's look."`;
-  assert.ok(raw.includes(own), `zola/test/site/content/writing.md has no line ${own}`);
+  assertHolds(raw, own, "zola/test/site/content/writing.md");
   const found = await built({ "content/writing.md": raw.replace(own, `description = ""`) });
   assert.equal(
     description.exec(found.get("writing/index.html") ?? "")?.[0],
@@ -341,7 +478,7 @@ test("a component's throw names the word's key and the item's index", async () =
       const files = Object.entries(extra).map(([path, text]) => [path, text.replaceAll(`""`, `"${blank}"`)] as const);
       assert.ok(
         files.some(([path, text]) => text !== extra[path]),
-        `${want}: its case gives no text as "", which is given again as "${blank}": write "", or move the case to others`,
+        `${want}: its case gives no text as "", which is given again as "${visible(blank)}": write "", or move the case to others. It gives ${givenFiles(extra)}`,
       );
       return [Object.fromEntries(files), want];
     }),
@@ -349,17 +486,11 @@ test("a component's throw names the word's key and the item's index", async () =
   for (const [extra, want] of others) {
     assert.ok(
       !Object.values(extra).some((text) => text.includes(`""`)),
-      `${want}: its case gives a text as "": move it to emptyTexts, which gives it again as blanks`,
+      `${want}: its case gives a text as "": move it to emptyTexts, which gives it again as blanks. It gives ${givenFiles(extra)}`,
     );
   }
   for (const [extra, want] of [...emptyTexts, ...blankTexts, ...others]) {
-    const build = await buildSite(scratch, extra);
-    assert.ok(!build.ok, `${want}: zola build succeeded`);
-    // the whole message: one that only starts with the words names another setting
-    assert.ok(
-      build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`),
-      `zola build failed with:\n${build.log}\nwant the reason ${want}`,
-    );
+    await assertRefused(extra, want);
   }
 });
 
@@ -401,9 +532,7 @@ test("the home page's title, a section's heading, the copyright's link and its l
       [copyrightHref(blank), `[extra] copyright needs href, or href = "" for none`],
       [copyrightLabel(blank), `[extra] copyright needs label, or label = "" for none`],
     ] as const) {
-      const build = await buildSite(scratch, extra);
-      assert.ok(!build.ok, `${want}: zola build succeeded with ${JSON.stringify(blank)}`);
-      assert.ok(build.log.includes(`ERROR Reason: error: ciderui-zola: ${want}\n`), build.log);
+      await assertRefused(extra, want);
     }
   }
 });
@@ -411,25 +540,25 @@ test("the home page's title, a section's heading, the copyright's link and its l
 test("a copyright's label and a section's heading of 0 are given: the footer, its directory and the heading are written", async () => {
   const config = read("zola/test/site/config.toml");
   const label = `copyright = { label = "Copyright © 2026 Example Inc. All rights reserved."`;
-  assert.ok(config.includes(label), `zola/test/site/config.toml has no ${label}`);
+  assertHolds(config, label, "zola/test/site/config.toml");
   const found = await built({
     "config.toml": config.replace(label, "copyright = { label = 0"),
     "content/news/_index.md": `+++\ntitle = "News"\n[extra]\nheading = 0\n+++\n`,
   });
-  const html = found.get("news/index.html") ?? "";
+  const html = pageOf(found, "news/index.html");
   for (const want of [
     `<h2 class="cz-pages-heading">0</h2>`,
     `<nav class="cui-global-footer-directory" aria-label="Directory">`,
     `<p class="cui-global-footer-copyright"><a href="/writing/">0</a></p>`,
   ]) {
-    assert.ok(html.includes(want), `news/index.html has no ${want}`);
+    assertHolds(html, want, "news/index.html, given 0 as its heading and as the copyright's label,");
   }
 });
 
 test("an optional text of blanks alone is written as one that is not given: nothing", async () => {
   const raw = read("zola/test/site/config.toml");
   const own = `description = "The pages ciderui-zola's checks build."`;
-  assert.ok(raw.includes(own), `zola/test/site/config.toml has no line ${own}`);
+  assertHolds(raw, own, "zola/test/site/config.toml");
   const row = (blank: string): string =>
     `{{ <cui_list_row title="Row" href="/x/" detail="${blank}" aside="${blank}" /> }}`;
   for (const blank of ["", " ", "\u3000\u200B"]) {
@@ -451,13 +580,14 @@ test("an optional text of blanks alone is written as one that is not given: noth
       assert.match(html, /<h1 class="cz-title">/, path);
       assert.doesNotMatch(html, /<meta name="description"|class="cz-description"/, `${given}, and the site's`);
     }
-    const page = none.get("news/blank/index.html") ?? "";
-    assert.ok(
-      page.includes(`<li class="cui-list-row"><div><a href="/x/" class="cui-list-title">Row</a></div></li>`),
-      page,
+    const givenBlank = `with ${JSON.stringify(visible(blank))} as each optional text,`;
+    assertHolds(
+      pageOf(none, "news/blank/index.html"),
+      `<li class="cui-list-row"><div><a href="/x/" class="cui-list-title">Row</a></div></li>`,
+      `news/blank/index.html, ${givenBlank}`,
     );
     const listed = `<li class="cui-list-row"><div><a href="https://check.test/news/blank/" class="cui-list-title">Blank</a></div></li>`;
-    assert.ok((none.get("news/index.html") ?? "").includes(listed), `news/index.html has no ${listed}`);
+    assertHolds(pageOf(none, "news/index.html"), listed, `news/index.html, ${givenBlank}`);
   }
 });
 
@@ -500,12 +630,12 @@ test("a section's header is its title and its description", async () => {
 
 test("a section lists its pages under its heading, each with its link, description and date", async () => {
   const found = await built();
-  const html = found.get("news/index.html") ?? "";
+  const html = pageOf(found, "news/index.html");
   for (const want of [
     `<h2 class="cz-pages-heading">Latest News</h2>\n<ul class="cui-list">`,
     `<li class="cui-list-row"><div><a href="https://check.test/news/story-1/" class="cui-list-title">${storyTitle}</a><p class="cui-list-detail">${storyDescription}</p></div><div class="cui-list-aside">October 11, 2026</div></li>`,
   ]) {
-    assert.ok(html.includes(want), `news/index.html has no ${want}`);
+    assertHolds(html, want, "news/index.html");
   }
   // laid out as the list's example is, a row on a line of its own
   const rows = taken(found, "news/index.html", /<ul class="cui-list">[\s\S]*?<\/ul>/);
@@ -521,7 +651,7 @@ test("a page's and a section's markdown is written as HTML in the kit's prose", 
       `<div class="cui-prose cz-prose"><p>Cider makes small tools that stay out of the way. Read the <a href="/news/">news</a>`,
     ],
   ] as const) {
-    assert.ok((found.get(path) ?? "").includes(want), `${path} has no ${want}`);
+    assertHolds(pageOf(found, path), want, path);
   }
 });
 
@@ -533,13 +663,13 @@ test("the 404 is the site's words as its title over a link home in its words", a
 
 test("the nav's wordmark links the home page, and the footer's line where the site says", async () => {
   const found = await built();
-  assert.ok(found.size > 0, "no page built");
+  assert.ok(found.size > 0, "zola built 0 pages of the test site as it is, want one at least");
   for (const [path, html] of found) {
     for (const want of [
       `<li><a href="https://check.test/" class="cui-global-nav-wordmark">Cider</a></li>`,
       `<p class="cui-global-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
     ]) {
-      assert.ok(html.includes(want), `${path} has no ${want}`);
+      assertHolds(html, want, path);
     }
   }
 });
@@ -584,10 +714,11 @@ test("the components write the bytes of the theme's own examples, and the elemen
     "content/parity/_index.md": `+++\ntitle = "Parity"\ntemplate = "parity.html"\n+++\n`,
     "templates/parity.html": page.join(""),
   });
-  const html = found.get("parity/index.html") ?? "";
+  const html = pageOf(found, "parity/index.html");
   for (const [example] of markupCases) {
-    const begun = html.split(`<!--begin ${example}-->`)[1];
-    assert.ok(begun !== undefined, `${example}: no begin comment in the built page`);
+    const begin = `<!--begin ${example}-->`;
+    assertHolds(html, begin, "parity/index.html");
+    const [, begun = ""] = html.split(begin);
     const [markup] = begun.split(`<!--end ${example}-->`);
     if (example.startsWith("browser/zola/")) {
       assert.equal(markup, `\n${read(example)}`, example);
@@ -620,7 +751,7 @@ test("a component escapes its values itself: a page's Markdown and a template ge
     /\{% component (\w+)\(([^)]*)\)/g,
   )) {
     for (const [, parameter = ""] of parameters.matchAll(/(\w+)(?:=[^,]*)?(?:,|$)/g)) {
-      assert.ok((oddCalls[name] ?? "").includes(` ${parameter}=`), `oddCalls gives ${name} no ${parameter}`);
+      assertHolds(oddCalls[name] ?? "", ` ${parameter}=`, `oddCalls' call of ${name}, which takes ${parameter},`);
     }
   }
   const source = Object.entries(oddCalls)
@@ -632,8 +763,11 @@ test("a component escapes its values itself: a page's Markdown and a template ge
     "templates/odd.html": source,
   });
   const written = (path: string, name: string): string => {
-    const markup = found.get(path)?.split(`<!--begin ${name}-->`)[1]?.split(`<!--end ${name}-->`)[0];
-    assert.ok(markup !== undefined, `${path} holds no ${name}`);
+    const html = pageOf(found, path);
+    const begin = `<!--begin ${name}-->`;
+    assertHolds(html, begin, path);
+    const [, begun = ""] = html.split(begin);
+    const [markup = ""] = begun.split(`<!--end ${name}-->`);
     return markup;
   };
   for (const [name, call] of Object.entries(oddCalls)) {
@@ -663,7 +797,7 @@ test("a number is written as its digits, a text escaped once, and markup marked 
       `<div class="cui-list-aside">Q &amp;amp; A</div>`,
       `class="cui-list-title"><i>S</i></a>`,
     ]) {
-      assert.ok((found.get(path) ?? "").includes(want), `${path} has no ${want}`);
+      assertHolds(pageOf(found, path), want, path);
     }
   }
 });
@@ -694,7 +828,7 @@ ${wordNames.map((word) => `${word} = ${text(`${word}-word`)}`).join("\n")}
     assert.deepEqual(markupProblems(html, classes), [], path);
     const base = `href="https://check.test/site-base${oddEscaped}/`;
     for (const made of ["ciderui.css?h=", "ciderui-zola.css?h=", `atom.xml"`, `" class="cui-global-nav-wordmark"`]) {
-      assert.ok(html.includes(`${base}${made}`), `${path} has no ${base}${made}`);
+      assertHolds(html, `${base}${made}`, path);
     }
   }
   const everyPage = [...found.values()].join("");
@@ -718,7 +852,7 @@ ${wordNames.map((word) => `${word} = ${text(`${word}-word`)}`).join("\n")}
     "page-description",
     ...wordNames.map((word) => `${word}-word`),
   ]) {
-    assert.ok(everyPage.includes(`${name}${oddEscaped}`), `no page writes ${name}`);
+    assertHolds(everyPage, `${name}${oddEscaped}`, "every page, one after another,");
   }
 });
 
@@ -808,11 +942,8 @@ test("an address of a scheme the theme does not know is refused with its page, i
     ],
   ];
   for (const [extra, item, page] of cases) {
-    const build = await buildSite(scratch, extra);
-    assert.ok(!build.ok, `${item}: zola build succeeded`);
-    const want = `ERROR Reason: error: ciderui-zola: ${item} needs another href than "javascript:alert(1)": ${hrefRule}\n`;
-    assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
-    assert.match(build.log, page);
+    const log = await assertRefused(extra, `${item} needs another href than "javascript:alert(1)": ${hrefRule}`);
+    assert.match(log, page);
   }
 });
 
@@ -835,9 +966,10 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
   ] as const) {
     const found = await built(baseURL(address));
     const want = `<li><a href="${home}" class="cui-global-nav-wordmark">Cider</a></li>`;
-    assert.ok((found.get("index.html") ?? "").includes(want), `index.html has no ${want}`);
+    const site = `of a site whose base_url is ${tomlString(address)}`;
+    assertHolds(pageOf(found, "index.html"), want, `index.html ${site}`);
     const link = `<a class="cui-text-link" href="${home}">Go to the home page</a>`;
-    assert.ok((found.get("404.html") ?? "").includes(link), `404.html has no ${link}`);
+    assertHolds(pageOf(found, "404.html"), link, `404.html ${site}`);
   }
   for (const address of [
     "ftp://check.test",
@@ -864,10 +996,10 @@ test("a base_url begins with http:// or https:// and a host, or with /, and anot
     "https://check.test?x=1",
     "https://check.test#x",
   ]) {
-    const build = await buildSite(scratch, baseURL(address));
-    assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
-    const want = `ERROR Reason: error: ciderui-zola: base_url (in config.toml, or given by --base-url) needs another address than ${tomlString(address)}: write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character\n`;
-    assert.ok(build.log.includes(want), `zola build failed with:\n${build.log}\nwant the reason ${want}`);
+    await assertRefused(
+      baseURL(address),
+      `base_url (in config.toml, or given by --base-url) needs another address than ${tomlString(address)}: write one that begins with http:// or https:// and a host, or with /, and holds no space, ?, # or control character`,
+    );
   }
 });
 
@@ -898,7 +1030,11 @@ test("the theme takes an address with no scheme and four schemes in either case,
   ]) {
     const found = await built(navOf(address));
     const want = `<li><a href="${address}" class="cui-global-nav-link">News</a></li>`;
-    assert.ok((found.get("index.html") ?? "").includes(want), `index.html has no ${want}`);
+    assertHolds(
+      pageOf(found, "index.html"),
+      want,
+      `index.html of a site whose nav[0] has the href ${tomlString(address)}`,
+    );
   }
   for (const address of [
     "javascript:x",
@@ -923,12 +1059,7 @@ test("the theme takes an address with no scheme and four schemes in either case,
     "\u00A0javascript:x",
     "http\u017F://check.test/",
   ]) {
-    const build = await buildSite(scratch, navOf(address));
-    assert.ok(!build.ok, `${JSON.stringify(address)}: zola build succeeded`);
-    assert.ok(
-      build.log.includes(`ciderui-zola: nav[0] needs another href than ${tomlString(address)}: `),
-      `${JSON.stringify(address)}: ${build.log}`,
-    );
+    await assertRefused(navOf(address), `nav[0] needs another href than ${tomlString(address)}: ${hrefRule}`);
   }
 });
 
@@ -980,7 +1111,7 @@ test("the pinned Zola is the theme's min_version, fetched at its sha256 alone", 
   );
   for (const asset of Object.values(zolaAssets)) {
     assert.match(asset.sha256, /^[0-9a-f]{64}$/);
-    assert.ok(asset.bytes > 0, `${asset.url} has the size ${String(asset.bytes)}`);
+    assert.ok(asset.bytes > 0, `${asset.url} has the size ${String(asset.bytes)}, want one above 0`);
   }
   assert.throws(() => zolaAsset("win32-x64"), /no Zola [\d.]+ is pinned for win32-x64: add its release archive's/);
   const asset = zolaAsset("darwin-arm64");
@@ -1008,7 +1139,10 @@ test("a download is given up at its bound where its answer never ends, and refus
     server.closeAllConnections();
   });
   const address = server.address();
-  assert.ok(typeof address === "object" && address !== null, `the server has no port: ${JSON.stringify(address)}`);
+  assert.ok(
+    typeof address === "object" && address !== null,
+    `the server listening on 127.0.0.1 has the address ${JSON.stringify(address)}, want one with a port`,
+  );
   const from = `http://127.0.0.1:${String(address.port)}`;
   assert.equal(Buffer.from(await get({ url: `${from}/whole`, bytes: 4 })).toString(), "four");
   await assert.rejects(get({ url: `${from}/whole`, bytes: 5 }), /answered 4 bytes, not the 5 pinned$/);
@@ -1065,7 +1199,8 @@ test("the test site a run reads is built in a directory of the run's own, under 
     rmSync(join(root, own), { recursive: true, force: true });
   });
   assert.ok(publicDir.startsWith(`${own}/`), `${publicDir} is not under ${own}`);
-  assert.ok(existsSync(join(root, publicDir, "index.html")), `${publicDir} holds no index.html`);
+  const names = readdirSync(join(root, publicDir));
+  assert.ok(names.includes("index.html"), `${publicDir} holds ${names.join(", ")}: want index.html in it`);
 });
 
 test("a run handed no test site is refused naming npm run pw, and one handed it reads it under the checkout", () => {
