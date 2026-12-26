@@ -34,7 +34,14 @@ export const confirmScript = readFileSync(join(root, "dist", "console-confirm.js
 // shows words or a control that were not drawn, which the page's width may decide (a footer's list), so one kept so is
 // asked again at the next; a radio is left as it is, as one of a group would close what another opened
 export function openEverything(script: string): void {
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[data-confirm-dialog]:not([open])")) {
+  const confirms = document.querySelectorAll("dialog[data-confirm-dialog]").length;
+  if (confirms > 1) {
+    throw new Error(
+      `${String(confirms)} confirm dialogs on one page, whose script opens the first alone (decision 135): write one, by ConsolePage(confirmDialog:)`,
+    );
+  }
+  const dialog = document.querySelector<HTMLDialogElement>("dialog[data-confirm-dialog]:not([open])");
+  if (dialog !== null) {
     const asker = document.querySelector("[hx-confirm][data-confirm-action]");
     if (asker === null) {
       throw new Error("a confirm dialog that nothing asks through: write an element with a ConsoleConfirm beside it");
