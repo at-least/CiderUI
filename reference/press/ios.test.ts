@@ -92,7 +92,7 @@ test("the iPhone's record holds the pages, addresses, buttons and tries that its
   }
 });
 
-test("a try that found no button, put its finger on another element or left the page is told, and is no record", () => {
+test("a try that was not made, found no button, put its finger on another element or left the page is told, and is no record", () => {
   const state: State = { styles: {}, active: false, hover: false };
   const good: Reading = { html: "a", hit: true, rest: state, held: state, heldMs: 400, lifted: state };
   const spec = [{ name: "home", url: "https://a.test/", targets: [{ probe: "tile.dark-button", select: ".dark a" }] }];
@@ -104,14 +104,20 @@ test("a try that found no button, put its finger on another element or left the 
     };
     return unread(reading, spec);
   };
-  assert.deepEqual(told(good, good), []);
+  assert.deepEqual(told(good, good, good), []);
+  assert.deepEqual(told(null, { ...good, hit: false }, { ...good, lifted: { ...state, gone: "https://a.test/b" } }), [
+    "NULL home tile.dark-button try 1: no element matches .dark a",
+    "NULL home tile.dark-button try 2: the finger went down on another element than .dark a",
+    "NULL home tile.dark-button try 3: .dark a left the page, or the page was left, before it was read",
+  ]);
+  assert.deepEqual(told(good), [
+    "NULL home tile.dark-button try 2: it was not read",
+    "NULL home tile.dark-button try 3: it was not read",
+  ]);
+  const none: PressReading = { browser: "Safari", date: "", pages: {} };
   assert.deepEqual(
-    told(good, null, { ...good, hit: false }, { ...good, lifted: { ...state, gone: "https://a.test/b" } }),
-    [
-      "NULL home tile.dark-button try 2: no element matches .dark a",
-      "NULL home tile.dark-button try 3: the finger went down on another element than .dark a",
-      "NULL home tile.dark-button try 4: .dark a left the page, or the page was left, before it was read",
-    ],
+    unread(none, spec),
+    [1, 2, 3].map((nth) => `NULL home tile.dark-button try ${String(nth)}: it was not read`),
   );
 });
 
@@ -123,11 +129,12 @@ test("a finger's reading is written where --write asks it and each try found its
     ...iosPress,
     pages: { ...iosPress.pages, home: { ...page("home"), probes: { "tile.dark-button": [null] } } },
   };
-  const [told] = unread(missed, read);
+  const told = unread(missed, read);
+  assert.notDeepEqual(told, []);
   for (const write of [true, false]) {
     assert.deepEqual(save(missed, read, write, dir), {
       pass: false,
-      lines: [told, "ios: nothing written"],
+      lines: [...told, "ios: nothing written"],
       reading: missed,
     });
   }
