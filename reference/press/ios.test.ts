@@ -66,7 +66,7 @@ test("the iPhone's probe takes --write and its iPhone, and refuses any other wor
   }
   assert.throws(
     () => commandOf(["--ios-device=A1", "--ios-device=A2"]),
-    /: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
+    /^Error: ios: --ios-device=<udid> names the iPhone of an --ios run, which one-gate simulator gives it: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
   );
 });
 

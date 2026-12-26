@@ -282,6 +282,9 @@ createServer((from) => {
   return { log, asked: requests, state, program, pids, open, start };
 }
 
+// what openSafari hands the held screen for a run named "safari"
+const endOpen = async (browser: Browser): Promise<void> => endIfOpen("safari", browser);
+
 // longer than any command of these tests takes on a slow machine
 const ample = 60_000;
 
@@ -348,7 +351,7 @@ test("the stand-in for safaridriver listens at 127.0.0.1 alone", async (t) => {
       found.push(address);
     }
   }
-  await endSession(browser);
+  await endSession("safari", browser);
   assert.deepEqual(found, ["127.0.0.1"], "the addresses the stand-in takes a connection at");
 });
 
@@ -492,7 +495,7 @@ test("a Tab is Option-Tab on the Mac, whose own Tab skips links, and each other 
       await safariDriver(browser, target).key(key);
     }
   }
-  await endSession(browser);
+  await endSession("safari", browser);
   assert.deepEqual(driver.log.slice(1, -1), [
     "keys Option keyDown, Tab keyDown, Tab keyUp, Option keyUp",
     "keys Escape keyDown, Escape keyUp",
@@ -545,14 +548,14 @@ test("a run asked to stop ends the session it has open, or is opening, and its s
   const driver = await standInDriver(t);
   for (const when of ["open", "being opened"] as const) {
     const { held, end } = heldSessions(safariDriven);
-    const opening = held.session(driver.open({ target: "mac" }, ample), endIfOpen);
+    const opening = held.session(driver.open({ target: "mac" }, ample), endOpen);
     if (when === "open") {
       await opening;
     }
     await Promise.all([end(), opening]);
     assert.deepEqual(driver.pids.filter(isRunning), [], `a safaridriver runs on, its session ${when} at the stop`);
     await assert.rejects(
-      held.session(driver.open({ target: "mac" }, ample), endIfOpen),
+      held.session(driver.open({ target: "mac" }, ample), endOpen),
       /^Error: safari: no session is opened, as the run was asked to stop$/,
     );
   }
@@ -566,7 +569,7 @@ test("a run asked to stop with no session, or with its last one ended, has none 
   await heldSessions(safariDriven).end();
   const driver = await standInDriver(t);
   const { held, end } = heldSessions(safariDriven);
-  await endSession(await held.session(driver.open({ target: "mac" }, ample), endIfOpen));
+  await endSession("safari", await held.session(driver.open({ target: "mac" }, ample), endOpen));
   await end();
   assert.equal(driver.log.filter((line) => line === "end session").length, 1, "the ends asked of one session");
   const printed = t.mock.method(console, "error", () => {});
@@ -658,7 +661,7 @@ test("webdriver starts no second safaridriver while one runs, which is why each 
   const driver = await standInDriver(t);
   const first = await driver.open({ target: "ios" }, ample)();
   await assert.rejects(driver.start({ target: "ios" }, ample), /There is already a Safaridriver instance running/);
-  await endSession(first);
+  await endSession("safari", first);
 });
 
 test("a window of another size is the screen's refusal on the Mac, and on the iPhone, whose window is its own, an error", async (t) => {
@@ -678,7 +681,7 @@ test("a window of another size is the screen's refusal on the Mac, and on the iP
       error.message ===
         "Safari's window is 402 by 700px where the case reads 390 by 800px: read an iPhone 390px wide, upright",
   );
-  await endSession(browser);
+  await endSession("safari", browser);
 });
 
 const givenUp = /no answer within the run's commandBound \(browser\/safari\/safari\.ts\), tried once/;
@@ -826,7 +829,7 @@ async function unopenedOn(t: TestContext, program: string): Promise<{ thrown: st
       browserName: "safari",
       "wdio:safaridriverOptions": { path: program },
     });
-    await endSession(browser);
+    await endSession("safari", browser);
   } catch (error) {
     assert.ok(error instanceof Error, `no error is thrown: ${String(error)}`);
     return { thrown: error.message.replace(/localhost:\d+/, "localhost:<port>"), pid };
@@ -952,7 +955,7 @@ test("a safaridriver that still runs after its kill and the wait for its end is 
   );
 });
 
-test("a session's end whose safaridriver still runs after its kill and the wait for its end says so on stderr, with its number", async (t) => {
+test("a session's end whose safaridriver still runs after its kill and the wait for its end says so on stderr by its run's name, with its number, after what refused the end", async (t) => {
   const driver = await standInDriver(t);
   const browser = await driver.open({ target: "mac" }, ample)();
   // webdriver kills by the number, and isRunning asks by it with the signal 0, which goes on to the system
@@ -967,14 +970,17 @@ test("a session's end whose safaridriver still runs after its kill and the wait 
     return true;
   });
   const printed = t.mock.method(console, "error", () => {});
-  await endSession(browser);
+  driver.state.refuseEnd = true;
+  await endSession("tracking", browser);
   const said = printed.mock.calls.map((call) => call.arguments.join(" "));
   const killed = kill.mock.calls.map((call) => call.arguments).filter(([, name]) => name !== 0);
   t.mock.restoreAll();
   // the package webdriver starts one by refuses the next test's while this one runs
-  await endSession(browser);
+  await endSession("tracking", browser);
   assert.deepEqual(killed, [[driver.pids[0], "SIGKILL"]], "the kills of the safaridriver");
-  assert.deepEqual(said, [`safari: safaridriver, pid ${String(driver.pids[0])}, still runs 10s after it was killed`]);
+  assert.equal(said.length, 2, said.join("\n"));
+  assert.match(said[0] ?? "", /^tracking: ending the session: .*the session is not ended/);
+  assert.equal(said[1], `tracking: safaridriver, pid ${String(driver.pids[0])}, still runs 10s after it was killed`);
   assert.deepEqual(driver.pids.filter(isRunning), [], "it runs on after a kill that is the system's own");
 });
 
@@ -996,7 +1002,7 @@ exec "${driver.program}" "$@"
       "-e",
       `import { commandBound, endSession, openWebDriver } from ${JSON.stringify(pathToFileURL(join(root, "browser", "safari", "safari.ts")).href)};
       const capabilities = { browserName: "safari", "wdio:safaridriverOptions": { path: ${JSON.stringify(program)} } };
-      await endSession(await openWebDriver(commandBound, capabilities));`,
+      await endSession("safari", await openWebDriver(commandBound, capabilities));`,
     ],
     { stdio: ["ignore", "pipe", "pipe"] },
   );

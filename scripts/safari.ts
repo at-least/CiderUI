@@ -22,17 +22,18 @@ export const simulatorDevice = "iPhone 17e";
 // deletes it after, however the run ended
 export const deviceFlag = "--ios-device=";
 
-const deviceIsGiven = `safari: ${deviceFlag}<udid> names the iPhone of an --ios run, which one-gate simulator gives it`;
+const deviceIsGiven = (who: string): string =>
+  `${who}: ${deviceFlag}<udid> names the iPhone of an --ios run, which one-gate simulator gives it`;
 
 // the iPhone `one-gate simulator` gave this run, if it was given one: every script that runs on an iPhone asks here
-export function givenDevice(args: readonly string[]): string | undefined {
+export function givenDevice(who: string, args: readonly string[]): string | undefined {
   const given = args.filter((arg) => arg.startsWith(deviceFlag));
   if (given.length > 1) {
-    throw new Error(`${deviceIsGiven}: it names one, and here are ${given.join(" and ")}: run it without them`);
+    throw new Error(`${deviceIsGiven(who)}: it names one, and here are ${given.join(" and ")}: run it without them`);
   }
   const device = given[0]?.slice(deviceFlag.length);
   if (device === "") {
-    throw new Error(`${deviceIsGiven}: run it without the flag`);
+    throw new Error(`${deviceIsGiven(who)}: run it without the flag`);
   }
   return device;
 }
@@ -387,7 +388,7 @@ interface Arguments {
 
 export function parseArguments(args: readonly string[]): Arguments {
   const flags = args.filter((arg) => arg.startsWith("-"));
-  const device = givenDevice(flags);
+  const device = givenDevice(safariDriven.run, flags);
   const unknown = flags.filter((flag) => flag !== "--mac" && flag !== "--ios" && !flag.startsWith(deviceFlag));
   if (unknown.length > 0) {
     throw new Error(`safari: no option ${unknown.join(", ")}: write --mac, --ios or neither (both, the Mac first)`);
@@ -396,7 +397,7 @@ export function parseArguments(args: readonly string[]): Arguments {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
   if (device !== undefined && flags.includes("--mac")) {
-    throw new Error(deviceIsGiven);
+    throw new Error(deviceIsGiven(safariDriven.run));
   }
   // the iPhone given is an --ios run's
   const only: Target[] =

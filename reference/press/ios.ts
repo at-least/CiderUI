@@ -349,7 +349,7 @@ async function main(write: boolean, udid: string): Promise<Ended> {
     }
     prepareDevice(driven.run, udid);
     const runtime = deviceRuntime(driven.run, udid);
-    const browser = await openSafari(held, { target: "ios", device: udid }, commandBound);
+    const browser = await openSafari(driven.run, held, { target: "ios", device: udid }, commandBound);
     try {
       const pages: Record<string, PageReading> = {};
       for (const spec of read) {
@@ -361,7 +361,7 @@ async function main(write: boolean, udid: string): Promise<Ended> {
         pages,
       };
     } finally {
-      await endSession(browser);
+      await endSession(driven.run, browser);
     }
   });
   server.close();
@@ -382,7 +382,7 @@ export function commandOf(args: readonly string[]): Command {
   if (words.length > 1 || (words[0] ?? "--write") !== "--write") {
     throw noCommand(args, "usage: node reference/press/ios.ts [--write]");
   }
-  const device = givenDevice(args);
+  const device = givenDevice(driven.run, args);
   return { write: words.length === 1, ...(device === undefined ? {} : { device }) };
 }
 

@@ -380,30 +380,39 @@ export function safariCapabilities(session: Session): Browser["capabilities"] {
 }
 
 // held is onScreen's, by which the call is inside it, as safaridriver drives the one Safari, and a signal ends the session
-export async function openSafari(held: HeldScreen, session: Session, bound: CommandBound): Promise<Browser> {
-  return held.session(async () => openWebDriver(bound, safariCapabilities(session)), endIfOpen);
+// `who`, here and below, is the name of the run that calls, with which a line of its session's end begins
+export async function openSafari(
+  who: string,
+  held: HeldScreen,
+  session: Session,
+  bound: CommandBound,
+): Promise<Browser> {
+  return held.session(
+    async () => openWebDriver(bound, safariCapabilities(session)),
+    async (browser) => endIfOpen(who, browser),
+  );
 }
 
 // a session ended already has no safaridriver to ask
-export async function endIfOpen(browser: Browser): Promise<void> {
+export async function endIfOpen(who: string, browser: Browser): Promise<void> {
   const driver = browser.capabilities["wdio:driverPID"];
   if (driver !== undefined && isRunning(driver)) {
-    await endSession(browser);
+    await endSession(who, browser);
   }
 }
 
 // webdriver kills the session's safaridriver once the session is deleted, or the deleting failed, and does not wait for
 // its end, and the package it starts one by refuses a second until node, its parent, has collected the first and told so:
 // the next case's session was refused with "There is already a Safaridriver instance running"
-export async function endSession(browser: Browser): Promise<void> {
+export async function endSession(who: string, browser: Browser): Promise<void> {
   const driver = browser.capabilities["wdio:driverPID"];
   // a session safaridriver no longer answers is no failure of its own: the case's failure names what ended it
   await browser.deleteSession().catch((error: unknown) => {
-    console.error(`safari: ending the session: ${messageOf(error)}`);
+    console.error(`${who}: ending the session: ${messageOf(error)}`);
   });
   if (driver !== undefined && !(await endedInTime(() => hasProcess(driver)))) {
     console.error(
-      `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
+      `${who}: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
     );
   }
 }
@@ -486,19 +495,19 @@ export async function readEachCase(
         failed(label, `${at}: ${unanswered(messageOf(error), "the run's commandBound (browser/safari/safari.ts)")}`);
       } finally {
         if (own !== undefined) {
-          await endSession(own);
+          await endSession("safari", own);
         }
       }
     }
   } finally {
     if (shared !== undefined) {
-      await endSession(shared);
+      await endSession("safari", shared);
     }
   }
 }
 
 export async function runSafari(held: HeldScreen, session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
-  return readLooks(async () => openSafari(held, session, commandBound), session.target, looks);
+  return readLooks(async () => openSafari("safari", held, session, commandBound), session.target, looks);
 }
 
 export async function readLooks(

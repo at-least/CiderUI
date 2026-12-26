@@ -605,7 +605,7 @@ test("the probe's words name one step, and a word too many or a flag that is non
   assert.throws(() => commandOf([]), /^Error: no command is given: usage: /);
   assert.throws(
     () => commandOf(["run", "ios", "measure", "--ios-device=A1", "--ios-device=A2"]),
-    /: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
+    /^Error: tracking: --ios-device=<udid> names the iPhone of an --ios run, which one-gate simulator gives it: it names one, and here are --ios-device=A1 and --ios-device=A2: run it without them$/,
   );
 });
 
@@ -614,7 +614,10 @@ test("an iPhone's run is refused where its flag names no iPhone, and what is no 
   const run = (...args: string[]): { status: number | null; stderr: string } =>
     spawnSync(process.execPath, [probe, "run", "ios", ...args], { encoding: "utf8" });
   const unnamed = run("measure", "--ios-device=");
-  assert.match(unnamed.stderr, /^safari: --ios-device=<udid> names the iPhone of an --ios run, .*without the flag\n$/);
+  assert.match(
+    unnamed.stderr,
+    /^tracking: --ios-device=<udid> names the iPhone of an --ios run, .*without the flag\n$/,
+  );
   assert.equal(unnamed.status, 1);
   const noMode = run("widths");
   assert.equal(noMode.stderr, "mode widths: one of measure, verify, inter\n");

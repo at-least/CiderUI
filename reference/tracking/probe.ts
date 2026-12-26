@@ -135,9 +135,12 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
     if (macScreenLocked(driven.run)) {
       throw new Error(`tracking: ${lockedScreen}`);
     }
-    const read = async (target: Parameters<typeof openSafari>[1]): Promise<{ label: string; json: string }> => {
+    const read = async (target: Parameters<typeof openSafari>[2]): Promise<{ label: string; json: string }> => {
       // a command is given up past the page's own longest wait, the 180 s its load is given, once
-      const browser = await openSafari(held, target, { connectionRetryTimeout: 200_000, connectionRetryCount: 0 });
+      const browser = await openSafari(driven.run, held, target, {
+        connectionRetryTimeout: 200_000,
+        connectionRetryCount: 0,
+      });
       try {
         // implicit (left as it is), page load, script
         await browser.setTimeouts(undefined, 180_000, 120_000);
@@ -163,7 +166,7 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
         }
         return { label, json: reply.json };
       } finally {
-        await endSession(browser);
+        await endSession(driven.run, browser);
       }
     };
     if (reader.name === "safari") {
@@ -247,7 +250,7 @@ export function commandOf(args: readonly string[]): Command {
     (!flagged || (step === "run" && browser === "ios"))
   ) {
     const record = recordNameOfRun(browserOf(browser), modeOf(mode ?? ""));
-    const device = givenDevice(args);
+    const device = givenDevice(driven.run, args);
     return step === "run" && device !== undefined ? { kind: step, record, device } : { kind: step, record };
   }
   if ((step === "derive" || step === "tables") && args.length === 1) {
