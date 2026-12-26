@@ -227,10 +227,16 @@ function isBlock(selector: string, name: string): boolean {
 const isSpace = (value: string | undefined): boolean =>
   value === "auto" || (/^[+-]?[\d.]+(px|rem|em|%)$/.test(value ?? "") && Number.parseFloat(value ?? "") !== 0);
 
-// whether a declaration may put zero above or below the block
-function resetsMargin(property: string, value: string): boolean {
+// whether a declaration may put zero above or below the block; an @apply is read whole, as a variant's ":" is no
+// property's end
+function resetsMargin(declaration: string): boolean {
+  if (declaration.startsWith("@apply")) {
+    return /[\s:]-?m(?:[ytb]|bs|be)?-/.test(declaration);
+  }
+  const [property = "", ...rest] = declaration.split(":");
+  const value = rest.join(":").trim();
   const [first, second, third] = cutOutsideBrackets(value.replace(/!\s*important$/i, ""), /\s/);
-  switch (property.toLowerCase()) {
+  switch (property.trim().toLowerCase()) {
     case "all":
       return true;
     case "margin":
@@ -243,7 +249,7 @@ function resetsMargin(property: string, value: string): boolean {
     case "margin-block-end":
       return !isSpace(first);
     default:
-      return /^@apply\b.*[\s:]-?m[ytb]?-/.test(property);
+      return false;
   }
 }
 
@@ -255,11 +261,10 @@ function marginResets(sheet: string, name: string): string[] {
     if (char === "{") {
       enclosing.push(text.trim());
     } else if (char === "}" || char === ";") {
-      const [property = "", ...value] = text.split(":");
       const rules = enclosing.filter((prelude) => !prelude.startsWith("@"));
       const own =
         rules.length > 0 && rules.every((list) => selectorsWithIsExpanded(list).some((one) => isBlock(one, name)));
-      if (own && resetsMargin(property.trim(), value.join(":").trim())) {
+      if (own && resetsMargin(text.trim())) {
         found.push(text.trim().replaceAll(/\s+/g, " "));
       }
       if (char === "}") {
@@ -290,6 +295,9 @@ test("a margin of zero above or below a part's own block is found in any propert
     "margin: var(--space, 0)",
     "all: unset",
     "@apply my-0",
+    "@apply md:my-0",
+    "@apply hover:underline my-0",
+    "@apply mbs-0",
   ];
   for (const reset of resets) {
     assert.deepEqual(marginResets(`@layer components{.cui-a{color:red;${reset};}}`, "cui-a"), [reset]);
@@ -301,7 +309,14 @@ test("a margin of zero above or below a part's own block is found in any propert
       [],
     );
   }
-  for (const kept of ["margin: auto", "margin: 8px 0", "margin-inline: 0", "margin-left: 0", "margin-top: 0.5rem"]) {
+  for (const kept of [
+    "margin: auto",
+    "margin: 8px 0",
+    "margin-inline: 0",
+    "margin-left: 0",
+    "margin-top: 0.5rem",
+    "@apply md:flex hover:mx-0",
+  ]) {
     assert.deepEqual(marginResets(`.cui-a{${kept}}`, "cui-a"), []);
   }
 });
