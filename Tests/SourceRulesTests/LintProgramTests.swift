@@ -101,6 +101,38 @@ private let wrongCommandLines: [WrongCommandLine] = [
       "\"--dependency\", word 2 of 7, has no dependent after its target \"Shared\": a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
   ),
   WrongCommandLine(
+    words: ["Page.swift", "--dependency", "Shared", "Site"],
+    said:
+      "\"--dependency\", word 2 of 4, has no file after its target \"Shared\" and dependent \"Site\": it reads the files it is given and looks for none, so it would pass with none read"
+  ),
+  WrongCommandLine(
+    words: [
+      "Page.swift", "--dependency", "Shared", "Site", "--dependency", "Names", "Site", "Skip.swift",
+    ],
+    said:
+      "\"--dependency\", word 2 of 8, has no file after its target \"Shared\" and dependent \"Site\": it reads the files it is given and looks for none, so it would pass with none read"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "", "Site", "Skip.swift"],
+    said:
+      "\"\", word 3 of 5, is empty and stands where the target is to be named: a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "Shared", "", "Skip.swift"],
+    said:
+      "\"\", word 4 of 5, is empty and stands where the dependent is to be named: a refusal in a dependency's file names the target it is of and the dependent, the target that depends on that one"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "--test", "Site", "Skip.swift"],
+    said:
+      "\"--test\", word 3 of 5, is none of its options, --tests and --dependency, and stands where the target is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
+  ),
+  WrongCommandLine(
+    words: ["Page.swift", "--dependency", "Shared", "-Site", "Skip.swift"],
+    said:
+      "\"-Site\", word 4 of 5, is none of its options, --tests and --dependency, and stands where the dependent is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
+  ),
+  WrongCommandLine(
     words: ["--tests", "Markup.swift", "--dependency", "Shared", "Site", "Skip.swift"],
     said:
       "\"--dependency\", word 3 of 6, after --tests: a test target's files are read alone"

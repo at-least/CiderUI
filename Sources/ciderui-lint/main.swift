@@ -25,10 +25,28 @@ func refuse(_ mistake: String) -> Never {
   )
 }
 
+/// The program's own name is the argument at 0, so a word's index is its place, and the index past the last is one more
+/// than their count.
+func cited(_ word: String, at place: Int, in words: ArraySlice<String>) -> String {
+  "\"\(word)\", word \(place) of \(words.endIndex - 1),"
+}
+
 extension ArraySlice<String> {
-  /// The next word as a name, or `nil` where none is left or the next is an option of the program's.
-  fileprivate mutating func popName() -> String? {
-    first == "--tests" || first == "--dependency" ? nil : popFirst()
+  /// The next word as the name of the target or of the dependent, which `whose` says, or `nil` where none is left or the
+  /// next is an option of the program's.
+  fileprivate mutating func popName(of whose: String) -> String? {
+    if first == "--tests" || first == "--dependency" { return nil }
+    guard let place = indices.first, let name = popFirst() else { return nil }
+    let given = cited(name, at: place, in: self)
+    if name.isEmpty {
+      refuse("\(given) is empty and stands where the \(whose) is to be named: \(twoNames)")
+    }
+    if name.hasPrefix("-") {
+      refuse(
+        "\(given) is none of its options, --tests and --dependency, and stands where the \(whose) is to be named: a word that begins with \"-\" is read as an option, so a target whose name does is given by its module's name"
+      )
+    }
+    return name
   }
 }
 
@@ -44,8 +62,7 @@ let tests = words.first == "--tests"
 if tests { words.removeFirst() }
 var reading = tests ? Reading.tests : .site
 while let place = words.indices.first, let word = words.popFirst() {
-  // The program's own name is the argument at 0, so a word's index is its place.
-  let given = "\"\(word)\", word \(place) of \(count),"
+  let given = cited(word, at: place, in: words)
   switch word {
   case "--dependency":
     if tests { refuse("\(given) after --tests: \(alone)") }
@@ -54,11 +71,16 @@ while let place = words.indices.first, let word = words.popFirst() {
         "\(given) has no file of the site's own target before it: a dependency's files are read after those, and with none given the site's own would pass unread"
       )
     }
-    guard let target = words.popName() else {
+    guard let target = words.popName(of: "target") else {
       refuse("\(given) has no target after it: \(twoNames)")
     }
-    guard let dependent = words.popName() else {
+    guard let dependent = words.popName(of: "dependent") else {
       refuse("\(given) has no dependent after its target \"\(target)\": \(twoNames)")
+    }
+    if words.isEmpty || words.first == "--dependency" {
+      refuse(
+        "\(given) has no file after its target \"\(target)\" and dependent \"\(dependent)\": \(noneRead)"
+      )
     }
     reading = .dependency(target: target, dependent: dependent)
   case "--tests": refuse("\(given) is not the first word: \(alone)")
