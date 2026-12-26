@@ -15,10 +15,6 @@ import { endOf, failureOf, messageOf, outputOf } from "./programs.ts";
 import { type Checkout, readCheckout } from "./pw.ts";
 import { appendRecord, safariRecord } from "./records.ts";
 
-function run(command: string, args: readonly string[]): string {
-  return outputOf("safari", command, args);
-}
-
 // an iPhone that lays out 390px wide, apple.com's phone width
 export const simulatorDevice = "iPhone 17e";
 
@@ -45,9 +41,10 @@ export function simulatorWords(node: string, script: string, args: readonly stri
   return ["simulator", simulatorDevice, "newest", "--", node, script, `${deviceFlag}{udid}`, ...args];
 }
 
-// the script again under `one-gate simulator`, which hands it the new iPhone's id: whether that run passed
-export function onNewSimulator(script: string, args: readonly string[]): boolean {
-  const { status } = endOf("safari", "one-gate", simulatorWords(process.execPath, script, args), {
+// the script again under `one-gate simulator`, which hands it the new iPhone's id: whether that run passed. `who`, here and
+// below, is the name of the run that calls, with which a failure of what is started for it begins
+export function onNewSimulator(who: string, script: string, args: readonly string[]): boolean {
+  const { status } = endOf(who, "one-gate", simulatorWords(process.execPath, script, args), {
     cwd: root,
     shows: "everything",
     toInstall: "install OneGate's one-gate on PATH",
@@ -57,9 +54,9 @@ export function onNewSimulator(script: string, args: readonly string[]): boolean
 
 // a case reads a light page, as Playwright's are (the console follows the system's appearance, decision 35), in a
 // Safari that takes automation
-export function prepareDevice(udid: string): void {
-  run("xcrun", ["simctl", "ui", udid, "appearance", "light"]);
-  run("xcrun", [
+export function prepareDevice(who: string, udid: string): void {
+  outputOf(who, "xcrun", ["simctl", "ui", udid, "appearance", "light"]);
+  outputOf(who, "xcrun", [
     "simctl",
     "spawn",
     udid,
@@ -79,12 +76,12 @@ export interface Appearance {
   setDark: (dark: boolean) => void;
 }
 
-const macAppearance: Appearance = {
-  dark: () => run("osascript", ["-e", `${appearanceScript} get dark mode`]).trim() === "true",
+const macAppearance = (who: string): Appearance => ({
+  dark: () => outputOf(who, "osascript", ["-e", `${appearanceScript} get dark mode`]).trim() === "true",
   setDark: (dark) => {
-    run("osascript", ["-e", `${appearanceScript} set dark mode to ${String(dark)}`]);
+    outputOf(who, "osascript", ["-e", `${appearanceScript} set dark mode to ${String(dark)}`]);
   },
-};
+});
 
 // left by a run killed (SIGKILL) while it held a dark Mac light, so the next run gives the dark back first
 const appearanceMarker = join(homedir(), "Library", "Caches", "ciderui-safari-dark-mode");
@@ -186,8 +183,8 @@ export function holdLock(
 }
 
 // not Safari's user agent, which names a frozen iOS version
-export function deviceRuntime(udid: string): string {
-  return run("xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"]).trim();
+export function deviceRuntime(who: string, udid: string): string {
+  return outputOf(who, "xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"]).trim();
 }
 
 export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
@@ -360,21 +357,20 @@ function report(target: Target, tally: Tally, seconds: number): void {
   );
 }
 
-// the screen of a run that drives Safari; one that drives another program puts its own `driven` in place
-export function macScreen(owner: string, held: Screen["held"]): Screen {
+export function macScreen(driven: Driven, owner: string, held: Screen["held"]): Screen {
   return {
     lockf: "/usr/bin/lockf",
     lock: screenLockPath,
     marker: appearanceMarker,
-    appearance: macAppearance,
+    appearance: macAppearance(driven.run),
     held,
     owner,
-    driven: safariDriven,
+    driven,
   };
 }
 
-export function macScreenLocked(): boolean {
-  return screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]));
+export function macScreenLocked(who: string): boolean {
+  return screenLocked(outputOf(who, "ioreg", ["-n", "Root", "-d1", "-a"]));
 }
 
 export function lockedFor(program: string): string {
@@ -517,6 +513,7 @@ async function runTarget(
   checkout: Checkout,
 ): Promise<boolean> {
   const screen = macScreen(
+    safariDriven,
     `npm run safari in ${root}, pid ${String(process.pid)}`,
     target === "mac" ? "light" : "as it is",
   );
@@ -524,13 +521,13 @@ async function runTarget(
   const reads = `${String(cases)} cases of ${String(looks.length)} look tables`;
   return recordTarget({ record: safariRecord, target, checkout, reads, now: () => new Date() }, async () =>
     onScreen(screen, stopSignals, async (held) => {
-      if (macScreenLocked()) {
+      if (macScreenLocked(safariDriven.run)) {
         return { refused: lockedScreen };
       }
       if (device === undefined) {
         return { tally: await runSafari(held, { target: "mac" }, looks) };
       }
-      prepareDevice(device);
+      prepareDevice(safariDriven.run, device);
       return { tally: await runSafari(held, { target: "ios", device }, looks) };
     }),
   );
@@ -566,6 +563,7 @@ if (import.meta.main) {
       const ran =
         target === "ios" && device === undefined
           ? onNewSimulator(
+              safariDriven.run,
               import.meta.filename,
               args.filter((arg) => arg !== "--ios"),
             )

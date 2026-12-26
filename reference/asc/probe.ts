@@ -337,9 +337,9 @@ async function main(args: readonly string[]): Promise<Ended> {
       refuseOffMac(`--run ${name}`);
       // the window takes the Mac's screen, as Safari's does, and the pointer is a hand's
       const owner = `node reference/asc/probe.ts in ${root}, pid ${String(process.pid)}`;
-      const screen = { ...macScreen(owner, "as it is"), driven: signedInChrome };
+      const screen = macScreen(signedInChrome, owner, "as it is");
       const read = await onScreen(screen, stopSignals, async (held) => {
-        if (macScreenLocked()) {
+        if (macScreenLocked(signedInChrome.run)) {
           throw new Error(`asc: ${lockedFor(signedInChrome.program)}`);
         }
         return run(held, name, spec);

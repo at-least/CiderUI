@@ -23,6 +23,7 @@ import {
   onNewSimulator,
   onScreen,
   prepareDevice,
+  safariDriven,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
@@ -117,15 +118,21 @@ async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: stri
   }
 }
 
+const driven = { ...safariDriven, run: "tracking" };
+
 // ios's iPhone is the one `one-gate simulator` made for the run
 type SafariReader = { readonly name: "safari" } | { readonly name: "ios"; readonly device: string };
 type Reader = SafariReader | { readonly name: Exclude<BrowserName, "safari" | "ios"> };
 
 async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
   const { name } = reader;
-  const screen = macScreen(`node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+  const screen = macScreen(
+    driven,
+    `node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`,
+    "as it is",
+  );
   return onScreen(screen, stopSignals, async (held) => {
-    if (macScreenLocked()) {
+    if (macScreenLocked(driven.run)) {
       throw new Error(`tracking: ${lockedScreen}`);
     }
     const read = async (target: Parameters<typeof openSafari>[1]): Promise<{ label: string; json: string }> => {
@@ -162,7 +169,7 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
     if (reader.name === "safari") {
       return read({ target: "mac" });
     }
-    prepareDevice(reader.device);
+    prepareDevice(driven.run, reader.device);
     return read({ target: "ios", device: reader.device });
   });
 }
@@ -263,7 +270,9 @@ async function main(args: readonly string[]): Promise<boolean> {
       }
       // the program again, on an iPhone `one-gate simulator` makes for it
       const { device } = command;
-      return device === undefined ? onNewSimulator(import.meta.filename, args) : run({ name, device }, mode);
+      return device === undefined
+        ? onNewSimulator(driven.run, import.meta.filename, args)
+        : run({ name, device }, mode);
     }
     case "analyze":
       return reanalyze(command.record.browser, command.record.mode);

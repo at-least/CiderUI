@@ -20,6 +20,7 @@ import {
   onNewSimulator,
   onScreen,
   prepareDevice,
+  safariDriven,
   stopSignals,
 } from "../../scripts/safari.ts";
 import { noCommand } from "../../scripts/words.ts";
@@ -44,6 +45,8 @@ interface Spec {
   readonly inject?: Added;
   readonly targets: readonly Target[];
 }
+
+const driven = { ...safariDriven, run: "ios" };
 
 // past a tap's, short of a long press's callout
 const heldPressMs = 300;
@@ -338,14 +341,14 @@ async function main(write: boolean, udid: string): Promise<Ended> {
   if (address === null || typeof address === "string") {
     throw new Error("ios: the control's server has no port");
   }
-  const screen = macScreen(`node reference/press/ios.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+  const screen = macScreen(driven, `node reference/press/ios.ts in ${root}, pid ${String(process.pid)}`, "as it is");
   const read = specs(address.port);
   const result = await onScreen(screen, stopSignals, async (held): Promise<PressReading | undefined> => {
-    if (macScreenLocked()) {
+    if (macScreenLocked(driven.run)) {
       return undefined;
     }
-    prepareDevice(udid);
-    const runtime = deviceRuntime(udid);
+    prepareDevice(driven.run, udid);
+    const runtime = deviceRuntime(driven.run, udid);
     const browser = await openSafari(held, { target: "ios", device: udid }, commandBound);
     try {
       const pages: Record<string, PageReading> = {};
@@ -396,7 +399,7 @@ if (import.meta.main) {
       throw new Error(refusal);
     }
     if (device === undefined) {
-      process.exit(onNewSimulator(import.meta.filename, args) ? 0 : 1);
+      process.exit(onNewSimulator(driven.run, import.meta.filename, args) ? 0 : 1);
     }
     process.exit((await tell(await main(write, device))) ? 0 : 1);
   } catch (error) {

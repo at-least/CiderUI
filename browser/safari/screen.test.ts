@@ -6,7 +6,10 @@ import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { holdLock, onScreen, recordTarget, type Screen, safariDriven } from "../../scripts/safari.ts";
+import { inheritedEnvironment } from "../harness/environment.ts";
+import { root } from "../harness/parts.ts";
 import { isRunning, scratchDirectory } from "../harness/scratch.ts";
 
 const onMac = process.platform === "darwin";
@@ -101,6 +104,36 @@ function waitingRun(
   });
   return { thrown, lockf };
 }
+
+test("what is started for a run fails by that run's own name", (t) => {
+  const url = (path: string): string => JSON.stringify(pathToFileURL(join(root, "scripts", path)).href);
+  const program = `
+import { failureOf } from ${url("programs.ts")};
+import { deviceRuntime, macScreen, macScreenLocked, onNewSimulator, prepareDevice, safariDriven } from ${url("safari.ts")};
+const { appearance } = macScreen({ ...safariDriven, run: "asc" }, "a test", "as it is");
+for (const work of [
+  () => appearance.dark(),
+  () => appearance.setDark(true),
+  () => macScreenLocked("asc"),
+  () => prepareDevice("ios", "U-1"),
+  () => deviceRuntime("ios", "U-1"),
+  () => onNewSimulator("tracking", "/s.ts", []),
+]) console.log(failureOf(work));`;
+  // where none of the programs is, on the Mac too, whose appearance and simulators are left alone
+  const env = inheritedEnvironment({ PATH: scratchDirectory(t, "ciderui-no-programs-") });
+  const { stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", program], {
+    encoding: "utf8",
+    env,
+  });
+  assert.deepEqual(
+    stdout
+      .trimEnd()
+      .split("\n")
+      .map((said) => said.split(" ").slice(0, 2).join(" ")),
+    ["asc: osascript", "asc: osascript", "asc: ioreg", "ios: xcrun", "ios: xcrun", "tracking: one-gate"],
+    `${stdout}${stderr}`,
+  );
+});
 
 for (const { by, skip } of lockers) {
   test(`a signal to a run that waits for the screen's lock ends its wait, and nothing is begun once the holder lets go, by ${by}`, {
