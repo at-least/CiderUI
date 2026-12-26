@@ -643,14 +643,16 @@ func theRangeForTypedHTMLIsReadFromTheManifestsTokens(dependencies: String, hold
 
 /// The targets of a manifest that no product takes, by itself or through another target, and whose settings are not
 /// `gated`.
-func targetsWithoutBackstop(manifest: String) -> [String] {
-  let calls = manifestCalls(in: manifest)
+func targetsWithoutBackstop(manifest: String) throws -> [String] {
+  let calls = try manifestCalls(in: manifest)
   let products = calls.filter(\.isProduct)
   let targets = calls.filter { !$0.isProduct }
   guard !products.isEmpty, !targets.isEmpty else {
     return ["read \(products.count) products and \(targets.count) targets in the manifest"]
   }
-  let held = targetsHeld(by: products, among: targets)
+  // a site's build compiles the plugins a held target applies, and their tools
+  let held = try targetsHeld(
+    by: products, among: targets, through: ["dependencies", "plugins"])
   return targets.filter {
     $0.kind != "plugin" && !held.contains($0.name)
       && $0.arguments["swiftSettings"]?.first?.code != "gated"
@@ -661,7 +663,7 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
 @Test func aTargetNoProductHoldsHasTheTypeCheckersBackstop() throws {
   let manifest = try repositoryFile("Package.swift")
   #expect(
-    targetsWithoutBackstop(manifest: manifest) == [],
+    try targetsWithoutBackstop(manifest: manifest) == [],
     "Package.swift: no product holds these targets: write swiftSettings: gated in each")
   #expect(
     gatedHasTheBackstop(manifest: manifest),
@@ -674,7 +676,7 @@ private let backstop = "-warn-long-expression-type-checking=500"
 /// Whether what the manifest names `gated` gives the compiler the flag, whatever else is in it.
 func gatedHasTheBackstop(manifest: String) -> Bool {
   let wanted = lex(".unsafeFlags([\"-Xfrontend\", \"\(backstop)\"])").map(\.written)
-  let written = (value(ofConstant: "gated", in: manifest) ?? []).map(\.written)
+  let written = (value(ofConstant: "gated", in: lex(manifest)[...]) ?? []).map(\.written)
   return written.indices.contains { written[$0...].starts(with: wanted) }
 }
 
@@ -715,7 +717,7 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
   #expect(gatedHasTheBackstop(manifest: manifest) == holds)
 }
 
-@Test func aPlantedTargetWithoutTheBackstopIsFound() {
+@Test func aPlantedTargetWithoutTheBackstopIsFound() throws {
   let manifest = """
       products: [
         // not "KitTests"
@@ -728,7 +730,9 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
       ],
       targets: [
         .target(name: "Kit", dependencies: ["Base"], swiftSettings: library),
-        .target(name: "Base", swiftSettings: library),
+        .target(name: "Base", swiftSettings: library, plugins: [.plugin(name: "Draw")]),
+        .plugin(name: "Draw", capability: .buildTool(), dependencies: ["draw"]),
+        .executableTarget(name: "draw", swiftSettings: strict),
         .target(
           name: "Second",
           dependencies: [.target(name: "Third"), .product(name: "Other", package: "other")],
@@ -744,5 +748,5 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
         .testTarget(name: "BaseTests", dependencies: ["Base"], swiftSettings: gated),
       ]
     """
-  #expect(targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Other", "Reader"])
+  #expect(try targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Other", "Reader"])
 }
