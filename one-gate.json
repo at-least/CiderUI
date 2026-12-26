@@ -34,6 +34,7 @@
               "browser/axe/axe.spec.ts",
               "browser/chart/chart.spec.ts",
               "browser/confirm/confirm.spec.ts",
+              "browser/harness/audit.spec.ts",
               "browser/harness/audit.ts",
               "browser/harness/fonts.spec.ts",
               "browser/harness/input.spec.ts",
