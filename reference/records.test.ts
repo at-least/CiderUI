@@ -156,6 +156,16 @@ test("a run whose reading is cut by what reads it (| head) says what it wrote, a
   assert.match(ran.stderr, /^wrote a\.ts\na: 1 probe\n[^]*Error: what was read is not printed whole: write EPIPE\n/);
 });
 
+test("what is told, however often, leaves nothing listening on stdout", () => {
+  const program = `import { tell } from ${JSON.stringify(join(import.meta.dirname, "records.ts"))};
+const before = process.stdout.listenerCount("error");
+await tell({ pass: true, lines: [], reading: 1 });
+await tell({ pass: true, lines: [], reading: 2 });
+console.error(process.stdout.listenerCount("error") - before);`;
+  const ran = spawnSync(process.execPath, ["--input-type=module", "-e", program], { encoding: "utf8" });
+  assert.deepEqual([ran.status, ran.stdout, ran.stderr], [0, "1\n2\n", "0\n"]);
+});
+
 test("a press probe writes its record again line for line, so a page read again changes the lines it changed alone", () => {
   const pages = { storePress, homePress };
   assert.equal(

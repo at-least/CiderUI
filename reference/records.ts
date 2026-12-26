@@ -110,12 +110,15 @@ export function readsIn(root: string): Reads {
 // and is compared with what is written of it from here. Resolved once it is written, as the program then exits
 async function printReading(reading: unknown): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    // a reader that closes stdout (| head) is told as this event, which ends the program where nothing listens for it
-    process.stdout.once("error", (error: Error) => {
+    const fail = (error: Error): void => {
       reject(new Error(`what was read is not printed whole: ${error.message}`, { cause: error }));
-    });
+    };
+    // a reader that closes stdout (| head) is told as this event, which ends the program where nothing listens for it: it
+    // comes after the write's callback, so a write that failed leaves it listened for
+    process.stdout.once("error", fail);
     process.stdout.write(`${JSON.stringify(reading, null, 2)}\n`, (error) => {
       if (error === null || error === undefined) {
+        process.stdout.off("error", fail);
         resolve();
       }
     });
