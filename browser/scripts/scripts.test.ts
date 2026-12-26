@@ -824,8 +824,11 @@ sleep 60;`,
   );
   context.after(() => parent.kill("SIGKILL"));
   const watched = watch(parent);
-  await watched.says("\n");
-  return Number(/^ended (\d+)$/m.exec(watched.printed())?.[1]);
+  // the line comes in one write; a warning of perl's own, as of a locale the machine has not, may stand before it
+  await watched.says("ended ");
+  const pid = /ended (\d+)\n/.exec(watched.printed())?.[1];
+  assert.ok(pid !== undefined, `perl printed no line "ended <number>": ${watched.printed()}`);
+  return Number(pid);
 }
 
 test("a process that has ended runs no longer, though its parent has not collected it, which macOS does not tell", async (context) => {
