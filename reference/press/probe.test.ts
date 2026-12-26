@@ -1,7 +1,10 @@
 // reference/press/records.ts, held to what probe.ts reads.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { ApplePage } from "../../browser/harness/record.ts";
+import { imageRefusal, inImage } from "../image.ts";
 import { props, specs, widths } from "./probe.ts";
 import { homePress, storePress } from "./records.ts";
 import { readBy } from "./targets.ts";
@@ -35,4 +38,25 @@ test("the mouse press's record holds the pages, buttons, widths, states and prop
       }
     }
   }
+});
+
+function ran(...args: string[]): unknown[] {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(import.meta.dirname, "probe.ts"), ...args], {
+    encoding: "utf8",
+  });
+  return [status, stdout, stderr];
+}
+
+test("the mouse's probe takes no word, and one given it is refused before a page is read", () => {
+  assert.deepEqual(ran("home"), [
+    1,
+    "",
+    "no word home is known: call node reference/press/probe.ts with none, and it reads every button and writes its record\n",
+  ]);
+});
+
+// in the image the program would read apple.com
+test("the mouse's probe is refused outside the image, before a browser is opened", { skip: inImage() }, () => {
+  const refusal = imageRefusal("press: the mouse's press", "node reference/press/probe.ts", false);
+  assert.deepEqual(ran(), [1, "", `${refusal ?? ""}\n`]);
 });

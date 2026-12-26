@@ -8,10 +8,14 @@ export interface Answer {
   readonly url: string;
 }
 
-// an address without its query and its fragment
+// an address without its query, its fragment and what signs in to it; one of no host (about:blank, data:) has no "//"
 export function place(address: string): string {
-  const { protocol, host, pathname } = new URL(address);
-  return `${protocol}//${host}${pathname}`;
+  const url = new URL(address);
+  url.search = "";
+  url.hash = "";
+  url.username = "";
+  url.password = "";
+  return url.href;
 }
 
 export interface Asked {

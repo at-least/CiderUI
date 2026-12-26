@@ -129,12 +129,15 @@ export function recordText(reading: PressReading): string {
   ].join("\n");
 }
 
-// why a reading is no record: each try that found no target, or whose finger was on something else or left the page
+// why a reading is no record: each try that was not made, found no target, or whose finger was on something else or left the page
 export function unread(reading: PressReading, read: readonly Spec[]): string[] {
   return read.flatMap(({ name, targets }) =>
     targets.flatMap(({ probe, select }) =>
-      (reading.pages[name]?.probes[probe] ?? []).flatMap((one, i) => {
+      Array.from({ length: tries }, (_, i) => reading.pages[name]?.probes[probe]?.[i]).flatMap((one, i) => {
         const at = `NULL ${name} ${probe} try ${String(i + 1)}`;
+        if (one === undefined) {
+          return [`${at}: it was not read`];
+        }
         if (one === null) {
           return [`${at}: no element matches ${select}`];
         }
@@ -373,7 +376,7 @@ export interface Command {
 
 export function commandOf(args: readonly string[]): Command {
   const words = args.filter((arg) => !arg.startsWith(deviceFlag));
-  if (words.length > 1 || (words[0] ?? "--write") !== "--write") {
+  if (words.length > 1 || (words[0] ?? "--write") !== "--write" || args.length - words.length > 1) {
     throw noCommand(args, "usage: node reference/press/ios.ts [--write]");
   }
   const device = givenDevice(args);
@@ -386,7 +389,7 @@ if (import.meta.main) {
     const { write, device } = commandOf(args);
     const refusal = macRefusal(
       "ios: Safari on an iPhone's simulator is read on macOS alone, where Xcode is",
-      ["node reference/press/ios.ts", ...args].join(" "),
+      `node reference/press/ios.ts${write ? " --write" : ""}`,
       process.platform,
     );
     if (refusal !== undefined) {

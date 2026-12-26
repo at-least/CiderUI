@@ -1,6 +1,9 @@
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
+import { join } from "node:path";
 import { type Browser, expect, test } from "@playwright/test";
 import { answerInPage, endsAtText } from "../answer.ts";
+import { imageRefusal } from "../image.ts";
 import { bagAccordion } from "./pages/bag-accordion.ts";
 import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
@@ -46,6 +49,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   };
   const { raw, nulls, clicked } = await measure(browser, "own", page);
   expect(Object.keys(raw)).toEqual(["url", "finalUrl", "browser", "date", "widths"]);
+  expect(raw["finalUrl"]).toMatch(/^data:text\/html,/);
   const widths = raw["widths"];
   expect(typeof widths === "object" && widths !== null ? Object.keys(widths) : []).toEqual(["390", "900"]);
   expect(widths).toMatchObject({
@@ -69,14 +73,18 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   ]);
 });
 
-// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script, /once answers 200 and
-// then 503, and /slow is a page whose end never comes
+// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script and /later-gone to /gone,
+// /once answers 200 and then 503, and /slow is a page whose end never comes
 async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
   const body = `<!doctype html><main><p>text</p></main>
     <a id="away" href="/other">away</a><a id="slowly" href="/slow">slowly</a>
+    <button id="lately" onclick="setTimeout(() => location.assign('/other'), 200)">lately</button>
     <button id="again" onclick="location.reload()">again</button>
     <button id="named" onclick="history.pushState(null, '', '/named')">named</button>`;
-  const later = `${body}<script>location.replace("/home")</script>`;
+  const sentOn = new Map([
+    ["/later", "/home"],
+    ["/later-gone", "/gone"],
+  ]);
   let onceAnswered = false;
   const server = createServer(({ url }, response) => {
     if (url === "/slow") {
@@ -90,11 +98,12 @@ async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
     }
     if (url === "/moved") {
       response.writeHead(302, { location: "/home?from=moved" }).end();
-    } else {
-      response
-        .writeHead(url === "/gone" ? 503 : 200, { "content-type": "text/html" })
-        .end(url === "/later" ? later : body);
+      return;
     }
+    const to = sentOn.get(url ?? "");
+    response
+      .writeHead(url === "/gone" ? 503 : 200, { "content-type": "text/html" })
+      .end(to === undefined ? body : `${body}<script>location.replace("${to}")</script>`);
   });
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
@@ -129,6 +138,10 @@ test("an error page and a page the site sent the probe to are refused, but where
     );
     expect(await reads("/moved")).toBe(sent("/moved"));
     expect(await reads("/later", { waitMs: 500 })).toBe(sent("/later"));
+    // the status is that of the page read, not of the one that sent the probe there
+    expect(await reads("/later-gone", { waitMs: 500, endsAt: /\/gone$/ })).toBe(
+      `home: ${origin}/later-gone answered 503: nothing is read or written`,
+    );
     expect(await reads("/moved", { endsAt: /^http:\/\/127\.0\.0\.1:\d+\/home$/ })).toBe(`0 null at ${origin}/home`);
   });
 });
@@ -151,14 +164,14 @@ test("a page that a probe's click leaves is refused with both addresses, and one
   browser,
 }) => {
   await atSite(async (origin) => {
-    const clicking = async (path: string, click: string): Promise<string> => {
+    const clicking = async (path: string, click: string, more: Partial<Probe> = {}, settleMs = 0): Promise<string> => {
       const page: Page = {
         url: origin + path,
         widths: [900, 390],
-        settleMs: 0,
+        settleMs,
         probes: [
           { name: "text", select: "p", props: ["color"] },
-          { name: "clicked", click, select: "p", props: ["color"], widths: [390] },
+          { name: "clicked", click, select: "p", props: ["color"], widths: [390], ...more },
         ],
       };
       return measure(browser, "home", page).then(
@@ -166,13 +179,27 @@ test("a page that a probe's click leaves is refused with both addresses, and one
         (error: unknown) => (error instanceof Error ? error.message : String(error)),
       );
     };
-    const left = (from: string, to: string): string =>
-      `home:clicked at 390px: ${origin}${from} was left for ${origin}${to}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`;
+    const left = (from: string, to: string, where = ":clicked at 390px"): string =>
+      `home${where}: ${origin}${from} was left for ${origin}${to} while it was read, by what a probe up to here did or by a script of the page's own: nothing is read or written: read the other page by a spec of its own`;
     expect(await clicking("/home", "#named")).toBe("0 null");
     expect(await clicking("/home", "#away")).toBe(left("/home", "/other"));
     expect(await clicking("/home", "#slowly")).toBe(left("/home", "/slow"));
     expect(await clicking("/once", "#again")).toBe(left("/once", "/once"));
+    // the other page comes while this probe waits for what it clicked, and that wait fails in words of its own
+    expect(await clicking("/home", "#lately")).toBe(left("/home", "/other"));
+    // or while the next width is waited for
+    expect(await clicking("/home", "#lately", { widths: [900], afterClickMs: 0 }, 900)).toBe(
+      left("/home", "/other", " at 390px"),
+    );
   });
+});
+
+// where Playwright runs these tests: its own image, which has no Google Chrome
+test("a page that Chrome alone plays is refused in Playwright's image, before a browser is opened", () => {
+  const name = "tv-player";
+  const ran = spawnSync(process.execPath, [join(import.meta.dirname, "probe.ts"), name], { encoding: "utf8" });
+  const refusal = imageRefusal(`apple.com: ${name}`, `node reference/apple.com/probe.ts ${name}`, false, true);
+  expect([ran.status, ran.stdout, ran.stderr]).toEqual([1, "", `${refusal ?? ""}\n`]);
 });
 
 test("a page asked in itself what its address answers gives the status and the address, as Safari's are asked", async ({

@@ -27,10 +27,6 @@ function markClicked(element: Node, by: string): void {
   Reflect.set(element, "cuiClicked", [...(Array.isArray(before) ? before.map(String) : []), by]);
 }
 
-// set on the window of the page that was opened, which another page put in its place does not have: an address that the
-// page's script changes with no page loaded (pushState) keeps it, and a reload of the same address does not
-const openedMark = "cuiOpened";
-
 const still = "*, *::before, *::after { transition: none !important; }";
 
 // stringified in the page so an object keeps its keys' order; sent as a call expression, as Playwright evaluates a
@@ -46,6 +42,14 @@ interface Session {
   readonly window: Window;
   readonly devTools: CDPSession;
   readonly touch: boolean;
+}
+
+// the browser's own id of the document the window holds, another for each page loaded: an address that the page's script
+// changes with no page loaded (pushState) keeps it, and a reload of the same address does not. Asked of the browser, as
+// what is asked in the page may be ended by the very navigation it asks for
+async function documentIn({ devTools }: Session): Promise<string> {
+  const { frameTree } = await devTools.send("Page.getFrameTree");
+  return frameTree.frame.loaderId;
 }
 
 interface DomNode {
@@ -252,11 +256,13 @@ class Reading {
   private readonly name: string;
   private readonly page: Page;
   private readonly session: Session;
+  private readonly opened: string;
 
-  constructor(name: string, page: Page, session: Session) {
+  constructor(name: string, page: Page, session: Session, opened: string) {
     this.name = name;
     this.page = page;
     this.session = session;
+    this.opened = opened;
   }
 
   private async settle(ms: number): Promise<unknown> {
@@ -264,37 +270,49 @@ class Reading {
   }
 
   async atWidth(width: number): Promise<Record<string, unknown>> {
-    await this.session.window.setViewportSize({ width, height: 900 });
-    await this.settle(this.page.settleMs ?? pageDefaults.settleMs);
+    await this.whileOpen(`${this.name} at ${String(width)}px`, async () => {
+      await this.session.window.setViewportSize({ width, height: 900 });
+      await this.settle(this.page.settleMs ?? pageDefaults.settleMs);
+    });
     const got: Record<string, unknown> = {};
     for (const probe of this.page.probes) {
       if (probe.widths !== undefined && !probe.widths.includes(width)) {
         continue;
       }
-      try {
+      await this.whileOpen(`${this.name}:${probe.name} at ${String(width)}px`, async () => {
         const frame = frameOf(this.session, probe);
         got[probe.name] = await this.probe(frame, probe, width);
         // gone before the next probe's action, which it could take
         if (probe.inject !== undefined) {
           await call(frame, "removeInjected", null);
         }
-        await this.refuseLeft();
-      } catch (error) {
-        const said = error instanceof Error ? error.message : String(error);
-        throw new Error(`${this.name}:${probe.name} at ${String(width)}px: ${said}`, { cause: error });
-      }
+      });
     }
     return got;
   }
 
-  // what is read after the page was left is another page's, whatever its probes find there
-  private async refuseLeft(): Promise<void> {
-    const { window } = this.session;
-    if (!(await window.evaluate((mark) => Reflect.get(globalThis, mark) === true, openedMark))) {
-      throw new Error(
-        `${this.page.url} was left for ${place(window.url())}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`,
-      );
+  // what is read after the page was left is another page's, whatever its probes find there, and what fails as the page
+  // goes, or on the other page, does not say so: either way it is told that the page was left
+  private async whileOpen(at: string, work: () => Promise<void>): Promise<void> {
+    let said: string | undefined;
+    let cause: unknown;
+    try {
+      await work();
+      said = await this.leftFor();
+    } catch (error) {
+      cause = error;
+      // a window that closed or crashed cannot be asked, and the error says so itself
+      said = (await this.leftFor().catch(() => undefined)) ?? (error instanceof Error ? error.message : String(error));
     }
+    if (said !== undefined) {
+      throw new Error(`${at}: ${said}`, { cause });
+    }
+  }
+
+  private async leftFor(): Promise<string | undefined> {
+    return (await documentIn(this.session)) === this.opened
+      ? undefined
+      : `${this.page.url} was left for ${place(this.session.window.url())} while it was read, by what a probe up to here did or by a script of the page's own: nothing is read or written: read the other page by a spec of its own`;
   }
 
   private async probe(frame: Frame, probe: Probe, width: number): Promise<unknown> {
@@ -491,15 +509,12 @@ export function strip(head: string): string {
   return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
 }
 
-// the page loaded as its spec has it, with the status its last load was answered with
-async function open(window: Window, page: Page): Promise<{ session: Session; status: number | undefined }> {
-  let answer = await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
-  const reload = async (): Promise<void> => {
-    answer = await window.reload({ waitUntil: "load" });
-  };
+// the page loaded as its spec has it
+async function open(window: Window, page: Page): Promise<Session> {
+  await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
   if (page.colorScheme !== undefined) {
     await window.emulateMedia({ colorScheme: page.colorScheme });
-    await reload();
+    await window.reload({ waitUntil: "load" });
   }
   const devTools = await window.context().newCDPSession(window);
   const touch = page.touch ?? pageDefaults.touch;
@@ -507,14 +522,14 @@ async function open(window: Window, page: Page): Promise<{ session: Session; sta
     // (hover: none) matches on the touch screen the DevTools protocol emulates, which an emulated hover media feature
     // does not make in Chromium
     await devTools.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-    await reload();
+    await window.reload({ waitUntil: "load" });
     if (await window.evaluate(() => matchMedia("(hover: hover)").matches)) {
       throw new Error("(hover: hover) matches on the emulated touch screen");
     }
   }
   await devTools.send("DOM.enable");
   await devTools.send("CSS.enable");
-  return { session: { window, devTools, touch }, status: answer?.status() };
+  return { window, devTools, touch };
 }
 
 export function widthsOf(page: Page): readonly number[] {
@@ -544,13 +559,19 @@ export async function measure(
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
+    // the last page the window was given: a script of the page opened may load it again, or another, while it is waited for
+    let status: number | undefined;
+    window.on("response", (response) => {
+      if (response.request().isNavigationRequest() && response.frame() === window.mainFrame()) {
+        status = response.status();
+      }
+    });
     say(`loading ${page.url}`);
-    const { session, status } = await open(window, page);
+    const session = await open(window, page);
     const date = new Date().toISOString();
-    const reading = new Reading(name, page, session);
     await window.waitForTimeout(page.waitMs ?? pageDefaults.waitMs);
-    // before its address is asked, so that no page comes between the one asked and the one marked
-    await window.evaluate((mark) => Reflect.set(globalThis, mark, true), openedMark);
+    // before its address is asked, so that no page comes between the two unseen
+    const reading = new Reading(name, page, session, await documentIn(session));
     const answer = { status, url: window.url() };
     const wrong = wrongAnswer(
       name,
@@ -564,7 +585,6 @@ export async function measure(
     if (wrong !== undefined) {
       throw new Error(wrong);
     }
-    const final = new URL(answer.url);
     const byWidth = new Map<number, Record<string, unknown>>();
     for (const width of widths) {
       const count = page.probes.filter((probe) => probe.widths?.includes(width) ?? true).length;
@@ -576,7 +596,7 @@ export async function measure(
     return {
       raw: {
         url: page.url,
-        finalUrl: `${final.protocol}//${final.host}${final.pathname === "" ? "/" : final.pathname}`,
+        finalUrl: place(answer.url),
         browser: `${browserName} ${browser.version()} on ${process.platform}`,
         date,
         widths: Object.fromEntries(
@@ -670,7 +690,7 @@ async function main(args: readonly string[]): Promise<Ended> {
   const refusal = imageRefusal(
     `apple.com: ${name}`,
     `node reference/apple.com/probe.ts ${name}`,
-    inImage(),
+    inImage(page.browser === "chrome"),
     page.browser === "chrome",
   );
   if (refusal !== undefined) {
