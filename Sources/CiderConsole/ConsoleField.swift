@@ -35,7 +35,7 @@ public struct ConsoleField: FlowPart {
           autocomplete: autocomplete?.named(
             "ConsoleField autocomplete", at: site, forInputOf: type,
             spelling:
-              "type .text is .input() with type: left out here, which a code of digits takes too, another type is .input(type:)'s, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:"
+              "type .text is .input() with type: left out here, which a code of digits takes too, .number is .number(), .search, .email, .password, .url and .tel are .input(type:)'s, a ConsoleField has no .month, .date or .hidden, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:"
           ), disabled: disabled, max: max.map(String.init),
           min: min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
           required: required, type: type, value: value, id: id, class: classes,
