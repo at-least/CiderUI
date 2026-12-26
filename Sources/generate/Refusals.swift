@@ -547,8 +547,10 @@ struct Parameter: Equatable {
 
 extension Parameter {
   init(_ read: SwiftParameter) {
+    // A part whose own name for a type of the library's is refused writes the library's whole (TextField's Autocomplete).
     self.init(
-      label: read.label, type: read.type, defaultText: read.defaultValue.map { " = " + $0 } ?? "")
+      label: read.label, type: read.type.replacing("TypedHTML.", with: ""),
+      defaultText: read.defaultValue.map { " = " + $0 } ?? "")
   }
 }
 

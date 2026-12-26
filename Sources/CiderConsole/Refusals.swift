@@ -103,6 +103,17 @@ extension ConsoleEmptyState.Size {
   public static var medium: Self { .small }
 }
 
+extension ConsoleField {
+  /// Decision 107: the field names stood in an enum of the part's own before decision 114. The name hides the library's in
+  /// ConsoleField itself, whose parameters are written `TypedHTML.Autocomplete`.
+  @available(
+    *, unavailable,
+    message:
+      "ConsoleField.Autocomplete is TypedHTML's Autocomplete: write Autocomplete in its place, and each of its field names in .field, as .field(.email) for .email; .on and .off stay"
+  )
+  public typealias Autocomplete = TypedHTML.Autocomplete
+}
+
 extension ConsoleField.InputKind {
   @available(*, unavailable, message: "a text input is the default: leave type out")
   public static var text: Self { .email }

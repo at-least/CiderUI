@@ -7,7 +7,7 @@ public struct TextField: FlowPart {
   /// `type` nil writes no type (decision 112). `.invalid`: the red edge with no words, for a value too short to judge.
   public init(
     id: ID, type: Kind? = nil, label: Words, value: String? = nil,
-    autocomplete: Autocomplete? = nil, validity: Validity? = nil, help: Words? = nil,
+    autocomplete: TypedHTML.Autocomplete? = nil, validity: Validity? = nil, help: Words? = nil,
     prefix: Words? = nil,
     disabled: Bool = false, required: Bool = false, pattern: String? = nil,
     inputmode: Inputmode? = nil, spellcheck: Bool? = nil, autocapitalize: Autocapitalize? = nil,

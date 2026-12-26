@@ -110,6 +110,17 @@ extension TextField.Kind: ExpressibleByStringLiteral {
   }
 }
 
+extension TextField {
+  /// Decision 107: the field names stood in an enum of the part's own before decision 114. The name hides the library's in
+  /// TextField itself, whose parameters are written `TypedHTML.Autocomplete`.
+  @available(
+    *, unavailable,
+    message:
+      "TextField.Autocomplete is TypedHTML's Autocomplete: write Autocomplete in its place, and each of its field names in .field, as .field(.email) for .email; .on and .off stay"
+  )
+  public typealias Autocomplete = TypedHTML.Autocomplete
+}
+
 extension TextField.Kind {
   @available(*, unavailable, message: "a text input is the default: leave type out")
   public static var text: Self { .email }
