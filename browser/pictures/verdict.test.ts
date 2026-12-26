@@ -103,6 +103,16 @@ test("a name that is no picture at the base or at HEAD is refused, however many 
   assert.ok(joined.startsWith(refused("c1, c2, c3", "c3")), joined);
 });
 
+test("a name without a slash is refused as it was written, where a later commit renames the part that it begins with or is", () => {
+  for (const written of ["btnx", "btn"]) {
+    const { wrong } = judged(new Set(), `Pictures-changed: ${written}`, "Pictures-renamed: btn -> pill");
+    assert.ok(
+      wrong.startsWith(`${written} is named by c1 and is a picture neither at the base nor at HEAD: `),
+      `Pictures-changed: ${written} is refused with:\n${wrong}\nwant it named ${written}`,
+    );
+  }
+});
+
 test("one commit that names a picture by its part's former and its new name is one commit, and its picture is refused", () => {
   assert.deepEqual(judged(new Set(), `Pictures-changed: ${btn390}, ${pill390}`, "Pictures-renamed: btn -> pill"), {
     wrong: `${unchangedIs(pill390, "c1")}; these are HEAD's names: a commit before a part's Pictures-renamed: line writes its former one`,

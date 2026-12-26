@@ -119,6 +119,10 @@ export function said(commits: readonly Commit[]): Said {
 
 function underItsNewPart(picture: string, pairs: ReadonlyMap<string, string>): string {
   const slash = picture.indexOf("/");
+  // no picture's name, and refused as it was written
+  if (slash === -1) {
+    return picture;
+  }
   const part = picture.slice(0, slash);
   return `${pairs.get(part) ?? part}${picture.slice(slash)}`;
 }
