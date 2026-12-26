@@ -3,6 +3,14 @@ public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
+/// What a call may give in the place of `Words`, which the twins of a call that gives several texts take (decision 107):
+/// a page names it nowhere. `Phrasing` would not do, as TypedHTML has a `Substring`'s conformance to it unavailable, which
+/// the compiler matches all the same and then refuses beside the twin.
+public protocol ConsoleTextInPlaceOfWords {}
+extension String: ConsoleTextInPlaceOfWords {}
+extension Substring: ConsoleTextInPlaceOfWords {}
+extension Words: ConsoleTextInPlaceOfWords {}
+
 @available(
   *, unavailable,
   message: "an Action is .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)"
@@ -93,6 +101,17 @@ extension ConsoleColor {
 extension ConsoleEmptyState.Size {
   @available(*, unavailable, message: "an empty state is .small or .large: none is between")
   public static var medium: Self { .small }
+}
+
+extension ConsoleField {
+  /// Decision 107: the field names stood in an enum of the part's own before decision 114. The name hides the library's in
+  /// ConsoleField itself, whose parameters are written `TypedHTML.Autocomplete`.
+  @available(
+    *, unavailable,
+    message:
+      "ConsoleField.Autocomplete is TypedHTML's Autocomplete: write Autocomplete in its place, and each of its field names in .field, as .field(.email) for .email; .on and .off stay"
+  )
+  public typealias Autocomplete = TypedHTML.Autocomplete
 }
 
 extension ConsoleField.InputKind {

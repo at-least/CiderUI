@@ -2,6 +2,14 @@ public import TypedHTML
 
 // Decision 107: the refusals `swift run generate` cannot read from a part's init.
 
+/// What a call may give in the place of `Words`, which the twins of a call that gives several texts take (decision 107):
+/// a page names it nowhere. `Phrasing` would not do, as TypedHTML has a `Substring`'s conformance to it unavailable, which
+/// the compiler matches all the same and then refuses beside the twin.
+public protocol TextInPlaceOfWords {}
+extension String: TextInPlaceOfWords {}
+extension Substring: TextInPlaceOfWords {}
+extension Words: TextInPlaceOfWords {}
+
 // A page that writes TypedHTML's `Dl`, `Footer` or `Link` where it means the kit's part is told the part.
 
 extension Dl {
@@ -100,6 +108,17 @@ extension TextField.Kind: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {
     fatalError("unavailable")
   }
+}
+
+extension TextField {
+  /// Decision 107: the field names stood in an enum of the part's own before decision 114. The name hides the library's in
+  /// TextField itself, whose parameters are written `TypedHTML.Autocomplete`.
+  @available(
+    *, unavailable,
+    message:
+      "TextField.Autocomplete is TypedHTML's Autocomplete: write Autocomplete in its place, and each of its field names in .field, as .field(.email) for .email; .on and .off stay"
+  )
+  public typealias Autocomplete = TypedHTML.Autocomplete
 }
 
 extension TextField.Kind {

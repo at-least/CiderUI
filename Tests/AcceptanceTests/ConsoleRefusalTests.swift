@@ -512,8 +512,48 @@ func anAutocompleteThatAControlsInputRefusesHasOneRefusalUnderItsParameter(
   #expect(got.html.contains(#"<input autocomplete="\#(attribute)" "#), "got: \(got.html)")
 }
 
+/// Decision 114: TypedHTML's words name the types of an `Input`, so the brackets before them say of each how a
+/// ConsoleField writes it, which is given the field here with no refusal, or that a ConsoleField has none.
+@Test(
+  arguments: [
+    .name, .username, .currentPassword, .oneTimeCode, .ccExp, .transactionAmount, .bday, .url, .tel,
+  ] as [AutofillField])
+func eachTypeThatARefusedAutocompleteNamesIsWrittenAsAConsoleFieldHasIt(field: AutofillField) throws
+{
+  let controls: [String: (spelling: String, control: ConsoleField.Control)] = [
+    ".text": (".text is .input()", .input(autocomplete: .field(field))),
+    ".number": (".number is .number()", .number(autocomplete: .field(field))),
+    ".search": (inputTypes, .input(type: .search, autocomplete: .field(field))),
+    ".email": (inputTypes, .input(type: .email, autocomplete: .field(field))),
+    ".password": (inputTypes, .input(type: .password, autocomplete: .field(field))),
+    ".url": (inputTypes, .input(type: .url, autocomplete: .field(field))),
+    ".tel": (inputTypes, .input(type: .tel, autocomplete: .field(field))),
+  ]
+  let isTel = field == .tel
+  let refused = ConsoleField(
+    label: "Code", id: "code",
+    control: .input(type: isTel ? .email : .tel, autocomplete: .field(field)))
+  let rule = try #require(written(refused).rendered.first).description
+  let list = try #require(rule.firstMatch(of: /in an Input of type ([^,]+(?:, \.\w+)* or \.\w+)/))
+  let types = list.output.1.matches(of: /\.\w+/).map { String($0.output) } + [".hidden"]
+  #expect(types.count > 2, "\(rule)")
+  for type in types {
+    guard let (spelling, control) = controls[type] else {
+      let absent = try #require(rule.firstMatch(of: /a ConsoleField has no ([^,]+, [^,]+),/))
+      #expect(absent.output.1.contains(type), "\(type) is not said in \(rule)")
+      continue
+    }
+    #expect(spelling.contains(type))
+    #expect(rule.contains(spelling), "\(type) is not said in \(rule)")
+    let got = written(ConsoleField(label: "Code", id: "code", control: control))
+    #expect(got.rendered.isEmpty, "\(type): \(got.rendered)")
+  }
+}
+
+private let inputTypes = ".search, .email, .password, .url and .tel are .input(type:)'s"
+
 private let fieldOfAnotherType =
-  "ConsoleField autocomplete (type .text is .input() with type: left out here, which a code of digits takes too, another type is .input(type:)'s, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:)"
+  "ConsoleField autocomplete (type .text is .input() with type: left out here, which a code of digits takes too, .number is .number(), .search, .email, .password, .url and .tel are .input(type:)'s, a ConsoleField has no .month, .date or .hidden, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:)"
 
 @Test func aFieldOfAnEmptyIDIsRefused() {
   let line = #line + 1

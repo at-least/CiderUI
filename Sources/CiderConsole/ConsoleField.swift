@@ -35,7 +35,7 @@ public struct ConsoleField: FlowPart {
           autocomplete: autocomplete?.named(
             "ConsoleField autocomplete", at: site, forInputOf: type,
             spelling:
-              "type .text is .input() with type: left out here, which a code of digits takes too, another type is .input(type:)'s, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:"
+              "type .text is .input() with type: left out here, which a code of digits takes too, .number is .number(), .search, .email, .password, .url and .tel are .input(type:)'s, a ConsoleField has no .month, .date or .hidden, no control takes inputmode:, and .textarea() and .select(options:) take no autocomplete:"
           ), disabled: disabled, max: max.map(String.init),
           min: min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
           required: required, type: type, value: value, id: id, class: classes,
@@ -73,7 +73,7 @@ public struct ConsoleField: FlowPart {
     enum Kind {
       case input(
         type: InputType?, min: Int?, max: Int?, value: String?, placeholder: String?,
-        autocomplete: Autocomplete?, pattern: String?)
+        autocomplete: TypedHTML.Autocomplete?, pattern: String?)
       case textarea(text: String, placeholder: String?, rows: Int?)
       case select(options: [any SelectOption])
     }
@@ -82,7 +82,7 @@ public struct ConsoleField: FlowPart {
 
     public static func input(
       type: InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-      autocomplete: Autocomplete? = nil, pattern: String? = nil
+      autocomplete: TypedHTML.Autocomplete? = nil, pattern: String? = nil
     ) -> Self {
       Self(
         kind: .input(
@@ -91,7 +91,7 @@ public struct ConsoleField: FlowPart {
     }
 
     public static func number(
-      value: String? = nil, placeholder: String? = nil, autocomplete: Autocomplete? = nil
+      value: String? = nil, placeholder: String? = nil, autocomplete: TypedHTML.Autocomplete? = nil
     ) -> Self {
       number(
         min: nil, max: nil, value: value, placeholder: placeholder, autocomplete: autocomplete)
@@ -99,7 +99,7 @@ public struct ConsoleField: FlowPart {
 
     public static func number(
       _ bounds: ClosedRange<Int>, value: String? = nil, placeholder: String? = nil,
-      autocomplete: Autocomplete? = nil
+      autocomplete: TypedHTML.Autocomplete? = nil
     ) -> Self {
       number(
         min: bounds.lowerBound, max: bounds.upperBound, value: value, placeholder: placeholder,
@@ -108,7 +108,7 @@ public struct ConsoleField: FlowPart {
 
     public static func number(
       _ bounds: PartialRangeFrom<Int>, value: String? = nil, placeholder: String? = nil,
-      autocomplete: Autocomplete? = nil
+      autocomplete: TypedHTML.Autocomplete? = nil
     ) -> Self {
       number(
         min: bounds.lowerBound, max: nil, value: value, placeholder: placeholder,
@@ -117,7 +117,7 @@ public struct ConsoleField: FlowPart {
 
     public static func number(
       _ bounds: PartialRangeThrough<Int>, value: String? = nil, placeholder: String? = nil,
-      autocomplete: Autocomplete? = nil
+      autocomplete: TypedHTML.Autocomplete? = nil
     ) -> Self {
       number(
         min: nil, max: bounds.upperBound, value: value, placeholder: placeholder,
@@ -125,7 +125,8 @@ public struct ConsoleField: FlowPart {
     }
 
     private static func number(
-      min: Int?, max: Int?, value: String?, placeholder: String?, autocomplete: Autocomplete?
+      min: Int?, max: Int?, value: String?, placeholder: String?,
+      autocomplete: TypedHTML.Autocomplete?
     ) -> Self {
       Self(
         kind: .input(

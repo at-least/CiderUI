@@ -95,23 +95,31 @@ if files.isEmpty {
   if count == 0 { refuse("no word is given: \(noneRead)") }
   refuse("\"--tests\", word 1 of 1, has no file after it: \(noneRead)")
 }
-// Nothing is written before every file is judged, so an unreadable one stops the run with its error alone.
-var lines: [String] = []
-for (path, reading) in files {
+/// Whole, as its refusals are found in all of its tokens, and let go before the next is read.
+func read(_ path: String) -> String {
   do {
-    // One file is held whole with its tokens, and let go before the next is read; of each, its refusals alone are kept.
-    let source = try String(contentsOfFile: path, encoding: .utf8)
-    let findings =
-      switch reading {
-      case .site: siteFindings(source)
-      case .tests: testFindings(source)
-      case .dependency(let target, let dependent):
-        dependencyFindings(source, target: target, dependent: dependent)
-      }
-    lines += findings.map { "\(path):\($0.line): error: \($0.problem): \($0.fix)\n" }
+    return try String(contentsOfFile: path, encoding: .utf8)
   } catch {
     stop("ciderui-lint: \(path): \(error)")
   }
 }
-FileHandle.standardError.write(Data(lines.joined().utf8))
-exit(lines.isEmpty ? 0 : 1)
+
+// Each is read once before any is judged, so an unreadable one stops the run with its error alone: a file's refusals are
+// written as it is judged, as those of all of them have no bound.
+for (path, _) in files { _ = read(path) }
+var status: Int32 = 0
+for (path, reading) in files {
+  let source = read(path)
+  let findings =
+    switch reading {
+    case .site: siteFindings(source)
+    case .tests: testFindings(source)
+    case .dependency(let target, let dependent):
+      dependencyFindings(source, target: target, dependent: dependent)
+    }
+  if findings.isEmpty { continue }
+  status = 1
+  let lines = findings.map { "\(path):\($0.line): error: \($0.problem): \($0.fix)\n" }
+  FileHandle.standardError.write(Data(lines.joined().utf8))
+}
+exit(status)
