@@ -43,34 +43,50 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
 
 // the same text of the two alone, as a spec is read here with no page: another selector of the control, or of what is in
 // it, is known in the page, where probe.ts compares the elements and refuses the reading (its CLICKED lines)
-test("no probe reads the very selector a later one clicks, or the whole page around it, at a width after the click", () => {
+function readAfterClick(name: string, page: Page): string[] {
   // each holds whatever is clicked
   const wholePage = ["html", "body"];
-  const clicked = Object.entries(specs).flatMap(([name, build]) => {
-    const page = build();
-    const widths = widthsOf(page);
-    return page.probes.flatMap((clicking, i) => {
-      const first = widths.findIndex((width) => clicking.widths?.includes(width) ?? true);
-      return page.probes
-        .slice(0, i)
-        .filter(
-          (probe) =>
-            (clicking.click ?? clicking.clickAt ?? clicking.tap) !== undefined &&
-            probe.select !== undefined &&
-            [clicking.click, ...wholePage].includes(probe.select) &&
-            probe.afterClickOf?.includes(clicking.name) !== true,
-        )
-        .flatMap((probe) => {
-          const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
-          return after.length === 0
-            ? []
-            : [
-                `${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it or what is in it`,
-              ];
-        });
-    });
+  const widths = widthsOf(page);
+  return page.probes.flatMap((clicking, i) => {
+    const first = widths.findIndex((width) => clicking.widths?.includes(width) ?? true);
+    return page.probes
+      .slice(0, i)
+      .filter(
+        (probe) =>
+          (clicking.click ?? clicking.clickAt ?? clicking.tap) !== undefined &&
+          probe.select !== undefined &&
+          [clicking.click, clicking.tap, ...wholePage].includes(probe.select) &&
+          probe.afterClickOf?.includes(clicking.name) !== true,
+      )
+      .flatMap((probe) => {
+        const after = widths.slice(first + 1).filter((width) => probe.widths?.includes(width) ?? true);
+        return after.length === 0
+          ? []
+          : [
+              `${name}: ${probe.name} is read at ${after.join(", ")}px, after ${clicking.name} clicked it or what is in it`,
+            ];
+      });
   });
-  assert.deepEqual(clicked, []);
+}
+
+test("no probe reads the very selector a later one clicks or taps, or the whole page around it, at a width after it", () => {
+  assert.deepEqual(
+    Object.entries(specs).flatMap(([name, build]) => readAfterClick(name, build())),
+    [],
+  );
+  for (const does of [{ click: ".b" }, { tap: ".b" }] satisfies Partial<Probe>[]) {
+    const probes: Probe[] = [
+      { name: "itself", select: ".b" },
+      { name: "page", select: "body" },
+      { name: "other", select: ".c" },
+      { name: "before", select: ".b", widths: [900] },
+      { name: "opener", select: ".c", ...does },
+    ];
+    assert.deepEqual(readAfterClick("own", { url: "https://a.test/", widths: [900, 390], probes }), [
+      "own: itself is read at 390px, after opener clicked it or what is in it",
+      "own: page is read at 390px, after opener clicked it or what is in it",
+    ]);
+  }
 });
 
 test("a probe read as a later one's click left it names a probe after it that clicks or taps", () => {
