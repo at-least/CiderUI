@@ -51,13 +51,20 @@ test("the iPhone's probe is refused off the Mac, before an iPhone is made for it
     `ios: Safari on an iPhone's simulator is read on macOS alone, where Xcode is, and this is ${process.platform}: on the Mac, ${command}\n`;
   assert.deepEqual(run(), [1, "", refusal("node reference/press/ios.ts")]);
   assert.deepEqual(run("--write"), [1, "", refusal("node reference/press/ios.ts --write")]);
+  // the iPhone is the run's own, which the command makes anew
+  assert.deepEqual(run("--ios-device=A1", "--write"), [1, "", refusal("node reference/press/ios.ts --write")]);
 });
 
 test("the iPhone's probe takes --write and its iPhone, and refuses any other word before anything is asked of the Mac", () => {
   assert.deepEqual(commandOf([]), { write: false });
   assert.deepEqual(commandOf(["--write"]), { write: true });
   assert.deepEqual(commandOf(["--ios-device=A1", "--write"]), { write: true, device: "A1" });
-  for (const words of [["--wirte"], ["--write", "home"], ["--write", "--write"]]) {
+  for (const words of [
+    ["--wirte"],
+    ["--write", "home"],
+    ["--write", "--write"],
+    ["--ios-device=A1", "--ios-device=A2"],
+  ]) {
     assert.throws(() => commandOf(words), {
       message: `"${words.join(" ")}" is no command: usage: node reference/press/ios.ts [--write]`,
     });
