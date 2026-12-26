@@ -341,19 +341,21 @@ interface OffLook {
 // The looks a sheet gives an element that is off, by its data-* values: a rule that names one beside :disabled or an ARIA
 // state, or that gives one a --cui-<part>-…-disabled, which the part's own disabled rule reads
 function offLooks(sheet: string): { readonly rule: string; readonly look: OffLook }[] {
-  return [...sheet.matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, list = "", declarations = ""]) =>
+  // an attribute's value is a string too, and is kept without its quotes
+  const css = withoutCommentsAndStrings(sheet.replaceAll(/=(["'])([\w-]+)\1\]/g, "=$2]"));
+  return [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].flatMap(([, list = "", declarations = ""]) =>
     selectorsWithIsExpanded(list).flatMap((rule) => {
       const setsOff = /(?:^|;)\s*--cui-[\w-]+-disabled\s*:/.test(declarations);
       const isOff = rule.includes(":disabled") || rule.includes("[aria-");
       if (!rule.includes("[data-") || !(setsOff || isOff)) {
         return [];
       }
-      const parsed = /^((?:\.cui-[\w-]+)+)((?:\[[\w-]+=[^\]]+\]|:disabled)+)$/.exec(rule);
+      const parsed = /^((?:\.cui-[\w-]+)+)((?:\[[\w-]+=[\w-]+\]|:disabled)+)$/.exec(rule);
       if (parsed === null) {
         throw new Error(`${rule}: a form of an off element's rule that offLooks does not read: read it there`);
       }
       const [, classes = "", states = ""] = parsed;
-      const attributes = [...states.matchAll(/\[([\w-]+)=["']?([^"'\]]+)["']?\]/g)].map(
+      const attributes = [...states.matchAll(/\[([\w-]+)=([\w-]+)\]/g)].map(
         ([, name = "", value = ""]) => [name, value] as const,
       );
       return [{ rule, look: { classes: classes.split(".").filter((name) => name !== ""), attributes } }];
@@ -361,34 +363,65 @@ function offLooks(sheet: string): { readonly rule: string; readonly look: OffLoo
   );
 }
 
-// whether an element of the markup that is off, by HTML's disabled or an ARIA state the rule asks for, has the look
-function isDrawnOff(markup: string, { classes, attributes }: OffLook): boolean {
-  return [...markup.matchAll(/<[a-z][^>]*>/g)].some(([tag]) => {
-    const words = (/\sclass="([^"]*)"/.exec(tag)?.[1] ?? "").split(" ");
-    const asks = attributes.some(([name]) => name.startsWith("aria-"));
-    return (
-      (asks || /\sdisabled[\s>]/.test(tag) || tag.includes(' aria-disabled="true"')) &&
-      classes.every((name) => words.includes(name)) &&
-      attributes.every(([name, value]) => tag.includes(` ${name}="${value}"`))
-    );
-  });
+// whether the element of the tag is off, by HTML's disabled or an ARIA state the rule asks for, and has the look
+function hasLook(tag: string, { classes, attributes }: OffLook): boolean {
+  const words = (/\sclass="([^"]*)"/.exec(tag)?.[1] ?? "").split(" ");
+  const asks = attributes.some(([name]) => name.startsWith("aria-"));
+  return (
+    (asks || /\sdisabled[\s>]/.test(tag) || tag.includes(' aria-disabled="true"')) &&
+    classes.every((name) => words.includes(name)) &&
+    attributes.every(([name, value]) => tag.includes(` ${name}="${value}"`))
+  );
+}
+
+// The rules of the sheet whose look no element of the markup has by itself: one that has another rule's look too, for an
+// attribute that this rule does not ask for, may be drawn by that one in this one's place
+function undrawnOff(sheet: string, markup: string): string[] {
+  const looks = offLooks(sheet);
+  const drawn = [...markup.matchAll(/<[a-z][^>]*>/g)].map(([tag]) => looks.filter(({ look }) => hasLook(tag, look)));
+  const asksForAll = (one: OffLook, other: OffLook): boolean =>
+    other.attributes.every(([name, value]) => one.attributes.some(([has, is]) => has === name && is === value));
+  return looks
+    .filter(
+      (one) => !drawn.some((had) => had.includes(one) && had.every((other) => asksForAll(one.look, other.look))),
+    )
+    .map(({ rule }) => rule);
 }
 
 test("a data-* value whose look is off by a rule of its own is found where no example is off with it", () => {
   const sheet = `.cui-a[data-color=error]{--cui-a-label-disabled:red}.cui-a[data-color=info]{--cui-a-label:red}@media (width > 1px){.cui-b[data-size=sm][aria-current=page]{color:red}}`;
-  const looks = offLooks(sheet);
+  const both = [".cui-a[data-color=error]", ".cui-b[data-size=sm][aria-current=page]"];
+  assert.deepEqual(undrawnOff(sheet, `<a class="cui-a" data-color="error"><b class="cui-b" data-size="sm">`), both);
+  assert.deepEqual(undrawnOff(sheet, `<a class="cui-a"><i disabled class="cui-a">`), both);
+  const drawn = `<a disabled class="x cui-a" data-color="error"><b aria-current="page" class="cui-b" data-size="sm">`;
+  assert.deepEqual(undrawnOff(sheet, drawn), []);
+  for (const form of [".cui-a[data-size=sm]:not(:disabled)", '.cui-a[data-size="a b"]:disabled']) {
+    assert.throws(() => offLooks(`${form}{color:red}`), /that offLooks does not read/, form);
+  }
+});
+
+test("an example that is off with two data-* values stands for the rule of both and not for the rule of one", () => {
+  const off = (...asked: string[]): string => asked.map((one) => `.cui-a${one}{--cui-a-label-disabled:red}`).join("");
+  const [red, filled] = ["[data-color=error]", "[data-variant=filled]"];
+  const markup = (...attributes: string[]): string =>
+    attributes.map((one) => `<a disabled class="cui-a" ${one}>`).join("");
+  const [isRed, isFilled] = ['data-color="error"', 'data-variant="filled"'];
+  const three = off(red, filled, filled + red);
+  assert.deepEqual(undrawnOff(three, markup(`${isRed} ${isFilled}`)), [`.cui-a${red}`, `.cui-a${filled}`]);
+  assert.deepEqual(undrawnOff(three, markup(isRed, isFilled)), [`.cui-a${filled}${red}`]);
+  assert.deepEqual(undrawnOff(three, markup(isRed, isFilled, `${isRed} ${isFilled}`)), []);
+  // with no rule of both, one of the two still draws over the other
+  assert.deepEqual(undrawnOff(off(red, filled), markup(isRed, `${isRed} ${isFilled}`)), [`.cui-a${filled}`]);
+  // a value that no such rule asks for changes nothing
+  assert.deepEqual(undrawnOff(off(red), markup(`${isRed} data-size="sm"`)), []);
+});
+
+test("a comment, a brace in a string and a quoted value leave an off look read as it is", () => {
+  const sheet = `/*! a{} */.cui-a[data-color="error"]:disabled{color:red}.cui-a::before{content:"}"}/* .cui-b[data-size=sm]:disabled{} */.cui-a[data-color='info']:disabled{color:red}`;
   assert.deepEqual(
-    looks.map(({ rule }) => rule),
-    [".cui-a[data-color=error]", ".cui-b[data-size=sm][aria-current=page]"],
+    offLooks(sheet).map(({ look }) => look.attributes),
+    [[["data-color", "error"]], [["data-color", "info"]]],
   );
-  const drawn = (markup: string): boolean[] => looks.map(({ look }) => isDrawnOff(markup, look));
-  assert.deepEqual(drawn(`<a class="cui-a" data-color="error"><b class="cui-b" data-size="sm">`), [false, false]);
-  assert.deepEqual(drawn(`<a class="cui-a"><i disabled class="cui-a">`), [false, false]);
-  assert.deepEqual(
-    drawn(`<a disabled class="x cui-a" data-color="error"><b aria-current="page" class="cui-b" data-size="sm">`),
-    [true, true],
-  );
-  assert.throws(() => offLooks(".cui-a[data-size=sm]:not(:disabled){color:red}"), /that offLooks does not read/);
 });
 
 test("each data-* value that a rule draws otherwise off stands off in an example", () => {
@@ -397,11 +430,10 @@ test("each data-* value that a rule draws otherwise off stands off in an example
       .filter((example) => example.set === set)
       .map((example) => example.markup)
       .join("");
-    const undrawn = offLooks(read(`dist/${set}.css`)).filter(({ look }) => !isDrawnOff(markup, look));
     assert.deepEqual(
-      undrawn.map(({ rule }) => rule),
+      undrawnOff(read(`dist/${set}.css`), markup),
       [],
-      `dist/${set}.css draws these otherwise where they are off, and no example is: add one to Sources/examples, and its look case`,
+      `dist/${set}.css draws these otherwise where they are off, and no example is, with the data-* values of the rule and none that another of these rules asks for: add one to Sources/examples, and its look case`,
     );
   }
 });
