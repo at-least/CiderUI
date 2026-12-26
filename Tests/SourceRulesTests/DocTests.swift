@@ -719,6 +719,7 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
 
 @Test func aPlantedTargetWithoutTheBackstopIsFound() throws {
   let manifest = """
+    let package = Package(
       products: [
         // not "KitTests"
         .library(name: "Kit", targets: ["Kit", "Second"]),
@@ -747,6 +748,29 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
         .testTarget(name: "KitTests", dependencies: ["Kit"]),
         .testTarget(name: "BaseTests", dependencies: ["Base"], swiftSettings: gated),
       ]
+    )
     """
   #expect(try targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Other", "Reader"])
+}
+
+/// A constant names a target that another depends on, or the plugin it applies, and declares neither.
+@Test(arguments: [
+  #"let helper: Target.Dependency = .target(name: "Helper")"#,
+  #"let helper: Target.Dependency = .byName(name: "Helper")"#,
+  #"let below: [Target.Dependency] = [.target(name: "Helper")], helper = below[0]"#,
+  #"let helper = Target.Dependency.target(name: "Helper")"#,
+])
+func aConstantThatNamesATargetToDependOnIsNoTargetWithoutTheBackstop(constant: String) throws {
+  let manifest = """
+    \(constant)
+    let package = Package(
+      products: [.library(name: "Kit", targets: ["Kit"])],
+      targets: [
+        .target(name: "Kit"),
+        .target(name: "Helper", swiftSettings: gated),
+        .testTarget(name: "KitTests", dependencies: [helper], swiftSettings: gated),
+      ]
+    )
+    """
+  #expect(try targetsWithoutBackstop(manifest: manifest) == [])
 }

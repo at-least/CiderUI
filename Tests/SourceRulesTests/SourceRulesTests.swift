@@ -19,6 +19,7 @@ func libraryModules(manifest: String) throws -> [String] {
 
 @Test func aTargetALibraryHoldsIsALibraryModuleAndNoOther() throws {
   let manifest = """
+    let package = Package(
       products: [
         .library(name: "Charts", type: .static, targets: ["Charts"]),
         // .library(name: "Gone", targets: ["Gone"]),
@@ -36,6 +37,7 @@ func libraryModules(manifest: String) throws -> [String] {
         .executableTarget(name: "draw", dependencies: ["Rules"]),
         .testTarget(name: "ChartsTests", dependencies: ["Charts"]),
       ]
+    )
     """
   #expect(try libraryModules(manifest: manifest) == ["Charts", "Axis", "Base"])
 }
@@ -60,28 +62,55 @@ func libraryModules(manifest: String) throws -> [String] {
   #expect(try libraryModules(manifest: manifest) == ["Charts", "Extra", "Axis", "Lines"])
 }
 
+@Test func aProductAndATargetThatAConstantDeclaresAreRead() throws {
+  let manifest = """
+    let charts: Product = .library(name: "Charts", targets: ["Charts"])
+    let axis: Target = .target(name: "Axis")
+    let all: [Target] = [.target(name: "Charts", dependencies: ["Axis"]), axis]
+    let package = Package(products: [charts], targets: all)
+    """
+  #expect(try libraryModules(manifest: manifest) == ["Charts", "Axis"])
+  #expect(try manifestCalls(in: manifest).map(\.name) == ["Charts", "Charts", "Axis"])
+}
+
 /// Each would leave a target out of what is held, and so out of the rules.
 @Test(arguments: [
   (
-    #".library(name: "Charts", targets: ["Charts", extra])"#,
+    #"let package = Package(products: [.library(name: "Charts", targets: ["Charts", extra])])"#,
     "Package.swift:1: extra in the targets: of Charts names no target that is followed: write its name as a string, .target(name: \"…\"), .product(name: \"…\", package: \"…\"), or a constant declared by its own let as one of these"
   ),
   (
-    #".library(name: "Charts", targets: ["Charts", "\(extra)s"])"#,
+    #"let package = Package(products: [.library(name: "Charts", targets: ["Charts", "\(extra)s"])])"#,
     #"Package.swift:1: "\(extra)s"#
   ),
   (
     """
-    .library(name: "Charts", targets: ["Charts"]),
+    let package = Package(products: [.library(name: "Charts", targets: ["Charts"])], targets: [
     .target(
       name: "Charts",
-      dependencies: ["Axis"] + more),
+      dependencies: ["Axis"] + more)])
     """,
     #"Package.swift:4: ["Axis"]+more, the dependencies: of Charts, is no list that is followed: write one list […], or a constant declared by its own let as one"#
   ),
   (
-    ".library(name: \"Charts\", targets: [\"Charts\"]),\n.target(name: charts)",
+    "let package = Package(\ntargets: [.target(name: charts)])",
     "Package.swift:2: charts, the name: of a .target, is not read: write the name itself as a string"
+  ),
+  (
+    "let package = Package(\ntargets: [.target(name: \"Charts\")] + more)",
+    #"Package.swift:2: [.target(name:"Charts")]+more, the targets: of Package, is no list that is followed: write one list […], or a constant declared by its own let as one"#
+  ),
+  (
+    "let package = Package(\nproducts: [.library(name: \"Charts\", targets: [\"Charts\"]), made()])",
+    "Package.swift:2: made() in the products: of Package is no declaration that is followed: write .<kind>(name: \"…\", …), or a constant declared by its own let as one"
+  ),
+  (
+    "let package = Package(name: \"Kit\")\npackage.targets.append(.target(name: \"Charts\"))",
+    "Package.swift:2: package begins what stands after Package(…), which is not read: write each product and target in Package's own products: and targets:"
+  ),
+  (
+    "let strict = 1",
+    "Package.swift:1: no Package(…) is read: declare the package as let package = Package(…)"
   ),
 ])
 func aManifestThatWouldLeaveATargetOutIsRefused(manifest: String, refusal: String) throws {

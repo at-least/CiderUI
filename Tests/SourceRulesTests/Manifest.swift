@@ -32,15 +32,9 @@ struct ManifestCall {
   /// `.target(name: "Kit")`, each also by a constant. One of another package's is left out, and any other form refused.
   func targetNames(in label: String) throws -> [String] {
     guard let argument = arguments[label] else { return [] }
-    guard let items = listItems(value(of: argument)) else {
-      throw UnreadManifest(
-        line: argument.first?.line ?? line,
-        problem:
-          "\(written(argument)), the \(label): of \(name), is no list that is followed: write one list […], or a constant declared by its own let as one"
-      )
-    }
-    return try items.compactMap { item in
-      let given = value(of: item)
+    return try followedItems(of: argument, label: label, owner: name, in: manifest).compactMap {
+      item in
+      let given = value(of: item, in: manifest)
       if let name = onlyString(given) { return name }
       if given.prefix(3).map(\.code).last == "(",
         let end = closing(of: given.startIndex + 2, in: given), end == given.endIndex - 1
@@ -56,47 +50,84 @@ struct ManifestCall {
       )
     }
   }
+}
 
-  /// What the manifest gives the constant that the tokens are, or the tokens themselves.
-  private func value(of tokens: ArraySlice<Token>) -> ArraySlice<Token> {
-    guard tokens.count == 1, let name = tokens.first?.code else { return tokens }
-    return SourceRulesTests.value(ofConstant: name, in: manifest) ?? tokens
+/// The products and the targets that the manifest's `Package(…)` declares in its own `products:` and `targets:`, in that
+/// order, each by itself or by a constant. A call that stands anywhere else names one, as a dependency's constant does.
+func manifestCalls(in manifest: String) throws -> [ManifestCall] {
+  let tokens = lex(manifest)[...]
+  guard
+    let start = tokens.indices.first(where: {
+      tokens[$0...].prefix(2).map(\.code) == ["Package", "("]
+    }), let end = closing(of: start + 1, in: tokens)
+  else {
+    throw UnreadManifest(
+      line: 1, problem: "no Package(…) is read: declare the package as let package = Package(…)")
+  }
+  if let after = tokens[(end + 1)...].first {
+    throw UnreadManifest(
+      line: after.line,
+      problem:
+        "\(after.written) begins what stands after Package(…), which is not read: write each product and target in Package's own products: and targets:"
+    )
+  }
+  let arguments = labelled(tokens[(start + 2)..<end])
+  return try ["products", "targets"].flatMap { label in
+    guard let argument = arguments[label] else { return [ManifestCall]() }
+    return try followedItems(of: argument, label: label, owner: "Package", in: tokens).map {
+      try declaration($0, label: label, in: tokens)
+    }
   }
 }
 
-/// The products and the targets, in the manifest's order. One named inside another is a dependency, one with a `package:`
-/// is another package's, and a `.package(name:path:)` is a package: none of them is among these.
-func manifestCalls(in manifest: String) throws -> [ManifestCall] {
-  let tokens = lex(manifest)[...]
-  var calls: [ManifestCall] = []
-  var place = tokens.startIndex
-  while place + 5 < tokens.endIndex {
-    guard tokens[place].code == ".", tokens[place + 1].kind == .word,
-      let kind = tokens[place + 1].code,
-      tokens[place + 2].code == "(", tokens[place + 3].code == "name",
-      tokens[place + 4].code == ":",
-      let end = closing(of: place + 2, in: tokens)
-    else {
-      place += 1
-      continue
-    }
-    let arguments = labelled(tokens[(place + 3)..<end])
-    if kind != "package", arguments["package"] == nil {
-      let line = tokens[place + 5].line
-      let given = arguments["name"] ?? []
-      guard let name = onlyString(given) else {
-        throw UnreadManifest(
-          line: line,
-          problem:
-            "\(written(given)), the name: of a .\(kind), is not read: write the name itself as a string"
-        )
-      }
-      calls.append(
-        ManifestCall(kind: kind, name: name, line: line, arguments: arguments, manifest: tokens))
-    }
-    place = end + 1
+/// The product or the target that an item of Package's list declares.
+private func declaration(
+  _ item: ArraySlice<Token>, label: String, in manifest: ArraySlice<Token>
+) throws -> ManifestCall {
+  let given = value(of: item, in: manifest)
+  let open = given.startIndex + 2
+  guard given.count > 3, given.first?.code == ".", let kind = given[open - 1].code,
+    given[open].code == "(", closing(of: open, in: given) == given.endIndex - 1
+  else {
+    throw UnreadManifest(
+      line: item.first?.line ?? 1,
+      problem:
+        "\(written(item)) in the \(label): of Package is no declaration that is followed: write .<kind>(name: \"…\", …), or a constant declared by its own let as one"
+    )
   }
-  return calls
+  let arguments = labelled(given[(open + 1)..<(given.endIndex - 1)])
+  let nameGiven = arguments["name"] ?? []
+  let line = nameGiven.first?.line ?? given[open].line
+  guard let name = onlyString(nameGiven) else {
+    throw UnreadManifest(
+      line: line,
+      problem:
+        "\(written(nameGiven)), the name: of a .\(kind), is not read: write the name itself as a string"
+    )
+  }
+  return ManifestCall(kind: kind, name: name, line: line, arguments: arguments, manifest: manifest)
+}
+
+/// The items of the list that an argument is, by itself or by a constant; any other form is refused.
+private func followedItems(
+  of argument: ArraySlice<Token>, label: String, owner: String, in manifest: ArraySlice<Token>
+) throws -> [ArraySlice<Token>] {
+  guard let items = listItems(value(of: argument, in: manifest)) else {
+    throw UnreadManifest(
+      line: argument.first?.line ?? 1,
+      problem:
+        "\(written(argument)), the \(label): of \(owner), is no list that is followed: write one list […], or a constant declared by its own let as one"
+    )
+  }
+  return items
+}
+
+/// What the manifest gives the constant that the tokens are, or the tokens themselves.
+private func value(of tokens: ArraySlice<Token>, in manifest: ArraySlice<Token>) -> ArraySlice<
+  Token
+> {
+  guard tokens.count == 1, let name = tokens.first?.code else { return tokens }
+  return value(ofConstant: name, in: manifest) ?? tokens
 }
 
 /// The names of the manifest's own targets that the products hold: those a product lists, and each that one of them is

@@ -239,9 +239,9 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
 @Test func theAcceptanceTargetsDependenciesAreReadPastAStringThatIsAMark() throws {
   let got = try acceptanceDependencies(
     manifest: """
-      .testTarget(
+      let package = Package(targets: [.testTarget(
         name: "AcceptanceTests", exclude: ["dependencies", ":", "["],
-        dependencies: ["CiderSite", "]", "Smuggled"]),
+        dependencies: ["CiderSite", "]", "Smuggled"])])
       """)
   #expect(got == [#""CiderSite""#, #""]""#, #""Smuggled""#])
 }
@@ -249,11 +249,11 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
 @Test func theAcceptanceTargetsDependenciesAreReadItemByItem() throws {
   let got = try acceptanceDependencies(
     manifest: """
-      .target(name: "AcceptanceTests", dependencies: ["Wrong"]),
+      let package = Package(targets: [.target(name: "AcceptanceTests", dependencies: ["Wrong"]),
       .testTarget(
         name: "AcceptanceTests",
         dependencies: ["CiderSite", .product(name: "X", package: "y"), typedHTML],
-        path: "Tests/AcceptanceTests"),
+        path: "Tests/AcceptanceTests")])
       """)
   #expect(got == [#""CiderSite""#, #".product(name:"X",package:"y")"#, "typedHTML"])
 }
@@ -262,10 +262,10 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
   func refusal(_ settings: String) throws -> String? {
     try packageAccessRefusal(
       manifest: """
-        .testTarget(
+        let package = Package(targets: [.testTarget(
           name: "AcceptanceTests", dependencies: ["CiderSite", .product(name: "X", package: "y")],
           \(settings)swiftSettings: gated),
-        .testTarget(name: "OtherTests", packageAccess: false, swiftSettings: gated),
+        .testTarget(name: "OtherTests", packageAccess: false, swiftSettings: gated)])
         """)
   }
   #expect(try refusal("packageAccess: false, ") == nil)
