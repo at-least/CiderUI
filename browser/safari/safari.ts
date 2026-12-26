@@ -25,7 +25,7 @@ import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
 import { openCase, ready, runCase } from "../harness/run.ts";
-import { isRunning } from "../harness/scratch.ts";
+import { hasProcess, isRunning } from "../harness/scratch.ts";
 import { type Selection, type Target as SelectTarget, select } from "../harness/select.ts";
 
 export type Target = Extract<SelectTarget, "mac" | "ios">;
@@ -393,15 +393,15 @@ export async function endIfOpen(browser: Browser): Promise<void> {
 }
 
 // webdriver kills the session's safaridriver once the session is deleted, or the deleting failed, and does not wait for
-// its end, and the package it starts one by refuses a second while the first runs: the next case's session was refused
-// with "There is already a Safaridriver instance running"
+// its end, and the package it starts one by refuses a second until node, its parent, has collected the first and told so:
+// the next case's session was refused with "There is already a Safaridriver instance running"
 export async function endSession(browser: Browser): Promise<void> {
   const driver = browser.capabilities["wdio:driverPID"];
   // a session safaridriver no longer answers is no failure of its own: the case's failure names what ended it
   await browser.deleteSession().catch((error: unknown) => {
     console.error(`safari: ending the session: ${messageOf(error)}`);
   });
-  if (driver !== undefined && !(await endedInTime(() => isRunning(driver)))) {
+  if (driver !== undefined && !(await endedInTime(() => hasProcess(driver)))) {
     console.error(
       `safari: safaridriver, pid ${String(driver)}, still runs ${String(driverEndBound / 1000)}s after it was killed`,
     );

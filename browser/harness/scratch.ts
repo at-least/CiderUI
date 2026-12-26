@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -14,13 +14,36 @@ export function scratchDirectory(of: Ending, prefix: string): string {
   return dir;
 }
 
-export function isRunning(pid: number): boolean {
+// whether a process has the pid, one too that has ended and that its parent has not collected yet
+export function hasProcess(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
   } catch (error) {
     // EPERM: the process is there, another user's
     return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+}
+
+// whether the process still does something, which one that has ended does not, collected or not. macOS has no /proc, so
+// there one that has ended is said to run until its parent collects it
+export function isRunning(pid: number): boolean {
+  if (!hasProcess(pid)) {
+    return false;
+  }
+  if (process.platform !== "linux") {
+    return true;
+  }
+  try {
+    // the state stands after the program's name, which is in parentheses and may hold one itself: Z has ended, X is going
+    const stat = readFileSync(`/proc/${String(pid)}/stat`, "utf8");
+    return !/^[ZX]/.test(stat.slice(stat.lastIndexOf(")") + 2));
+  } catch (error) {
+    // collected since it was asked for: before the file was opened, or before it was read
+    if (error instanceof Error && "code" in error && (error.code === "ENOENT" || error.code === "ESRCH")) {
+      return false;
+    }
+    throw error;
   }
 }
 

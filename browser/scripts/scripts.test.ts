@@ -806,6 +806,36 @@ test("npm run pw's --part=<name> is the part's look table alone, every other arg
   }
 });
 
+// the pid of a process that has ended, whose parent was told so, by the signal it waits for, and never collects it
+async function endedAndNotCollected(context: TestContext): Promise<number> {
+  const parent = spawn(
+    "perl",
+    [
+      "-e",
+      `use POSIX; $| = 1; $SIG{CHLD} = sub {};
+sigprocmask(SIG_BLOCK, POSIX::SigSet->new(SIGCHLD));
+my $child = fork // die "no fork: $!";
+exit 0 if $child == 0;
+sigsuspend(POSIX::SigSet->new);
+print "ended $child\\n";
+sleep 60;`,
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  context.after(() => parent.kill("SIGKILL"));
+  const watched = watch(parent);
+  await watched.says("\n");
+  return Number(/^ended (\d+)$/m.exec(watched.printed())?.[1]);
+}
+
+test("a process that has ended runs no longer, though its parent has not collected it, which macOS does not tell", async (context) => {
+  const ended = await endedAndNotCollected(context);
+  // it is still there: no other process has its pid, and a signal is taken
+  assert.equal(process.kill(ended, 0), true);
+  assert.equal(isRunning(ended), process.platform === "darwin", `pid ${String(ended)}`);
+  assert.equal(isRunning(process.pid), true);
+});
+
 test("what a run no longer going left in a cache is removed, and a running one's kept, another user's too", (context) => {
   const cache = scratchDirectory(context, "ciderui-cache-");
   // no system has pid 99999999; pid 1 refuses the signal (EPERM)
