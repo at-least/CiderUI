@@ -27,10 +27,6 @@ function markClicked(element: Node, by: string): void {
   Reflect.set(element, "cuiClicked", [...(Array.isArray(before) ? before.map(String) : []), by]);
 }
 
-// set on the window of the page that was opened, which another page put in its place does not have: an address that the
-// page's script changes with no page loaded (pushState) keeps it, and a reload of the same address does not
-const openedMark = "cuiOpened";
-
 const still = "*, *::before, *::after { transition: none !important; }";
 
 // stringified in the page so an object keeps its keys' order; sent as a call expression, as Playwright evaluates a
@@ -46,6 +42,14 @@ interface Session {
   readonly window: Window;
   readonly devTools: CDPSession;
   readonly touch: boolean;
+}
+
+// the browser's own id of the document the window holds, another for each page loaded: an address that the page's script
+// changes with no page loaded (pushState) keeps it, and a reload of the same address does not. Asked of the browser, as
+// what is asked in the page may be ended by the very navigation it asks for
+async function documentIn({ devTools }: Session): Promise<string> {
+  const { frameTree } = await devTools.send("Page.getFrameTree");
+  return frameTree.frame.loaderId;
 }
 
 interface DomNode {
@@ -252,11 +256,13 @@ class Reading {
   private readonly name: string;
   private readonly page: Page;
   private readonly session: Session;
+  private readonly opened: string;
 
-  constructor(name: string, page: Page, session: Session) {
+  constructor(name: string, page: Page, session: Session, opened: string) {
     this.name = name;
     this.page = page;
     this.session = session;
+    this.opened = opened;
   }
 
   private async settle(ms: number): Promise<unknown> {
@@ -264,37 +270,49 @@ class Reading {
   }
 
   async atWidth(width: number): Promise<Record<string, unknown>> {
-    await this.session.window.setViewportSize({ width, height: 900 });
-    await this.settle(this.page.settleMs ?? pageDefaults.settleMs);
+    await this.whileOpen(`${this.name} at ${String(width)}px`, async () => {
+      await this.session.window.setViewportSize({ width, height: 900 });
+      await this.settle(this.page.settleMs ?? pageDefaults.settleMs);
+    });
     const got: Record<string, unknown> = {};
     for (const probe of this.page.probes) {
       if (probe.widths !== undefined && !probe.widths.includes(width)) {
         continue;
       }
-      try {
+      await this.whileOpen(`${this.name}:${probe.name} at ${String(width)}px`, async () => {
         const frame = frameOf(this.session, probe);
         got[probe.name] = await this.probe(frame, probe, width);
         // gone before the next probe's action, which it could take
         if (probe.inject !== undefined) {
           await call(frame, "removeInjected", null);
         }
-        await this.refuseLeft();
-      } catch (error) {
-        const said = error instanceof Error ? error.message : String(error);
-        throw new Error(`${this.name}:${probe.name} at ${String(width)}px: ${said}`, { cause: error });
-      }
+      });
     }
     return got;
   }
 
-  // what is read after the page was left is another page's, whatever its probes find there
-  private async refuseLeft(): Promise<void> {
-    const { window } = this.session;
-    if (!(await window.evaluate((mark) => Reflect.get(globalThis, mark) === true, openedMark))) {
-      throw new Error(
-        `${this.page.url} was left for ${place(window.url())}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`,
-      );
+  // what is read after the page was left is another page's, whatever its probes find there, and what fails as the page
+  // goes, or on the other page, does not say so: either way it is told that the page was left
+  private async whileOpen(at: string, work: () => Promise<void>): Promise<void> {
+    let said: string | undefined;
+    let cause: unknown;
+    try {
+      await work();
+      said = await this.leftFor();
+    } catch (error) {
+      cause = error;
+      // a window that closed or crashed cannot be asked, and the error says so itself
+      said = (await this.leftFor().catch(() => undefined)) ?? (error instanceof Error ? error.message : String(error));
     }
+    if (said !== undefined) {
+      throw new Error(`${at}: ${said}`, { cause });
+    }
+  }
+
+  private async leftFor(): Promise<string | undefined> {
+    return (await documentIn(this.session)) === this.opened
+      ? undefined
+      : `${this.page.url} was left for ${place(this.session.window.url())} while it was read, by what a probe up to here did or by a script of the page's own: nothing is read or written: read the other page by a spec of its own`;
   }
 
   private async probe(frame: Frame, probe: Probe, width: number): Promise<unknown> {
@@ -551,10 +569,9 @@ export async function measure(
     say(`loading ${page.url}`);
     const session = await open(window, page);
     const date = new Date().toISOString();
-    const reading = new Reading(name, page, session);
     await window.waitForTimeout(page.waitMs ?? pageDefaults.waitMs);
-    // before its address is asked, so that no page comes between the one asked and the one marked
-    await window.evaluate((mark) => Reflect.set(globalThis, mark, true), openedMark);
+    // before its address is asked, so that no page comes between the two unseen
+    const reading = new Reading(name, page, session, await documentIn(session));
     const answer = { status, url: window.url() };
     const wrong = wrongAnswer(
       name,

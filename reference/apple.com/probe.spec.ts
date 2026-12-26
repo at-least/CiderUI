@@ -78,6 +78,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
 async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
   const body = `<!doctype html><main><p>text</p></main>
     <a id="away" href="/other">away</a><a id="slowly" href="/slow">slowly</a>
+    <button id="lately" onclick="setTimeout(() => location.assign('/other'), 200)">lately</button>
     <button id="again" onclick="location.reload()">again</button>
     <button id="named" onclick="history.pushState(null, '', '/named')">named</button>`;
   const sentOn = new Map([
@@ -163,14 +164,14 @@ test("a page that a probe's click leaves is refused with both addresses, and one
   browser,
 }) => {
   await atSite(async (origin) => {
-    const clicking = async (path: string, click: string): Promise<string> => {
+    const clicking = async (path: string, click: string, more: Partial<Probe> = {}, settleMs = 0): Promise<string> => {
       const page: Page = {
         url: origin + path,
         widths: [900, 390],
-        settleMs: 0,
+        settleMs,
         probes: [
           { name: "text", select: "p", props: ["color"] },
-          { name: "clicked", click, select: "p", props: ["color"], widths: [390] },
+          { name: "clicked", click, select: "p", props: ["color"], widths: [390], ...more },
         ],
       };
       return measure(browser, "home", page).then(
@@ -178,12 +179,18 @@ test("a page that a probe's click leaves is refused with both addresses, and one
         (error: unknown) => (error instanceof Error ? error.message : String(error)),
       );
     };
-    const left = (from: string, to: string): string =>
-      `home:clicked at 390px: ${origin}${from} was left for ${origin}${to}, by this probe or one before it: nothing is read or written: read the other page by a spec of its own`;
+    const left = (from: string, to: string, where = ":clicked at 390px"): string =>
+      `home${where}: ${origin}${from} was left for ${origin}${to} while it was read, by what a probe up to here did or by a script of the page's own: nothing is read or written: read the other page by a spec of its own`;
     expect(await clicking("/home", "#named")).toBe("0 null");
     expect(await clicking("/home", "#away")).toBe(left("/home", "/other"));
     expect(await clicking("/home", "#slowly")).toBe(left("/home", "/slow"));
     expect(await clicking("/once", "#again")).toBe(left("/once", "/once"));
+    // the other page comes while this probe waits for what it clicked, and that wait fails in words of its own
+    expect(await clicking("/home", "#lately")).toBe(left("/home", "/other"));
+    // or while the next width is waited for
+    expect(await clicking("/home", "#lately", { widths: [900], afterClickMs: 0 }, 900)).toBe(
+      left("/home", "/other", " at 390px"),
+    );
   });
 });
 
