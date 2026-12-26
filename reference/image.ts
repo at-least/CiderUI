@@ -3,9 +3,11 @@ import { image } from "../scripts/pw.ts";
 
 // where Playwright's image keeps its browsers, and no other machine does
 const imageBrowsers = "/ms-playwright";
+// where Google's package puts Chrome and Playwright looks for it: in chrome.Dockerfile's image, and not in Playwright's
+const chromeProgram = "/opt/google/chrome/chrome";
 
-export function inImage(): boolean {
-  return existsSync(imageBrowsers);
+export function inImage(chrome = false): boolean {
+  return existsSync(imageBrowsers) && (!chrome || existsSync(chromeProgram));
 }
 
 // What is read in Playwright's image, refused outside it before a browser starts: another machine has another build of
@@ -17,5 +19,8 @@ export function imageRefusal(what: string, command: string, isInImage: boolean, 
   }
   const build = chrome ? "docker build -t ciderui-chrome - <reference/chrome.Dockerfile && " : "";
   const run = `docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui ${chrome ? "ciderui-chrome" : image} ${command}`;
-  return `${what} is read in Playwright's image, whose browsers and fonts the records are of, and this is outside it: ${build}${run}`;
+  const where = chrome
+    ? "the image of reference/chrome.Dockerfile, which is Playwright's with Google Chrome"
+    : "Playwright's image, whose browsers and fonts the records are of";
+  return `${what} is read in ${where}, and this is outside it: ${build}${run}`;
 }

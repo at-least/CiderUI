@@ -16,6 +16,6 @@ test("what is read in Playwright's image is refused outside it, with the command
   );
   assert.equal(
     imageRefusal("home", command, false, true),
-    `${refusal}docker build -t ciderui-chrome - <reference/chrome.Dockerfile && docker run --rm --ipc=host ${mounted} ciderui-chrome ${command}`,
+    `home is read in the image of reference/chrome.Dockerfile, which is Playwright's with Google Chrome, and this is outside it: docker build -t ciderui-chrome - <reference/chrome.Dockerfile && docker run --rm --ipc=host ${mounted} ciderui-chrome ${command}`,
   );
 });

@@ -1,6 +1,9 @@
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
+import { join } from "node:path";
 import { type Browser, expect, test } from "@playwright/test";
 import { answerInPage, endsAtText } from "../answer.ts";
+import { imageRefusal } from "../image.ts";
 import { bagAccordion } from "./pages/bag-accordion.ts";
 import { specs } from "./pages.ts";
 import { lines, measure } from "./probe.ts";
@@ -174,6 +177,14 @@ test("a page that a probe's click leaves is refused with both addresses, and one
     expect(await clicking("/home", "#slowly")).toBe(left("/home", "/slow"));
     expect(await clicking("/once", "#again")).toBe(left("/once", "/once"));
   });
+});
+
+// where Playwright runs these tests: its own image, which has no Google Chrome
+test("a page that Chrome alone plays is refused in Playwright's image, before a browser is opened", () => {
+  const name = "tv-player";
+  const ran = spawnSync(process.execPath, [join(import.meta.dirname, "probe.ts"), name], { encoding: "utf8" });
+  const refusal = imageRefusal(`apple.com: ${name}`, `node reference/apple.com/probe.ts ${name}`, false, true);
+  expect([ran.status, ran.stdout, ran.stderr]).toEqual([1, "", `${refusal ?? ""}\n`]);
 });
 
 test("a page asked in itself what its address answers gives the status and the address, as Safari's are asked", async ({

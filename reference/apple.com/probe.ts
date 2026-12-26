@@ -669,7 +669,7 @@ async function main(args: readonly string[]): Promise<Ended> {
   const refusal = imageRefusal(
     `apple.com: ${name}`,
     `node reference/apple.com/probe.ts ${name}`,
-    inImage(),
+    inImage(page.browser === "chrome"),
     page.browser === "chrome",
   );
   if (refusal !== undefined) {
