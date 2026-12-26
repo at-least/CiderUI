@@ -51,6 +51,51 @@ func aRunsMemoryDoesNotFollowTheFilesItReads(before: [String], said: String) thr
   )
 }
 
+/// The refusals of a file are written as it is judged, in the order of the files: kept to the end, those of all of them
+/// have no bound.
+@Test func aRunsMemoryDoesNotFollowTheRefusalsItWrites() throws {
+  let folder = try newFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let refusals = 200
+  try Data(String(repeating: "let planted = \"cui-pill-button\"\n", count: refusals).utf8)
+    .write(to: folder.appending(path: "Page.swift"))
+  // Of long names, as each refusal begins with its file's.
+  let files = (0..<200).map { "\(String(repeating: "x", count: 200))\($0).swift" }
+  for file in files {
+    try FileManager.default.linkItem(
+      at: folder.appending(path: "Page.swift"), to: folder.appending(path: file))
+  }
+  let bound = 30 << 20
+
+  let run = try runMeasured(files, in: folder)
+  #expect(run.status == 1)
+  let refusal = try #require(run.said.firstMatch(of: /: error: .*\n/)).output
+  let wanted = files.flatMap { file in (1...refusals).map { "\(file):\($0)\(refusal)" } }
+  #expect(
+    run.said == wanted.joined(),
+    "got \(run.said.utf8.count) bytes that begin \(run.said.prefix(600)), and not each file's \(refusals) refusals in the order of the files"
+  )
+  #expect(run.peak > 0, "the peak was not read")
+  #expect(
+    run.peak < bound,
+    "ciderui-lint held \(run.peak >> 20) MB, over \(bound >> 20), of \(wanted.count) refusals: write each file's as it is judged in Sources/ciderui-lint/main.swift"
+  )
+}
+
+@Test func anUnreadableFileStopsTheRunWithItsErrorAlone() throws {
+  let folder = try newFolder()
+  defer { try? FileManager.default.removeItem(at: folder) }
+  try Data("let planted = \"cui-pill-button\"\n".utf8)
+    .write(to: folder.appending(path: "Page.swift"))
+  try Data([0x2F, 0x2F, 0xFF, 0x0A]).write(to: folder.appending(path: "Latin.swift"))
+  for unreadable in ["Latin.swift", "Absent.swift"] {
+    let run = try runMeasured(["Page.swift", unreadable], in: folder)
+    #expect(run.status == 2, "\(run.said)")
+    #expect(run.said.hasPrefix("ciderui-lint: \(unreadable): "), "\(run.said)")
+    #expect(!run.said.contains("Page.swift:1:"), "\(run.said)")
+  }
+}
+
 struct WrongCommandLine {
   let words: [String]
   let said: String
