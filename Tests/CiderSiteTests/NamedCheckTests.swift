@@ -247,7 +247,7 @@ private func unchecked(_ text: String) throws -> [String] {
   #expect(got == [])
 }
 
-/// A name given to the `Hx` that a part derives comes after `swappingOOB` has refused without it.
+/// A part names the `Hx` it is given, and not the one it derives from it: one order for every part.
 @Test func anHxNamedAfterAPartDerivedAnotherFromItIsFound() throws {
   let got = try unchecked(
     """

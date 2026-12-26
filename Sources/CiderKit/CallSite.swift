@@ -95,7 +95,8 @@ extension Class {
 }
 
 extension Hx {
-  /// Before `confirming` and `swappingOOB`, which refuse under the name that the `Hx` has by then.
+  /// Of the `Hx` a part is given, and not of one it derived by `confirming` or `swappingOOB`: one order for every part,
+  /// though TypedHTML tells of a lost element under the name in either.
   package func named(_ parameter: StaticString, at site: CallSite) -> Hx {
     named(parameter.description, fileID: site.fileID, line: site.line)
   }
