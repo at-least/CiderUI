@@ -33,9 +33,13 @@ import { watch } from "../harness/watched.ts";
 import { recordedPressBound, screenLocked, skipLines, type Tally } from "./safari.ts";
 
 test("a run refuses a locked screen, read off ioreg", () => {
-  assert.equal(screenLocked("<key>CGSSessionScreenIsLocked</key>\n\t\t<true/>"), true);
-  assert.equal(screenLocked("<key>CGSSessionScreenIsLocked</key>\n\t\t<false/>"), false);
-  assert.equal(screenLocked("<key>IOConsoleLocked</key><false/>"), false);
+  for (const [ioreg, locked] of [
+    ["<key>CGSSessionScreenIsLocked</key>\n\t\t<true/>", true],
+    ["<key>CGSSessionScreenIsLocked</key>\n\t\t<false/>", false],
+    ["<key>IOConsoleLocked</key><false/>", false],
+  ] as const) {
+    assert.equal(screenLocked(ioreg), locked, ioreg);
+  }
 });
 
 test("a function is sent as its source called on its argument's JSON, which a page runs alone", () => {
@@ -108,7 +112,7 @@ test("a dark Mac is held light and given back, and a light one is not switched",
   writeFileSync(mac, "light");
   holdLight(marker, fileAppearance(mac), "run two")();
   assert.equal(readFileSync(mac, "utf8"), "light");
-  assert.equal(existsSync(marker), false);
+  assert.equal(existsSync(marker), false, "a light Mac's run left a marker");
 });
 
 test("a dark Mac held light leaves a marker naming the run, and with no marker nothing is given back", (context) => {
@@ -120,7 +124,7 @@ test("a dark Mac held light leaves a marker naming the run, and with no marker n
   assert.equal(readFileSync(marker, "utf8"), "npm run safari, pid 7\n");
   writeFileSync(mac, "light");
   rmSync(marker);
-  assert.equal(restoreLeft(marker, fileAppearance(mac)), false);
+  assert.equal(restoreLeft(marker, fileAppearance(mac)), false, "restoreLeft gave back a dark that no marker tells of");
   assert.equal(readFileSync(mac, "utf8"), "light", "a Mac no run left light was switched dark");
 });
 
@@ -185,7 +189,7 @@ test("a run killed outright releases the screen's lock, and the next run gives b
     restoreLeft(marker, fileAppearance(mac)),
     "restoreLeft took no marker of an iPhone run's start for one left",
   );
-  assert.equal(existsSync(marker), false);
+  assert.equal(existsSync(marker), false, "the marker outlives the dark given back");
 });
 
 test("a run stopped by a signal ends its session, gives the Mac's dark back and releases the screen's lock", async (context) => {
@@ -361,8 +365,16 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
     failures: [],
     skips: new Map<string, number>(),
   });
-  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 0) })), true);
-  assert.equal(await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 1) })), false);
+  assert.equal(
+    await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 0) })),
+    true,
+    "2 passed, 0 failed",
+  );
+  assert.equal(
+    await recordTarget(run, async () => Promise.resolve({ tally: tally(2, 1) })),
+    false,
+    "2 passed, 1 failed",
+  );
   assert.equal(
     await recordTarget(run, async () => Promise.resolve({ tally: tally(0, 0) })),
     false,
@@ -373,7 +385,11 @@ test("each target's run appends its line, a tally's, a locked screen's or a thro
     true,
     "a run that read each case in part",
   );
-  assert.equal(await recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })), false);
+  assert.equal(
+    await recordTarget(run, async () => Promise.resolve({ refused: lockedScreen })),
+    false,
+    "a locked screen",
+  );
   const timeout = new Error("safaridriver did not answer in 120s");
   await assert.rejects(
     recordTarget({ ...run, target: "ios" }, async () => Promise.reject(timeout)),

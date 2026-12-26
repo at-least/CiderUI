@@ -478,7 +478,7 @@ test("a result that fails is no record, one that passes its readers' record, one
     lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
   });
   const passed = recordOf("hover-row", probeSpec, valid, reads, "dir");
-  assert.equal(passed.pass, true);
+  assert.equal(passed.pass, true, passed.lines.join("\n"));
   const { record } = passed;
   assert.ok(record !== undefined, "a passing result read by a reader is no record");
   assert.equal(record.path, join("dir", "hover-row.ts"));
@@ -492,10 +492,13 @@ test("save writes the record of a result that passes, marked generated, and noth
   const dir = scratchDirectory(context, "ciderui-asc-");
   const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
   const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
-  assert.equal(save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir).pass, false);
+  assert.deepEqual(save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir), {
+    pass: false,
+    lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
+  });
   assert.deepEqual(readdirSync(dir), []);
   const passed = save("hover-row", probeSpec, valid, reads, dir);
-  assert.equal(passed.pass, true);
+  assert.equal(passed.pass, true, passed.lines.join("\n"));
   assert.equal(passed.lines.at(-1), `hover-row: wrote ${join(dir, "hover-row.ts")}`);
   assert.deepEqual(readdirSync(dir), ["hover-row.ts"]);
   const [first = ""] = readFileSync(join(dir, "hover-row.ts"), "utf8").split("\n");
