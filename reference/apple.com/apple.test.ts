@@ -170,18 +170,14 @@ test("every record is what its readers read, of its spec's url and widths, and r
   }
 });
 
-test("a record was read by its spec's browser in the image, on Linux, but the one whose spec says why", async () => {
-  // reference/apple.com/pages/forums-list.ts says why
-  const readOnTheMac = "forums-list";
-  const names = readdirSync(recordsDir).map((file) => file.replace(/\.ts$/, ""));
-  assert.ok(names.includes(readOnTheMac), `no record is named ${readOnTheMac}: take the exception out`);
-  for (const name of names) {
-    const file = `${name}.ts`;
+test("a record was read by its spec's browser in the image, on Linux", async () => {
+  for (const file of readdirSync(recordsDir)) {
+    const name = file.replace(/\.ts$/, "");
     const page = await recorded(file, ident(name));
     const browser = isObject(page) ? page["browser"] : undefined;
     assert.match(
       String(browser),
-      new RegExp(`^${specs[name]?.().browser ?? "chromium"} [\\d.]+ on ${name === readOnTheMac ? "darwin" : "linux"}$`),
+      new RegExp(`^${specs[name]?.().browser ?? "chromium"} [\\d.]+ on linux$`),
       `records/${file}: read it in the image: node reference/apple.com/probe.ts ${name}, which outside it says the command`,
     );
   }

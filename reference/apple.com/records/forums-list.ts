@@ -5,17 +5,17 @@ export const forumsList = {
   file: "reference/apple.com/records/forums-list.ts",
   name: "forums-list",
   url: "https://developer.apple.com/forums/latest",
-  browser: "chromium 151.0.7922.34 on darwin",
-  date: "2026-11-11T22:43:45.737Z",
+  browser: "chromium 151.0.7922.34 on linux",
+  date: "2026-12-26T03:27:54.844Z",
   readBy: {
-    mrow: "0e4a3e79e5d3ae80",
-    "mrow.excerpt": "bc3180f909479f10",
+    mrow: "38c510d280d81e3a",
+    "mrow.excerpt": "9497bf673228fe46",
     "mrow.stats": "a5eb9b9f10aa9645",
     "mrow.title": "60dccfa9ce3b4d6a",
-    row: "c41604e796bdb2f6",
-    "row.excerpt": "2ee35c28be895469",
-    "row.second": "d881898db536c20b",
-    "row.stat": "3a19bd0e67e693b5",
+    row: "ec9ec384b25acfa8",
+    "row.excerpt": "85c64689235ac839",
+    "row.second": "b94662964c39f1ac",
+    "row.stat": "c9d60cc086fa9cfb",
     "row.title": "a726f8f163d67bca",
   },
   probes: {
@@ -49,7 +49,6 @@ export const forumsList = {
           "column-gap": "42.5px",
         },
         states: {},
-        box: { width: 342, height: 206 },
       },
       734: {
         styles: {
@@ -80,7 +79,6 @@ export const forumsList = {
           "column-gap": "42.5px",
         },
         states: {},
-        box: { width: 686, height: 181 },
       },
     },
     "mrow.excerpt": {
@@ -101,7 +99,6 @@ export const forumsList = {
           "margin-top": "8px",
         },
         states: {},
-        box: { width: 310, height: 36 },
       },
       734: {
         styles: {
@@ -120,7 +117,6 @@ export const forumsList = {
           "margin-top": "8px",
         },
         states: {},
-        box: { width: 654, height: 36 },
       },
     },
     "mrow.stats": {
@@ -271,7 +267,6 @@ export const forumsList = {
             "grid-template-columns": "1fr",
           },
         },
-        box: { width: 0, height: 0 },
       },
       734: {
         styles: {
@@ -332,7 +327,6 @@ export const forumsList = {
             "grid-template-columns": "1fr",
           },
         },
-        box: { width: 0, height: 0 },
       },
       735: {
         styles: {
@@ -393,7 +387,6 @@ export const forumsList = {
             "grid-template-columns": "246.625px 274px",
           },
         },
-        box: { width: 643.125, height: 189 },
       },
       900: {
         styles: {
@@ -454,7 +447,6 @@ export const forumsList = {
             "grid-template-columns": "391px 274px",
           },
         },
-        box: { width: 787.5, height: 164 },
       },
       1200: {
         styles: {
@@ -515,7 +507,6 @@ export const forumsList = {
             "grid-template-columns": "583.5px 274px",
           },
         },
-        box: { width: 980, height: 139 },
       },
       1600: {
         styles: {
@@ -576,7 +567,6 @@ export const forumsList = {
             "grid-template-columns": "583.5px 274px",
           },
         },
-        box: { width: 980, height: 139 },
       },
     },
     "row.excerpt": {
@@ -598,7 +588,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       734: {
         styles: {
@@ -618,7 +607,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       735: {
         styles: {
@@ -638,7 +626,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 246.625, height: 36 },
       },
       900: {
         styles: {
@@ -658,7 +645,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 391, height: 36 },
       },
       1200: {
         styles: {
@@ -678,7 +664,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 583.5, height: 36 },
       },
       1600: {
         styles: {
@@ -698,7 +683,6 @@ export const forumsList = {
           "padding-top": "0px",
         },
         states: {},
-        box: { width: 583.5, height: 36 },
       },
     },
     "row.second": {
@@ -724,7 +708,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       734: {
         styles: {
@@ -748,7 +731,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       735: {
         styles: {
@@ -772,7 +754,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 643.125, height: 164 },
       },
       900: {
         styles: {
@@ -796,7 +777,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 787.5, height: 139 },
       },
       1200: {
         styles: {
@@ -820,7 +800,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 980, height: 139 },
       },
       1600: {
         styles: {
@@ -844,7 +823,6 @@ export const forumsList = {
           "max-width": "none",
         },
         states: {},
-        box: { width: 980, height: 139 },
       },
     },
     "row.stat": {
@@ -861,7 +839,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       734: {
         styles: {
@@ -876,7 +853,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 0, height: 0 },
       },
       735: {
         styles: {
@@ -891,7 +867,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 49, height: 148 },
       },
       900: {
         styles: {
@@ -906,7 +881,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 49, height: 123 },
       },
       1200: {
         styles: {
@@ -921,7 +895,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 49, height: 98 },
       },
       1600: {
         styles: {
@@ -936,7 +909,6 @@ export const forumsList = {
           "font-variant-numeric": "normal",
         },
         states: {},
-        box: { width: 49, height: 98 },
       },
     },
     "row.title": {
