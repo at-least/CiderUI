@@ -108,6 +108,22 @@ test("a result the page handed back passes, its ok line naming what was read", (
   );
 });
 
+const unsaid =
+  " with a query, a fragment, an id or an address after or in it, not said here as it may be the account's";
+
+test("a result read on the spec's page but for what is masked says that it holds more than is said", () => {
+  for (const path of ["/apps/<app>/overview?tab=general", "/apps/<app>/overview#top", "/apps/123456/overview"]) {
+    const verdict = verify("overview", probeSpec, handed(probeSpec, path, "probes", validProbes, probeReader));
+    assert.equal(
+      "fails" in verdict ? verdict.fails[0] : verdict.ok,
+      `read on /apps/<app>/overview${unsaid}, not /apps/<app>/overview`,
+      path,
+    );
+  }
+  const other = verify("overview", probeSpec, handed(probeSpec, "/apps", "probes", validProbes, probeReader));
+  assert.deepEqual(other, { fails: ["read on /apps, not /apps/<app>/overview"] });
+});
+
 test("a result is refused for each thing wrong with it", () => {
   const tampered = { ...handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader), sha256: digest("x") };
   assert.deepEqual(verify("overview", probeSpec, tampered), {
@@ -117,7 +133,7 @@ test("a result is refused for each thing wrong with it", () => {
   assert.deepEqual(verify("overview", probeSpec, bad), {
     fails: [
       "the page ran another reader than reader.js with hand-back.js",
-      "read on /apps/<app>/other, not /apps/<app>/overview",
+      `read on /apps/<app>/other${unsaid}, not /apps/<app>/overview`,
       "title matched nothing",
       "it holds what may be the account's: an id or an address",
     ],

@@ -239,7 +239,12 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
     );
   }
   if (shown(result["path"]) !== spec.path) {
-    fails.push(`read on ${maskPathIDs(shown(result["path"]))}, not ${spec.path}`);
+    const masked = maskPathIDs(shown(result["path"]));
+    const unsaid =
+      masked === shown(result["path"])
+        ? ""
+        : " with a query, a fragment, an id or an address after or in it, not said here as it may be the account's";
+    fails.push(`read on ${masked}${unsaid}, not ${spec.path}`);
   }
   const entries = isObject(read) ? Object.entries(read) : [];
   if (!isObject(read)) {
