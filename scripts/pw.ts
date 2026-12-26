@@ -289,21 +289,39 @@ export function openHere(checkout: string, ending = endingBound): Container {
   };
 }
 
+// a program of Docker's that came to its bound told of itself alone: what it waited for is Docker, and what shows it is said
+function askDocker<T>(ask: () => T): T {
+  try {
+    return ask();
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    if (cause instanceof Error && "code" in cause && cause.code === "ETIMEDOUT") {
+      throw new Error(
+        `${messageOf(error)}: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
+
 export function openContainer(ending = endingBound): Container {
   // every program of Docker's that is waited for is started here, but docker run, which may fetch the image for minutes
   // and shows how far it is, and is started once Docker has answered
   const bound = answerBound(ending);
   const docker = (args: readonly string[], start: Pick<Start, "input"> = {}): string =>
-    outputOf("pw", "docker", args, { ...start, bound });
+    askDocker(() => outputOf("pw", "docker", args, { ...start, bound }));
   // docker's "no such object" is the answer, not an error to print
   const inspect = (format: string): string => {
-    const { status, stdout } = endOf("pw", "docker", ["inspect", "--format", format, container], { toInstall, bound });
+    const asked = ["inspect", "--format", format, container];
+    const { status, stdout } = askDocker(() => endOf("pw", "docker", asked, { toInstall, bound }));
     return status === 0 ? stdout.trim() : "";
   };
   // a checkout removed and made again at its path (OneGate's background worktree made anew, a worktree's name used
   // again) has the old container's name, and that container's mount still holds the removed, empty folder
   const mountsTheCheckout = (): boolean =>
-    endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`], { bound }).status === 0;
+    askDocker(() => endOf("pw", "docker", ["exec", container, "test", "-e", `${workdir}/.git`], { bound })).status ===
+    0;
   // a container started by an older pw, with another command, is replaced
   const wanted = `true ${image} ${JSON.stringify(containerCommand)}`;
   const state = "{{.State.Running}} {{.Config.Image}} {{json .Config.Cmd}}";

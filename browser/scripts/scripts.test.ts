@@ -390,7 +390,7 @@ exec sleep 20 > /dev/null 2>&1`,
     assert.equal(await watched.ends(), 1, watched.printed());
     assert.match(
       watched.printed(),
-      /^pw: SIGTERM: the run may go on, and is no longer waited for: docker rm -f ciderui-pw-[0-9a-f]{12} ends it, with every run's output there: [^]* had not ended after 2s and was ended, saying nothing$/m,
+      /^pw: SIGTERM: the run may go on, and is no longer waited for: docker rm -f ciderui-pw-[0-9a-f]{12} ends it, with every run's output there: [^]* had not ended after 2s and was ended, saying nothing: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps$/m,
     );
   },
 );
@@ -425,11 +425,11 @@ testOfARun(
     assert.equal(await watched.ends(), 1, watched.printed());
     assert.match(
       watched.printed(),
-      /^pw: the run wrote no report\.json: pw: docker cp [^]* had not ended after 2s and was ended, saying nothing$/m,
+      /^pw: the run wrote no report\.json: pw: docker cp [^]* had not ended after 2s and was ended, saying nothing: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps$/m,
     );
     assert.match(
       watched.printed(),
-      /^pw: the run's output is .*; its end was not written to its run\.json: pw: docker exec [^]* had not ended after 2s and was ended, saying nothing$/m,
+      /^pw: the run's output is .*; its end was not written to its run\.json: pw: docker exec [^]* had not ended after 2s and was ended, saying nothing: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps$/m,
     );
   },
 );
@@ -454,7 +454,7 @@ process.exit(status);`,
     assert.equal(await watched.ends(), 130, watched.printed());
     assert.match(
       watched.printed(),
-      /^not removed: pw: docker exec ciderui-pw-[0-9a-f]{12} rm -rf \/tmp\/a-run had not ended after 2s and was ended, saying nothing$/m,
+      /^not removed: pw: docker exec ciderui-pw-[0-9a-f]{12} rm -rf \/tmp\/a-run had not ended after 2s and was ended, saying nothing: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps$/m,
     );
   },
 );
@@ -469,7 +469,10 @@ for (const [docker, asked] of [
     assert.equal(await watched.ends(), 1, watched.printed());
     assert.match(
       watched.printed(),
-      new RegExp(`pw: docker ${asked} had not ended after 2s and was ended, saying nothing$`, "m"),
+      new RegExp(
+        `pw: docker ${asked} had not ended after 2s and was ended, saying nothing: Docker does not answer: run docker info, which hangs too where Docker does; where it answers, look at the container with docker ps$`,
+        "m",
+      ),
     );
     assert.doesNotMatch(watched.printed(), /it ran/);
   });
