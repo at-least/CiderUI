@@ -79,7 +79,7 @@ let package = Package(
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
     .target(
-      name: "Reread", dependencies: ["Later"],
+      name: "Reread", dependencies: ["Drawn", "Later"],
       swiftSettings: strict,
       plugins: [
         .plugin(name: "TypedHTMLLint", package: "typed-html"),
@@ -89,6 +89,9 @@ let package = Package(
       name: "Later", dependencies: [.product(name: "TypedHTML", package: "typed-html")],
       swiftSettings: strict,
       plugins: [.plugin(name: "TypedHTMLLint", package: "typed-html")]),
+    // Written in C, so it has no Swift file for a lint to read.
+    .target(
+      name: "Drawn", dependencies: [.product(name: "TypedHTML", package: "typed-html")]),
     .target(
       name: "Badges", dependencies: ["Later"],
       swiftSettings: strict,
