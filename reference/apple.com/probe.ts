@@ -491,15 +491,12 @@ export function strip(head: string): string {
   return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
 }
 
-// the page loaded as its spec has it, with the status its last load was answered with
-async function open(window: Window, page: Page): Promise<{ session: Session; status: number | undefined }> {
-  let answer = await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
-  const reload = async (): Promise<void> => {
-    answer = await window.reload({ waitUntil: "load" });
-  };
+// the page loaded as its spec has it
+async function open(window: Window, page: Page): Promise<Session> {
+  await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
   if (page.colorScheme !== undefined) {
     await window.emulateMedia({ colorScheme: page.colorScheme });
-    await reload();
+    await window.reload({ waitUntil: "load" });
   }
   const devTools = await window.context().newCDPSession(window);
   const touch = page.touch ?? pageDefaults.touch;
@@ -507,14 +504,14 @@ async function open(window: Window, page: Page): Promise<{ session: Session; sta
     // (hover: none) matches on the touch screen the DevTools protocol emulates, which an emulated hover media feature
     // does not make in Chromium
     await devTools.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-    await reload();
+    await window.reload({ waitUntil: "load" });
     if (await window.evaluate(() => matchMedia("(hover: hover)").matches)) {
       throw new Error("(hover: hover) matches on the emulated touch screen");
     }
   }
   await devTools.send("DOM.enable");
   await devTools.send("CSS.enable");
-  return { session: { window, devTools, touch }, status: answer?.status() };
+  return { window, devTools, touch };
 }
 
 export function widthsOf(page: Page): readonly number[] {
@@ -544,8 +541,15 @@ export async function measure(
   const widths = widthsOf(page);
   const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
+    // the last page the window was given: a script of the page opened may load it again, or another, while it is waited for
+    let status: number | undefined;
+    window.on("response", (response) => {
+      if (response.request().isNavigationRequest() && response.frame() === window.mainFrame()) {
+        status = response.status();
+      }
+    });
     say(`loading ${page.url}`);
-    const { session, status } = await open(window, page);
+    const session = await open(window, page);
     const date = new Date().toISOString();
     const reading = new Reading(name, page, session);
     await window.waitForTimeout(page.waitMs ?? pageDefaults.waitMs);

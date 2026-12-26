@@ -73,14 +73,17 @@ test("the probe reads a page's probes at each width, forces a state, and names w
   ]);
 });
 
-// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script, /once answers 200 and
-// then 503, and /slow is a page whose end never comes
+// a site of our own: /gone answers 503, /moved is sent to /home, /later goes there by its script and /later-gone to /gone,
+// /once answers 200 and then 503, and /slow is a page whose end never comes
 async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
   const body = `<!doctype html><main><p>text</p></main>
     <a id="away" href="/other">away</a><a id="slowly" href="/slow">slowly</a>
     <button id="again" onclick="location.reload()">again</button>
     <button id="named" onclick="history.pushState(null, '', '/named')">named</button>`;
-  const later = `${body}<script>location.replace("/home")</script>`;
+  const sentOn = new Map([
+    ["/later", "/home"],
+    ["/later-gone", "/gone"],
+  ]);
   let onceAnswered = false;
   const server = createServer(({ url }, response) => {
     if (url === "/slow") {
@@ -94,11 +97,12 @@ async function atSite(work: (origin: string) => Promise<void>): Promise<void> {
     }
     if (url === "/moved") {
       response.writeHead(302, { location: "/home?from=moved" }).end();
-    } else {
-      response
-        .writeHead(url === "/gone" ? 503 : 200, { "content-type": "text/html" })
-        .end(url === "/later" ? later : body);
+      return;
     }
+    const to = sentOn.get(url ?? "");
+    response
+      .writeHead(url === "/gone" ? 503 : 200, { "content-type": "text/html" })
+      .end(to === undefined ? body : `${body}<script>location.replace("${to}")</script>`);
   });
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
@@ -133,6 +137,10 @@ test("an error page and a page the site sent the probe to are refused, but where
     );
     expect(await reads("/moved")).toBe(sent("/moved"));
     expect(await reads("/later", { waitMs: 500 })).toBe(sent("/later"));
+    // the status is that of the page read, not of the one that sent the probe there
+    expect(await reads("/later-gone", { waitMs: 500, endsAt: /\/gone$/ })).toBe(
+      `home: ${origin}/later-gone answered 503: nothing is read or written`,
+    );
     expect(await reads("/moved", { endsAt: /^http:\/\/127\.0\.0\.1:\d+\/home$/ })).toBe(`0 null at ${origin}/home`);
   });
 });
