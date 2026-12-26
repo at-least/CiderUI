@@ -10,7 +10,7 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { type BrowserContext, chromium } from "@playwright/test";
+import { type BrowserContext, chromium, type Page } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
 import { macRefusal } from "../../scripts/mac.ts";
 import { messageOf } from "../../scripts/programs.ts";
@@ -28,6 +28,7 @@ import { wrongAnswer } from "../answer.ts";
 import { type Ended, isObject, readsIn, tell } from "../records.ts";
 import {
   askedOf,
+  atSignIn,
   fillPath,
   idsOf,
   type Kept,
@@ -57,6 +58,9 @@ const textSettlesMs = 3000;
 const keepsEveryMs = 5000;
 // what the page draws last, or a hand puts there
 const probesWaitMs = 60_000;
+
+// what a page sent on is given to say its new address, once a script of it has ended
+const newAddressMs = 10_000;
 
 const signedInChrome: Driven = {
   run: "asc",
@@ -200,46 +204,88 @@ async function run(held: HeldScreen, name: string, spec: Spec): Promise<unknown>
     await restoreCookies(context, cookiesFile).catch((error: unknown) => {
       throw new Error(`${messageOf(error)}: ${signInAgain}`, { cause: error });
     });
-    const page = context.pages()[0] ?? (await context.newPage());
-    say(`loading ${origin}${spec.path}`);
-    const answer = await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
-    // App Store Connect renders its body by script about 2 s after load
-    await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
-    await page.waitForTimeout(textSettlesMs);
-    // a part the page fetches after its text (the analytics page's crash list); one still missing fails the check
-    if ("probes" in spec) {
-      const shown = spec.probes.filter((probe) => probe.shadow === undefined && probe.unseen !== true);
-      say(waitLine(name, spec, probesWaitMs));
-      await page
-        .waitForFunction(
-          (selects) =>
-            selects.every((select) =>
-              [...document.querySelectorAll(select)].some((el) => el.getClientRects().length > 0),
-            ),
-          shown.map((probe) => probe.select),
-          { timeout: probesWaitMs },
-        )
-        .catch((error: unknown) => {
-          if (!(error instanceof Error && error.name === "TimeoutError")) {
-            throw error;
-          }
-          say(notCome(name, spec, probesWaitMs));
-        });
-    }
-    // after the load and what is waited for, as the sign-in's redirect can come after it
-    const wrong = wrongAnswer(name, askedOf(path), { status: answer?.status(), url: page.url() });
-    if (wrong !== undefined) {
-      throw new Error(wrong);
-    }
-    say("reading the page");
-    if ("tokens" in spec) {
-      const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
-      return JSON.parse(readFileSync(await download.path(), "utf8"));
-    }
-    return JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`)));
+    return await readPage(context.pages()[0] ?? (await context.newPage()), name, spec, path, say);
   } finally {
     await context.close();
   }
+}
+
+// what the spec reads of the page at the path, or a refusal of a page that is another one: signed out, App Store Connect
+// sends the page to the sign-in's after its load, as it is waited for or read, and the error of that is not the reason
+export async function readPage(
+  page: Page,
+  name: string,
+  spec: Spec,
+  path: string,
+  say: (step: string) => void,
+): Promise<unknown> {
+  const asked = askedOf(path);
+  say(`loading ${origin}${spec.path}`);
+  const answer = await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
+  const wrongAt = (url: string): string | undefined => wrongAnswer(name, asked, { status: answer?.status(), url });
+  // the server's status, which no wait changes; where the page ends is asked below
+  const unanswered = wrongAt(asked.url);
+  if (unanswered !== undefined) {
+    throw new Error(unanswered);
+  }
+  try {
+    return await readShown(page, name, spec, say, () => {
+      const wrong = wrongAt(page.url());
+      if (wrong !== undefined) {
+        throw new Error(wrong);
+      }
+    });
+  } catch (error) {
+    // the end of a script of a page sent on is heard before the page's new address, which is waited for: one that has it
+    // already, or is closed, is not waited for, and one that stays where it was fails by its own error
+    await page
+      .waitForURL((url) => wrongAt(url.href) !== undefined, { waitUntil: "commit", timeout: newAddressMs })
+      .catch(() => undefined);
+    const wrong = wrongAt(page.url());
+    throw wrong === undefined ? error : new Error(wrong, { cause: error });
+  }
+}
+
+async function readShown(
+  page: Page,
+  name: string,
+  spec: Spec,
+  say: (step: string) => void,
+  refuseWrong: () => void,
+): Promise<unknown> {
+  // App Store Connect renders its body by script about 2 s after load
+  await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
+  await page.waitForTimeout(textSettlesMs);
+  if (atSignIn(page.url())) {
+    refuseWrong();
+  }
+  // a part the page fetches after its text (the analytics page's crash list); one still missing fails the check
+  if ("probes" in spec) {
+    const shown = spec.probes.filter((probe) => probe.shadow === undefined && probe.unseen !== true);
+    say(waitLine(name, spec, probesWaitMs));
+    const come = page.waitForFunction(
+      (selects) =>
+        selects.every((select) => [...document.querySelectorAll(select)].some((el) => el.getClientRects().length > 0)),
+      shown.map((probe) => probe.select),
+      { timeout: probesWaitMs },
+    );
+    // no element of the spec comes there
+    const signedOut = page.waitForURL((url) => atSignIn(url.href), { waitUntil: "commit", timeout: probesWaitMs });
+    await Promise.race([come, signedOut]).catch((error: unknown) => {
+      if (!(error instanceof Error && error.name === "TimeoutError")) {
+        throw error;
+      }
+      say(notCome(name, spec, probesWaitMs));
+    });
+  }
+  refuseWrong();
+  say("reading the page");
+  if ("tokens" in spec) {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
+    return privateJSON(readFileSync(await download.path(), "utf8"), `${name}: the file the page downloaded`);
+  }
+  const given = await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`);
+  return privateJSON(String(given), `${name}: what the page gave`);
 }
 
 const usage = "usage: node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>";

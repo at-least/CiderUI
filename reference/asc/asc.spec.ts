@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { isObject } from "../records.ts";
 import { pageCall, recordOf, verify } from "./asc.ts";
 import type { Spec } from "./pages.ts";
-import { login } from "./probe.ts";
+import { login, readPage } from "./probe.ts";
 
 test.skip(({ browserName }) => browserName !== "chromium", "App Store Connect is read in Chrome");
 
@@ -71,6 +71,93 @@ test("a browser that is not Google Chrome is told to open the page in it", async
   await expect(page.evaluate(pageCall("builds", spec))).rejects.toThrow(
     "the records are read in Google Chrome, and this browser is another: open the page in Google Chrome",
   );
+});
+
+const signIn = "https://appstoreconnect.apple.com/login?targetUrl=%2Fapps";
+const wanting: Spec = { path, width: 1920, probes: [{ name: "gone", select: "h6", props: ["color"] }] };
+const filled = new URL(address).pathname;
+
+// App Store Connect's own pages, answered here: each path's page by the function
+async function answering(page: Page, body: (path: string) => string, status = 200): Promise<void> {
+  await page
+    .context()
+    .route("**/*", async (route) =>
+      route.fulfill({ status, contentType: "text/html", body: body(new URL(route.request().url()).pathname) }),
+    );
+}
+
+const sentToSignIn = `builds: https://appstoreconnect.apple.com${path} was sent to https://appstoreconnect.apple.com/login: nothing is read or written: sign in again (node reference/asc/probe.ts --login)`;
+
+// the page's error, and the steps said before it
+async function refused(page: Page): Promise<{ readonly message: string; readonly said: readonly string[] }> {
+  const said: string[] = [];
+  const message = await readPage(page, "builds", wanting, filled, (step) => {
+    said.push(step);
+  }).then(
+    () => "no refusal",
+    (error: unknown) => String(error),
+  );
+  return { message, said };
+}
+
+test("a page that App Store Connect answers with an error is refused as it is loaded, and waited for by nobody", async ({
+  page,
+}) => {
+  await answering(page, () => "<p>Service Unavailable", 503);
+  expect(await refused(page)).toEqual({
+    message: `Error: builds: https://appstoreconnect.apple.com${path} answered 503: nothing is read or written`,
+    said: [`loading https://appstoreconnect.apple.com${path}`],
+  });
+});
+
+for (const [when, script, waits] of [
+  ["as it loads", `location.href = "${signIn}"`, false],
+  ["while its elements are waited for", `setTimeout(() => { location.href = "${signIn}" }, 5000)`, true],
+  ["by its own script, which loads no page", `setTimeout(() => history.pushState({}, "", "${signIn}"), 5000)`, true],
+] as const) {
+  test(`a page that sends the signed-out to the sign-in ${when} is told to sign in again, before the wait is over`, async ({
+    page,
+  }) => {
+    await answering(page, (at) => (at === "/login" ? "<p>Sign In" : `<p>Loading<script>${script}</script>`));
+    expect(await refused(page)).toEqual({
+      message: `Error: ${sentToSignIn}`,
+      said: [
+        `loading https://appstoreconnect.apple.com${path}`,
+        ...(waits ? ["waiting up to 60s for what builds reads"] : []),
+      ],
+    });
+  });
+}
+
+test("a page sent to the sign-in as it is read is told to sign in again, and not that its script was ended", async ({
+  page,
+}) => {
+  await answering(page, (at) => (at === "/login" ? "<p>Sign In" : "<h6>Title</h6>"));
+  // the reader asks for the browser's version, and the page is gone before the answer
+  await page.addInitScript((to) => {
+    Object.defineProperty(navigator, "userAgentData", {
+      value: {
+        getHighEntropyValues: async () => {
+          location.href = to;
+          return new Promise(() => {});
+        },
+      },
+    });
+  }, signIn);
+  expect((await refused(page)).message).toBe(`Error: ${sentToSignIn}`);
+});
+
+test("a page whose script is ended before its new address is known is told by that address", async ({ page }) => {
+  await answering(page, (at) => (at === "/login" ? "<p>Sign In" : "<h6>Title</h6>"));
+  const evaluate = page.evaluate.bind(page);
+  // the order of a loaded machine, made to happen: the script's end is heard, and the page is sent on after it
+  Object.defineProperty(page, "evaluate", {
+    value: async () => {
+      await evaluate(`void setTimeout(() => { location.href = ${JSON.stringify(signIn)} }, 500)`);
+      throw new Error("page.evaluate: Execution context was destroyed, most likely because of a navigation.");
+    },
+  });
+  expect((await refused(page)).message).toBe(`Error: ${sentToSignIn}`);
 });
 
 test("signing in begins anew over a cookies file that cannot be read, which it says, and writes the file whole", async ({

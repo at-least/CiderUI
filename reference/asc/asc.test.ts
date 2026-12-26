@@ -294,6 +294,11 @@ test("nothing of the account: no id of six digits but a fraction's, no UUID, no 
       `${page}/users/<address>/x and ${page}/users/<address>.`,
     ],
     ["https://owner@example.com/a", "https://<address>/a"],
+    [`at ${page}?email=owner@example.com`, `at ${page}`],
+    ["the team ABCDEFAB-2222-3333-4444-55555555555F, owner@example.com", "the team <team>, <address>"],
+    ['no page "/apps/1234567/x" in 120000ms', 'no page "/apps/<app>/x" in 120000ms'],
+    ["open '/jobs/20261226-03/a.json'", "open '/jobs/20261226-03/a.json'"],
+    ["in node_modules/@playwright/test@1.62.1", "in node_modules/@playwright/test@1.62.1"],
   ] as const) {
     assert.equal(maskAddresses(said), masked);
   }

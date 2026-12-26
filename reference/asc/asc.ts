@@ -73,11 +73,16 @@ export function maskPathIDs(path: string): string {
 }
 
 // a program's words with each address in them masked: a load that fails is told by the browser with the whole address.
-// What ends a sentence or a quotation after an address is no part of it
+// What ends a sentence or a quotation after an address is no part of it. Outside of an address a person's, a team's id
+// and an app's that a path holds are masked, and no other number, which may be a time or a size
 export function maskAddresses(text: string): string {
-  return text.replace(/(https?:\/\/\S+?)([.,:;"')\]}>]*)(?=\s|$)/g, (_, address: string, after: string) =>
-    [maskPathIDs(address), after].join(""),
-  );
+  return text
+    .replace(/(https?:\/\/\S+?)([.,:;"')\]}>]*)(?=\s|$)/g, (_, address: string, after: string) =>
+      [maskPathIDs(address), after].join(""),
+    )
+    .replace(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi, "<address>")
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<team>")
+    .replace(/(?<=\/apps\/)\d{6,}/g, "<app>");
 }
 
 export const origin = "https://appstoreconnect.apple.com";
