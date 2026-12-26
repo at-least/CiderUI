@@ -113,6 +113,12 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
       "struct A { let label: String\nvar isShown: P { let words = 1\nif !label.isEmpty { P(children: [label]) } }\nvar other: P { let label = Words(a) } }",
       "3: label.isEmpty"
     ),
+    // a source that ends with a binding or a declaration, with no token after it
+    (
+      "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet x = row.title",
+      "2: title.isEmpty"
+    ),
+    ("if !title.isEmpty { P(children: [title]) }\nlet title: String", "1: title.isEmpty"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -143,6 +149,8 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "struct A { let label: Words\n var x: P { P(children: [label]) } }\nstruct B { let label: String\n var y: Bool { label.isEmpty } }",
     "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { labels.map { label in P(children: [label]) } } }",
     "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { switch a { case .words(let label): P(children: [label]) } } }",
+    "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet title = words",
+    "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet title: Words",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])
