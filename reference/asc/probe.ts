@@ -13,8 +13,9 @@ import { type BrowserContext, chromium } from "@playwright/test";
 import { root } from "../../browser/harness/parts.ts";
 import { macRefusal } from "../../scripts/mac.ts";
 import {
+  type Driven,
   type HeldScreen,
-  lockedScreen,
+  lockedFor,
   macScreen,
   macScreenLocked,
   onScreen,
@@ -53,6 +54,12 @@ const textSettlesMs = 3000;
 const keepsEveryMs = 5000;
 // what the page draws last, or a hand puts there
 const probesWaitMs = 60_000;
+
+const signedInChrome: Driven = {
+  run: "asc",
+  program: "Google Chrome",
+  left: "the Google Chrome it opened may run on, and hold its profile from the next run: quit it, or look with pgrep -fl ciderui-signed-in",
+};
 
 export function specOf(name: string): Spec {
   const spec = Object.hasOwn(specs, name) ? specs[name] : undefined;
@@ -260,10 +267,11 @@ async function main(args: readonly string[]): Promise<Ended> {
       const spec = specOf(name);
       refuseOffMac(`--run ${name}`);
       // the window takes the Mac's screen, as Safari's does, and the pointer is a hand's
-      const screen = macScreen(`node reference/asc/probe.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+      const owner = `node reference/asc/probe.ts in ${root}, pid ${String(process.pid)}`;
+      const screen = { ...macScreen(owner, "as it is"), driven: signedInChrome };
       const read = await onScreen(screen, stopSignals, async (held) => {
         if (macScreenLocked()) {
-          throw new Error(`asc: ${lockedScreen}`);
+          throw new Error(`asc: ${lockedFor(signedInChrome.program)}`);
         }
         return run(held, name, spec);
       });

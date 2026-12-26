@@ -13,11 +13,13 @@ import {
   deviceFlag,
   holdLight,
   holdLock,
+  lockedFor,
   lockedScreen,
   onScreen,
   parseArguments,
   recordTarget,
   restoreLeft,
+  safariDriven,
   safariLine,
   screenLockPath,
   simulatorWords,
@@ -53,13 +55,15 @@ function fileAppearance(path: string): Appearance {
   };
 }
 
+const lockf = "/usr/bin/lockf";
+
 function free(lock: string): boolean {
-  return spawnSync("/usr/bin/lockf", ["-k", "-t", "0", lock, "/usr/bin/true"]).status === 0;
+  return spawnSync(lockf, ["-k", "-t", "0", lock, "/usr/bin/true"]).status === 0;
 }
 
 // lockf's holder ends once the pipe of the process it holds for closes, a moment after, which lockf itself waits for
 function freed(lock: string): boolean {
-  return spawnSync("/usr/bin/lockf", ["-k", "-t", "60", lock, "/usr/bin/true"]).status === 0;
+  return spawnSync(lockf, ["-k", "-t", "60", lock, "/usr/bin/true"]).status === 0;
 }
 
 const scratch = (context: TestContext): string => scratchDirectory(context, "ciderui-safari-");
@@ -67,23 +71,26 @@ const scratch = (context: TestContext): string => scratchDirectory(context, "cid
 test("the screen's lock holds off another holder until released, saying it waits while another holds it", async (context) => {
   const lock = join(scratch(context), "ui.lock");
   const waited: string[] = [];
-  const release = await holdLock(lock, (line) => {
+  const screen = { lockf, lock, driven: safariDriven };
+  const first = holdLock(screen, (line) => {
     waited.push(line);
   });
+  await first.held;
   assert.equal(waited.length, 0, "a run waited on a free lock");
   assert.equal(free(lock), false, "lockf took the lock a run holds");
   let settled = false;
-  const second = holdLock(lock, (line) => {
+  const second = holdLock(screen, (line) => {
     waited.push(line);
-  }).then((releaseSecond) => {
+  });
+  const secondHeld = second.held.then(() => {
     settled = true;
-    return releaseSecond;
   });
   // the waiting line is the second holder's attempt refused: until the first releases, it holds nothing
   assert.match(waited.join(), /waiting for another run on this Mac's screen/);
   assert.equal(settled, false, "a second holder took the lock the first holds");
-  await release();
-  await (await second)();
+  await first.release();
+  await secondHeld;
+  await second.release();
   assert.ok(free(lock), "the lock is still held once each holder released it");
 });
 
@@ -123,6 +130,10 @@ test("a run is stopped by SIGINT and SIGTERM alone, a locked screen named with w
     lockedScreen,
     "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown",
   );
+  assert.equal(
+    lockedFor("Google Chrome"),
+    "the screen is locked: Google Chrome draws no frame and takes no input until it is unlocked and shown",
+  );
 });
 
 test("a run killed outright releases the screen's lock, and the next run gives back the dark it left light", async (context) => {
@@ -138,9 +149,9 @@ test("a run killed outright releases the screen's lock, and the next run gives b
       "--input-type=module",
       "-e",
       `import { readFileSync, writeFileSync } from "node:fs";
-      import { holdLight, holdLock } from ${JSON.stringify(module)};
+      import { holdLight, holdLock, safariDriven } from ${JSON.stringify(module)};
       const { LOCK, MARKER, MAC } = process.env;
-      await holdLock(LOCK, () => {});
+      await holdLock({ lockf: ${JSON.stringify(lockf)}, lock: LOCK, driven: safariDriven }, () => {}).held;
       holdLight(MARKER, { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") }, "killed");
       console.log("switched");
       setInterval(() => {}, 1000);`,
@@ -155,7 +166,15 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   assert.equal(readFileSync(mac, "utf8"), "light");
   assert.ok(existsSync(marker), "a run killed left no marker");
   const during = await onScreen(
-    { lock, marker, appearance: fileAppearance(mac), held: "light", owner: "the next run" },
+    {
+      lockf,
+      lock,
+      marker,
+      appearance: fileAppearance(mac),
+      held: "light",
+      owner: "the next run",
+      driven: safariDriven,
+    },
     [],
     async () => Promise.resolve(readFileSync(mac, "utf8")),
   );
@@ -183,10 +202,10 @@ test("a run stopped by a signal ends its session, gives the Mac's dark back and 
       "--input-type=module",
       "-e",
       `import { readFileSync, writeFileSync } from "node:fs";
-      import { onScreen, stopSignals } from ${JSON.stringify(module)};
+      import { onScreen, safariDriven, stopSignals } from ${JSON.stringify(module)};
       const { LOCK, MARKER, MAC } = process.env;
       const appearance = { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") };
-      await onScreen({ lock: LOCK, marker: MARKER, appearance, held: "light", owner: "stopped" }, stopSignals, async (held) => {
+      await onScreen({ lockf: ${JSON.stringify(lockf)}, lock: LOCK, marker: MARKER, appearance, held: "light", owner: "stopped", driven: safariDriven }, stopSignals, async (held) => {
         await held.session(async () => "a session", async (session) => writeFileSync(process.env.ENDED, session));
         console.log("switched");
         return new Promise(() => setInterval(() => {}, 1000));
@@ -220,7 +239,15 @@ test("an iPhone run gives back the dark a killed Mac run left light, holds the l
   writeFileSync(mac, "light");
   writeFileSync(marker, "a Mac run killed outright");
   const seen = await onScreen(
-    { lock, marker, appearance: fileAppearance(mac), held: "as it is", owner: "an iPhone run" },
+    {
+      lockf,
+      lock,
+      marker,
+      appearance: fileAppearance(mac),
+      held: "as it is",
+      owner: "an iPhone run",
+      driven: safariDriven,
+    },
     [],
     async () => Promise.resolve({ mac: readFileSync(mac, "utf8"), marker: existsSync(marker), held: !free(lock) }),
   );
