@@ -65,10 +65,8 @@ func documents() throws -> [String] {
 func everyNameADocumentCitesExists(document: String) throws {
   let names = try repositoryNames.get()
   let text = try repositoryFile(document)
-  let unclosed = codeSpans(in: text).unclosed.map {
-    "\(document):\($0): a backtick with no other: the names after it are not read; close the span, which may begin before it in its paragraph"
-  }
-  #expect(unclosed == [])
+  let refused = codeSpans(in: text).refused.map { "\(document):\($0.line): \($0.problem)" }
+  #expect(refused == [])
   let stale = staleNames(in: text, swift: names.swift, other: names.other)
   #expect(
     stale.map(\.description) == [],
@@ -514,7 +512,46 @@ func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
   ("Cites ``a`b`` and `Words`.\n```text\n`\n```\n", []),
 ])
 func aBacktickThatNoOtherClosesIsFoundByItsLine(document: String, lines: [Int]) {
-  #expect(codeSpans(in: document).unclosed == lines)
+  #expect(codeSpans(in: document).refused.map(\.line) == lines)
+}
+
+@Test(arguments: [
+  ("Cites ```Words``` and ```NoSuchThing```.", ["1: `NoSuchThing`"]),
+  (
+    "```Words``` and `NoSuchThing`,\nthen ```Words``` and `NoSuchPart`.",
+    ["1: `NoSuchThing`", "2: `NoSuchPart`"]
+  ),
+  ("Cites ``a```b`` and `NoSuchThing`.", ["1: `NoSuchThing`"]),
+  ("````text\n```swift\n`NoSuchPart`\n```\n````\nCites `NoSuchThing`.", ["6: `NoSuchThing`"]),
+])
+func aSpanOrABlockEndsAtAsManyBackticksAsItBeganWith(document: String, stale: [String]) {
+  let swift = SwiftNames(sources: ["struct Words {}"])
+  #expect(codeSpans(in: document).refused.map(\.line) == [])
+  #expect(staleNames(in: document, swift: swift, other: noOtherNames).map(\.description) == stale)
+}
+
+@Test(arguments: [
+  (
+    "Cites `Words`.\n\n```text\nCites `NoSuchThing`.\n",
+    "3: a block of code that no fence closes: the lines after it are not read; write ``` on a line of its own after its last line, or, where this line was to close a block, give an earlier one the end it lacks"
+  ),
+  (
+    "```text\na\n\nCites `NoSuchThing`.\n\n```swift\nb\n```\n",
+    "6: a fence with a language in the block of code that began at line 1: the names between them are not read; close that block with ``` on a line of its own, or, where this line is its text, open and close it with one backtick more"
+  ),
+  (
+    "Cites `Words`,\n\\` and `NoSuchThing`.",
+    "2: a backtick after a backslash, which is not read as an escape: the names after it are not read; write the backtick as `` ` ``"
+  ),
+])
+func aDocumentsFormThatWouldHideNamesIsRefusedByItsLine(document: String, refusal: String) {
+  #expect(codeSpans(in: document).refused.map { "\($0.line): \($0.problem)" } == [refusal])
+}
+
+@Test func aBacktickAfterABackslashInASpanIsTheSpansEnd() {
+  let read = codeSpans(in: "A `\\` ends the line, then `Words`.")
+  #expect(read.refused.isEmpty)
+  #expect(read.spans.map(\.span) == ["\\", "Words"])
 }
 
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
@@ -606,14 +643,16 @@ func theRangeForTypedHTMLIsReadFromTheManifestsTokens(dependencies: String, hold
 
 /// The targets of a manifest that no product takes, by itself or through another target, and whose settings are not
 /// `gated`.
-func targetsWithoutBackstop(manifest: String) -> [String] {
-  let calls = manifestCalls(in: manifest)
+func targetsWithoutBackstop(manifest: String) throws -> [String] {
+  let calls = try manifestCalls(in: manifest)
   let products = calls.filter(\.isProduct)
   let targets = calls.filter { !$0.isProduct }
   guard !products.isEmpty, !targets.isEmpty else {
     return ["read \(products.count) products and \(targets.count) targets in the manifest"]
   }
-  let held = targetsHeld(by: products, among: targets)
+  // a site's build compiles the plugins a held target applies, and their tools
+  let held = try targetsHeld(
+    by: products, among: targets, through: ["dependencies", "plugins"])
   return targets.filter {
     $0.kind != "plugin" && !held.contains($0.name)
       && $0.arguments["swiftSettings"]?.first?.code != "gated"
@@ -624,7 +663,7 @@ func targetsWithoutBackstop(manifest: String) -> [String] {
 @Test func aTargetNoProductHoldsHasTheTypeCheckersBackstop() throws {
   let manifest = try repositoryFile("Package.swift")
   #expect(
-    targetsWithoutBackstop(manifest: manifest) == [],
+    try targetsWithoutBackstop(manifest: manifest) == [],
     "Package.swift: no product holds these targets: write swiftSettings: gated in each")
   #expect(
     gatedHasTheBackstop(manifest: manifest),
@@ -637,7 +676,7 @@ private let backstop = "-warn-long-expression-type-checking=500"
 /// Whether what the manifest names `gated` gives the compiler the flag, whatever else is in it.
 func gatedHasTheBackstop(manifest: String) -> Bool {
   let wanted = lex(".unsafeFlags([\"-Xfrontend\", \"\(backstop)\"])").map(\.written)
-  let written = (value(ofConstant: "gated", in: manifest) ?? []).map(\.written)
+  let written = (value(ofConstant: "gated", in: lex(manifest)[...]) ?? []).map(\.written)
   return written.indices.contains { written[$0...].starts(with: wanted) }
 }
 
@@ -660,6 +699,14 @@ func gatedHasTheBackstop(manifest: String) -> Bool {
     """#, false
   ),
   (
+    #"let gated = strict, other = [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
+    false
+  ),
+  (
+    #"let gated = [.define("A"), .unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])], other = strict"#,
+    true
+  ),
+  (
     #"let other = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]"#,
     false
   ),
@@ -670,7 +717,7 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
   #expect(gatedHasTheBackstop(manifest: manifest) == holds)
 }
 
-@Test func aPlantedTargetWithoutTheBackstopIsFound() {
+@Test func aPlantedTargetWithoutTheBackstopIsFound() throws {
   let manifest = """
       products: [
         // not "KitTests"
@@ -683,7 +730,9 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
       ],
       targets: [
         .target(name: "Kit", dependencies: ["Base"], swiftSettings: library),
-        .target(name: "Base", swiftSettings: library),
+        .target(name: "Base", swiftSettings: library, plugins: [.plugin(name: "Draw")]),
+        .plugin(name: "Draw", capability: .buildTool(), dependencies: ["draw"]),
+        .executableTarget(name: "draw", swiftSettings: strict),
         .target(
           name: "Second",
           dependencies: [.target(name: "Third"), .product(name: "Other", package: "other")],
@@ -699,5 +748,5 @@ func whatGatedHoldsIsReadFromTheManifestsTokens(settings: String, holds: Bool) {
         .testTarget(name: "BaseTests", dependencies: ["Base"], swiftSettings: gated),
       ]
     """
-  #expect(targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Other", "Reader"])
+  #expect(try targetsWithoutBackstop(manifest: manifest) == ["KitTests", "Other", "Reader"])
 }

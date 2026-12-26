@@ -3,25 +3,21 @@ import Repository
 import SourceRules
 import Testing
 
-/// The targets of a manifest that a `.library` product holds, by itself or through another target: a site compiles each.
-func libraryModules(manifest: String) -> [String] {
-  let calls = manifestCalls(in: manifest)
-  return targetsHeld(
-    by: calls.filter { $0.isProduct && $0.kind == "library" }, among: calls.filter { !$0.isProduct }
-  )
+/// The targets of a manifest that a `.library` product holds, by itself or through the `dependencies:` of another: a site
+/// compiles each. A plugin that one applies, and the tool that plugin runs, are the build's and in no site.
+func libraryModules(manifest: String) throws -> [String] {
+  let calls = try manifestCalls(in: manifest)
+  return try targetsHeld(
+    by: calls.filter { $0.isProduct && $0.kind == "library" },
+    among: calls.filter { !$0.isProduct }, through: ["dependencies"])
 }
 
 @Test func theLibraryModulesAreReadFromTheManifest() throws {
-  let manifest = try repositoryFile("Package.swift")
-  let lists = manifestCalls(in: manifest).filter { $0.kind == "library" }
-  #expect(!lists.isEmpty, "read no .library product in Package.swift")
-  #expect(
-    lists.filter { $0.targetNames(in: "targets").isEmpty }.map(\.name) == [],
-    "Package.swift: write the targets of these products as a list of strings, as the source rules read them there"
-  )
+  let modules = try libraryModules(manifest: try repositoryFile("Package.swift"))
+  #expect(!modules.isEmpty, "read no target of a .library product in Package.swift")
 }
 
-@Test func aTargetALibraryHoldsIsALibraryModuleAndNoOther() {
+@Test func aTargetALibraryHoldsIsALibraryModuleAndNoOther() throws {
   let manifest = """
       products: [
         .library(name: "Charts", type: .static, targets: ["Charts"]),
@@ -31,18 +27,70 @@ func libraryModules(manifest: String) -> [String] {
       ],
       targets: [
         .target(name: "Charts", dependencies: ["Axis", .product(name: "Other", package: "other")]),
-        .target(name: "Axis", dependencies: [.target(name: "Base")]),
+        .target(name: "Axis", dependencies: [.target(name: "Base")], plugins: ["Draw"]),
         .target(name: "Base"),
         .target(name: "Rules"),
         .plugin(name: "Lint", capability: .buildTool(), dependencies: ["Rules"]),
         .executableTarget(name: "tool", dependencies: ["Base"]),
+        .plugin(name: "Draw", capability: .buildTool(), dependencies: ["draw"]),
+        .executableTarget(name: "draw", dependencies: ["Rules"]),
         .testTarget(name: "ChartsTests", dependencies: ["Charts"]),
       ]
     """
-  #expect(libraryModules(manifest: manifest) == ["Charts", "Axis", "Base"])
+  #expect(try libraryModules(manifest: manifest) == ["Charts", "Axis", "Base"])
 }
 
-@Test(arguments: libraryModules(manifest: try repositoryFile("Package.swift")))
+@Test func aTargetThatAConstantNamesIsALibraryModuleToo() throws {
+  let manifest = """
+    let other: Target.Dependency = .product(name: "Other", package: "other")
+    let axis: Target.Dependency = "Axis"
+    let extra = "Extra"
+    let held = ["Charts", extra]
+    let below: [Target.Dependency] = [other, axis]
+    let package = Package(
+      products: [.library(name: "Charts", targets: held)],
+      targets: [
+        .target(name: "Charts", dependencies: below),
+        .target(name: "Axis", dependencies: [other, .byName(name: "Lines")]),
+        .target(name: "Lines"),
+        .target(name: "Extra"),
+      ]
+    )
+    """
+  #expect(try libraryModules(manifest: manifest) == ["Charts", "Extra", "Axis", "Lines"])
+}
+
+/// Each would leave a target out of what is held, and so out of the rules.
+@Test(arguments: [
+  (
+    #".library(name: "Charts", targets: ["Charts", extra])"#,
+    "Package.swift:1: extra in the targets: of Charts names no target that is followed: write its name as a string, .target(name: \"…\"), .product(name: \"…\", package: \"…\"), or a constant declared by its own let as one of these"
+  ),
+  (
+    #".library(name: "Charts", targets: ["Charts", "\(extra)s"])"#,
+    #"Package.swift:1: "\(extra)s"#
+  ),
+  (
+    """
+    .library(name: "Charts", targets: ["Charts"]),
+    .target(
+      name: "Charts",
+      dependencies: ["Axis"] + more),
+    """,
+    #"Package.swift:4: ["Axis"]+more, the dependencies: of Charts, is no list that is followed: write one list […], or a constant declared by its own let as one"#
+  ),
+  (
+    ".library(name: \"Charts\", targets: [\"Charts\"]),\n.target(name: charts)",
+    "Package.swift:2: charts, the name: of a .target, is not read: write the name itself as a string"
+  ),
+])
+func aManifestThatWouldLeaveATargetOutIsRefused(manifest: String, refusal: String) throws {
+  let error = try #require(
+    #expect(throws: UnreadManifest.self) { try libraryModules(manifest: manifest) })
+  #expect(error.description.hasPrefix(refusal))
+}
+
+@Test(arguments: try libraryModules(manifest: try repositoryFile("Package.swift")))
 func theLibraryBreaksNoSourceRule(module: String) throws {
   let paths = try files(under: "Sources/\(module)", suffix: ".swift")
   #expect(!paths.isEmpty, "no Swift file in Sources/\(module)")
@@ -113,6 +161,12 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
       "struct A { let label: String\nvar isShown: P { let words = 1\nif !label.isEmpty { P(children: [label]) } }\nvar other: P { let label = Words(a) } }",
       "3: label.isEmpty"
     ),
+    // a source that ends with a binding or a declaration, with no token after it
+    (
+      "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet x = row.title",
+      "2: title.isEmpty"
+    ),
+    ("if !title.isEmpty { P(children: [title]) }\nlet title: String", "1: title.isEmpty"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = libraryFindings(in: source).map { "\($0.line): \($0.problem)" }
@@ -143,6 +197,8 @@ func aPlantedLineIsRefused(source: String, want: String) {
     "struct A { let label: Words\n var x: P { P(children: [label]) } }\nstruct B { let label: String\n var y: Bool { label.isEmpty } }",
     "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { labels.map { label in P(children: [label]) } } }",
     "struct A { init(label: String) { Input(value: label.isEmpty ? nil : label) }\nfunc f() { switch a { case .words(let label): P(children: [label]) } } }",
+    "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet title = words",
+    "struct Row { let title: String }\nif !title.isEmpty { P(children: [title]) }\nlet title: Words",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(libraryFindings(in: source).map(\.description) == [])

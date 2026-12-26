@@ -92,8 +92,8 @@ private func functionStart(in head: ArraySlice<String>) -> Int? {
 /// Each name before `: String`, `: String?` or `: [`; `label: Words(text)` is an argument, not a type.
 private func names(ofType type: String, in codes: ArraySlice<String>) -> Set<String> {
   Set(
-    codes.indices.dropLast(3).filter {
-      codes[$0 + 1] == ":" && codes[$0 + 2] == type && codes[$0 + 3] != "("
+    codes.indices.dropLast(2).filter {
+      codes[$0 + 1] == ":" && codes[$0 + 2] == type && codes[($0 + 3)...].first != "("
     }.map { codes[$0] })
 }
 
@@ -102,11 +102,11 @@ private func namesBound(
   toOtherThan texts: Set<String>, in codes: ArraySlice<String>
 ) -> Set<String> {
   Set(
-    codes.indices.dropLast(4).filter { place in
+    codes.indices.dropLast(3).filter { place in
       guard ["let", "var"].contains(codes[place]), codes[place + 2] == "=" else { return false }
       var last = place + 3
       while last + 2 < codes.endIndex, [".", "?."].contains(codes[last + 1]) { last += 2 }
-      return !texts.contains(codes[last]) || codes[last + 1] == "("
+      return !texts.contains(codes[last]) || codes[(last + 1)...].first == "("
     }.map { codes[$0 + 1] })
 }
 

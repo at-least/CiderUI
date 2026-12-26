@@ -11,20 +11,20 @@ private let siteImports: Set<String> = [
   "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", "TypedHTML", "Testing", "Foundation",
 ]
 
-private func acceptanceTarget(in manifest: String) -> ManifestCall? {
-  manifestCalls(in: manifest).first { $0.kind == "testTarget" && $0.name == "AcceptanceTests" }
+private func acceptanceTarget(in manifest: String) throws -> ManifestCall? {
+  try manifestCalls(in: manifest).first { $0.kind == "testTarget" && $0.name == "AcceptanceTests" }
 }
 
-func acceptanceDependencies(manifest: String) -> [String]? {
-  acceptanceTarget(in: manifest)?.items(of: "dependencies")?.map { item in
+func acceptanceDependencies(manifest: String) throws -> [String]? {
+  try acceptanceTarget(in: manifest)?.items(of: "dependencies")?.map { item in
     item.map(\.written).joined()
   }
 }
 
 /// Without `packageAccess: false` SwiftPM gives the target the package's name, and a test of it that names a `package`
 /// member of the kit compiles.
-func packageAccessRefusal(manifest: String) -> String? {
-  guard let target = acceptanceTarget(in: manifest) else {
+func packageAccessRefusal(manifest: String) throws -> String? {
+  guard let target = try acceptanceTarget(in: manifest) else {
     return "Package.swift has no .testTarget(name: \"AcceptanceTests\", …) (decision 121)"
   }
   let given = target.arguments["packageAccess"]?.first
@@ -121,12 +121,12 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
 @Test func anAcceptanceTestTakesAndImportsOnlyWhatASiteDoes() throws {
   let manifest = try String(
     contentsOf: repositoryRoot.appendingPathComponent("Package.swift"), encoding: .utf8)
-  let dependencies = acceptanceDependencies(manifest: manifest)
+  let dependencies = try acceptanceDependencies(manifest: manifest)
   #expect(
     dependencies == siteDependencies,
     "Package.swift's AcceptanceTests takes \(dependencies.map { "\($0)" } ?? "no dependencies: list"): give it exactly \(siteDependencies), and move a test that needs more to its unit's test target (decision 121)"
   )
-  let packageAccess = packageAccessRefusal(manifest: manifest)
+  let packageAccess = try packageAccessRefusal(manifest: manifest)
   #expect(packageAccess == nil, "\(packageAccess ?? "")")
   let sources = try files(under: "Tests/AcceptanceTests", suffix: ".swift")
   #expect(!sources.isEmpty, "no Swift file in Tests/AcceptanceTests")
@@ -236,8 +236,8 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
     ])
 }
 
-@Test func theAcceptanceTargetsDependenciesAreReadPastAStringThatIsAMark() {
-  let got = acceptanceDependencies(
+@Test func theAcceptanceTargetsDependenciesAreReadPastAStringThatIsAMark() throws {
+  let got = try acceptanceDependencies(
     manifest: """
       .testTarget(
         name: "AcceptanceTests", exclude: ["dependencies", ":", "["],
@@ -246,8 +246,8 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
   #expect(got == [#""CiderSite""#, #""]""#, #""Smuggled""#])
 }
 
-@Test func theAcceptanceTargetsDependenciesAreReadItemByItem() {
-  let got = acceptanceDependencies(
+@Test func theAcceptanceTargetsDependenciesAreReadItemByItem() throws {
+  let got = try acceptanceDependencies(
     manifest: """
       .target(name: "AcceptanceTests", dependencies: ["Wrong"]),
       .testTarget(
@@ -259,8 +259,8 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
 }
 
 @Test func anAcceptanceTargetThatIsGivenThePackagesNameIsRefused() throws {
-  func refusal(_ settings: String) -> String? {
-    packageAccessRefusal(
+  func refusal(_ settings: String) throws -> String? {
+    try packageAccessRefusal(
       manifest: """
         .testTarget(
           name: "AcceptanceTests", dependencies: ["CiderSite", .product(name: "X", package: "y")],
@@ -268,13 +268,13 @@ private func attributesBlock(endingAt end: Int, in tokens: [Token]) -> (start: I
         .testTarget(name: "OtherTests", packageAccess: false, swiftSettings: gated),
         """)
   }
-  #expect(refusal("packageAccess: false, ") == nil)
-  let without = try #require(refusal(""))
+  #expect(try refusal("packageAccess: false, ") == nil)
+  let without = try #require(try refusal(""))
   #expect(
     without.hasPrefix("Package.swift:2: the test target AcceptanceTests has no packageAccess:, "),
     "got: \(without)")
   #expect(without.contains("write `packageAccess: false,`"), "got: \(without)")
-  let given = try #require(refusal("packageAccess: true, "))
+  let given = try #require(try refusal("packageAccess: true, "))
   #expect(
     given.hasPrefix("Package.swift:3: the test target AcceptanceTests has packageAccess: true, "),
     "got: \(given)")

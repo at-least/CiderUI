@@ -66,10 +66,27 @@ struct NoKitClass: Error, CustomStringConvertible {
 
 /// Of a set, its built sheet: a .css that none imports defines no class a page is drawn by.
 private func classesNamed(in path: String) throws -> Set<String> {
-  let css = try repositoryFile(path).replacing(/\/\*[\s\S]*?\*\//, with: "")
-  let names = Set(css.matches(of: /\.(cui-[a-zA-Z0-9-]+)/).map { String($0.output.1) })
+  let names = classesNamed(byCSS: try repositoryFile(path))
   guard !names.isEmpty else { throw NoKitClass(path: path) }
   return names
+}
+
+private func classesNamed(byCSS css: String) -> Set<String> {
+  let rules = css.replacing(/\/\*[\s\S]*?\*\//, with: "")
+  let names = rules.matches(of: /(?:\.|@utility\s+)(cui-[a-zA-Z0-9-]+)/)
+  return Set(names.map { String($0.output.1) })
+}
+
+/// `@utility cui-label { … }` in a source is `.cui-label` in a built sheet.
+@Test func aClassThatASourceDeclaresAsAUtilityIsOneItNames() {
+  let css = """
+    /* .cui-gone and @utility cui-old */
+    @utility cui-label { color: red; }
+    @utility  cui-quote-reduced{ color: red; }
+    .cui-light, a.cui-dark { color: var(--cui-c-text); }
+    """
+  #expect(
+    classesNamed(byCSS: css) == ["cui-label", "cui-quote-reduced", "cui-light", "cui-dark"])
 }
 
 private func editDistance(_ a: String, _ b: String) -> Int {

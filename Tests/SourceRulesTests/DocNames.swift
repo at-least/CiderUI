@@ -357,21 +357,22 @@ struct StaleName: Equatable, CustomStringConvertible {
   }
 }
 
-/// What the backquotes of a document hold, and the line of each that no other closes in its paragraph or its table's row:
-/// from the one that is wanting on, every span is what stands between two names, so none after it is read.
+/// What the backquotes of a document hold, and the line of each form that would leave names unread: a backquote that no
+/// other closes in its paragraph or its table's row, from which on every span is what stands between two names; a block of
+/// code that no fence closes; and a backslash before a backquote, which Markdown reads as an escape and no document needs.
 struct CodeSpans {
   var spans: [(line: Int, span: String, citing: Citing)] = []
-  var unclosed: [Int] = []
+  var refused: [(line: Int, problem: String)] = []
 }
 
 func codeSpans(in markdown: String) -> CodeSpans {
   var read = CodeSpans()
   var paragraph: [(line: Int, text: String, withdrawn: Bool)] = []
   var withdrawn = false
-  var fenced = false
+  var block: (line: Int, marks: Int)?
   func endParagraph() {
     let text = Array(paragraph.map(\.text).joined(separator: "\n"))
-    let (spans, unclosed) = codeSpansOf(text)
+    let (spans, refused) = codeSpansOf(text)
     func line(at offset: Int) -> (line: Int, text: String, withdrawn: Bool) {
       paragraph[text[..<offset].count { $0 == "\n" }]
     }
@@ -379,20 +380,33 @@ func codeSpans(in markdown: String) -> CodeSpans {
       let line = line(at: offset)
       if !line.withdrawn { read.spans.append((line.line, span, citing)) }
     }
-    if let unclosed { read.unclosed.append(line(at: unclosed).line) }
+    if let refused { read.refused.append((line(at: refused.offset).line, refused.problem)) }
     paragraph = []
   }
   for (offset, line) in markdown.split(separator: "\n", omittingEmptySubsequences: false)
     .enumerated()
   {
     let text = String(line)
-    // a fenced block is code or a drawing, not a citing sentence
-    if text.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
-      endParagraph()
-      fenced.toggle()
+    // a fenced block is code or a drawing, not a citing sentence; a line with a backtick after its first ones is a span's
+    if let fence = text.trimmingCharacters(in: .whitespaces).wholeMatch(of: #/(`{3,})([^`]*)/#) {
+      let marks = fence.output.1.count
+      if let open = block {
+        if marks >= open.marks, fence.output.2.isEmpty {
+          block = nil
+        } else if marks >= open.marks {
+          read.refused.append(
+            (
+              offset + 1,
+              "a fence with a language in the block of code that began at line \(open.line): the names between them are not read; close that block with \(String(repeating: "`", count: open.marks)) on a line of its own, or, where this line is its text, open and close it with one backtick more"
+            ))
+        }
+      } else {
+        endParagraph()
+        block = (offset + 1, marks)
+      }
       continue
     }
-    if fenced { continue }
+    if block != nil { continue }
     if text.trimmingCharacters(in: .whitespaces).isEmpty || text.hasPrefix("#") {
       withdrawn = false
     } else if text.prefixMatch(of: #/\d+\. /#) != nil {
@@ -410,9 +424,16 @@ func codeSpans(in markdown: String) -> CodeSpans {
     // a table's row is no sentence: no word of it says that a name is gone
     let row = codeSpansOf(Array(text))
     if !withdrawn { read.spans += row.spans.map { (offset + 1, $0.span, .live) } }
-    if row.unclosed != nil { read.unclosed.append(offset + 1) }
+    if let refused = row.refused { read.refused.append((offset + 1, refused.problem)) }
   }
   endParagraph()
+  if let block {
+    read.refused.append(
+      (
+        block.line,
+        "a block of code that no fence closes: the lines after it are not read; write \(String(repeating: "`", count: block.marks)) on a line of its own after its last line, or, where this line was to close a block, give an earlier one the end it lacks"
+      ))
+  }
   return read
 }
 
@@ -488,22 +509,33 @@ private func clauseSpans(
   }
 }
 
+/// A span ends at as many backticks as it began with.
 private func codeSpansOf(
   _ text: [Character]
-) -> (spans: [(offset: Int, end: Int, span: String)], unclosed: Int?) {
+) -> (spans: [(offset: Int, end: Int, span: String)], refused: (offset: Int, problem: String)?) {
   var spans: [(Int, Int, String)] = []
   var index = 0
   while let open = text[index...].firstIndex(of: "`") {
-    let fence = open + 1 < text.count && text[open + 1] == "`" ? 2 : 1
-    let start = open + fence
-    var close = start
-    while close + fence <= text.count, text[close..<(close + fence)].contains(where: { $0 != "`" })
-    {
-      close += 1
+    if open > 0, text[open - 1] == "\\" {
+      let problem =
+        "a backtick after a backslash, which is not read as an escape: the names after it are not read; write the backtick as `` ` ``"
+      return (spans, (open, problem))
     }
-    guard close + fence <= text.count else { return (spans, open) }
-    spans.append((open, close + fence, String(text[start..<close])))
-    index = close + fence
+    let marks = text[open...].prefix { $0 == "`" }.count
+    let start = open + marks
+    var close = start
+    while close < text.count {
+      let run = text[close...].prefix { $0 == "`" }.count
+      if run == marks { break }
+      close += max(run, 1)
+    }
+    guard close < text.count else {
+      let problem =
+        "a backtick with no other: the names after it are not read; close the span, which may begin before it in its paragraph"
+      return (spans, (open, problem))
+    }
+    spans.append((open, close + marks, String(text[start..<close])))
+    index = close + marks
   }
   return (spans, nil)
 }
