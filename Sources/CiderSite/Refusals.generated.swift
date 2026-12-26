@@ -15,7 +15,7 @@ extension Accordion.Item {
 }
 
 extension DescriptionList {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     items: [Item],
     id: String?,
@@ -38,7 +38,7 @@ extension GlobalFooter {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   public init(
     copyright: Words,
     href: String?,
@@ -48,7 +48,7 @@ extension GlobalFooter {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): copyright takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     copyright: any TextInPlaceOfWords,
@@ -166,7 +166,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
     wordmark: any TextInPlaceOfWords,
@@ -183,7 +183,7 @@ extension GlobalNav {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
     wordmark: any TextInPlaceOfWords,
@@ -263,7 +263,7 @@ extension GlobalNav.Link {
 }
 
 extension Message {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     content: Content,
     isError: Bool = false,
@@ -365,7 +365,7 @@ extension OptionGroup.Option {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     value: String,
@@ -409,7 +409,7 @@ extension Page {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag; title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   @_disfavoredOverload
   public init(
     lang: any StringProtocol,
@@ -491,7 +491,7 @@ extension PillButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     label: Words,
     action: Action,
@@ -510,7 +510,7 @@ extension PillButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any TextInPlaceOfWords,
@@ -726,7 +726,7 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     id: ID,
@@ -752,7 +752,7 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; each of help, prefix takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     id: any StringProtocol,
@@ -867,7 +867,7 @@ extension TextLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     href: URLValue,
     id: String?,
@@ -879,7 +879,7 @@ extension TextLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     href: any StringProtocol,

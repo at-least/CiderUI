@@ -1,4 +1,4 @@
-// error: current takes a URLValue, not a String: write URLValue(text) for a URL made at run time
+// error: current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }
 import CiderConsole
 
 let path = "/jobs"

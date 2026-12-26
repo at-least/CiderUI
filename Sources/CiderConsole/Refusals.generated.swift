@@ -71,7 +71,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     label: Words,
     action: Action,
@@ -90,7 +90,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -226,7 +226,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     label: Words,
     action: Action,
@@ -246,7 +246,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -413,7 +413,7 @@ extension ConsoleChart {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; empty takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; empty takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     ariaLabel: any ConsoleTextInPlaceOfWords,
@@ -474,7 +474,7 @@ extension ConsoleChart.Axis {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of start, end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): each of start, end takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   @_disfavoredOverload
   public init(
     start: any ConsoleTextInPlaceOfWords,
@@ -548,7 +548,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     label: Words,
     name: FormName,
@@ -566,7 +566,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -585,7 +585,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -604,7 +604,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -659,7 +659,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     ariaLabel: Words,
     name: FormName,
@@ -676,7 +676,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     ariaLabel: any ConsoleTextInPlaceOfWords,
@@ -694,7 +694,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     ariaLabel: any ConsoleTextInPlaceOfWords,
@@ -712,7 +712,7 @@ extension ConsoleCheckbox {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     ariaLabel: any ConsoleTextInPlaceOfWords,
@@ -732,7 +732,7 @@ extension ConsoleCheckbox {
 }
 
 extension ConsoleCode {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     id: String?,
     class: [Class] = [],
@@ -794,7 +794,7 @@ extension ConsoleConfirm {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of question, action takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): each of question, action takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     question: any ConsoleTextInPlaceOfWords,
@@ -846,7 +846,7 @@ extension ConsoleContent {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     sidebar: ConsoleSidebar? = nil,
@@ -882,7 +882,7 @@ extension ConsoleContent.Back {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -925,7 +925,7 @@ extension ConsoleDialog {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text")
   @_disfavoredOverload
   public init(
     id: any StringProtocol,
@@ -1020,7 +1020,7 @@ extension ConsoleEmptyState {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     size: Size,
@@ -1098,7 +1098,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; for a String?, text.map { \"\\($0)\" }")
   public init(
     label: Words,
     error: Words? = nil,
@@ -1116,7 +1116,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -1135,7 +1135,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -1154,7 +1154,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -1173,7 +1173,7 @@ extension ConsoleField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; error takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"; for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -1230,7 +1230,7 @@ extension ConsoleField {
 }
 
 extension ConsoleForm {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     hx: Hx,
     confirm: ConsoleConfirm,
@@ -1282,7 +1282,7 @@ extension ConsoleLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     href: URLValue,
     download: String? = nil,
@@ -1295,7 +1295,7 @@ extension ConsoleLink {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   @_disfavoredOverload
   public init(
     href: any StringProtocol,
@@ -1337,7 +1337,7 @@ extension ConsoleList.Row {
 }
 
 extension ConsoleMessage {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     content: Content,
     isError: Bool = false,
@@ -1580,7 +1580,7 @@ extension ConsoleSection {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): title takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     title: any ConsoleTextInPlaceOfWords,
@@ -1702,7 +1702,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   public init(
     wordmark: Words,
     home: URLValue,
@@ -1720,7 +1720,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     wordmark: any ConsoleTextInPlaceOfWords,
@@ -1739,7 +1739,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     wordmark: any ConsoleTextInPlaceOfWords,
@@ -1758,7 +1758,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     wordmark: any ConsoleTextInPlaceOfWords,
@@ -1777,7 +1777,7 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): each of wordmark, ariaLabel, skipLabel, openAriaLabel, closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; home takes a URLValue, not a String: write URLValue(text) for a URL made at run time; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     wordmark: any ConsoleTextInPlaceOfWords,
@@ -1887,7 +1887,7 @@ extension ConsoleSidebar.Item {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,
@@ -2004,7 +2004,7 @@ extension ConsoleTableColumn {
 }
 
 extension ConsoleTableBody {
-  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)")
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key); for a String?, text.map { \"\\($0)\" }")
   public init(
     id: String?,
     class: [Class] = [],
@@ -2017,7 +2017,7 @@ extension ConsoleTableBody {
 }
 
 extension ConsoleTableCell {
-  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   public init(
     label: String,
     href: String?,
@@ -2039,7 +2039,7 @@ extension ConsoleTableCell {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): href takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }; detail takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }")
   @_disfavoredOverload
   public init(
     label: String,
@@ -2065,7 +2065,7 @@ extension ConsoleTabs {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   public init(
     ariaLabel: Words,
     tab: Tab,
@@ -2077,7 +2077,7 @@ extension ConsoleTabs {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): ariaLabel takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; current takes a URLValue, not a String: write URLValue(text) for a URL made at run time; for a String?, text.map { URLValue($0) }")
   @_disfavoredOverload
   public init(
     ariaLabel: any ConsoleTextInPlaceOfWords,
@@ -2134,7 +2134,7 @@ extension ConsoleTabs.Tab {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  @available(*, unavailable, message: "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here): label takes Words, not a String: pass along the Words the text was made as, or write Words(text) ?? \"what shows when it is blank\"; where a blank is a fault of the data, guard let words = Words(text) else { throw … } before the page is made, with an error of your own that names the text; href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   @_disfavoredOverload
   public init(
     label: any ConsoleTextInPlaceOfWords,

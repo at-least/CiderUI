@@ -48,6 +48,8 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-button-icon-from-span | compiled: icon: took any phrasing (decision 73), and wrote the span | no → yes |
 | console-button-icon-from-string | compiled: icon: took any phrasing (decision 73), and wrote the word | no → yes |
 | console-button-icon-not-called | same | yes → yes |
+| console-button-id-from-optional-string | the refusal of a `String`, whose `"\(text)"` writes `Optional("save")` or is refused as a warning | no → yes |
+| console-button-id-from-optional-substring | the refusal of a `String`, whose `"\(text)"` is written of no `String?`, which its `text.map { String($0) }` makes | no → yes |
 | console-button-id-without-label | compiled: a button of no words for a script of the page's to name | no → yes |
 | console-button-label-children | cannot convert value of type '[Span]' to expected argument type 'Words' | no → yes |
 | console-button-label-from-string | cannot convert value of type 'String' to expected argument type 'Words' | no → yes |
@@ -122,6 +124,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-field-input-text | type 'ConsoleField.InputKind?' has no member 'text' | no → yes |
 | console-field-invalid | same | yes → yes |
 | console-field-label-and-error-from-strings | no exact matches in call to initializer | no → yes |
+| console-field-name-from-optional-string | the refusal of a `String`, whose `"\(text)"` writes `Optional("title")` or is refused as a warning | no → yes |
 | console-field-name-from-string | cannot convert value of type 'String' to expected argument type 'FormName' | no → yes |
 | console-field-number-autocomplete-from-string | cannot convert value of type 'String' to expected argument type 'ConsoleField.Autocomplete' | no → yes |
 | console-field-number-autocomplete-from-text | cannot convert value of type 'String' to expected argument type 'Autocomplete' | no → yes |
@@ -189,6 +192,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-table-cell-detail-from-string | compiled: detail: took a String, an empty one left out and a blank one an empty line | no → yes |
 | console-table-cell-href-and-detail-from-strings | no exact matches in call to initializer | no → yes |
 | console-table-cell-href-first | compiled: the cell's order before decision 129 | no → yes |
+| console-table-cell-href-from-optional-substring | the refusal of a `String`, whose `URLValue(text)` is written of no `String?`, which its `text.map { String($0) }` makes | no → yes |
 | console-table-cell-returns-int | same | yes → yes |
 | console-table-column-figure-label | compiled: the Bool had its former label (decision 97) | no → yes |
 | console-table-column-of-another-row | same | yes → yes |
@@ -197,6 +201,7 @@ A new mistake gets a fixture and a row here, its refusal added before the code t
 | console-table-columns-list | incorrect argument label in call (have 'columns:rows:', expected 'column:rows:') | no → yes |
 | console-table-tbody | compiled: the body alone, which a page wrapped in a table and gave the swap (decision 124) | no → yes |
 | console-table-without-column | missing argument for parameter 'column' in call | no → yes |
+| console-tabs-current-from-optional-string | the refusal of a `String`, whose `URLValue(text)` takes no `String?` | no → yes |
 | console-tabs-current-from-string | cannot convert value of type 'String' to expected argument type 'URLValue' | no → yes |
 | console-tabs-tabs-list | incorrect argument label in call (have 'ariaLabel:tabs:', expected 'ariaLabel:tab:') | no → yes |
 | console-tabs-without-aria-label | same | yes → yes |

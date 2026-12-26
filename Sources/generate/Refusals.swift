@@ -95,10 +95,14 @@ struct Refusals: Sendable {
       }
     }
     let words = texts.count { $0.isWords }
+    let ofAnOptionalSubstring =
+      texts.contains(where: \.isOptional)
+      ? ", and of a Substring?, text.map { String($0) } where it stands after \"for a String?\""
+      : ""
     for side in sides
     where words + zip(side, parameters).count(where: { $0 != $1 && !$1.isWords }) > 1 {
       twin(
-        "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here, and of a Substring?, text.map { String($0) }): \(stringMessages(texts))",
+        "each of these that is given a String or a Substring takes another type (of a Substring, write String(text) where text stands here\(ofAnOptionalSubstring)): \(stringMessages(texts))",
         parameters: side, isDisfavored: true)
     }
     for (place, first) in parameters.enumerated() {
@@ -154,27 +158,37 @@ struct Refusals: Sendable {
     }.joined(separator: "; ")
   }
 
+  /// Of an optional parameter it ends with what is written for a `String?`, as the rest is not written of one.
   private func stringMessage(_ parameter: Parameter) -> String? {
     let label = parameter.label
+    func ofAnOptional(_ fix: String) -> String {
+      parameter.isOptional ? "; for a String?, \(fix)" : ""
+    }
+    let interpolated = #"text.map { "\($0)" }"#
     switch parameter.type.replacing("?", with: "") {
-    case "Words" where parameter.type.hasSuffix("?"):
+    case "Words" where parameter.isOptional:
       return
-        "\(label) takes Words, not a String: write Words(text), nil when the text is blank, which writes none; for a String?, text.flatMap { Words($0) }"
+        "\(label) takes Words, not a String: write Words(text), nil when the text is blank, which writes none"
+        + ofAnOptional("text.flatMap { Words($0) }")
     case "Words":
       return stringForWordsMessage(label: label)
     case "ID":
       // Each is the id of an element that the part writes, so a page makes it at this call, and a row's of the row's key.
       return
         "\(label) takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token; an id made of a row's key is (\"row-\" as ID).extended(byKey: key)"
+        + ofAnOptional(interpolated)
     case "URLValue":
       return
         "\(label) takes a URLValue, not a String: write URLValue(text) for a URL made at run time"
+        + ofAnOptional("text.map { URLValue($0) }")
     case "FormName":
       return
         "\(label) takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\""
+        + ofAnOptional(interpolated)
     case "LanguageTag":
       return
         "\(label) takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag"
+        + ofAnOptional(interpolated)
     default:
       return nil
     }
@@ -507,15 +521,17 @@ struct Parameter: Equatable {
 
   var isWords: Bool { type == "Words" || type == "Words?" }
 
+  var isOptional: Bool { type.hasSuffix("?") }
+
   /// Required, so the twin matches only a call that passes a String.
   var takingAString: Parameter {
-    Parameter(label: label, type: type.hasSuffix("?") ? "String?" : "String")
+    Parameter(label: label, type: isOptional ? "String?" : "String")
   }
 
   /// Required, as `takingAString` is.
   var takingAStringOrASubstring: Parameter {
     let text = "any StringProtocol"
-    return Parameter(label: label, type: type.hasSuffix("?") ? "(\(text))?" : text)
+    return Parameter(label: label, type: isOptional ? "(\(text))?" : text)
   }
 
   /// Of `Words`, a value of the protocol; any other parameter as it is.

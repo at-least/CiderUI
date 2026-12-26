@@ -295,15 +295,76 @@ func eachValueMadeFromALiteralHasAStringTwinNamingItsType(type: String, message:
   #expect(source.contains("    label: String\n"))
 }
 
-@Test func anOptionalValueHasAnOptionalStringTwin() throws {
+@Test(arguments: [
+  ("Words?", "text.flatMap { Words($0) }"), ("ID?", #"text.map { "\($0)" }"#),
+  ("URLValue?", "text.map { URLValue($0) }"), ("FormName?", #"text.map { "\($0)" }"#),
+  ("LanguageTag?", #"text.map { "\($0)" }"#),
+])
+func anOptionalValueHasAnOptionalStringTwinThatNamesTheFixOfOne(type: String, fix: String) throws {
   let source = try twins(
     of: """
       public struct Part: FlowPart {
-        public init(label: Words? = nil) {
+        public init(label: \(type) = nil) {
         }
       }
       """)
   #expect(source.contains("    label: String?\n"))
+  #expect(source.contains(String(swiftLiteral("; for a String?, " + fix).dropFirst()) + ")\n"))
+}
+
+/// Of the sentences in a set's refusals, each type's fix of a `String?` and the parameters it is said of.
+private func optionalTextFixes(in refusals: String) -> [(labels: Set<String>, fix: String)] {
+  var labels: [String: Set<String>] = [:]
+  for line in refusals.split(separator: "\n") {
+    let message = line.replacing("\\\"", with: "\"").replacing("\\\\", with: "\\")
+    guard
+      let said = message.firstMatch(
+        of:
+          #/message: "(\w+) takes (an? )?(\w+), not a String: .*(?:; for|, or, where text is) a String\?, (.+? \})(?:: nil where HTML has no such field)?"\)?$/#
+      )
+    else { continue }
+    labels["\(said.3) \(said.4)", default: []].insert(String(said.1))
+  }
+  return labels.map { (labels: $1, fix: String($0.drop { $0 != " " }.dropFirst())) }
+}
+
+/// A fixture of Tests/CompileFail shows what is refused and not that the fix it is told compiles, which this does.
+@Test func eachFixOfAnOptionalTextIsCompiledInACall() throws {
+  let path = "Tests/AcceptanceTests/OptionalTextTests.swift"
+  let calls = try repositoryFile(path)
+  let generated = try refusals.map { try repositoryFile($0.generatedPath) }.joined()
+  let fixes = optionalTextFixes(in: generated)
+  #expect(fixes.count == 5, "read \(fixes)")
+  for (labels, fix) in fixes {
+    // an autocomplete's refusal is of a String alone, and no Substring has its words
+    let ofASubstring = fix.replacing("text.", with: "text.map { String($0) }.", maxReplacements: 1)
+    for written in labels == ["autocomplete"] ? [fix] : [fix, ofASubstring] {
+      #expect(
+        labels.contains { calls.contains("\($0): \(written)") },
+        "\(path) gives none of \(labels.sorted()) \(written), which their refusal names: write a call that does, on one line"
+      )
+    }
+  }
+}
+
+@Test func theFixOfASubstringIsSaidOfAnOptionalOneWhereOneIsTaken() throws {
+  func several(_ type: String) throws -> String {
+    try twins(
+      of: """
+        public struct Part: FlowPart {
+          public init(label: Words, id: \(type) = "a") {
+          }
+        }
+        """)
+  }
+  let start = "message: \"each of these that is given a String or a Substring takes another type "
+  let ofOne = "(of a Substring, write String(text) where text stands here"
+  #expect(try several("ID").contains(start + ofOne + "): label takes Words"))
+  #expect(
+    try several("ID?").contains(
+      start + ofOne
+        + #", and of a Substring?, text.map { String($0) } where it stands after \"for a String?\"): label takes Words"#
+    ))
 }
 
 @Test func oneAtLeastWrittenAsOneListHasATwin() throws {
