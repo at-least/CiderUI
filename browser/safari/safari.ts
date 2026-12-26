@@ -41,6 +41,98 @@ export function screenLocked(ioreg: string): boolean {
   return /<key>CGSSessionScreenIsLocked<\/key>\s*<true\/>/.test(ioreg);
 }
 
+// What a Mac is asked where a session of its Safari is: scripts/safari.ts's macReaders on the Mac, and values in a test.
+// None raises a window that asks for consent, and none drives anything.
+export interface MacReaders {
+  readonly ioreg: () => string;
+  // os.loadavg()'s three
+  readonly load: () => readonly number[];
+  // a line of each process: its number, its parent's, how long it has run, its state and its program's path
+  readonly ps: () => string;
+  readonly lsappinfo: (...words: readonly string[]) => string;
+  readonly hasProcess: (pid: number) => boolean;
+  // where writeLog puts what the macOS log holds of the time between the two
+  readonly logFile: string;
+  readonly writeLog: (from: Date, to: Date) => void;
+}
+
+// a Mac as it stands at a moment, each reading in words, a failed one's own among them
+export interface MacStands {
+  readonly load: string;
+  readonly processes: string;
+  readonly registered: string;
+}
+
+// what a reading says, or in its place why it says nothing, so that one that fails hides no other
+function said(read: () => string): string {
+  try {
+    return read();
+  } catch (error) {
+    return `not read: ${messageOf(error)}`;
+  }
+}
+
+// Safari itself and safaridriver, by the whole name of the program: Safari's helpers, an iPhone's MobileSafari and the
+// command that reads this have others
+function safariProcesses(ps: string): string {
+  const found = ps
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .flatMap((line) => {
+      const [, pid, parent, ran, state, program] = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(.*\S)\s*$/.exec(line) ?? [];
+      if (program === undefined) {
+        throw new Error(`a line of ps is no process: ${line}`);
+      }
+      // of one that has ended and is not collected yet ps writes "<defunct>" and no name
+      const name = program.slice(program.lastIndexOf("/") + 1);
+      return name === "Safari" || name === "safaridriver"
+        ? [`${name} ${String(pid)}, its parent ${String(parent)}, running for ${String(ran)}, state ${String(state)}`]
+        : [];
+    });
+  return found.length === 0 ? "none of Safari or safaridriver" : found.join("; ");
+}
+
+// each program that macOS has registered as Safari, of which the driver takes one for a Safari to use, though the process
+// it stood for may be gone
+function registeredSafaris(mac: Pick<MacReaders, "lsappinfo" | "hasProcess">): string {
+  const found = mac.lsappinfo("find", "bundleid=com.apple.Safari");
+  const names = found.match(/ASN:0x[0-9a-f]+-0x[0-9a-f]+(?:-"[^"]*")?:/gi) ?? [];
+  if (names.length === 0 && found.trim() !== "") {
+    throw new Error(`lsappinfo names no application: ${found.trim()}`);
+  }
+  const each = names.map((name) => {
+    const process = said(() => {
+      const answer = mac.lsappinfo("info", "-only", "pid", name);
+      const pid = /^\s*pid = (\d+) /m.exec(answer)?.[1];
+      if (pid === undefined) {
+        throw new Error(`lsappinfo gives no number of it: "${answer.trim()}"`);
+      }
+      return `${pid}, ${mac.hasProcess(Number(pid)) ? "and a process of that number is there" : "and no process of that number is there"}`;
+    });
+    return `${name.slice(0, -1)}, its process ${process}`;
+  });
+  return each.length === 0 ? "none" : each.join("; ");
+}
+
+export function macStands(mac: Pick<MacReaders, "load" | "ps" | "lsappinfo" | "hasProcess">): MacStands {
+  return {
+    load: said(() =>
+      mac
+        .load()
+        .map((load) => load.toFixed(2))
+        .join(", "),
+    ),
+    processes: said(() => safariProcesses(mac.ps())),
+    registered: said(() => registeredSafaris(mac)),
+  };
+}
+
+function standsLines(stands: MacStands): string {
+  return `  load over 1, 5 and 15 minutes: ${stands.load}
+  processes: ${stands.processes}
+  registered as Safari: ${stands.registered}`;
+}
+
 // each case's document at a path of its own, so Safari caches none
 interface Pages {
   readonly origin: string;
@@ -285,6 +377,15 @@ export interface Session {
   readonly device?: string;
 }
 
+// the Mac that a session of its own Safari is asked of, and how it stood just before
+export interface MacSession {
+  readonly readers: MacReaders;
+  readonly before: MacStands;
+}
+
+// a session of the Mac's Safari has the Mac's readers with it, and an iPhone's has none
+export type Asked = { readonly target: "mac"; readonly mac: MacSession } | (Session & { readonly target: "ios" });
+
 export interface CommandBound {
   readonly connectionRetryTimeout: number;
   readonly connectionRetryCount: number;
@@ -307,7 +408,14 @@ export const commandBound: CommandBound = { connectionRetryTimeout: 60_000, conn
 // lines; the start of a safaridriver and what it writes have loggers of their own, at "info" where nothing sets them.
 // "Started SafariDriver in <n>ms" and safaridriver's stdout are "info" lines, which go to stdout; its stderr is "warn"
 // lines, "WARN safaridriver: …", which go to stderr. At "warn" its stderr alone is printed.
-export async function openWebDriver(bound: CommandBound, capabilities: Browser["capabilities"]): Promise<Browser> {
+// Where a session of the Mac's Safari does not open, the error says how the Mac stood then, read before safaridriver is
+// killed, as the kill changes it, and how it stood before the session was asked for. An iPhone's session is given no
+// `mac` and says neither: its Safari is no process of the Mac's and nothing macOS has registered.
+export async function openWebDriver(
+  bound: CommandBound,
+  capabilities: Browser["capabilities"],
+  mac?: MacSession,
+): Promise<Browser> {
   // webdriver names a session's safaridriver once the session is made: where it is not, the one it started would run on,
   // each later session be refused for it and Safari be left to it, so node says which it was, and it is ended here
   const started: ChildProcess[] = [];
@@ -321,10 +429,13 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
   for (const name of ["@wdio/utils", "safaridriver"]) {
     logger(name).setLevel("warn");
   }
+  const asked = new Date();
   subscribe("child_process", keep);
   try {
     return await WebDriver.newSession({ logLevel: "error", ...bound, capabilities });
   } catch (error) {
+    const failed = new Date();
+    const stood = mac === undefined ? "" : stoodLines(mac);
     const ends: string[] = [];
     for (const driver of started) {
       const running = (): boolean => driver.exitCode === null && driver.signalCode === null;
@@ -340,10 +451,32 @@ export async function openWebDriver(bound: CommandBound, capabilities: Browser["
       ends.push(`\n${endOf(driver, killed)}`);
     }
     // said here for the Mac's one session and the two probes', whose failure to open is no case's
-    const said = unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`);
-    throw new Error(`${said}${ends.join("")}`, { cause: error });
+    const words = unanswered(messageOf(error), `${String(bound.connectionRetryTimeout)} ms`);
+    // after the kill, as it asks for a time that is over and may take long
+    const log = mac === undefined ? "" : `\n${logLine(mac.readers, asked, failed)}`;
+    throw new Error(`${words}${ends.join("")}${stood}${log}`, { cause: error });
   } finally {
     unsubscribe("child_process", keep);
+  }
+}
+
+function stoodLines({ readers, before }: MacSession): string {
+  const locked = said(() => (screenLocked(readers.ioreg()) ? "locked" : "not locked"));
+  return `
+The Mac as the session failed, before its safaridriver was ended here:
+  screen: ${locked}
+${standsLines(macStands(readers))}
+The Mac just before the session was asked for:
+${standsLines(before)}`;
+}
+
+function logLine({ logFile, writeLog }: MacReaders, asked: Date, failed: Date): string {
+  const line = `The macOS log from the asking to the failure: ${logFile}`;
+  try {
+    writeLog(asked, failed);
+    return line;
+  } catch (error) {
+    return `${line}, not whole: ${messageOf(error)}`;
   }
 }
 
@@ -381,14 +514,9 @@ export function safariCapabilities(session: Session): Browser["capabilities"] {
 
 // held is onScreen's, by which the call is inside it, as safaridriver drives the one Safari, and a signal ends the session
 // `who`, here and below, is the name of the run that calls, with which a line of its session's end begins
-export async function openSafari(
-  who: string,
-  held: HeldScreen,
-  session: Session,
-  bound: CommandBound,
-): Promise<Browser> {
+export async function openSafari(who: string, held: HeldScreen, session: Asked, bound: CommandBound): Promise<Browser> {
   return held.session(
-    async () => openWebDriver(bound, safariCapabilities(session)),
+    async () => openWebDriver(bound, safariCapabilities(session), session.target === "mac" ? session.mac : undefined),
     async (browser) => endIfOpen(who, browser),
   );
 }
@@ -506,7 +634,7 @@ export async function readEachCase(
   }
 }
 
-export async function runSafari(held: HeldScreen, session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
+export async function runSafari(held: HeldScreen, session: Asked, looks: readonly PlannedLook[]): Promise<Tally> {
   return readLooks(async () => openSafari("safari", held, session, commandBound), session.target, looks);
 }
 

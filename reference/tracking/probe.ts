@@ -13,11 +13,12 @@ import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
 import { chromiumArgs } from "../../browser/harness/page.ts";
 import { root } from "../../browser/harness/parts.ts";
-import { endSession, openSafari } from "../../browser/safari/safari.ts";
+import { endSession, macStands, openSafari } from "../../browser/safari/safari.ts";
 import {
   deviceFlag,
   givenDevice,
   lockedScreen,
+  macReaders,
   macScreen,
   macScreenLocked,
   onNewSimulator,
@@ -170,7 +171,8 @@ async function viaSafari(reader: SafariReader, expr: string): Promise<Read> {
       }
     };
     if (reader.name === "safari") {
-      return read({ target: "mac" });
+      const readers = macReaders(driven.run, new Date());
+      return read({ target: "mac", mac: { readers, before: macStands(readers) } });
     }
     prepareDevice(driven.run, reader.device);
     return read({ target: "ios", device: reader.device });

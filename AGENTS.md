@@ -39,8 +39,10 @@ is written for agents.
   host, then on an iOS simulator's iPhone that `one-gate simulator` makes for the run and deletes after, at integration on `main`;
   `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
-  Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, or the
-  refusal or the error that ended it.
+  Each target of each run appends a line to `~/Library/Caches/ciderui/safari.jsonl`: its tally, the Mac's own with how
+  the Mac stood just before its session, or the refusal or the error that ended it. The error of a Mac's session that did
+  not open says how the Mac stood then and before, and names the file of macOS's log of it, in
+  `~/Library/Caches/ciderui/safari-logs/` (`macReaders` and the bounds of time and number, `scripts/safari.ts`).
 - The probes, each run by hand and writing the records a check reads (decision 105); a probe's header has its commands,
   what each writes and where it runs: `reference/apple.com/probe.ts` (apple.com's pages, read live),
   `reference/press/probe.ts` and `reference/press/ios.ts` (their buttons under a mouse, and under a finger on an iPhone),

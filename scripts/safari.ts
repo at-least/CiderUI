@@ -1,14 +1,24 @@
 // npm run safari -- [--mac | --ios] [<part>...] (decision 66): a locked screen's Safari draws no frame and takes no input
 import { spawn } from "node:child_process";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, loadavg } from "node:os";
+import { dirname, join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { refuseStale } from "../browser/harness/built.ts";
 import { root } from "../browser/harness/parts.ts";
 import type { PlannedLook } from "../browser/harness/plan.ts";
+import { hasProcess, keepNewest } from "../browser/harness/scratch.ts";
 import { type Parts, readLookFiles, tables } from "../browser/harness/tables.ts";
-import { runSafari, screenLocked, skipLines, type Tally, type Target } from "../browser/safari/safari.ts";
+import {
+  type MacReaders,
+  type MacStands,
+  macStands,
+  runSafari,
+  screenLocked,
+  skipLines,
+  type Tally,
+  type Target,
+} from "../browser/safari/safari.ts";
 import { runDist } from "./dist.ts";
 import { macRefusal } from "./mac.ts";
 import { endOf, failureOf, messageOf, outputOf } from "./programs.ts";
@@ -370,8 +380,63 @@ export function macScreen(driven: Driven, owner: string, held: Screen["held"]): 
   };
 }
 
+// ms one of the short readings of the Mac may take: each answers at once, and one that hung would hide the others
+const readingBound = 30_000;
+
+const ioregOf = (who: string): string => outputOf(who, "ioreg", ["-n", "Root", "-d1", "-a"], { bound: readingBound });
+
 export function macScreenLocked(who: string): boolean {
-  return screenLocked(outputOf(who, "ioreg", ["-n", "Root", "-d1", "-a"]));
+  return screenLocked(ioregOf(who));
+}
+
+// The macOS log of each session of the Mac's Safari that did not open, in a file named by its run's start: a folder of
+// its own beside safari.jsonl, of which the newest `logsKept` files stay, the oldest going first.
+export const sessionLogs = join(dirname(safariRecord), "safari-logs");
+export const logsKept = 20;
+
+// ms `log show` may take, after which it is ended and what it wrote until then stays: a loaded Mac took minutes for it
+const logBound = 300_000;
+
+// what safaridriver, the service it asks and Safari wrote, and what macOS's own that start, register, show and permit a
+// program wrote of Safari
+export const logPredicate =
+  'process IN {"safaridriver", "com.apple.WebDriver.HTTPService", "Safari"} OR (process IN {"launchservicesd", "runningboardd", "loginwindow", "CoreServicesUIAgent", "tccd"} AND eventMessage CONTAINS[c] "safari")';
+
+// `log show`'s words for the time between the two, in whole seconds, the ones they stand in included
+export function logWords(from: Date, to: Date): string[] {
+  const seconds = [Math.floor(from.getTime() / 1000), Math.floor(to.getTime() / 1000) + 1];
+  const [start, end] = seconds.map((second) => `@${String(second)}`);
+  return ["show", "--start", String(start), "--end", String(end), "--info", "--debug", "--style", "compact"].concat(
+    "--predicate",
+    logPredicate,
+  );
+}
+
+// `log` is macOS's, or a program that takes its words
+export function writeLog(who: string, file: string, words: readonly string[], log = "/usr/bin/log"): void {
+  console.error(`${who}: writing the macOS log of the session to ${file}, for ${String(logBound / 1000)}s at most`);
+  mkdirSync(dirname(file), { recursive: true });
+  // the shell gives the program the file for its output and becomes it, so nothing of the log passes through this process
+  outputOf(who, "/bin/sh", ["-c", 'file=$1; shift; exec "$@" >"$file"', "sh", file, log, ...words], {
+    bound: logBound,
+  });
+  keepNewest(dirname(file), logsKept);
+}
+
+// the Mac's readers for a run that began at `started`
+export function macReaders(who: string, started: Date): MacReaders {
+  const logFile = join(sessionLogs, `${started.toISOString()}.log`);
+  return {
+    ioreg: () => ioregOf(who),
+    load: loadavg,
+    ps: () => outputOf(who, "ps", ["-axo", "pid=,ppid=,etime=,state=,comm="], { bound: readingBound }),
+    lsappinfo: (...words) => outputOf(who, "lsappinfo", words, { bound: readingBound }),
+    hasProcess,
+    logFile,
+    writeLog: (from, to) => {
+      writeLog(who, logFile, logWords(from, to));
+    },
+  };
 }
 
 export function lockedFor(program: string): string {
@@ -416,7 +481,8 @@ function refuseUnknownParts(parts: Parts): void {
   }
 }
 
-type Ran = { readonly tally: Tally } | { readonly refused: string };
+// `before`: how the Mac stood as the session of its own Safari was asked for, which one that did not open is compared with
+type Ran = { readonly tally: Tally; readonly before?: MacStands } | { readonly refused: string };
 
 type Outcome = Ran | { readonly error: string };
 
@@ -442,6 +508,7 @@ export function safariLine(ran: TargetRun): object {
           failed: outcome.tally.failed,
           skipped: Object.fromEntries(outcome.tally.skips),
           failures: outcome.tally.failures,
+          ...(outcome.before === undefined ? {} : { before: outcome.before }),
         }
       : outcome),
   };
@@ -458,7 +525,7 @@ interface Recorded {
 }
 
 // the target's own result is said before its line is appended, so a record not written hides neither
-export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>): Promise<boolean> {
+export async function recordTarget(recorded: Recorded, work: (started: Date) => Promise<Ran>): Promise<boolean> {
   const started = recorded.now();
   const { head, tree, changed } = recorded.checkout;
   console.log(
@@ -467,7 +534,7 @@ export async function recordTarget(recorded: Recorded, work: () => Promise<Ran>)
   let outcome: Outcome;
   let thrown: unknown;
   try {
-    outcome = await work();
+    outcome = await work(started);
   } catch (error) {
     thrown = error;
     outcome = { error: error instanceof Error ? error.message : String(error) };
@@ -520,13 +587,15 @@ async function runTarget(
   );
   const cases = looks.reduce((sum, look) => sum + look.cases.length, 0);
   const reads = `${String(cases)} cases of ${String(looks.length)} look tables`;
-  return recordTarget({ record: safariRecord, target, checkout, reads, now: () => new Date() }, async () =>
+  return recordTarget({ record: safariRecord, target, checkout, reads, now: () => new Date() }, async (started) =>
     onScreen(screen, stopSignals, async (held) => {
       if (macScreenLocked(safariDriven.run)) {
         return { refused: lockedScreen };
       }
       if (device === undefined) {
-        return { tally: await runSafari(held, { target: "mac" }, looks) };
+        const readers = macReaders(safariDriven.run, started);
+        const before = macStands(readers);
+        return { tally: await runSafari(held, { target: "mac", mac: { readers, before } }, looks), before };
       }
       prepareDevice(safariDriven.run, device);
       return { tally: await runSafari(held, { target: "ios", device }, looks) };

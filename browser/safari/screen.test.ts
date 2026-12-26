@@ -3,11 +3,33 @@
 import assert from "node:assert/strict";
 import { ChildProcess, spawnSync } from "node:child_process";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { holdLock, onScreen, recordTarget, type Screen, safariDriven } from "../../scripts/safari.ts";
+import { keptAtMost } from "../../scripts/programs.ts";
+import { safariRecord } from "../../scripts/records.ts";
+import {
+  holdLock,
+  logPredicate,
+  logsKept,
+  logWords,
+  macReaders,
+  onScreen,
+  recordTarget,
+  type Screen,
+  safariDriven,
+  writeLog,
+} from "../../scripts/safari.ts";
 import { inheritedEnvironment } from "../harness/environment.ts";
 import { root } from "../harness/parts.ts";
 import { isRunning, scratchDirectory } from "../harness/scratch.ts";
@@ -233,4 +255,73 @@ test("a run stopped by a signal is recorded as stopped by it, the appearance not
   const line: unknown = JSON.parse(readFileSync(record, "utf8"));
   assert.ok(typeof line === "object" && line !== null && "error" in line, "the record holds no error");
   assert.equal(line.error, thrown);
+});
+
+test("a run that passed records how the Mac stood before its session, and its work is told when the run began", async (t) => {
+  const record = join(scratchDirectory(t, "ciderui-stood-"), "safari.jsonl");
+  t.mock.method(console, "log", unheard);
+  const now = new Date("2026-01-02T03:04:05.000Z");
+  const recorded = { record, target: "mac", reads: "one case", now: () => now } as const;
+  const tally = { passed: 1, inPart: 0, failed: 0, failures: [], skips: new Map<string, number>() };
+  const before = { load: "0.50, 0.40, 0.30", processes: "none of Safari or safaridriver", registered: "none" };
+  await recordTarget({ ...recorded, checkout: { head: "c", tree: "t", changed: false } }, async (started) => {
+    assert.equal(started, now);
+    return Promise.resolve({ tally, before });
+  });
+  assert.equal(
+    readFileSync(record, "utf8"),
+    '{"started":"2026-01-02T03:04:05.000Z","head":"c","tree":"t","changed":false,"target":"mac","seconds":0,"passed":1,"inPart":0,"failed":0,"skipped":{},"failures":[],"before":{"load":"0.50, 0.40, 0.30","processes":"none of Safari or safaridriver","registered":"none"}}\n',
+  );
+});
+
+test("the macOS log of a session is asked for in whole seconds that hold it, and stands beside safari.jsonl by its run's start", () => {
+  assert.deepEqual(logWords(new Date(1_767_323_045_900), new Date(1_767_323_076_100)), [
+    "show",
+    "--start",
+    "@1767323045",
+    "--end",
+    "@1767323077",
+    "--info",
+    "--debug",
+    "--style",
+    "compact",
+    "--predicate",
+    logPredicate,
+  ]);
+  assert.equal(
+    macReaders("safari", new Date("2026-01-02T03:04:05.000Z")).logFile,
+    join(dirname(safariRecord), "safari-logs", "2026-01-02T03:04:05.000Z.log"),
+  );
+});
+
+test("a log goes into its file past what this process takes of a program, the oldest files going first, and one that fails leaves what it wrote", (t) => {
+  const said = t.mock.method(console, "error", unheard);
+  const dir = scratchDirectory(t, "ciderui-logs-");
+  const logs = join(dir, "logs");
+  mkdirSync(logs);
+  for (let at = 1; at <= logsKept; at += 1) {
+    const old = join(logs, `old-${String(at)}.log`);
+    writeFileSync(old, "");
+    utimesSync(old, at, at);
+  }
+  const program = join(dir, "log");
+  const write = (script: string): void => {
+    writeFileSync(program, `#!/bin/sh\n${script}\n`);
+    chmodSync(program, 0o755);
+  };
+  write('printf "%s|" "$@"; head -c "$2" /dev/zero');
+  const file = join(logs, "new one.log");
+  writeLog("safari", file, ["a word", String(keptAtMost + 1)], program);
+  assert.equal(statSync(file).size, `a word|${String(keptAtMost + 1)}|`.length + keptAtMost + 1);
+  assert.deepEqual([readdirSync(logs).length, existsSync(join(logs, "old-1.log"))], [logsKept, false]);
+  assert.ok(existsSync(join(logs, "old-2.log")), "a file that is not the oldest went");
+  assert.equal(
+    said.mock.calls[0]?.arguments[0],
+    `safari: writing the macOS log of the session to ${file}, for 300s at most`,
+  );
+  write("echo a line; echo no access >&2; exit 64");
+  assert.throws(() => {
+    writeLog("tracking", file, [], program);
+  }, /^Error: tracking: \/bin\/sh .* ended with status 64: no access$/);
+  assert.equal(readFileSync(file, "utf8"), "a line\n");
 });

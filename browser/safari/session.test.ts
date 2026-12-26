@@ -23,6 +23,10 @@ import {
   commandBound,
   endIfOpen,
   endSession,
+  type MacReaders,
+  type MacSession,
+  macStands,
+  openSafari,
   openWebDriver,
   readEachCase,
   readLooks,
@@ -106,7 +110,7 @@ interface StandIn {
   // a session's opener, its command bound `timeout` ms: refused where the safaridriver opened before still runs
   open: (session: Session, timeout: number) => () => Promise<Browser>;
   // openWebDriver on the program, whatever runs
-  start: (session: Session, timeout: number) => Promise<Browser>;
+  start: (session: Session, timeout: number, mac?: MacSession) => Promise<Browser>;
 }
 
 // the request undici's "undici:request:create" names
@@ -260,11 +264,12 @@ createServer((from) => {
   // by a shell that becomes node, as a first line of #! takes no path with a space, which a Mac's node can have
   writeFileSync(program, `#!/bin/sh\nexec "${process.execPath}" "${program}.cjs" "$@"\n`);
   chmodSync(program, 0o755);
-  const start = async (session: Session, timeout: number): Promise<Browser> => {
+  const start = async (session: Session, timeout: number, mac?: MacSession): Promise<Browser> => {
     ({ target } = session);
     return openWebDriver(
       { ...commandBound, connectionRetryTimeout: timeout },
       { ...safariCapabilities(session), "wdio:safaridriverOptions": { path: program } },
+      mac,
     );
   };
   const open = (session: Session, timeout: number) => async (): Promise<Browser> => {
@@ -809,6 +814,15 @@ function safaridriverProgram(t: TestContext, script: string): string {
 
 // what openWebDriver throws of a program that ends by itself or never starts, and the number it had
 async function unopenedOn(t: TestContext, program: string): Promise<{ thrown: string; pid: number | undefined }> {
+  return unopenedBy(t, async () =>
+    openWebDriver(commandBound, { browserName: "safari", "wdio:safaridriverOptions": { path: program } }),
+  );
+}
+
+async function unopenedBy(
+  t: TestContext,
+  open: () => Promise<Browser>,
+): Promise<{ thrown: string; pid: number | undefined }> {
   // the wait for its port is ten seconds by the clock, which is moved on once the program has ended
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   let pid: number | undefined;
@@ -825,18 +839,14 @@ async function unopenedOn(t: TestContext, program: string): Promise<{ thrown: st
   };
   subscribe("child_process", ended);
   try {
-    const browser = await openWebDriver(commandBound, {
-      browserName: "safari",
-      "wdio:safaridriverOptions": { path: program },
-    });
-    await endSession("safari", browser);
+    await endSession("safari", await open());
   } catch (error) {
     assert.ok(error instanceof Error, `no error is thrown: ${String(error)}`);
     return { thrown: error.message.replace(/localhost:\d+/, "localhost:<port>"), pid };
   } finally {
     unsubscribe("child_process", ended);
   }
-  throw new Error(`a session opened on ${program}, which answers none`);
+  throw new Error("a session opened on a program that answers none");
 }
 
 // webdriver's own words for a safaridriver that listens nowhere
@@ -1021,4 +1031,194 @@ exec "${driver.program}" "$@"
     driver.log.map((line) => line.replace(/ \{.*/, "")),
     ["new session", "end session"],
   );
+});
+
+// ps's lines as macOS 27.3.1 prints them, a Safari of three days, its helpers, an iPhone's, one that has ended and the
+// reader's own command among them
+const psLines = `    1     0 03-04:05:06 Ss   /sbin/launchd
+  512     1 03-02:11:09 S    /System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari
+ 1251     1 03-04:03:04 Ss   /System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/Extensions/SafariWidgetExtension.appex/Contents/MacOS/SafariWidgetExtension
+ 1385     1 03-04:03:03 S    /System/Cryptexes/App/usr/libexec/SafariNotificationAgent
+17200     1       05:50 S    /System/Library/PrivateFrameworks/SafariSafeBrowsing.framework/com.apple.Safari.SafeBrowsing.Service
+41000  4000       00:12 S    /Library/Developer/CoreSimulator/Volumes/iOS/RuntimeRoot/Applications/MobileSafari.app/MobileSafari
+42430 42000       00:31 S    /System/Cryptexes/App/usr/bin/safaridriver
+42500 42000       00:01 Z    <defunct>
+42600 42000       00:00 R+   ps
+`;
+
+// lsappinfo's words of the same Mac: of a program that it has registered, of its number and of none
+const found = 'ASN:0x0-0xedeede-"Safari":\n';
+const foundNone = "\n";
+const numbered = (pid: number): string => `[ NULL ]  [ NULL ]  
+    bundleID=[ NULL ] 
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+    pid = ${String(pid)} !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+`;
+
+// what ioreg says of a screen that is not locked
+const unlocked = "<key>IOConsoleLocked</key>\n\t<false/>";
+
+// the readers of a Mac, each of whose readings notes its name in `read`
+function macOf(read: string[], given: Partial<MacReaders> = {}): MacReaders {
+  const noted =
+    <W extends readonly unknown[], R>(name: string, reader: (...words: W) => R) =>
+    (...words: W): R => {
+      read.push(name === "log" ? name : [name, ...words].join(" "));
+      return reader(...words);
+    };
+  const readers: MacReaders = {
+    ioreg: () => unlocked,
+    load: () => [3.104, 2.9, 2.5],
+    ps: () => psLines,
+    lsappinfo: (word) => (word === "find" ? found : numbered(61330)),
+    hasProcess: () => false,
+    logFile: "/logs/2026-01-02T03:04:05.000Z.log",
+    writeLog: () => undefined,
+    ...given,
+  };
+  return {
+    ...readers,
+    ioreg: noted("ioreg", readers.ioreg),
+    ps: noted("ps", readers.ps),
+    lsappinfo: noted("lsappinfo", readers.lsappinfo),
+    writeLog: noted("log", readers.writeLog),
+  };
+}
+
+const notRead = (): never => {
+  throw new Error("no answer");
+};
+
+// what is thrown where the stand-in never answers the session's opening, and what was read and ended, in its order
+async function unopenedOnMac(
+  t: TestContext,
+  mac: (read: string[]) => MacSession,
+): Promise<{ thrown: string; order: readonly string[]; asked: readonly string[] }> {
+  const driver = await standInDriver(t);
+  driver.state.stall = "new session";
+  const order: string[] = [];
+  const session = mac(order);
+  const ended = (message: unknown): void => {
+    if (typeof message === "object" && message !== null && "process" in message) {
+      assert.ok(message.process instanceof ChildProcess, "node hands no process it started");
+      message.process.once("exit", () => {
+        order.push("its safaridriver ended");
+      });
+    }
+  };
+  subscribe("child_process", ended);
+  const thrown = await driver.start({ target: "mac" }, short, session).then(
+    () => "a session opened",
+    (error: unknown) => (error instanceof Error ? error.message : String(error)),
+  );
+  unsubscribe("child_process", ended);
+  return { thrown, order, asked: driver.asked };
+}
+
+const calm = { load: "0.50, 0.40, 0.30", processes: "none of Safari or safaridriver", registered: "none" };
+
+test("a session of the Mac's Safari that does not open says how the Mac stood before its safaridriver was killed and before it was asked for, and where its log is", async (t) => {
+  const from = Date.now();
+  const spans: Date[] = [];
+  const { thrown, order, asked } = await unopenedOnMac(t, (read) => ({
+    readers: macOf(read, {
+      writeLog: (...span) => {
+        spans.push(...span);
+      },
+    }),
+    before: calm,
+  }));
+  assert.match(thrown, unopened);
+  assert.equal(
+    thrown.slice(thrown.indexOf("\n") + 1),
+    `Its safaridriver still ran and was killed, as its session did not open.
+The Mac as the session failed, before its safaridriver was ended here:
+  screen: not locked
+  load over 1, 5 and 15 minutes: 3.10, 2.90, 2.50
+  processes: Safari 512, its parent 1, running for 03-02:11:09, state S; safaridriver 42430, its parent 42000, running for 00:31, state S
+  registered as Safari: ASN:0x0-0xedeede-"Safari", its process 61330, and no process of that number is there
+The Mac just before the session was asked for:
+  load over 1, 5 and 15 minutes: 0.50, 0.40, 0.30
+  processes: none of Safari or safaridriver
+  registered as Safari: none
+The macOS log from the asking to the failure: /logs/2026-01-02T03:04:05.000Z.log`,
+  );
+  assert.deepEqual(order, [
+    "ioreg",
+    "ps",
+    "lsappinfo find bundleid=com.apple.Safari",
+    'lsappinfo info -only pid ASN:0x0-0xedeede-"Safari":',
+    "its safaridriver ended",
+    "log",
+  ]);
+  assert.deepEqual(asked, ["POST /session"], "the session was asked for again");
+  const [asking, failure] = spans.map((at) => at.getTime());
+  assert.ok(
+    asking !== undefined && failure !== undefined && asking >= from && failure - asking >= short - 1,
+    `the log is read from ${String(asking)} to ${String(failure)}, where the session was asked for after ${String(from)}`,
+  );
+});
+
+test("a reading of the Mac that fails is said in its own place, and hides neither the others nor the session's own error", async (t) => {
+  const { thrown } = await unopenedOnMac(t, (read) => ({
+    readers: macOf(read, { ioreg: notRead, load: notRead, ps: notRead, lsappinfo: notRead, writeLog: notRead }),
+    before: calm,
+  }));
+  assert.match(thrown, unopened);
+  for (const line of [
+    "Its safaridriver still ran and was killed, as its session did not open.",
+    "  screen: not read: no answer",
+    "  load over 1, 5 and 15 minutes: not read: no answer",
+    "  processes: not read: no answer",
+    "  registered as Safari: not read: no answer",
+    "  load over 1, 5 and 15 minutes: 0.50, 0.40, 0.30",
+    "The macOS log from the asking to the failure: /logs/2026-01-02T03:04:05.000Z.log, not whole: no answer",
+  ]) {
+    assert.ok(thrown.split("\n").includes(line), `no line "${line}" in:\n${thrown}`);
+  }
+});
+
+test("a Mac's words are read as macOS prints them, and words that are no such answer are said and not taken for none", () => {
+  const stands = (given: Partial<MacReaders>): ReturnType<typeof macStands> => macStands(macOf([], given));
+  assert.equal(stands({ ps: () => "    1     0 03-04:05:06 Ss   /sbin/launchd\n" }).processes, calm.processes);
+  assert.equal(
+    stands({ ps: () => "ps: illegal option\n" }).processes,
+    "not read: a line of ps is no process: ps: illegal option",
+  );
+  assert.equal(stands({ lsappinfo: () => foundNone }).registered, "none");
+  assert.equal(
+    stands({ lsappinfo: () => "no such command\n" }).registered,
+    "not read: lsappinfo names no application: no such command",
+  );
+  assert.equal(
+    stands({ hasProcess: () => true }).registered,
+    'ASN:0x0-0xedeede-"Safari", its process 61330, and a process of that number is there',
+  );
+  // of two, the one whose number is not given hides no other
+  const answers = new Map([
+    ["com.apple.Safari", 'ASN:0x0-0xedeede-"Safari": ASN:0x0-0x2c42c4-"Safari":\n'],
+    ['ASN:0x0-0xedeede-"Safari":', ""],
+    ['ASN:0x0-0x2c42c4-"Safari":', numbered(77)],
+  ]);
+  assert.equal(
+    stands({ lsappinfo: (...words) => answers.get((words.at(-1) ?? "").replace("bundleid=", "")) ?? notRead() })
+      .registered,
+    'ASN:0x0-0xedeede-"Safari", its process not read: lsappinfo gives no number of it: ""; ASN:0x0-0x2c42c4-"Safari", its process 77, and no process of that number is there',
+  );
+});
+
+test("the Mac's session is opened with the Mac's readers, and the iPhone's error says nothing of the Mac's processes", {
+  skip: process.platform === "darwin" && "it would start the Mac's own safaridriver",
+}, async (t) => {
+  for (const [session, says] of [
+    [{ target: "mac", mac: { readers: macOf([]), before: calm } }, true],
+    [{ target: "ios", device: "U-1" }, false],
+  ] as const) {
+    const { held } = heldSessions(safariDriven);
+    const { thrown } = await unopenedBy(t, async () => openSafari("safari", held, session, commandBound));
+    t.mock.timers.reset();
+    assert.equal(thrown.includes("\nThe Mac as the session failed"), says, thrown);
+  }
 });
